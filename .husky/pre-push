@@ -1,1 +1,33 @@
-npm run lint
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "Running pre-push checks..."
+
+# Check for any stashed changes
+if [ -n "$(git stash list)" ]; then
+  echo "Warning: You have stashed changes."
+  echo "   Consider applying or dropping them before pushing."
+fi
+
+# Run full linting on all projects
+echo "Running linting on all projects..."
+npm run lint:all || {
+  echo "❌ Linting failed. Please fix the issues before pushing."
+  exit 1
+}
+
+# Run tests with coverage
+echo "Running tests with coverage..."
+npm run test:coverage || {
+  echo "❌ Tests failed. Please fix the issues before pushing."
+  exit 1
+}
+
+# Build check to ensure the project compiles
+echo "Building all projects to verify compilation..."
+npm run build:all || {
+  echo "❌ Build failed. Please fix the issues before pushing."
+  exit 1
+}
+
+echo "All checks passed! Pushing to remote repository..."
