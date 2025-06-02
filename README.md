@@ -1,27 +1,170 @@
-# HealthInteroperabilityHub
+# Health Interoperability Hub (HIH)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.10.
+The **Health Interoperability Hub (HIH)** is a multi-faceted web platform designed to bridge communication and data exchange between patients, providers, and administrators in healthcare environments. It includes three applications:
 
-## Development server
+* **Patient App**
+* **Provider App**
+* **Admin App**
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Each app is independently developed and served to ensure flexibility and modularity.
 
-## Code scaffolding
+---
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## 🏗 Tech Stack
 
-## Build
+* **Angular 18**
+* **NgRx** for state management
+* **Tailwind CSS** for styling
+* **Angular SSR** (Server Side Rendering)
+* **Jest** for unit testing
+* **Husky** for Git hooks (e.g., pre-commit checks)
+* **ESLint + Prettier** for linting and formatting
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+---
 
-## Running unit tests
+## 📁 Project Structure
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+```
+/health-interoperability-hub
+│
+├── src/
+│   ├── apps/
+│   │   ├── patient/
+│   │   ├── provider/
+│   │   └── admin/
+│   └── libs/
+│       ├── core/      → singleton services, interceptors, tokens, etc.
+│       ├── shared/    → UI components, pipes, and directives shared across apps
+│       └── features/  → feature modules reused between apps
+│
+├── .husky/             → Git hooks for enforcing checks
+├── angular.json        → Angular workspace config
+├── tailwind.config.ts  → Tailwind CSS config
+├── tsconfig.base.json  → Shared TypeScript config
+└── ...
+```
 
-## Running end-to-end tests
+---
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+## 🚀 Getting Started
 
-## Further help
+### 1. Clone the Repository
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+git clone https://github.com/your-org/health-interoperability-hub.git
+cd health-interoperability-hub
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Run the Apps Locally
+
+Each app runs on its own port for local development:
+
+| App      | Script                   | Port   |
+| -------- | ------------------------ | ------ |
+| Patient  | `npm run start:patient`  | `4201` |
+| Provider | `npm run start:provider` | `4202` |
+| Admin    | `npm run start:admin`    | `4203` |
+
+```bash
+# Examples
+npm run start:patient
+npm run start:provider
+npm run start:admin
+```
+
+---
+
+## 🔧 Useful Scripts
+
+| Script                    | Purpose                                                 |
+| ------------------------- | ------------------------------------------------------- |
+| `npm run build`           | Build all apps                                          |
+| `npm run test`            | Run unit tests with Jest                                |
+| `npm run test:watch`      | Watch and re-run tests on file change                   |
+| `npm run test:coverage`   | Generate coverage report                                |
+| `npm run format`          | Format files with Prettier                              |
+| `npm run lint`            | Run ESLint for static analysis                          |
+| `npm run prepare`         | Install Husky Git hooks                                 |
+| `npm run serve:ssr:<app>` | Serve SSR version (e.g., `health-interoperability-hub`) |
+
+---
+
+## ✅ Pre-commit Checks
+
+This project uses **Husky** to enforce code quality:
+
+* Runs tests related to staged files
+* Applies ESLint and Prettier formatting
+
+Make sure your changes pass before committing.
+
+---
+
+## 🎨 Custom Fonts
+
+The Lato font (including Light and Italic variants) is installed locally in `public/fonts` and loaded globally via `styles.css`.
+
+---
+
+## 📚 Storybook (Optional)
+
+To visualize and test UI components in isolation:
+
+```bash
+npm run storybook
+```
+
+> Make sure you have Storybook installed and configured.
+
+---
+
+## 🛆 Environment Setup
+
+To define app-specific environments, create these files as needed:
+
+```
+apps/<app>/src/environments/
+  ├── environment.ts
+  └── environment.prod.ts
+```
+
+---
+
+## 🧪 Testing Strategy
+
+* Unit tests: Jest
+* Component isolation: Storybook (optional)
+* CI-ready with format/lint/test pre-commit checks
+
+---
+
+## 🧹 Custom Library Imports
+
+You can use custom paths like `@libs/core`, `@libs/shared`, and `@libs/features` thanks to path mapping in `tsconfig.base.json`.
+
+---
+
+## 🛠 Future Improvements
+
+* Add e2e tests with Cypress or Playwright
+* CI/CD integration
+* API mocking for isolated testing
+
+---
+
+## 👥 Contributors
+
+* [Darko Michael Agyeman](https://github.com/MADAkwasi)
+* [Donald Wewoli Akite](https://github.com/quavo19)
+
+---
+
+## 📄 License
+
+MIT License © 2025 \[Your Organization]
