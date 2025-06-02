@@ -1,0 +1,5 @@
+# .precommitignore
+.storybook/
+tsconfig.json
+tsconfig.doc.json
+typings.d.ts
