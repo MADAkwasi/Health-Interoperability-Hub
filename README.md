@@ -2,9 +2,9 @@
 
 The **Health Interoperability Hub (HIH)** is a multi-faceted web platform designed to bridge communication and data exchange between patients, providers, and administrators in healthcare environments. It includes three applications:
 
-* **Patient App**
-* **Provider App**
-* **Admin App**
+- **Patient App**
+- **Provider App**
+- **Admin App**
 
 Each app is independently developed and served to ensure flexibility and modularity.
 
@@ -12,13 +12,13 @@ Each app is independently developed and served to ensure flexibility and modular
 
 ## 🏗 Tech Stack
 
-* **Angular 18**
-* **NgRx** for state management
-* **Tailwind CSS** for styling
-* **Angular SSR** (Server Side Rendering)
-* **Jest** for unit testing
-* **Husky** for Git hooks (e.g., pre-commit checks)
-* **ESLint + Prettier** for linting and formatting
+- **Angular 18**
+- **NgRx** for state management
+- **Tailwind CSS** for styling
+- **Angular SSR** (Server Side Rendering)
+- **Jest** for unit testing
+- **Husky** for Git hooks (e.g., pre-commit checks)
+- **ESLint + Prettier** for linting and formatting
 
 ---
 
@@ -99,8 +99,8 @@ npm run start:admin
 
 This project uses **Husky** to enforce code quality:
 
-* Runs tests related to staged files
-* Applies ESLint and Prettier formatting
+- Runs tests related to staged files
+- Applies ESLint and Prettier formatting
 
 Make sure your changes pass before committing.
 
@@ -138,9 +138,9 @@ apps/<app>/src/environments/
 
 ## 🧪 Testing Strategy
 
-* Unit tests: Jest
-* Component isolation: Storybook (optional)
-* CI-ready with format/lint/test pre-commit checks
+- Unit tests: Jest
+- Component isolation: Storybook (optional)
+- CI-ready with format/lint/test pre-commit checks
 
 ---
 
@@ -152,19 +152,13 @@ You can use custom paths like `@libs/core`, `@libs/shared`, and `@libs/features`
 
 ## 🛠 Future Improvements
 
-* Add e2e tests with Cypress or Playwright
-* CI/CD integration
-* API mocking for isolated testing
+- Add e2e tests with Cypress or Playwright
+- CI/CD integration
+- API mocking for isolated testing
 
 ---
 
 ## 👥 Contributors
 
-* [Darko Michael Agyeman](https://github.com/MADAkwasi)
-* [Donald Wewoli Akite](https://github.com/quavo19)
-
----
-
-## 📄 License
-
-MIT License © 2025 \[Your Organization]
+- [Darko Michael Agyeman](https://github.com/MADAkwasi)
+- [Donald Wewoli Akite](https://github.com/quavo19)
