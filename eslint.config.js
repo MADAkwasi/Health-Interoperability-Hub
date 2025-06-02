@@ -39,7 +39,6 @@ module.exports = tseslint.config(
           style: 'kebab-case',
         },
       ],
-      'prettier/prettier': 'error',
       'no-console': ['error', { allow: ['warn', 'error'] }],
       'no-empty-function': ['error', { allow: ['constructors'] }],
       'no-unused-vars': [
