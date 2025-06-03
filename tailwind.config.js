@@ -5,12 +5,29 @@ module.exports = {
     './src/apps/provider/src/**/*.{html,ts}',
     './src/apps/admin/src/**/*.{html,ts}',
     './src/libs/**/*.{html,ts}',
+    './.storybook/preview.ts',
+    './src/**/*.stories.{ts,tsx,mdx}',
   ],
   theme: {
     extend: {
+      fontFamily: {
+        lato: ['Lato', 'sans-serif'],
+      },
+      fontWeight: {
+        light: '300',
+        normal: '400',
+        bold: '700',
+      },
       colors: {
         'toast-typo-1': '#0f172b',
         muted: '#62748e',
+        primary: '#d4ccb4',
+        secondary: '#e5e7eb',
+        tertiary: '#F6F4F0',
+        bg: '#f8f8f8',
+        hover: '#baad8a',
+        active: '#a69369',
+        inactive: '#e8e5d9',
       },
     },
   },

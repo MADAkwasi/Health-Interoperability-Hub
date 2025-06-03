@@ -1,3 +1,6 @@
+// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
+// import storybook from 'eslint-plugin-storybook';
+
 // @ts-check
 const eslint = require('@eslint/js');
 const tseslint = require('typescript-eslint');
@@ -7,7 +10,7 @@ const prettierRecommended = require('eslint-plugin-prettier/recommended');
 
 module.exports = tseslint.config(
   {
-    ignores: ['.angular/**/*', 'coverage/**/*'],
+    ignores: ['.angular/**/*', 'coverage/**/*', '.storybook/**/*'],
   },
   {
     files: ['**/*.ts'],
