@@ -13,26 +13,16 @@ import { ButtonComponent } from '../button/button.component';
 })
 export class ToastComponent {
   protected readonly icons = { X };
-  protected readonly toasts = signal<Toast[]>([
-    {
-      title: 'Action succecced',
-      type: 'warning',
-      id: 1,
-    },
-  ]);
+  protected readonly toasts = signal<Toast[]>([]);
 
   public addMessage(toast: Omit<Toast, 'id'>) {
     const id = Date.now();
     this.toasts.update((prev) => [...prev, { ...toast, id }]);
 
-    setTimeout(() => this.removeToast(id), 3000);
+    setTimeout(() => this.removeToast(id), 5000);
   }
 
   public removeToast(id: number) {
     this.toasts.update((prev) => prev.filter((toast) => toast.id !== id));
-  }
-
-  public testFunction() {
-    return;
   }
 }

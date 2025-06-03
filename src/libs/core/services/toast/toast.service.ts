@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ToastComponent } from '@libs/components/toast/toast.component';
-import { ToastType } from '@libs/models/toast';
+import { ToastAction, ToastType } from '@libs/models/toast';
 
 @Injectable({
   providedIn: 'root',
@@ -12,7 +12,13 @@ export class ToastService {
     this.toastRef = toast;
   }
 
-  public show(message: string, title: string, type: ToastType = 'info') {
-    this.toastRef?.addMessage({ title, message, type });
+  public show(
+    title: string,
+    type: ToastType = 'info',
+    message?: string,
+    actions?: ToastAction[],
+    triggerBy?: { name: string; imageSrc: string },
+  ) {
+    this.toastRef?.addMessage({ title, message, type, actions, triggerBy });
   }
 }

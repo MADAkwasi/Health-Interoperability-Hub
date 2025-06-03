@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, inject, viewChild, ViewContainerRef } from '@angular/core';
+import { AfterViewInit, Component, inject, viewChild } from '@angular/core';
 import { ToastComponent } from '@libs/components/toast/toast.component';
 import { ToastService } from '@libs/core/services/toast/toast.service';
 
@@ -10,7 +10,6 @@ import { ToastService } from '@libs/core/services/toast/toast.service';
 })
 export class AppComponent implements AfterViewInit {
   private readonly toastService = inject(ToastService);
-  private readonly hostRef = inject(ViewContainerRef);
   private readonly toast = viewChild(ToastComponent);
 
   ngAfterViewInit(): void {

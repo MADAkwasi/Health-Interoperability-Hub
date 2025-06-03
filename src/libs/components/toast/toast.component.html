@@ -1,7 +1,7 @@
 <div class="fixed top-4 right-4 z-50 space-y-2 w-96">
   @for (toast of toasts(); track $index) {
     <div
-      class="relative p-3 flex gap-3 border-b-4 rounded shadow text-toast-typo-1 text-sm"
+      class="relative p-3 flex gap-3 border-b-4 rounded shadow text-toast-typo-1 text-sm mb-2"
       [class]="toast.actions ? 'items-start' : 'items-center'"
       [ngClass]="{
         'border-b-green-600': toast.type === 'success',
@@ -30,7 +30,7 @@
           }
         </div>
 
-        @if (toast.actions) {
+        @if (toast.actions?.length) {
           <div class="flex items-center gap-4">
             @for (action of toast.actions; track $index) {
               <button
@@ -60,6 +60,7 @@
         title="Close Toast"
         variant="tertiary"
         customStyles="absolute right-5 top-2 !p-1 w-0"
+        (clickEvent)="removeToast(toast.id)"
         ><lucide-icon [img]="icons.X" [size]="13" color="#000"
       /></app-button>
     </div>
