@@ -1,0 +1,21 @@
+<button
+  [title]="title()"
+  (click)="handleClick($event)"
+  class="py-2 px-6 rounded-md font-bold text-sm duration-300 disabled:cursor-not-allowed"
+  [ngClass]="{
+    'bg-inactive disabled:text-active cursor-not-allowed': disabled() && variant() === 'primary',
+    'bg-transparent border-[2px] border-inactive text-inactive cursor-not-allowed':
+      disabled() && variant() === 'secondary',
+    'disabled:text-inactive': disabled() && variant() === 'tertiary',
+
+    'bg-primary text-[#342721] hover:bg-hover active:bg-active':
+      !disabled() && variant() === 'primary',
+    'bg-transparent border-2 border-primary text-[#342721] hover:bg-[#e8e5d9] hover:border-hover active:bg-hover active:border-active':
+      !disabled() && variant() === 'secondary',
+    'bg-transparent hover:text-[#826a4c] active:text-[#4e3e35]':
+      !disabled() && variant() === 'tertiary',
+  }"
+  [disabled]="disabled()"
+>
+  <ng-content></ng-content>
+</button>

@@ -4,6 +4,9 @@ module.exports = {
     './src/apps/patient/src/**/*.{html,ts}',
     './src/apps/provider/src/**/*.{html,ts}',
     './src/apps/admin/src/**/*.{html,ts}',
+    './src/libs/**/*.{html,ts}',
+    './.storybook/preview.ts',
+    './src/**/*.stories.{ts,tsx,mdx}',
   ],
   theme: {
     extend: {
@@ -14,6 +17,15 @@ module.exports = {
         light: '300',
         normal: '400',
         bold: '700',
+      },
+      colors: {
+        primary: '#d4ccb4',
+        secondary: '#e5e7eb',
+        tertiary: '#F6F4F0',
+        bg: '#f8f8f8',
+        hover: '#baad8a',
+        active: '#a69369',
+        inactive: '#e8e5d9',
       },
     },
   },
