@@ -28,6 +28,7 @@ module.exports = {
         hover: '#baad8a',
         active: '#a69369',
         inactive: '#e8e5d9',
+        'txt-primary': '#525252',
       },
     },
   },

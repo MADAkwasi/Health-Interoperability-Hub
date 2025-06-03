@@ -1,0 +1,27 @@
+<section
+  class="bg-[url(/images/auth-bg.jpg)] h-screen w-full bg-cover bg-no-repeat bg-[left_-300px_center] flex flex-row saturate-50"
+>
+  <div class="flex flex-col justify-between items-center py-10 w-[50%] text-white">
+    <header class="w-[80%] flex flex-col gap-2">
+      <h1 class="text-4xl">{{ headerTitle() }}</h1>
+      <p class="text-sm">
+        {{ headerDescription() }}
+      </p>
+    </header>
+
+    <footer class="w-[80%] flex flex-col gap-3">
+      @for (info of footerInfo(); track $index) {
+        <div class="flex flex-col gap-1">
+          <h2 class="text-xl">{{ info.title }}</h2>
+          <p class="text-sm">{{ info.description }}</p>
+        </div>
+      }
+    </footer>
+  </div>
+  <div class="bg-white h-full px-5 py-2 w-[50%] flex flex-col items-center justify-center relative">
+    <img src="logo.png" alt="health zip logo" class="h-52 w-52 absolute -top-10" />
+    <h3 class="font-bold text-2xl">{{ portalName() }}</h3>
+    <p>{{ portalDescription() }}</p>
+    <ng-content></ng-content>
+  </div>
+</section>
