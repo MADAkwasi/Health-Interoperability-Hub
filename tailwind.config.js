@@ -6,7 +6,16 @@ module.exports = {
     './src/apps/admin/src/**/*.{html,ts}',
   ],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        lato: ['Lato', 'sans-serif'],
+      },
+      fontWeight: {
+        light: '300',
+        normal: '400',
+        bold: '700',
+      },
+    },
   },
   plugins: [],
 };
