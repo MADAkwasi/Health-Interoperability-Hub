@@ -1,7 +1,278 @@
 {
     "pipes": [],
-    "interfaces": [],
-    "injectables": [],
+    "interfaces": [
+        {
+            "name": "Toast",
+            "id": "interface-Toast-c07239da29ba0ef7071d070f6147fdcf0c0c3e6bc25c27e58883df5d5d162671a3031b8703270853e26c86d0984855ab7e995e38d5d17f4f63f48808537d2a3c",
+            "file": "src/libs/models/toast.ts",
+            "deprecated": false,
+            "deprecationMessage": "",
+            "type": "interface",
+            "sourceCode": "export interface Toast {\n  title: string;\n  message?: string;\n  type: ToastType;\n  id: number;\n  triggerBy?: {\n    name: string;\n    imageSrc: string;\n  };\n  actions?: ToastAction[];\n}\n\nexport interface ToastAction {\n  label: string;\n  onClick: () => void;\n}\n\nexport type ToastType = 'success' | 'error' | 'info' | 'warning';\n",
+            "properties": [
+                {
+                    "name": "actions",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "ToastAction[]",
+                    "indexKey": "",
+                    "optional": true,
+                    "description": "",
+                    "line": 10
+                },
+                {
+                    "name": "id",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "number",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 5
+                },
+                {
+                    "name": "message",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "string",
+                    "indexKey": "",
+                    "optional": true,
+                    "description": "",
+                    "line": 3
+                },
+                {
+                    "name": "title",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "string",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 2
+                },
+                {
+                    "name": "triggerBy",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "literal type",
+                    "indexKey": "",
+                    "optional": true,
+                    "description": "",
+                    "line": 6
+                },
+                {
+                    "name": "type",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "ToastType",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 4
+                }
+            ],
+            "indexSignatures": [],
+            "kind": 171,
+            "methods": [],
+            "extends": []
+        },
+        {
+            "name": "ToastAction",
+            "id": "interface-ToastAction-c07239da29ba0ef7071d070f6147fdcf0c0c3e6bc25c27e58883df5d5d162671a3031b8703270853e26c86d0984855ab7e995e38d5d17f4f63f48808537d2a3c",
+            "file": "src/libs/models/toast.ts",
+            "deprecated": false,
+            "deprecationMessage": "",
+            "type": "interface",
+            "sourceCode": "export interface Toast {\n  title: string;\n  message?: string;\n  type: ToastType;\n  id: number;\n  triggerBy?: {\n    name: string;\n    imageSrc: string;\n  };\n  actions?: ToastAction[];\n}\n\nexport interface ToastAction {\n  label: string;\n  onClick: () => void;\n}\n\nexport type ToastType = 'success' | 'error' | 'info' | 'warning';\n",
+            "properties": [
+                {
+                    "name": "label",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "string",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 14
+                },
+                {
+                    "name": "onClick",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "function",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 15
+                }
+            ],
+            "indexSignatures": [],
+            "kind": 171,
+            "methods": [],
+            "extends": []
+        }
+    ],
+    "injectables": [
+        {
+            "name": "ToastService",
+            "id": "injectable-ToastService-53727017dc92a4ba24b02ba95cf8362aabb7034eccda55f5fbfaa5d0223f689913457e1eeb8240cd80224d98560502b9235760eee2fef9a143a597ae4ae66714",
+            "file": "src/libs/core/services/toast/toast.service.ts",
+            "properties": [
+                {
+                    "name": "toastRef",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "ToastComponent",
+                    "indexKey": "",
+                    "optional": true,
+                    "description": "",
+                    "line": 9,
+                    "modifierKind": [
+                        123
+                    ]
+                }
+            ],
+            "methods": [
+                {
+                    "name": "register",
+                    "args": [
+                        {
+                            "name": "toast",
+                            "type": "ToastComponent",
+                            "deprecated": false,
+                            "deprecationMessage": ""
+                        }
+                    ],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 11,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "modifierKind": [
+                        125
+                    ],
+                    "jsdoctags": [
+                        {
+                            "name": "toast",
+                            "type": "ToastComponent",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "tagName": {
+                                "text": "param"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "show",
+                    "args": [
+                        {
+                            "name": "title",
+                            "type": "string",
+                            "deprecated": false,
+                            "deprecationMessage": ""
+                        },
+                        {
+                            "name": "type",
+                            "type": "ToastType",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "defaultValue": "'info'"
+                        },
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "optional": true
+                        },
+                        {
+                            "name": "actions",
+                            "type": "ToastAction[]",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "optional": true
+                        },
+                        {
+                            "name": "triggerBy",
+                            "type": "literal type",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "optional": true
+                        }
+                    ],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 15,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "modifierKind": [
+                        125
+                    ],
+                    "jsdoctags": [
+                        {
+                            "name": "title",
+                            "type": "string",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "tagName": {
+                                "text": "param"
+                            }
+                        },
+                        {
+                            "name": "type",
+                            "type": "ToastType",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "defaultValue": "'info'",
+                            "tagName": {
+                                "text": "param"
+                            }
+                        },
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "optional": true,
+                            "tagName": {
+                                "text": "param"
+                            }
+                        },
+                        {
+                            "name": "actions",
+                            "type": "ToastAction[]",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "optional": true,
+                            "tagName": {
+                                "text": "param"
+                            }
+                        },
+                        {
+                            "name": "triggerBy",
+                            "type": "literal type",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "optional": true,
+                            "tagName": {
+                                "text": "param"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "deprecated": false,
+            "deprecationMessage": "",
+            "description": "",
+            "rawdescription": "\n",
+            "sourceCode": "import { Injectable } from '@angular/core';\nimport { ToastComponent } from '@libs/components/toast/toast.component';\nimport { ToastAction, ToastType } from '@libs/models/toast';\n\n@Injectable({\n  providedIn: 'root',\n})\nexport class ToastService {\n  private toastRef?: ToastComponent;\n\n  public register(toast: ToastComponent) {\n    this.toastRef = toast;\n  }\n\n  public show(\n    title: string,\n    type: ToastType = 'info',\n    message?: string,\n    actions?: ToastAction[],\n    triggerBy?: { name: string; imageSrc: string },\n  ) {\n    this.toastRef?.addMessage({ title, message, type, actions, triggerBy });\n  }\n}\n",
+            "extends": [],
+            "type": "injectable"
+        }
+    ],
     "guards": [],
     "interceptors": [],
     "classes": [],
@@ -9,7 +280,7 @@
     "components": [
         {
             "name": "AppComponent",
-            "id": "component-AppComponent-fd450c21e3761c473bc9b5a88ad4a1226f5d90ccfcea239ba55cc7b43c5e48be6ffc890cacac3546c39d4d3bae4eb799afa53eda5363f2918a4bd63e0bcfe846",
+            "id": "component-AppComponent-11c6e02af9bdeb17a2c4c0e6725b0b8b8919a284bf14a52e9316443d607951814665ce0b1b30b590cf87e15d3b5058a75cafa900e95693b6d54342aa5f86d989",
             "file": "src/apps/admin/src/app/app.component.ts",
             "encapsulation": [],
             "entryComponents": [],
@@ -26,8 +297,50 @@
             "hostDirectives": [],
             "inputsClass": [],
             "outputsClass": [],
-            "propertiesClass": [],
-            "methodsClass": [],
+            "propertiesClass": [
+                {
+                    "name": "toast",
+                    "defaultValue": "viewChild(ToastComponent)",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 13,
+                    "modifierKind": [
+                        123,
+                        148
+                    ]
+                },
+                {
+                    "name": "toastService",
+                    "defaultValue": "inject(ToastService)",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 12,
+                    "modifierKind": [
+                        123,
+                        148
+                    ]
+                }
+            ],
+            "methodsClass": [
+                {
+                    "name": "ngAfterViewInit",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 15,
+                    "deprecated": false,
+                    "deprecationMessage": ""
+                }
+            ],
             "deprecated": false,
             "deprecationMessage": "",
             "hostBindings": [],
@@ -35,19 +348,22 @@
             "standalone": true,
             "imports": [
                 {
-                    "name": "ButtonComponent",
+                    "name": "ToastComponent",
                     "type": "component"
                 }
             ],
             "description": "",
             "rawdescription": "\n",
             "type": "component",
-            "sourceCode": "import { Component } from '@angular/core';\r\nimport { ButtonComponent } from '@libs/components/button/button.component';\r\n\r\n@Component({\r\n  selector: 'app-root',\r\n  standalone: true,\r\n  templateUrl: './app.component.html',\r\n  imports: [ButtonComponent],\r\n})\r\nexport class AppComponent {}\r\n",
+            "sourceCode": "import { AfterViewInit, Component, inject, viewChild } from '@angular/core';\nimport { ToastComponent } from '@libs/components/toast/toast.component';\nimport { ToastService } from '@libs/core/services/toast/toast.service';\n\n@Component({\n  selector: 'app-root',\n  standalone: true,\n  templateUrl: './app.component.html',\n  imports: [ToastComponent],\n})\nexport class AppComponent implements AfterViewInit {\n  private readonly toastService = inject(ToastService);\n  private readonly toast = viewChild(ToastComponent);\n\n  ngAfterViewInit(): void {\n    this.toastService.register(this.toast() as ToastComponent);\n  }\n}\n",
             "assetsDirs": [],
             "styleUrlsData": "",
             "stylesData": "",
             "extends": [],
-            "templateData": "<h1>Hello Admin</h1>\r\n<app-button title=\"Click me\" variant=\"primary\" [disabled]=\"true\">Click Me</app-button>\r\n"
+            "implements": [
+                "AfterViewInit"
+            ],
+            "templateData": "<h1>Hello Admin</h1>\r\n<app-toast />\r\n"
         },
         {
             "name": "AppComponent",
@@ -131,7 +447,7 @@
         },
         {
             "name": "ButtonComponent",
-            "id": "component-ButtonComponent-8028c5a5619403625629de6abd91f28e71a6d4b95832cc7108a8694dd4d7be581832be114faefc1cf5c13913d484f5810e4c953e64fb23e16ea98d4ca299e2e0",
+            "id": "component-ButtonComponent-d83d4ed800e77b9e1d380f7af266358cb55649a44c4deb5b0bdbd2a2c3954533200905a80052c38d41c1bbadd01860dada61ad6657c778bb017ba7ecdcf52aef",
             "file": "src/libs/components/button/button.component.ts",
             "changeDetection": "ChangeDetectionStrategy.OnPush",
             "encapsulation": [],
@@ -189,7 +505,7 @@
                     "indexKey": "",
                     "optional": false,
                     "description": "",
-                    "line": 15,
+                    "line": 16,
                     "modifierKind": [
                         125
                     ],
@@ -205,11 +521,26 @@
                     "indexKey": "",
                     "optional": false,
                     "description": "",
-                    "line": 15,
+                    "line": 16,
                     "modifierKind": [
                         125
                     ],
                     "required": false
+                },
+                {
+                    "name": "customStyles",
+                    "defaultValue": "input<string>('')",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 15,
+                    "modifierKind": [
+                        125,
+                        148
+                    ]
                 },
                 {
                     "name": "disabled",
@@ -272,7 +603,7 @@
                     "optional": false,
                     "returnType": "void",
                     "typeParameters": [],
-                    "line": 17,
+                    "line": 18,
                     "deprecated": false,
                     "deprecationMessage": "",
                     "modifierKind": [
@@ -305,12 +636,157 @@
             "description": "",
             "rawdescription": "\n",
             "type": "component",
-            "sourceCode": "import { CommonModule } from '@angular/common';\r\nimport { ChangeDetectionStrategy, Component, input, output } from '@angular/core';\r\n\r\n@Component({\r\n  selector: 'app-button',\r\n  standalone: true,\r\n  imports: [CommonModule],\r\n  templateUrl: './button.component.html',\r\n  changeDetection: ChangeDetectionStrategy.OnPush,\r\n})\r\nexport class ButtonComponent {\r\n  public readonly disabled = input<boolean>(false);\r\n  public readonly variant = input<'primary' | 'secondary' | 'tertiary'>('primary');\r\n  public readonly title = input.required<string>();\r\n  public clickEvent = output<Event>();\r\n\r\n  protected handleClick(event: Event) {\r\n    this.clickEvent.emit(event);\r\n  }\r\n}\r\n",
+            "sourceCode": "import { CommonModule } from '@angular/common';\nimport { ChangeDetectionStrategy, Component, input, output } from '@angular/core';\n\n@Component({\n  selector: 'app-button',\n  standalone: true,\n  imports: [CommonModule],\n  templateUrl: './button.component.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class ButtonComponent {\n  public readonly disabled = input<boolean>(false);\n  public readonly variant = input<'primary' | 'secondary' | 'tertiary'>('primary');\n  public readonly title = input.required<string>();\n  public readonly customStyles = input<string>('');\n  public clickEvent = output<Event>();\n\n  protected handleClick(event: Event) {\n    this.clickEvent.emit(event);\n  }\n}\n",
             "assetsDirs": [],
             "styleUrlsData": "",
             "stylesData": "",
             "extends": [],
-            "templateData": "<button\r\n  [title]=\"title()\"\r\n  (click)=\"handleClick($event)\"\r\n  class=\"py-2 px-6 rounded-md font-bold text-sm duration-300 disabled:cursor-not-allowed\"\r\n  [ngClass]=\"{\r\n    'bg-inactive disabled:text-active cursor-not-allowed': disabled() && variant() === 'primary',\r\n    'bg-transparent border-[2px] border-inactive text-inactive cursor-not-allowed':\r\n      disabled() && variant() === 'secondary',\r\n    'disabled:text-inactive': disabled() && variant() === 'tertiary',\r\n\r\n    'bg-primary text-[#342721] hover:bg-hover active:bg-active':\r\n      !disabled() && variant() === 'primary',\r\n    'bg-transparent border-2 border-primary text-[#342721] hover:bg-[#e8e5d9] hover:border-hover active:bg-hover active:border-active':\r\n      !disabled() && variant() === 'secondary',\r\n    'bg-transparent hover:text-[#826a4c] active:text-[#4e3e35]':\r\n      !disabled() && variant() === 'tertiary',\r\n  }\"\r\n  [disabled]=\"disabled()\"\r\n>\r\n  <ng-content></ng-content>\r\n</button>\r\n"
+            "templateData": "<button\n  [title]=\"title()\"\n  (click)=\"handleClick($event)\"\n  class=\"py-2 px-6 rounded-md font-bold text-sm duration-300 disabled:cursor-not-allowed\"\n  [class]=\"customStyles()\"\n  [ngClass]=\"{\n    'bg-inactive disabled:text-active cursor-not-allowed': disabled() && variant() === 'primary',\n    'bg-transparent border-[2px] border-inactive text-inactive cursor-not-allowed':\n      disabled() && variant() === 'secondary',\n    'disabled:text-inactive': disabled() && variant() === 'tertiary',\n\n    'bg-primary text-[#342721] hover:bg-hover active:bg-active':\n      !disabled() && variant() === 'primary',\n    'bg-transparent border-2 border-primary text-[#342721] hover:bg-[#e8e5d9] hover:border-hover active:bg-hover active:border-active':\n      !disabled() && variant() === 'secondary',\n    'bg-transparent hover:text-[#826a4c] active:text-[#4e3e35]':\n      !disabled() && variant() === 'tertiary',\n  }\"\n  [disabled]=\"disabled()\"\n>\n  <ng-content></ng-content>\n</button>\n"
+        },
+        {
+            "name": "ToastComponent",
+            "id": "component-ToastComponent-165bfcbf5cac4b59d68008af5a749338f553d6ac414773ebebcbbc56a755e3e45326567fbd53c8069c71a75c6a261d12dfe1826f251ee366a66e2250f9a25af7",
+            "file": "src/libs/components/toast/toast.component.ts",
+            "changeDetection": "ChangeDetectionStrategy.OnPush",
+            "encapsulation": [],
+            "entryComponents": [],
+            "inputs": [],
+            "outputs": [],
+            "providers": [],
+            "selector": "app-toast",
+            "styleUrls": [],
+            "styles": [],
+            "templateUrl": [
+                "./toast.component.html"
+            ],
+            "viewProviders": [],
+            "hostDirectives": [],
+            "inputsClass": [],
+            "outputsClass": [],
+            "propertiesClass": [
+                {
+                    "name": "icons",
+                    "defaultValue": "{ X }",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "object",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 15,
+                    "modifierKind": [
+                        124,
+                        148
+                    ]
+                },
+                {
+                    "name": "toasts",
+                    "defaultValue": "signal<Toast[]>([])",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 16,
+                    "modifierKind": [
+                        124,
+                        148
+                    ]
+                }
+            ],
+            "methodsClass": [
+                {
+                    "name": "addMessage",
+                    "args": [
+                        {
+                            "name": "toast",
+                            "type": "Omit<Toast | id>",
+                            "deprecated": false,
+                            "deprecationMessage": ""
+                        }
+                    ],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 18,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "modifierKind": [
+                        125
+                    ],
+                    "jsdoctags": [
+                        {
+                            "name": "toast",
+                            "type": "Omit<Toast | id>",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "tagName": {
+                                "text": "param"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "removeToast",
+                    "args": [
+                        {
+                            "name": "id",
+                            "type": "number",
+                            "deprecated": false,
+                            "deprecationMessage": ""
+                        }
+                    ],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 25,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "modifierKind": [
+                        125
+                    ],
+                    "jsdoctags": [
+                        {
+                            "name": "id",
+                            "type": "number",
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "tagName": {
+                                "text": "param"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "deprecated": false,
+            "deprecationMessage": "",
+            "hostBindings": [],
+            "hostListeners": [],
+            "standalone": true,
+            "imports": [
+                {
+                    "name": "CommonModule",
+                    "type": "module"
+                },
+                {
+                    "name": "LucideAngularModule",
+                    "type": "module"
+                },
+                {
+                    "name": "ButtonComponent",
+                    "type": "component"
+                }
+            ],
+            "description": "",
+            "rawdescription": "\n",
+            "type": "component",
+            "sourceCode": "import { CommonModule } from '@angular/common';\nimport { ChangeDetectionStrategy, Component, signal } from '@angular/core';\nimport { Toast } from '@libs/models/toast';\nimport { LucideAngularModule, X } from 'lucide-angular';\nimport { ButtonComponent } from '../button/button.component';\n\n@Component({\n  selector: 'app-toast',\n  standalone: true,\n  imports: [CommonModule, LucideAngularModule, ButtonComponent],\n  templateUrl: './toast.component.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class ToastComponent {\n  protected readonly icons = { X };\n  protected readonly toasts = signal<Toast[]>([]);\n\n  public addMessage(toast: Omit<Toast, 'id'>) {\n    const id = Date.now();\n    this.toasts.update((prev) => [...prev, { ...toast, id }]);\n\n    setTimeout(() => this.removeToast(id), 5000);\n  }\n\n  public removeToast(id: number) {\n    this.toasts.update((prev) => prev.filter((toast) => toast.id !== id));\n  }\n}\n",
+            "assetsDirs": [],
+            "styleUrlsData": "",
+            "stylesData": "",
+            "extends": [],
+            "templateData": "<div class=\"fixed top-4 right-4 z-50 space-y-2 w-96\">\n  @for (toast of toasts(); track $index) {\n    <div\n      class=\"relative p-3 flex gap-3 border-b-4 rounded shadow text-toast-typo-1 text-sm mb-2\"\n      [class]=\"toast.actions ? 'items-start' : 'items-center'\"\n      [ngClass]=\"{\n        'border-b-green-600': toast.type === 'success',\n        'border-b-red-600': toast.type === 'error',\n        'border-b-blue-600': toast.type === 'info',\n        'border-b-yellow-500': toast.type === 'warning',\n      }\"\n    >\n      @if (toast.triggerBy) {\n        <img\n          [src]=\"toast.triggerBy.imageSrc\"\n          alt=\"profile-image-of-{{ toast?.triggerBy?.name }}\"\n          class=\"rounded-full w-12 h-12\"\n        />\n      }\n\n      <div class=\"flex flex-col gap-2\">\n        <div class=\"flex flex-col gap-1\">\n          <p>\n            {{ toast.title }}\n          </p>\n          @if (toast.message) {\n            <p class=\"text-muted\">\n              {{ toast.message }}\n            </p>\n          }\n        </div>\n\n        @if (toast.actions?.length) {\n          <div class=\"flex items-center gap-4\">\n            @for (action of toast.actions; track $index) {\n              <button\n                class=\"px-3 py-1 rounded-md capitalize text-white\"\n                [class]=\"$first ? '' : 'border-2'\"\n                [ngClass]=\"{\n                  'bg-green-600': toast.type === 'success' && $first,\n                  'bg-red-600': toast.type === 'error' && $first,\n                  'bg-blue-600': toast.type === 'info' && $first,\n                  'bg-yellow-500': toast.type === 'warning' && $first,\n\n                  'text-green-600  border-green-600': toast.type === 'success' && !$first,\n                  'text-red-600 border-red-600': toast.type === 'error' && !$first,\n                  'text-blue-600 border-blue-600': toast.type === 'info' && !$first,\n                  'text-yellow-600 border-yellow-500': toast.type === 'warning' && !$first,\n                }\"\n                (click)=\"(action.onClick)\"\n              >\n                {{ action.label }}\n              </button>\n            }\n          </div>\n        }\n      </div>\n\n      <app-button\n        title=\"Close Toast\"\n        variant=\"tertiary\"\n        customStyles=\"absolute right-5 top-2 !p-1 w-0\"\n        (clickEvent)=\"removeToast(toast.id)\"\n        ><lucide-icon [img]=\"icons.X\" [size]=\"13\" color=\"#000\"\n      /></app-button>\n    </div>\n  }\n</div>\n"
         }
     ],
     "modules": [],
@@ -538,7 +1014,19 @@
                 ]
             }
         ],
-        "typealiases": [],
+        "typealiases": [
+            {
+                "name": "ToastType",
+                "ctype": "miscellaneous",
+                "subtype": "typealias",
+                "rawtype": "\"success\" | \"error\" | \"info\" | \"warning\"",
+                "file": "src/libs/models/toast.ts",
+                "deprecated": false,
+                "deprecationMessage": "",
+                "description": "",
+                "kind": 192
+            }
+        ],
         "enumerations": [],
         "groupedVariables": {
             "src/apps/admin/src/app/app.config.server.ts": [
@@ -788,7 +1276,21 @@
             ]
         },
         "groupedEnumerations": {},
-        "groupedTypeAliases": {}
+        "groupedTypeAliases": {
+            "src/libs/models/toast.ts": [
+                {
+                    "name": "ToastType",
+                    "ctype": "miscellaneous",
+                    "subtype": "typealias",
+                    "rawtype": "\"success\" | \"error\" | \"info\" | \"warning\"",
+                    "file": "src/libs/models/toast.ts",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "description": "",
+                    "kind": 192
+                }
+            ]
+        }
     },
     "routes": [],
     "coverage": {
@@ -801,7 +1303,7 @@
                 "linktype": "component",
                 "name": "AppComponent",
                 "coveragePercent": 0,
-                "coverageCount": "0/1",
+                "coverageCount": "0/4",
                 "status": "low"
             },
             {
@@ -948,7 +1450,53 @@
                 "linktype": "component",
                 "name": "ButtonComponent",
                 "coveragePercent": 0,
-                "coverageCount": "0/9",
+                "coverageCount": "0/10",
+                "status": "low"
+            },
+            {
+                "filePath": "src/libs/components/toast/toast.component.ts",
+                "type": "component",
+                "linktype": "component",
+                "name": "ToastComponent",
+                "coveragePercent": 0,
+                "coverageCount": "0/5",
+                "status": "low"
+            },
+            {
+                "filePath": "src/libs/core/services/toast/toast.service.ts",
+                "type": "injectable",
+                "linktype": "injectable",
+                "name": "ToastService",
+                "coveragePercent": 0,
+                "coverageCount": "0/4",
+                "status": "low"
+            },
+            {
+                "filePath": "src/libs/models/toast.ts",
+                "type": "interface",
+                "linktype": "interface",
+                "name": "Toast",
+                "coveragePercent": 0,
+                "coverageCount": "0/7",
+                "status": "low"
+            },
+            {
+                "filePath": "src/libs/models/toast.ts",
+                "type": "interface",
+                "linktype": "interface",
+                "name": "ToastAction",
+                "coveragePercent": 0,
+                "coverageCount": "0/3",
+                "status": "low"
+            },
+            {
+                "filePath": "src/libs/models/toast.ts",
+                "type": "type alias",
+                "linktype": "miscellaneous",
+                "linksubtype": "typealias",
+                "name": "ToastType",
+                "coveragePercent": 0,
+                "coverageCount": "0/1",
                 "status": "low"
             }
         ]

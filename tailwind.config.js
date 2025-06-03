@@ -19,6 +19,8 @@ module.exports = {
         bold: '700',
       },
       colors: {
+        'toast-typo-1': '#0f172b',
+        muted: '#62748e',
         primary: '#d4ccb4',
         secondary: '#e5e7eb',
         tertiary: '#F6F4F0',

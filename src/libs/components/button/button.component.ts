@@ -12,6 +12,7 @@ export class ButtonComponent {
   public readonly disabled = input<boolean>(false);
   public readonly variant = input<'primary' | 'secondary' | 'tertiary'>('primary');
   public readonly title = input.required<string>();
+  public readonly customStyles = input<string>('');
   public clickEvent = output<Event>();
 
   protected handleClick(event: Event) {
