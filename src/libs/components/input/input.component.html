@@ -1,0 +1,35 @@
+<div
+  [ngClass]="[className()]"
+  class="mb-4 flex flex-col justify-start text-primary-black text-sm font-normal items-start gap-1 relative"
+>
+  @if (hasIcon() && iconPosition() === 'left') {
+    <div class="absolute top-[32px] left-2 flex items-center justify-center">
+      <ng-content select="left-icon"></ng-content>
+    </div>
+  }
+
+  <label [for]="id()" class="block">
+    {{ label() }}
+  </label>
+
+  <input
+    [id]="id()"
+    [type]="type()"
+    [placeholder]="placeholder()"
+    [formControl]="control()"
+    (blur)="inputBlur.emit($event)"
+    [class.px-9]="hasIcon()"
+    [class.px-3]="!hasIcon()"
+    class="py-2 border block w-full rounded-lg border-primary shadow-sm outline-none"
+  />
+
+  @if (hasIcon() && iconPosition() === 'right') {
+    <div class="absolute top-[32px] right-2 flex items-center justify-center">
+      <ng-content select="right-icon"></ng-content>
+    </div>
+  }
+
+  @if (!!errorMessage()) {
+    <span class="text-xs mt-1">{{ errorMessage() }}</span>
+  }
+</div>
