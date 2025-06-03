@@ -2,6 +2,7 @@
   [title]="title()"
   (click)="handleClick($event)"
   class="py-2 px-6 rounded-md font-bold text-sm duration-300 disabled:cursor-not-allowed"
+  [class]="customStyles()"
   [ngClass]="{
     'bg-inactive disabled:text-active cursor-not-allowed': disabled() && variant() === 'primary',
     'bg-transparent border-[2px] border-inactive text-inactive cursor-not-allowed':
