@@ -155,6 +155,7 @@ You can use custom paths like `@libs/core`, `@libs/shared`, and `@libs/features`
 - Add e2e tests with Cypress or Playwright
 - CI/CD integration
 - API mocking for isolated testing
+- ***
 
 ---
 

@@ -16,12 +16,43 @@ npm run lint:all || {
   exit 1
 }
 
-# Run tests with coverage
-echo "Running tests with coverage..."
-npm run test:coverage || {
-  echo "Tests failed. Please fix the issues before pushing."
+# Run full test suite with coverage
+echo "Running tests with full coverage..."
+npx jest --coverage || {
+  echo "Tests failed. Please fix them before pushing."
   exit 1
 }
+
+# Parse coverage summary
+SUMMARY_FILE="coverage/coverage-summary.json"
+if [ ! -f "$SUMMARY_FILE" ]; then
+  echo "Coverage summary not found!"
+  exit 1
+fi
+
+STATEMENTS=$(jq '.total.statements.pct' $SUMMARY_FILE)
+BRANCHES=$(jq '.total.branches.pct' $SUMMARY_FILE)
+LINES=$(jq '.total.lines.pct' $SUMMARY_FILE)
+FUNCTIONS=$(jq '.total.functions.pct' $SUMMARY_FILE)
+
+#  required threshold
+THRESHOLD=85
+
+echo "Coverage results for all files:"
+echo "  Statements: $STATEMENTS%"
+echo "  Branches:   $BRANCHES%"
+echo "  Lines:      $LINES%"
+echo "  Functions:  $FUNCTIONS%"
+
+if [ "$(echo "$STATEMENTS < $THRESHOLD" | bc)" -eq 1 ] || \
+   [ "$(echo "$BRANCHES < $THRESHOLD" | bc)" -eq 1 ] || \
+   [ "$(echo "$LINES < $THRESHOLD" | bc)" -eq 1 ] || \
+   [ "$(echo "$FUNCTIONS < $THRESHOLD" | bc)" -eq 1 ]; then
+  echo " Push blocked: Coverage below $THRESHOLD% for total project."
+  exit 1
+else
+  echo " Coverage meets threshold for total project."
+fi
 
 # Build check to ensure the project compiles
 echo "Building all projects to verify compilation..."
@@ -30,4 +61,4 @@ npm run build:all || {
   exit 1
 }
 
-echo "All checks passed! Pushing to remote repository..."
+echo " All checks passed! Pushing to remote repository..."
