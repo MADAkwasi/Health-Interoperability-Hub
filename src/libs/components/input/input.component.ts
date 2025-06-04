@@ -9,7 +9,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
   templateUrl: './input.component.html',
 })
 export class InputComponent {
-  id = input<string>();
+  id = input.required<string>();
   label = input<string>();
   type = input<string>('text');
   className = input<string>('');

@@ -6,15 +6,7 @@
   portalDescription="Sign in to your administrative account"
 >
   <app-tabs>
-    <app-tab title="Sign In" [content]="signIn" />
-    <app-tab title="Forgot Password" [content]="forgotPassword" />
+    <app-tab title="Sign In" [content]="signInForm()" />
+    <app-tab title="Forgot Password" [content]="forgotPassword()" />
   </app-tabs>
-
-  <ng-template #signIn>
-    <app-login-form />
-  </ng-template>
-
-  <ng-template #forgotPassword>
-    <h1>Forgot Password</h1>
-  </ng-template>
 </app-auth>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, Type } from '@angular/core';
 
 @Component({
   selector: 'app-tab',
@@ -8,5 +8,5 @@ import { ChangeDetectionStrategy, Component, input, TemplateRef } from '@angular
 })
 export class TabComponent {
   public readonly title = input.required<string>();
-  public readonly content = input.required<TemplateRef<null>>();
+  public readonly content = input.required<Type<unknown>>();
 }

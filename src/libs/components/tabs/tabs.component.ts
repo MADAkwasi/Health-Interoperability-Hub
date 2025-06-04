@@ -1,10 +1,13 @@
 import { CommonModule } from '@angular/common';
 import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
   contentChildren,
   signal,
+  viewChild,
+  ViewContainerRef,
 } from '@angular/core';
 import { TabComponent } from '../tab/tab.component';
 
@@ -15,10 +18,32 @@ import { TabComponent } from '../tab/tab.component';
   templateUrl: './tabs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TabsComponent {
-  public readonly tabs = contentChildren(TabComponent);
-  protected readonly activeTabIndex = signal(0);
-  protected readonly activeTab = computed(() => this.tabs().at(this.activeTabIndex()));
+export class TabsComponent implements AfterViewInit {
+  public readonly tabsComponents = contentChildren(TabComponent);
+  protected readonly contentContainer = viewChild('tabContent', { read: ViewContainerRef });
+
+  protected readonly activeIndex = signal(0);
+  protected readonly tabs = signal<TabComponent[]>([]);
+  protected readonly activeTab = computed(() => this.tabs().at(this.activeIndex()));
+
+  ngAfterViewInit(): void {
+    this.tabs.set([...this.tabsComponents()]);
+    this.renderActiveTab();
+  }
+
+  selectTab(index: number) {
+    this.activeIndex.set(index);
+    this.renderActiveTab();
+  }
+
+  protected renderActiveTab() {
+    const currentTab = this.activeTab();
+    if (!currentTab) return;
+
+    const container = this.contentContainer();
+    container?.clear();
+    container?.createComponent(currentTab.content());
+  }
 
   protected getCombinedClass(index: number) {
     const length = this.tabs().length;
@@ -32,7 +57,7 @@ export class TabsComponent {
 
     return {
       ...tabWidth,
-      ...(this.activeTabIndex() === index ? { 'bg-active-tab-bg text-active-tab-text': true } : {}),
+      ...(this.activeIndex() === index ? { 'bg-active-tab-bg text-active-tab-text': true } : {}),
     };
   }
 }

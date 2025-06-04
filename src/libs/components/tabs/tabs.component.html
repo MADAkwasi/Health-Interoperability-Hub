@@ -6,15 +6,11 @@
       [title]="tab.title()"
       class="capitalize py-1 rounded-md"
       [ngClass]="getCombinedClass($index)"
-      (click)="activeTabIndex.set($index)"
+      (click)="selectTab($index)"
     >
       {{ tab.title() }}
     </button>
   }
 </div>
 
-@if (activeTab()?.content()) {
-  <ng-container>
-    <ng-container *ngTemplateOutlet="activeTab()?.content() ?? null"></ng-container>
-  </ng-container>
-}
+<ng-template #tabContent></ng-template>
