@@ -25,6 +25,7 @@ module.exports = {
         secondary: '#e5e7eb',
         tertiary: '#F6F4F0',
         'primary-black': '#464646',
+        'secondary-black': '#69533F',
         bg: '#f8f8f8',
         hover: '#baad8a',
         active: '#a69369',
