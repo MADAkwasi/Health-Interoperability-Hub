@@ -16,7 +16,7 @@
       [control]="authFormControls.password"
     >
       <app-button
-        title="View Password"
+        [title]="isPasswordVisible() ? 'Hide Password' : 'View Password'"
         variant="tertiary"
         customStyles="!p-0"
         (clickEvent)="handlePasswordVisibility()"
