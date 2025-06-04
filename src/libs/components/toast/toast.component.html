@@ -47,7 +47,7 @@
                   'text-blue-600 border-blue-600': toast.type === 'info' && !$first,
                   'text-yellow-600 border-yellow-500': toast.type === 'warning' && !$first,
                 }"
-                (click)="(action.onClick)"
+                (click)="action.onClick()"
               >
                 {{ action.label }}
               </button>
