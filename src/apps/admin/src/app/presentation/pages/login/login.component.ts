@@ -1,29 +1,40 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { AuthBackgroundComponent } from '../../../../../../../libs/components/auth-background/auth-background.component';
-import { ButtonComponent } from '../../../../../../../libs/components/button/button.component';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthBackgroundComponent } from '@libs/components/auth-background/auth-background.component';
+import { ButtonComponent } from '@libs/components/button/button.component';
+import { InputComponent } from '@libs/components/input/input.component';
+import { adminFooterInfo } from '@libs/models/auth-background';
+import { Eye, EyeClosed, LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
+  imports: [
+    AuthBackgroundComponent,
+    ButtonComponent,
+    InputComponent,
+    LucideAngularModule,
+    ReactiveFormsModule,
+  ],
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AuthBackgroundComponent, ButtonComponent],
 })
 export class LoginPageComponent {
-  footerInfo = signal([
-    {
-      title: 'Enterprise-Grade Security',
-      description:
-        'Multi-factor authentication and advanced security measures to protect healthcare systems and data.',
-    },
-    {
-      title: 'Privileged Access Management',
-      description: 'Role-based permissions and access controls to maintain system integrity.',
-    },
-    {
-      title: 'HIPAA Compliant Access',
-      description:
-        'Our systems maintain strict compliance with healthcare regulations and security standards.',
-    },
-  ]);
+  private readonly fb = inject(FormBuilder);
+  protected readonly icons = { EyeClosed, Eye };
+  protected readonly footerInfo = signal(adminFooterInfo);
+  protected readonly isPasswordVisible = signal(false);
+  protected readonly authFormControls = {
+    adminID: new FormControl('', [Validators.required]),
+    password: new FormControl('', [Validators.required]),
+  };
+  protected readonly authForm = this.fb.group(this.authFormControls);
+
+  protected handlePasswordVisibility(): void {
+    this.isPasswordVisible.update((prev) => !prev);
+  }
+
+  protected handleSubmit() {
+    return;
+  }
 }

@@ -13,6 +13,7 @@ export class ButtonComponent {
   public readonly variant = input<'primary' | 'secondary' | 'tertiary'>('primary');
   public readonly title = input.required<string>();
   public readonly customStyles = input<string>('');
+  public readonly type = input<'button' | 'submit'>('button');
   public clickEvent = output<Event>();
 
   protected handleClick(event: Event) {
