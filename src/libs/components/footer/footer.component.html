@@ -1,0 +1,68 @@
+<footer
+  class="bg-[#E8E5D9] md:py-[80px] md:px-[64px] py-[48px] px-[20px] w-full flex flex-col md:gap-[80px] gap-[48px]"
+>
+  <div
+    class="max-w-7xl mx-auto flex justify-between items-center md:flex-row flex-col md:gap-0 gap-[48px] w-full"
+  >
+    <a routerLink="/" aria-label="Home">
+      <img
+        src="./images/Logo.png"
+        class="lg:w-[192px] lg:h-[106px] w-[96px] h-[53px] pb-2 lg:pb-4 cursor-pointer"
+        alt="HIH Logo"
+      />
+    </a>
+
+    @if (hasPrimaryNavLinks()) {
+      <nav aria-label="Primary navigation">
+        <ul class="flex flex-col md:flex-row gap-8 text-[#69533F] text-base">
+          @for (link of primaryNavlinks; track link.label) {
+            <li>
+              <a [routerLink]="link.route" class="hover:underline cursor-pointer">{{
+                link.label
+              }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+
+    <nav aria-label="Social media links">
+      <ul class="flex gap-[12px] text-[#69533F] text-base font-bold items-center">
+        @for (social of SocialLinks; track social.label) {
+          <li>
+            <a [href]="social.url" target="_blank" rel="noopener noreferrer" class="block w-5 h-5">
+              <img
+                [src]="social.icon"
+                class="w-full h-full object-contain cursor-pointer"
+                [alt]="social.label"
+                loading="lazy"
+              />
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <div
+    class="flex pt-[32px] border-t border-[#69533F] text-[14px] text-secondary-black justify-center items-center"
+  >
+    <div
+      class="max-w-7xl flex md:flex-row flex-col-reverse justify-center items-center md:gap-4 gap-8 w-full md:px-16 px-8"
+    >
+      <div>&copy; {{ currentYear() }} All rights reserved.</div>
+
+      <nav aria-label="Secondary navigation">
+        <ul class="flex flex-col md:flex-row gap-4">
+          @for (link of SecondaryNavlinks; track link.label) {
+            <li>
+              <a [routerLink]="link.route" class="underline hover:no-underline cursor-pointer">{{
+                link.label
+              }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
