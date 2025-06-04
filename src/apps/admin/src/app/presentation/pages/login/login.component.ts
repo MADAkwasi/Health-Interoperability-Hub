@@ -3,7 +3,7 @@ import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angu
 import { AuthComponent } from '@libs/components/auth/auth.component';
 import { ButtonComponent } from '@libs/components/button/button.component';
 import { InputComponent } from '@libs/components/input/input.component';
-import { adminFooterInfo } from '@libs/models/auth-background';
+import { adminFooterInfo } from '@libs/constants/auth.background';
 import { Eye, EyeClosed, LucideAngularModule } from 'lucide-angular';
 
 @Component({
