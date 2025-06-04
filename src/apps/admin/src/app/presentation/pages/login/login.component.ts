@@ -3,8 +3,10 @@ import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angu
 import { AuthComponent } from '@libs/components/auth/auth.component';
 import { ButtonComponent } from '@libs/components/button/button.component';
 import { InputComponent } from '@libs/components/input/input.component';
+import { TabsComponent } from '@libs/components/tabs/tabs.component';
 import { adminFooterInfo } from '@libs/constants/auth.background';
 import { Eye, EyeClosed, LucideAngularModule } from 'lucide-angular';
+import { TabComponent } from '@libs/components/tab/tab.component';
 
 @Component({
   selector: 'app-login-page',
@@ -15,6 +17,8 @@ import { Eye, EyeClosed, LucideAngularModule } from 'lucide-angular';
     InputComponent,
     LucideAngularModule,
     ReactiveFormsModule,
+    TabsComponent,
+    TabComponent,
   ],
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
