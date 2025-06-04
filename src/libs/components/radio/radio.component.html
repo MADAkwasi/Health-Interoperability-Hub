@@ -1,0 +1,15 @@
+<div
+  class="flex items-center gap-2 cursor-pointer select-none border-[#D6CBB7] border rounded-[4px]"
+  (click)="toggle()"
+  (keydown)="toggle()"
+  role="checkbox"
+  tabindex="0"
+  [attr.aria-checked]="checked()"
+>
+  <div
+    [ngClass]="{
+      'w-[20px] h-[20px] m-[1px] rounded-md   flex items-center justify-center transition-colors duration-200': true,
+      'bg-[#5570F1]': checked(),
+    }"
+  ></div>
+</div>
