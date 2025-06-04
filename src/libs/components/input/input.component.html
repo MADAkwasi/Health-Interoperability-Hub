@@ -1,10 +1,13 @@
 <div
   [ngClass]="[className()]"
-  class="mb-4 flex flex-col justify-start text-primary-black text-sm font-normal items-start gap-1 relative"
+  class="mb-4 flex flex-col justify-start text-primary-black text-sm items-start gap-1 relative"
 >
-  @if (hasIcon() && iconPosition() === 'left') {
-    <div class="absolute top-[32px] left-2 flex items-center justify-center">
-      <ng-content select="left-icon"></ng-content>
+  @if (hasIcon()) {
+    <div
+      class="absolute top-9 flex items-center justify-center"
+      [class]="iconPosition() === 'left' ? 'left-4' : 'right-4'"
+    >
+      <ng-content></ng-content>
     </div>
   }
 
@@ -17,17 +20,10 @@
     [type]="type()"
     [placeholder]="placeholder()"
     [formControl]="control()"
+    [class.px-9]="hasIcon() && iconPosition() === 'left'"
     (blur)="inputBlur.emit($event)"
-    [class.px-9]="hasIcon()"
-    [class.px-3]="!hasIcon()"
-    class="py-2 border block w-full rounded-lg border-primary shadow-sm outline-none"
+    class="py-2 px-3 border block w-full rounded-lg border-primary shadow-sm outline-none"
   />
-
-  @if (hasIcon() && iconPosition() === 'right') {
-    <div class="absolute top-[32px] right-2 flex items-center justify-center">
-      <ng-content select="right-icon"></ng-content>
-    </div>
-  }
 
   @if (!!errorMessage()) {
     <span class="text-xs mt-1">{{ errorMessage() }}</span>

@@ -1,12 +1,13 @@
 import { AfterViewInit, Component, inject, viewChild } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { ToastComponent } from '@libs/components/toast/toast.component';
 import { ToastService } from '@libs/core/services/toast/toast.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
+  imports: [ToastComponent, RouterOutlet],
   templateUrl: './app.component.html',
-  imports: [ToastComponent],
 })
 export class AppComponent implements AfterViewInit {
   private readonly toastService = inject(ToastService);

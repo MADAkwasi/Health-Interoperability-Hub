@@ -1,0 +1,42 @@
+<app-auth
+  headerTitle="Administrator Portal"
+  headerDescription="Secure access to system management with enhanced security protocols and regulatory compliance."
+  [footerInfo]="footerInfo()"
+  portalName="Administrator Access"
+  portalDescription="Sign in to your administrative account"
+>
+  <form class="w-[70%]" (ngSubmit)="handleSubmit()" [formGroup]="authForm">
+    <app-input label="Admin ID" [control]="authFormControls.adminID"></app-input>
+
+    <app-input
+      label="Password"
+      [type]="isPasswordVisible() ? 'text' : 'password'"
+      [hasIcon]="true"
+      iconPosition="right"
+      [control]="authFormControls.password"
+    >
+      <app-button
+        [title]="isPasswordVisible() ? 'Hide Password' : 'View Password'"
+        variant="tertiary"
+        customStyles="!p-0"
+        (clickEvent)="handlePasswordVisibility()"
+        ><lucide-icon
+          [img]="isPasswordVisible() ? icons.Eye : icons.EyeClosed"
+          [size]="15"
+          color="black"
+      /></app-button>
+    </app-input>
+
+    <p class="xl:text-sm text-xs">
+      Passwords must be at least 12 characters with letters, numbers, and symbols
+    </p>
+
+    <app-button
+      title="Login Button"
+      variant="primary"
+      customStyles="w-full xl:mt-10 mt-6"
+      type="submit"
+      >Sign In</app-button
+    >
+  </form>
+</app-auth>
