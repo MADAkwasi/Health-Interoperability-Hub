@@ -29,6 +29,7 @@ module.exports = {
         hover: '#baad8a',
         active: '#a69369',
         inactive: '#e8e5d9',
+        'txt-primary': '#525252',
         'tab-bg': '#f0f0f0',
         'active-tab-bg': '#989898',
         'inactive-tab-txt': '#464646',

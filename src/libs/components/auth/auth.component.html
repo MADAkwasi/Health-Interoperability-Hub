@@ -1,0 +1,53 @@
+<section
+  class="h-screen w-full bg-cover bg-no-repeat bg-[left_-300px_center] flex flex-row justify-center items-center lg:items-stretch"
+  [class]="
+    portalName() === 'Patient Access'
+      ? 'lg:bg-[linear-gradient(to_bottom,rgba(0,0,0,0),rgba(0,0,0,0.9)),url(/images/auth-bg.jpg)]'
+      : 'bg-[linear-gradient(to_bottom,rgba(0,0,0,0),rgba(0,0,0,0.9)),url(/images/auth-bg.jpg)]'
+  "
+>
+  @if (portalName() === 'Patient Access') {
+    <div
+      class="absolute inset-0 bg-[url(/images/auth-bg.jpg)] bg-cover bg-no-repeat bg-[left_-300px_center] filter saturate-50 blur-sm lg:hidden"
+    ></div>
+  }
+  <div
+    class="flex-col justify-between xl:px-10 p-8 xl:py-14 w-[50%] text-white"
+    [class]="portalName() === 'Patient Access' ? 'lg:flex hidden' : 'flex h-full'"
+  >
+    <header class="flex flex-col gap-2">
+      <h1 class="text-4xl">{{ headerTitle() }}</h1>
+      <p class="text-sm">
+        {{ headerDescription() }}
+      </p>
+    </header>
+
+    <footer class="flex flex-col gap-3">
+      @for (info of footerInfo(); track $index) {
+        <div class="flex flex-col gap-1">
+          <h2 class="text-xl">{{ info.title }}</h2>
+          <p class="text-sm">{{ info.description }}</p>
+        </div>
+      }
+    </footer>
+  </div>
+  <div
+    class="bg-white h-full px-5 py-2 flex flex-col items-center justify-start"
+    [class]="
+      portalName() === 'Patient Access'
+        ? 'h-auto rounded-lg lg:w-[50%] w-[75%] relative z-10'
+        : 'w-[50%]'
+    "
+  >
+    <img
+      src="logo.png"
+      alt="health zip logo"
+      class="absolute -top-6 xl:top-0 h-32 w-32 xl:h-40 xl:w-40"
+    />
+    <div class="text-center mt-24 xl:mt-44">
+      <h3 class="font-bold xl:text-2xl lg:text-lg">{{ portalName() }}</h3>
+      <p class="text-sm xl:text-base">{{ portalDescription() }}</p>
+    </div>
+    <ng-content></ng-content>
+  </div>
+</section>
