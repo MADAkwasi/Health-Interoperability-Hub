@@ -1,0 +1,20 @@
+<div
+  class="w-full flex justify-between items-center p-1 bg-tab-bg text-inactive-tab-txt rounded-md"
+>
+  @for (tab of tabs(); track $index) {
+    <button
+      [title]="tab.title()"
+      class="capitalize py-1 px-4 md:px-10 lg:px-20 xl:px-32 rounded-md"
+      [ngClass]="{ 'bg-active-tab-bg text-active-tab-txt': activeTabIndex() === $index }"
+      (click)="activeTabIndex.set($index)"
+    >
+      {{ tab.title() }}
+    </button>
+  }
+</div>
+
+@if (activeTab()?.content()) {
+  <ng-container>
+    <ng-container *ngTemplateOutlet="activeTab()?.content() ?? null"></ng-container>
+  </ng-container>
+}
