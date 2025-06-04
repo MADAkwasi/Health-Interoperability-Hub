@@ -31,7 +31,7 @@ export class TabsComponent implements AfterViewInit {
     this.renderActiveTab();
   }
 
-  selectTab(index: number) {
+  protected selectTab(index: number) {
     this.activeIndex.set(index);
     this.renderActiveTab();
   }
