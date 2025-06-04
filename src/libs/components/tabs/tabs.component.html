@@ -4,8 +4,8 @@
   @for (tab of tabs(); track $index) {
     <button
       [title]="tab.title()"
-      class="capitalize py-1 w-1/{{ tabs().length }} rounded-md"
-      [ngClass]="{ 'bg-active-tab-bg text-active-tab-text': activeTabIndex() === $index }"
+      class="capitalize py-1 rounded-md"
+      [ngClass]="getCombinedClass($index)"
       (click)="activeTabIndex.set($index)"
     >
       {{ tab.title() }}
