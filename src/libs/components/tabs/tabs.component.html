@@ -1,11 +1,11 @@
 <div
-  class="w-full flex justify-between items-center p-1 bg-tab-bg text-inactive-tab-txt rounded-md"
+  class="w-full flex justify-between items-center p-1 bg-tab-bg text-inactive-tab-text rounded-md"
 >
   @for (tab of tabs(); track $index) {
     <button
       [title]="tab.title()"
       class="capitalize py-1 w-1/{{ tabs().length }} rounded-md"
-      [ngClass]="{ 'bg-active-tab-bg text-active-tab-txt': activeTabIndex() === $index }"
+      [ngClass]="{ 'bg-active-tab-bg text-active-tab-text': activeTabIndex() === $index }"
       (click)="activeTabIndex.set($index)"
     >
       {{ tab.title() }}
