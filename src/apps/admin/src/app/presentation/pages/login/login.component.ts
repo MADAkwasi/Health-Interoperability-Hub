@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthBackgroundComponent } from '@libs/components/auth-background/auth-background.component';
+import { AuthComponent } from '@libs/components/auth/auth.component';
 import { ButtonComponent } from '@libs/components/button/button.component';
 import { InputComponent } from '@libs/components/input/input.component';
 import { adminFooterInfo } from '@libs/models/auth-background';
@@ -10,7 +10,7 @@ import { Eye, EyeClosed, LucideAngularModule } from 'lucide-angular';
   selector: 'app-login-page',
   standalone: true,
   imports: [
-    AuthBackgroundComponent,
+    AuthComponent,
     ButtonComponent,
     InputComponent,
     LucideAngularModule,

@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FooterItem } from '@libs/models/auth-background';
 
 @Component({
-  selector: 'app-auth-background',
+  selector: 'app-auth',
   standalone: true,
-  templateUrl: './auth-background.component.html',
+  templateUrl: './auth.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AuthBackgroundComponent {
+export class AuthComponent {
   public readonly headerTitle = input.required<string>();
   public readonly headerDescription = input.required<string>();
   public readonly footerInfo = input.required<FooterItem[]>();
