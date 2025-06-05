@@ -1,5 +1,6 @@
 <form class="w-full mt-10 md:mt-6" [formGroup]="authForm">
   <app-input
+    id="email-field"
     label="Email"
     [control]="authFormControls.email"
     placeholder="name@exmaple.com"
@@ -12,6 +13,7 @@
   </app-input>
 
   <app-input
+    id="password-field"
     label="Password"
     [type]="isPasswordVisible() ? 'text' : 'password'"
     [hasIcon]="true"

@@ -24,8 +24,4 @@ export class LoginFormComponent {
   protected handlePasswordVisibility(): void {
     this.isPasswordVisible.update((prev) => !prev);
   }
-
-  protected handleSubmit() {
-    return;
-  }
 }

@@ -47,12 +47,13 @@ export class TabsComponent implements AfterViewInit {
 
   protected getCombinedClass(index: number) {
     const length = this.tabs().length;
+
     const tabWidth = {
       'w-1/2': length === 2,
       'w-1/3': length === 3,
       'w-1/4': length === 4,
       'w-1/5': length === 5,
-      'w-auto px-2': length > 5,
+      'w-auto px-2': length === 1 || length > 5,
     };
 
     return {
