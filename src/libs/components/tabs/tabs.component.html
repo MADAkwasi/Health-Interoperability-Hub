@@ -1,0 +1,16 @@
+<div
+  class="w-full flex justify-between items-center p-1 bg-tab-bg text-inactive-tab-text rounded-md"
+>
+  @for (tab of tabs(); track $index) {
+    <button
+      [title]="tab.title()"
+      class="capitalize py-1 rounded-md"
+      [ngClass]="getCombinedClass($index)"
+      (click)="selectTab($index)"
+    >
+      {{ tab.title() }}
+    </button>
+  }
+</div>
+
+<ng-template #tabContent></ng-template>
