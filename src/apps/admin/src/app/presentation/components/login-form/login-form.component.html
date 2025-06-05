@@ -1,4 +1,4 @@
-<form class="w-full mt-10 xl:mt-16" [formGroup]="authForm">
+<form class="w-full mt-10 md:mt-6 2xl:mt-16" [formGroup]="authForm">
   <app-input
     label="Admin ID"
     [control]="authFormControls.adminID"
@@ -31,7 +31,11 @@
     Passwords must be at least 12 characters with letters, numbers, and symbols
   </p>
 
-  <app-button title="Login Button" customStyles="w-full xl:mt-10 mt-6" type="submit"
+  <app-button
+    title="Login Button"
+    customStyles="w-full xl:mt-10 mt-6"
+    type="submit"
+    [disabled]="authForm.invalid"
     >Sign In</app-button
   >
 </form>

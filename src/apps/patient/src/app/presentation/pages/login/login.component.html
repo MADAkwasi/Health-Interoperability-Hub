@@ -5,5 +5,8 @@
   portalName="Patient Access"
   portalDescription="Sign in to your account "
 >
-  <app-login-form class="md:w-[70%] lg:w-[65%] w-[95%]" />
+  <app-tabs>
+    <app-tab title="Sign In" [content]="signInForm()" />
+    <app-tab title="Forgot Password" [content]="forgotPassword()" />
+  </app-tabs>
 </app-auth>
