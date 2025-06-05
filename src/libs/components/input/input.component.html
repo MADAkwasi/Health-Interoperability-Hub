@@ -4,7 +4,7 @@
 >
   @if (hasIcon()) {
     <div
-      class="absolute top-9 flex items-center justify-center"
+      class="absolute top-[34px] flex items-center justify-center"
       [class]="iconPosition() === 'left' ? 'left-4' : 'right-4'"
     >
       <ng-content></ng-content>
@@ -20,7 +20,7 @@
     [type]="type()"
     [placeholder]="placeholder()"
     [formControl]="control()"
-    [class.px-9]="hasIcon() && iconPosition() === 'left'"
+    [class.px-10]="hasIcon() && iconPosition() === 'left'"
     (blur)="inputBlur.emit($event)"
     class="py-2 px-3 border block w-full rounded-lg border-primary shadow-sm outline-none"
   />
