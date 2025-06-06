@@ -14,21 +14,21 @@ pipeline {
             }
         }
 
-        // stage('Husky Checks') {
-        //     steps {
-        //         echo 'Running Prettier Check (as in pre-commit)...'
-        //         sh 'npm run format:check'
+        stage('Husky Checks') {
+            steps {
+                echo 'Running Prettier Check (as in pre-commit)...'
+                sh 'npm run format:check'
 
-        //         echo 'Running ESLint (as in pre-commit)...'
-        //         sh 'npm run lint'
+                echo 'Running ESLint (as in pre-commit)...'
+                sh 'npm run lint'
 
-        //         // echo 'Running Tests...'
-        //         // sh 'npm run test'
+                echo 'Running Tests...'
+                sh 'npm run test'
 
-        //         // echo 'Running Test Coverage...'
-        //         // sh 'npm run test:coverage'
-        //     }
-        // }
+                echo 'Running Test Coverage...'
+                sh 'npm run test:coverage'
+            }
+        }
 
        stage('SonarQube Analysis') {
             environment {
