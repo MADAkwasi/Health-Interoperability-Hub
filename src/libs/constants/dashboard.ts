@@ -10,22 +10,22 @@ export const adminDashboardNavigation: DashboardNavigation[] = [
   {
     label: 'Audtit Logs',
     icon: ReceiptText,
-    route: 'logs',
+    route: '/logs',
   },
   {
     label: 'User Management',
     icon: Users,
-    route: 'user-management',
+    route: '/users',
   },
   {
     label: 'System Settings',
     icon: Settings,
-    route: 'system-settings',
+    route: '/settings',
   },
   {
     label: 'Compliance',
     icon: ClipboardCheck,
-    route: 'compliance',
+    route: '/compliance',
   },
 ];
 
