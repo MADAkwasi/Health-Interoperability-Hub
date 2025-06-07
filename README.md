@@ -101,9 +101,22 @@ This project uses **Husky** to enforce code quality:
 
 - Runs tests related to staged files
 - Applies ESLint and Prettier formatting
-- coverage
 
 Make sure your changes pass before committing.
+
+---
+
+### Pre-Push Hook Overview
+
+This `pre-push` hook enforces code quality and project health by running a series of checks before allowing a push:
+
+1. **Stashed Changes Warning** – Alerts if you have uncommitted stashes.
+2. **Linting (`npm run lint:all`)** – Ensures all code adheres to lint rules.
+3. **Tests with Coverage** – Runs the full Jest test suite with coverage reporting.
+4. **Coverage Threshold Check** – Blocks push if overall **statements, branches, lines, or functions** coverage is below **85%**.
+5. **Build Check (`npm run build:all`)** – Verifies that all projects compile successfully.
+
+If any step fails, the push is blocked with a clear error message. This ensures code pushed to remote is well-tested, clean, and production-ready.
 
 ---
 
