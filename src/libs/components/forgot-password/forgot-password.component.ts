@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { InputComponent } from '../input/input.component';
 import { ButtonComponent } from '../button/button.component';
-import { LucideAngularModule, Mail } from 'lucide-angular';
+import { Eye, EyeClosed, LucideAngularModule, Mail } from 'lucide-angular';
+import { FormBuilder, Validators } from '@angular/forms';
+import { ToastService } from '@libs/core/services/toast/toast.service';
+import { customEmailValidator, passwordsMatchValidator } from '@libs/utils/validators/validators';
 
 @Component({
   selector: 'app-forgot-password',
@@ -11,5 +14,70 @@ import { LucideAngularModule, Mail } from 'lucide-angular';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPasswordComponent {
-  protected readonly icons = { Mail };
+  private readonly fb = inject(FormBuilder);
+  private readonly toast = inject(ToastService);
+
+  protected readonly icons = { Mail, Eye, EyeClosed };
+  protected readonly step = signal(1);
+  protected readonly isPasswordVisible = signal(false);
+
+  protected readonly resetForm = this.fb.group(
+    {
+      email: this.fb.control('', [Validators.required, customEmailValidator]),
+      verificationCode: this.fb.control('', [Validators.required]),
+      newPassword: this.fb.control('', [Validators.required]),
+      confirmPassword: this.fb.control('', [Validators.required]),
+    },
+    { validators: passwordsMatchValidator },
+  );
+
+  protected togglePasswordVisibility(): void {
+    this.isPasswordVisible.update((prev) => !prev);
+  }
+
+  protected advanceStep(): void {
+    if (this.isCurrentStepInvalid()) {
+      return;
+    }
+
+    if (this.step() === 2) {
+      this.toast.show('Verification code sent', 'success', 'Check your email to have access');
+    }
+    this.step.update((prev) => prev + 1);
+  }
+
+  protected isCurrentStepInvalid(): boolean {
+    const controls = this.resetForm.controls;
+    const step = this.step();
+
+    if (step === 1) return controls.email.invalid;
+    if (step === 2) return controls.verificationCode.invalid;
+    if (step === 3) {
+      return (
+        controls.newPassword.invalid ||
+        controls.confirmPassword.invalid ||
+        this.resetForm.hasError('passwordsMismatch')
+      );
+    }
+
+    return false;
+  }
+
+  protected reset(): void {
+    this.resetForm.reset();
+    this.step.set(0);
+  }
+
+  protected getStepButtonLabel(): string {
+    switch (this.step()) {
+      case 1:
+        return 'Continue';
+      case 2:
+        return 'Verify Code';
+      case 3:
+        return 'Reset Password';
+      default:
+        return 'Proceed to Login';
+    }
+  }
 }
