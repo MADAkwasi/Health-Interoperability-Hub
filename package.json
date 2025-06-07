@@ -22,6 +22,7 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "format": "prettier --write \"src/**/*.{ts,html,css,scss}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,css,scss}\"",
     "serve:ssr:health-interoperability-hub": "node dist/health-interoperability-hub/server/server.mjs",
     "lint": "eslint . --ext .ts,.html --max-warnings=0",
     "lint:all": "npm run lint:patient && npm run lint:provider && npm run lint:admin",

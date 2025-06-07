@@ -1,64 +1,68 @@
 #!/usr/bin/env sh
+
+set -e  # Fail fast on errors
+
+# Optional: source Husky helpers
 # . "$(dirname -- "$0")/_/husky.sh"
 
-echo "Running pre-push checks..."
+THRESHOLD=85
+SUMMARY_FILE="coverage/coverage-summary.json"
 
-# Check for any stashed changes
+echo "\n Running pre-push checks...\n"
+
+# Warn if any stashed changes exist
 if [ -n "$(git stash list)" ]; then
-  echo "Warning: You have stashed changes."
-  echo "   Consider applying or dropping them before pushing."
+  echo "  Warning: You have stashed changes. Consider applying or dropping them before pushing.\n"
 fi
 
-# Run full linting on all projects
-echo "Running linting on all projects..."
+# Lint check
+echo " Running lint on all projects..."
 npm run lint:all || {
-  echo "Linting failed. Please fix the issues before pushing."
+  echo " Linting failed. Please fix the issues before pushing."
   exit 1
 }
 
-# Run full test suite with coverage
-echo "Running tests with full coverage..."
-npx jest --coverage || {
+# Run tests with coverage summary generation
+echo "unning test suite with coverage..."
+npx jest --coverage --coverageReporters=json-summary || {
   echo "Tests failed. Please fix them before pushing."
   exit 1
 }
 
-# Parse coverage summary
-SUMMARY_FILE="coverage/coverage-summary.json"
+# Verify the coverage summary exists
 if [ ! -f "$SUMMARY_FILE" ]; then
-  echo "Coverage summary not found!"
+  echo " Coverage summary not found at $SUMMARY_FILE"
   exit 1
 fi
 
-STATEMENTS=$(jq '.total.statements.pct' $SUMMARY_FILE)
-BRANCHES=$(jq '.total.branches.pct' $SUMMARY_FILE)
-LINES=$(jq '.total.lines.pct' $SUMMARY_FILE)
-FUNCTIONS=$(jq '.total.functions.pct' $SUMMARY_FILE)
+# Extract coverage values with default fallback of 0
+STATEMENTS=$(jq '.total.statements.pct // 0' "$SUMMARY_FILE")
+BRANCHES=$(jq '.total.branches.pct // 0' "$SUMMARY_FILE")
+LINES=$(jq '.total.lines.pct // 0' "$SUMMARY_FILE")
+FUNCTIONS=$(jq '.total.functions.pct // 0' "$SUMMARY_FILE")
 
-#  required threshold
-THRESHOLD=85
+echo "\n Coverage results:"
+printf "  • Statements: %.2f%%\n" "$STATEMENTS"
+printf "  • Branches:   %.2f%%\n" "$BRANCHES"
+printf "  • Lines:      %.2f%%\n" "$LINES"
+printf "  • Functions:  %.2f%%\n\n" "$FUNCTIONS"
 
-echo "Coverage results for all files:"
-echo "  Statements: $STATEMENTS%"
-echo "  Branches:   $BRANCHES%"
-echo "  Lines:      $LINES%"
-echo "  Functions:  $FUNCTIONS%"
-
+# Check thresholds
 if [ "$(echo "$STATEMENTS < $THRESHOLD" | bc)" -eq 1 ] || \
    [ "$(echo "$BRANCHES < $THRESHOLD" | bc)" -eq 1 ] || \
    [ "$(echo "$LINES < $THRESHOLD" | bc)" -eq 1 ] || \
    [ "$(echo "$FUNCTIONS < $THRESHOLD" | bc)" -eq 1 ]; then
-  echo " Push blocked: Coverage below $THRESHOLD% for total project."
+  echo " Push blocked: One or more coverage metrics are below the required threshold of $THRESHOLD%."
   exit 1
 else
-  echo " Coverage meets threshold for total project."
+  echo "Coverage meets the required threshold of $THRESHOLD%."
 fi
 
-# Build check to ensure the project compiles
-echo "Building all projects to verify compilation..."
+# Build check
+echo "\n  Building all projects to verify compilation..."
 npm run build:all || {
   echo "Build failed. Please fix the issues before pushing."
   exit 1
 }
 
-echo " All checks passed! Pushing to remote repository..."
+echo "\n All checks passed! You may now push to the remote repository."
