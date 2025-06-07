@@ -4,46 +4,16 @@
   >
     <img src="logo.png" alt="Health Zip Logo" class="w-24 h-24" />
     <ul class="flex flex-col gap-3 w-[80%]">
-      <li
-        routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="px-4 py-3 flex items-center gap-2"
-      >
-        <lucide-icon [img]="icons.Home" [size]="20" color="#69533f" />
-        <a routerLink="/">Dashboard</a>
-      </li>
-      <li
-        routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="px-4 py-3 flex items-center gap-2"
-      >
-        <lucide-icon [img]="icons.ReceiptText" [size]="20" color="#69533f" />
-        <a routerLink="/logs">Audit Logs</a>
-      </li>
-      <li
-        routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="px-4 py-3 flex items-center gap-2"
-      >
-        <lucide-icon [img]="icons.Users" [size]="20" color="#69533f" />
-        <a routerLink="/user-management"> User Management</a>
-      </li>
-      <li
-        routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="px-4 py-3 flex items-center gap-2"
-      >
-        <lucide-icon [img]="icons.Settings" [size]="20" color="#69533f" />
-        <a routerLink="/system-settings">System Settings</a>
-      </li>
-      <li
-        routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="px-4 py-3 flex items-center gap-2"
-      >
-        <lucide-icon [img]="icons.ClipboardCheck" [size]="20" color="#69533f" />
-        <a routerLink="/complaince">Complaince</a>
-      </li>
+      @for (link of links(); track $index) {
+        <li
+          routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="px-4 py-3 flex items-center gap-2"
+        >
+          <lucide-icon [img]="link.icon" [size]="20" color="#69533f" />
+          <a [routerLink]="link.route">{{ link.label }}</a>
+        </li>
+      }
     </ul>
   </div>
   <section class="w-[80%]">

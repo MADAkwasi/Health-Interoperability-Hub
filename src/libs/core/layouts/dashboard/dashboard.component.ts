@@ -1,15 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, Signal, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import {
-  Bell,
-  CircleUserRound,
-  ClipboardCheck,
-  Home,
-  LucideAngularModule,
-  ReceiptText,
-  Settings,
-  Users,
-} from 'lucide-angular';
+import { adminDashboardNavigation, providerDashboardNavigation } from '@libs/constants/dashboard';
+import { Bell, CircleUserRound, LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-dashboard',
@@ -19,13 +11,9 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent {
-  protected readonly icons = {
-    Bell,
-    CircleUserRound,
-    Home,
-    Users,
-    ClipboardCheck,
-    Settings,
-    ReceiptText,
-  };
+  protected userRole: Signal<'admin' | 'provider'> = signal('admin');
+  protected readonly icons = { Bell, CircleUserRound };
+  protected readonly links = computed(() =>
+    this.userRole() === 'admin' ? adminDashboardNavigation : providerDashboardNavigation,
+  );
 }
