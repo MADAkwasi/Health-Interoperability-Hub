@@ -101,6 +101,7 @@ This project uses **Husky** to enforce code quality:
 
 - Runs tests related to staged files
 - Applies ESLint and Prettier formatting
+- coverage
 
 Make sure your changes pass before committing.
 
