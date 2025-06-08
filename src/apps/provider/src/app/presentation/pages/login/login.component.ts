@@ -4,7 +4,7 @@ import { TabsComponent } from '@libs/components/tabs/tabs.component';
 import { TabComponent } from '@libs/components/tab/tab.component';
 import { providerFooterInfo } from '@libs/constants/auth.background';
 import { ForgotPasswordComponent } from '@libs/components/forgot-password/forgot-password.component';
-import { LoginFormComponent } from '../../components/login-form.component';
+import { LoginFormComponent } from '@libs/components/login-form/login-form.component';
 
 @Component({
   selector: 'app-login-page',
