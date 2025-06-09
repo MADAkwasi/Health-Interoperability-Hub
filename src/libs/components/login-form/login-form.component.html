@@ -1,16 +1,25 @@
-<form class="w-full mt-10 md:mt-6 2xl:mt-16" [formGroup]="authForm">
-  <app-input
-    id="email-field"
-    label="Email"
-    [control]="authFormControls.email"
-    placeholder="name@exmaple.com"
-    [hasIcon]="true"
-    iconPosition="left"
-  >
-    <app-button title="Email" variant="tertiary" customStyles="!p-0"
-      ><lucide-icon [img]="icons.Mail" [size]="18" color="#69533f"
-    /></app-button>
-  </app-input>
+<form class="w-full mt-10 md:mt-6 2xl:mt-16" [formGroup]="authForm()">
+  @if (this.for() === 'admin') {
+    <app-input
+      label="Admin ID"
+      [control]="authFormControls().adminID!"
+      id="admin-id-field"
+      placeholder="Admin"
+    ></app-input>
+  } @else if (this.for() === 'user') {
+    <app-input
+      id="email-field"
+      label="Email"
+      [control]="authFormControls().email!"
+      placeholder="name@exmaple.com"
+      [hasIcon]="true"
+      iconPosition="left"
+    >
+      <app-button title="Email" variant="tertiary" customStyles="!p-0"
+        ><lucide-icon [img]="icons.Mail" [size]="18" color="#69533f"
+      /></app-button>
+    </app-input>
+  }
 
   <app-input
     id="password-field"
@@ -18,7 +27,7 @@
     [type]="isPasswordVisible() ? 'text' : 'password'"
     [hasIcon]="true"
     iconPosition="right"
-    [control]="authFormControls.password"
+    [control]="authFormControls().password"
     placeholder="**********************"
   >
     <app-button
@@ -42,7 +51,7 @@
     variant="primary"
     customStyles="w-full xl:mt-10 mt-6"
     type="submit"
-    [disabled]="authForm.invalid"
+    [disabled]="authForm().invalid"
     >Sign In</app-button
   >
 </form>

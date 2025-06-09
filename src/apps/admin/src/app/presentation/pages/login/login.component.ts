@@ -3,8 +3,8 @@ import { AuthComponent } from '@libs/components/auth/auth.component';
 import { TabsComponent } from '@libs/components/tabs/tabs.component';
 import { adminFooterInfo } from '@libs/constants/auth.background';
 import { TabComponent } from '@libs/components/tab/tab.component';
-import { LoginFormComponent } from '../../components/login-form/login-form.component';
 import { ForgotPasswordComponent } from '@libs/components/forgot-password/forgot-password.component';
+import { LoginFormComponent } from '@libs/components/login-form/login-form.component';
 
 @Component({
   selector: 'app-login-page',
