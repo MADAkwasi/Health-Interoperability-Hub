@@ -50,17 +50,20 @@ export class ForgotPasswordComponent {
     const controls = this.resetForm.controls;
     const step = this.step();
 
-    if (step === 1) return controls.email.invalid;
-    if (step === 2) return controls.verificationCode.invalid;
-    if (step === 3) {
-      return (
-        controls.newPassword.invalid ||
-        controls.confirmPassword.invalid ||
-        this.resetForm.hasError('passwordsMismatch')
-      );
+    switch (step) {
+      case 1:
+        return controls.email.invalid;
+      case 2:
+        return controls.verificationCode.invalid;
+      case 3:
+        return (
+          controls.newPassword.invalid ||
+          controls.confirmPassword.invalid ||
+          this.resetForm.hasError('passwordsMismatch')
+        );
+      default:
+        return false;
     }
-
-    return false;
   }
 
   protected reset(): void {
