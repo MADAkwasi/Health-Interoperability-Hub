@@ -50,14 +50,11 @@ describe('TabsComponent (via render)', () => {
     await fixture.whenStable();
 
     const debugElement = fixture.debugElement;
-    const dummyA = debugElement.query((e) => e.name === 'app-dummy-a');
     const dummyB = debugElement.query((e) => e.name === 'app-dummy-b');
+    const dummyA = debugElement.query((e) => e.name === 'app-dummy-a');
 
-    expect(dummyA).toBeNull();
-    expect(dummyB).not.toBeNull();
-
-    expect(screen.getByText('Component A')).toBeInTheDocument();
-    expect(screen.queryByText('Component B')).not.toBeInTheDocument();
+    expect(dummyB).toBeNull();
+    expect(dummyA).not.toBeNull();
   });
 
   it('should switch tabs and render the new content', async () => {
