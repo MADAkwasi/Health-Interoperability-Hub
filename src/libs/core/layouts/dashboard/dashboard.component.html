@@ -24,9 +24,14 @@
           <p class="text-xs">Cardiologist</p>
         </div>
       </div>
-      <app-button title="Logout" customStyles="!w-full mt-2 2xl:mt-4" class="w-full"
-        >Logout</app-button
+      <app-button
+        title="Logout"
+        customStyles="!w-full mt-2 2xl:mt-4 !flex !items-center !justify-center !gap-2"
+        class="w-full"
       >
+        <lucide-icon [img]="icons.LogOut" [size]="20" color="#69533f" class="inline" />
+        <p class="inline">Logout</p>
+      </app-button>
     </div>
   </div>
   <section class="w-[80%]">
