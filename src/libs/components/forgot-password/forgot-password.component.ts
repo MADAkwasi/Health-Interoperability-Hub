@@ -5,6 +5,8 @@ import { Eye, EyeClosed, LucideAngularModule, Mail } from 'lucide-angular';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ToastService } from '@libs/core/services/toast/toast.service';
 import { customEmailValidator, passwordsMatchValidator } from '@libs/utils/validators/validators';
+import { toastNotifications } from '@libs/constants/toast';
+import { ToastType } from '@libs/models/toast';
 
 @Component({
   selector: 'app-forgot-password',
@@ -36,12 +38,14 @@ export class ForgotPasswordComponent {
   }
 
   protected advanceStep(): void {
+    const { status, messages, operations } = toastNotifications;
+
     if (this.isCurrentStepInvalid()) {
       return;
     }
 
     if (this.step() === 2) {
-      this.toast.show('Verification code sent', 'success', 'Check your email to have access');
+      this.toast.show(operations.verify, status.success as ToastType, messages.emailSent);
     }
     this.step.update((prev) => prev + 1);
   }

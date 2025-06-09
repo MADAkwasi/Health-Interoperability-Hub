@@ -6,6 +6,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { FormBuilder } from '@angular/forms';
 import { ToastService } from '@libs/core/services/toast/toast.service';
 import { ChangeDetectionStrategy } from '@angular/core';
+import { toastNotifications } from '@libs/constants/toast';
 
 describe('ForgotPasswordComponent', () => {
   const setup = async () => {
@@ -90,9 +91,9 @@ describe('ForgotPasswordComponent', () => {
       component['advanceStep']();
 
       expect(toastService.show).toHaveBeenCalledWith(
-        'Verification code sent',
-        'success',
-        'Check your email to have access',
+        toastNotifications.operations.verify,
+        toastNotifications.status.success,
+        toastNotifications.messages.emailSent,
       );
     });
 
