@@ -1,12 +1,12 @@
 <app-auth
   headerTitle="Administrator Portal"
   headerDescription="Secure access to system management with enhanced security protocols and regulatory compliance."
-  [footerInfo]="footerInfo()"
+  [footerInfo]="footerInfo"
   portalName="Administrator Access"
   portalDescription="Sign in to your administrative account"
 >
   <app-tabs>
-    <app-tab title="Sign In" [content]="signInForm()" />
-    <app-tab title="Forgot Password" [content]="forgotPassword()" />
+    <app-tab title="Sign In" [content]="signInForm" />
+    <app-tab title="Forgot Password" [content]="forgotPassword" />
   </app-tabs>
 </app-auth>

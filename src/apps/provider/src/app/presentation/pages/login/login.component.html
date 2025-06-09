@@ -1,12 +1,12 @@
 <app-auth
   headerTitle="Provider Portal"
   headerDescription="Secure access to patient information and healthcare systems with enhanced security and HIPAA compliance."
-  [footerInfo]="footerItem()"
+  [footerInfo]="footerItem"
   portalName="Provider Access"
   portalDescription="Sign in to your account or register as a new provider"
 >
   <app-tabs>
-    <app-tab title="Sign In" [content]="signInForm()" />
-    <app-tab title="Forgot Password" [content]="forgotPassword()" />
+    <app-tab title="Sign In" [content]="signInForm" />
+    <app-tab title="Forgot Password" [content]="forgotPassword" />
   </app-tabs>
 </app-auth>
