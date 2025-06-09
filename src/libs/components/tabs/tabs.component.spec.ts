@@ -172,3 +172,62 @@ describe('TabsComponent (edge cases)', () => {
     expect(classes['w-auto px-2']).toBe(true);
   });
 });
+
+describe('TabsComponent (ngOnInit)', () => {
+  let component: TabsComponent;
+  let fixture: ComponentFixture<TabsComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TabsComponent],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TabsComponent);
+    component = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
+  });
+
+  it('should initialize with activeIndex 0 when no value in sessionStorage', () => {
+    sessionStorage.removeItem('activeTabIndex');
+
+    component.ngOnInit();
+
+    expect(component['activeIndex']()).toBe(0);
+  });
+
+  it('should set activeIndex from sessionStorage when available', () => {
+    sessionStorage.setItem('activeTabIndex', '2');
+
+    component.ngOnInit();
+
+    expect(component['activeIndex']()).toBe(2);
+  });
+
+  it('should handle invalid sessionStorage value by defaulting to 0', () => {
+    sessionStorage.setItem('activeTabIndex', 'invalid');
+
+    component.ngOnInit();
+
+    expect(component['activeIndex']()).toBe(0);
+  });
+
+  it('should handle negative sessionStorage value by defaulting to 0', () => {
+    sessionStorage.setItem('activeTabIndex', '-1');
+
+    component.ngOnInit();
+
+    expect(component['activeIndex']()).toBe(0);
+  });
+
+  it('should handle out-of-bounds sessionStorage value by defaulting to 0', () => {
+    sessionStorage.setItem('activeTabIndex', '10');
+
+    component.ngOnInit();
+    component.ngAfterViewInit();
+
+    expect(component['activeIndex']()).toBe(0);
+  });
+});

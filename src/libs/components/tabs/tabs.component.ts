@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   contentChildren,
+  OnInit,
   signal,
   viewChild,
   ViewContainerRef,
@@ -18,7 +19,7 @@ import { TabComponent } from '../tab/tab.component';
   templateUrl: './tabs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TabsComponent implements AfterViewInit {
+export class TabsComponent implements OnInit, AfterViewInit {
   public readonly tabsComponents = contentChildren(TabComponent);
   protected readonly contentContainer = viewChild('tabContent', { read: ViewContainerRef });
 
@@ -26,13 +27,27 @@ export class TabsComponent implements AfterViewInit {
   protected readonly tabs = signal<TabComponent[]>([]);
   protected readonly activeTab = computed(() => this.tabs().at(this.activeIndex()));
 
+  ngOnInit(): void {
+    const activeIndex = sessionStorage.getItem('activeTabIndex');
+
+    if (activeIndex) {
+      const index = parseInt(activeIndex, 10);
+      if (!isNaN(index) && index >= 0) {
+        this.activeIndex.set(index);
+      }
+    }
+  }
+
   ngAfterViewInit(): void {
     this.tabs.set([...this.tabsComponents()]);
+    if (this.activeIndex() >= this.tabs().length) this.activeIndex.set(0);
+
     this.renderActiveTab();
   }
 
   protected selectTab(index: number) {
     this.activeIndex.set(index);
+    sessionStorage.setItem('activeTabIndex', index.toString());
     this.renderActiveTab();
   }
 
