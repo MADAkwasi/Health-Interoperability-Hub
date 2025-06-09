@@ -1,7 +1,8 @@
-<div class="fixed top-4 right-4 z-50 space-y-2 w-96">
+<div class="fixed top-4 right-4 z-50 space-y-2 w-80 md:w-96">
   @for (toast of toasts(); track $index) {
     <div
-      class="relative p-3 flex gap-3 border-b-4 rounded shadow text-toast-typo-1 text-sm mb-2"
+      class="relative p-3 flex gap-3 border-b-4 rounded shadow text-toast-typo-1 text-xs md:text-sm mb-2 bg-white"
+      [@slideIn]
       [class]="toast.actions ? 'items-start' : 'items-center'"
       [ngClass]="{
         'border-b-green-600': toast.type === 'success',

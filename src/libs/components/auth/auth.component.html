@@ -32,19 +32,21 @@
     </footer>
   </div>
   <div
-    class="bg-white h-full px-6 xl:px-12 py-2 flex flex-col items-center justify-start"
+    class="bg-white px-6 xl:px-12 flex flex-col items-center justify-start"
     [class]="
       portalName() === 'Patient Access'
-        ? 'h-auto rounded-lg lg:w-[50%] w-[75%] relative z-10'
-        : 'w-[50%]'
+        ? 'h-auto rounded-lg lg:rounded-none lg:w-[50%] md:w-[70%] w-[90%] relative z-10 lg:h-full py-12 md:py-26 lg:py-2'
+        : 'w-[50%] h-full py-2'
     "
   >
     <img
       src="logo.png"
       alt="health zip logo"
-      class="absolute -top-6 xl:top-0 h-32 w-32 xl:h-40 xl:w-40"
+      class="absolute -top-6 xl:-top-2 h-32 w-32 lg:h-36 2x:h-44 lg:w-36 2x:w-44"
     />
-    <div class="text-center mt-24 xl:mt-44 flex flex-col gap-2 w-[75%] xl:w-[65%]">
+    <div
+      class="text-center mt-12 md:mt-16 lg:mt-32 2xl:mt-44 flex flex-col gap-2 w-full md:w-[80%] lg:w-[75%] 2xl:w-[65%]"
+    >
       <h3 class="font-bold xl:text-2xl lg:text-lg">{{ portalName() }}</h3>
       <p class="text-sm xl:text-base">{{ portalDescription() }}</p>
       <ng-content></ng-content>

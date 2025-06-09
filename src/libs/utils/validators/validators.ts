@@ -1,0 +1,18 @@
+import { AbstractControl, ValidationErrors } from '@angular/forms';
+
+export function passwordsMatchValidator(group: AbstractControl): ValidationErrors | null {
+  const password = group.get('newPassword')?.value;
+  const confirm = group.get('confirmPassword')?.value;
+
+  return password === confirm ? null : { passwordsMismatch: true };
+}
+
+export function customEmailValidator(control: AbstractControl): ValidationErrors | null {
+  const value = control.value;
+  if (!value) return null;
+
+  const emailRegex = /^[\w.-]+@([\w-]+\.)+[\w-]{2,4}$/;
+  const isValid = emailRegex.test(value);
+
+  return isValid ? null : { invalidEmail: true };
+}
