@@ -13,6 +13,20 @@ export const routes: Routes = [
             (Default) => Default.HomePageComponent,
           ),
       },
+      {
+        path: 'patients',
+        loadComponent: () =>
+          import('./presentation/pages/patients/patients.component').then(
+            (Default) => Default.PatientsPageComponent,
+          ),
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./presentation/pages/settings/settings.component').then(
+            (Default) => Default.SettingsPageComponent,
+          ),
+      },
     ],
   },
   {

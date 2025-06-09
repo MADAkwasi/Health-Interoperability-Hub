@@ -36,13 +36,13 @@ export const providerDashboardNavigation: DashboardNavigation[] = [
     route: '/',
   },
   {
-    label: 'Patients Search',
+    label: 'Patients',
     icon: Search,
-    route: 'patients',
+    route: '/patients',
   },
   {
     label: 'Settings',
     icon: Settings,
-    route: 'settings',
+    route: '/settings',
   },
 ];
