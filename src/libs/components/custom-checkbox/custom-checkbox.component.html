@@ -1,5 +1,5 @@
 <div
-  class="flex items-center gap-2 cursor-pointer select-none border-[#D6CBB7] w-[24px] border rounded-[4px]"
+  class="flex items-center gap-2 cursor-pointer select-none border-black-400 w-[1.5rem] border rounded-[0.25rem]"
   (click)="toggle()"
   (keydown)="toggle()"
   role="checkbox"
@@ -8,21 +8,21 @@
 >
   <div
     [ngClass]="{
-      'w-[20px] h-[20px] m-[1px] rounded-md   flex items-center justify-center transition-colors duration-200': true,
-      'bg-[#342721]': checked(),
+      'w-[1.25rem] h-[1.25rem] m-[0.0625rem] rounded-md flex items-center justify-center transition-colors duration-200': true,
+      'bg-black-900': checked(),
     }"
   >
     <svg
-      width="10"
+      width="0.625rem"
       *ngIf="checked()"
-      height="8"
+      height="0.5rem"
       viewBox="0 0 10 8"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
       <path
         d="M9 1L3.5 6.5L1 4"
-        stroke="#F8F8F8"
+        class="stroke-white"
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
