@@ -1,5 +1,5 @@
 <div
-  class="flex items-center gap-2 cursor-pointer select-none border-[#D6CBB7] w-[24px] border rounded-[4px]"
+  class="flex items-center gap-2 cursor-pointer select-none border-tertiary-black w-[1.5rem] border rounded-[0.25rem]"
   (click)="toggle()"
   (keydown)="toggle()"
   role="checkbox"
@@ -8,8 +8,8 @@
 >
   <div
     [ngClass]="{
-      'w-[20px] h-[20px] m-[1px] rounded-md   flex items-center justify-center transition-colors duration-200': true,
-      'bg-[#5570F1]': checked(),
+      'w-[1.25rem] h-[1.25rem] m-[0.0625rem] rounded-md flex items-center justify-center transition-colors duration-200': true,
+      'bg-custome-blue': checked(),
     }"
   ></div>
 </div>
