@@ -16,7 +16,7 @@ export const toastNotifications = {
   },
   messages: {
     emailSent: 'Check your email for further instructions',
-    passwordReset: 'Reset successfully',
+    reset: 'Reset successful',
     accountCreated: 'Account created successfully',
     loginSuccess: 'Login successful',
     logoutSuccess: 'Logout successful',
