@@ -1,0 +1,26 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  ApplicationConfig,
+  importProvidersFrom,
+  isDevMode,
+  provideZoneChangeDetection,
+} from '@angular/core';
+import { provideClientHydration } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { provideEffects } from '@ngrx/effects';
+import { provideStore } from '@ngrx/store';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
+
+export function getSharedAppConfig(): ApplicationConfig {
+  return {
+    providers: [
+      provideZoneChangeDetection({ eventCoalescing: true }),
+      provideClientHydration(),
+      provideHttpClient(),
+      provideStore(),
+      provideEffects(),
+      provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
+      importProvidersFrom(BrowserAnimationsModule),
+    ],
+  };
+}

@@ -1,0 +1,16 @@
+<app-auth
+  headerTitle="Welcome to Patient Portal"
+  headerDescription="Access your healthcare information securely and connect with your providers."
+  [footerInfo]="footerItem"
+  portalName="Patient Access"
+  portalDescription="Sign in to your account "
+>
+  <app-tabs>
+    <app-tab title="Sign In">
+      <app-login-form />
+    </app-tab>
+    <app-tab title="Forgot Password">
+      <app-forgot-password />
+    </app-tab>
+  </app-tabs>
+</app-auth>

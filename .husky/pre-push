@@ -23,19 +23,19 @@ npx jest --coverage || {
   exit 1
 }
 
-# Parse coverage summary
+# Parse coverage summary using Node.js (no jq required)
 SUMMARY_FILE="coverage/coverage-summary.json"
 if [ ! -f "$SUMMARY_FILE" ]; then
   echo "Coverage summary not found!"
   exit 1
 fi
 
-STATEMENTS=$(jq '.total.statements.pct' $SUMMARY_FILE)
-BRANCHES=$(jq '.total.branches.pct' $SUMMARY_FILE)
-LINES=$(jq '.total.lines.pct' $SUMMARY_FILE)
-FUNCTIONS=$(jq '.total.functions.pct' $SUMMARY_FILE)
+STATEMENTS=$(node -pe "require('./$SUMMARY_FILE').total.statements.pct")
+BRANCHES=$(node -pe "require('./$SUMMARY_FILE').total.branches.pct")
+LINES=$(node -pe "require('./$SUMMARY_FILE').total.lines.pct")
+FUNCTIONS=$(node -pe "require('./$SUMMARY_FILE').total.functions.pct")
 
-#  required threshold
+# Required threshold
 THRESHOLD=85
 
 echo "Coverage results for all files:"

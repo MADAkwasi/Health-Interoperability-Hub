@@ -18,6 +18,7 @@ export default {
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
   moduleFileExtensions: ['ts', 'html', 'js', 'json', 'mjs'],
   collectCoverage: true,
+  coverageReporters: ['json', 'lcov', 'text', 'clover', 'json-summary'],
   coverageDirectory: 'coverage',
   coverageThreshold: {
     global: {
