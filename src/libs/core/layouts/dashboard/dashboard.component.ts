@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, Signal, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { ButtonComponent } from '@libs/components/button/button.component';
 import { adminDashboardNavigation, providerDashboardNavigation } from '@libs/constants/dashboard';
 import { Bell, CircleUserRound, LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [LucideAngularModule, RouterModule],
+  imports: [LucideAngularModule, RouterModule, ButtonComponent],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
