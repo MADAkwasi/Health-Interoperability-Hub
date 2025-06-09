@@ -1,12 +1,16 @@
-import { ChangeDetectionStrategy, Component, input, Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 
 @Component({
   selector: 'app-tab',
   standalone: true,
-  template: '',
+  templateUrl: './tab.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TabComponent {
   public readonly title = input.required<string>();
-  public readonly content = input.required<Type<unknown>>();
+  readonly isActive = signal(false);
+
+  setActive(state: boolean): void {
+    this.isActive.set(state);
+  }
 }

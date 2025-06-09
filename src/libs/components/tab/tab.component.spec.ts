@@ -15,7 +15,13 @@ describe('TabComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create tab component', () => {
-    expect(component).toBeTruthy();
+  it('should update active state via setActive', async () => {
+    expect(component.isActive()).toBe(false);
+
+    component['setActive'](true);
+    expect(component.isActive()).toBe(true);
+
+    component['setActive'](false);
+    expect(component.isActive()).toBe(false);
   });
 });

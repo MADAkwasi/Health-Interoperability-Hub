@@ -21,6 +21,4 @@ import { ForgotPasswordComponent } from '@libs/components/forgot-password/forgot
 })
 export class LoginPageComponent {
   protected readonly footerInfo = adminFooterInfo;
-  protected readonly signInForm = LoginFormComponent;
-  protected readonly forgotPassword = ForgotPasswordComponent;
 }

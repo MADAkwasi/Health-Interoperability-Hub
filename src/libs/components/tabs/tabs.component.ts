@@ -7,8 +7,6 @@ import {
   contentChildren,
   OnInit,
   signal,
-  viewChild,
-  ViewContainerRef,
 } from '@angular/core';
 import { TabComponent } from '../tab/tab.component';
 
@@ -21,7 +19,6 @@ import { TabComponent } from '../tab/tab.component';
 })
 export class TabsComponent implements OnInit, AfterViewInit {
   public readonly tabsComponents = contentChildren(TabComponent);
-  protected readonly contentContainer = viewChild('tabContent', { read: ViewContainerRef });
 
   protected readonly activeIndex = signal(0);
   protected readonly tabs = signal<TabComponent[]>([]);
@@ -42,25 +39,23 @@ export class TabsComponent implements OnInit, AfterViewInit {
     this.tabs.set([...this.tabsComponents()]);
     if (this.activeIndex() >= this.tabs().length) this.activeIndex.set(0);
 
-    this.renderActiveTab();
+    this.updateActiveStates();
   }
 
-  protected selectTab(index: number) {
+  protected selectTab(index: number): void {
     this.activeIndex.set(index);
     sessionStorage.setItem('activeTabIndex', index.toString());
-    this.renderActiveTab();
+
+    this.updateActiveStates();
   }
 
-  protected renderActiveTab() {
-    const currentTab = this.activeTab();
-    if (!currentTab) return;
-
-    const container = this.contentContainer();
-    container?.clear();
-    container?.createComponent(currentTab.content());
+  private updateActiveStates(): void {
+    this.tabs().forEach((tab, index) => {
+      tab['setActive'](index === this.activeIndex());
+    });
   }
 
-  protected getCombinedClass(index: number) {
+  protected getCombinedClass(index: number): Record<string, boolean> {
     const length = this.tabs().length;
 
     const tabWidth = {

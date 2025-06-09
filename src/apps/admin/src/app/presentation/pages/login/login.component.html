@@ -6,7 +6,11 @@
   portalDescription="Sign in to your administrative account"
 >
   <app-tabs>
-    <app-tab title="Sign In" [content]="signInForm" />
-    <app-tab title="Forgot Password" [content]="forgotPassword" />
+    <app-tab title="Sign In">
+      <app-login-form />
+    </app-tab>
+    <app-tab title="Forgot Password">
+      <app-forgot-password />
+    </app-tab>
   </app-tabs>
 </app-auth>

@@ -9,12 +9,16 @@ import { LoginFormComponent } from '@libs/components/login-form/login-form.compo
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [AuthComponent, TabsComponent, TabComponent],
+  imports: [
+    AuthComponent,
+    TabsComponent,
+    TabComponent,
+    LoginFormComponent,
+    ForgotPasswordComponent,
+  ],
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPageComponent {
   protected readonly footerItem = providerFooterInfo;
-  protected readonly forgotPassword = ForgotPasswordComponent;
-  protected readonly signInForm = LoginFormComponent;
 }
