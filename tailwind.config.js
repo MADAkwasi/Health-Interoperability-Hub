@@ -43,6 +43,7 @@ module.exports = {
         'active-tab-txt': '#f8f8f8',
         'primary-gray': '#CFD3D4',
         'secondary-gray': '#83898C',
+        'typo-active': '#4e3e35',
       },
     },
   },
