@@ -1,32 +1,38 @@
 <main class="flex">
   <div
-    class="w-[25%] bg-tertiary h-screen flex flex-col items-center justify-start gap-4 border-r border-primary pb-6 2xl:pb-10"
+    class="w-[25%] bg-tertiary flex flex-col items-center justify-start gap-4 border-r border-primary pb-6 2xl:pb-10"
   >
     <img src="logo.png" alt="Health Zip Logo" class="w-24 h-24" />
     <ul class="flex flex-col gap-3 w-[80%]">
       @for (link of links(); track $index) {
         <li
+          [routerLink]="link.route"
           routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
           [routerLinkActiveOptions]="{ exact: true }"
-          class="px-4 py-3 flex items-center gap-2"
+          class="px-4 py-3 flex items-center gap-2 cursor-pointer"
         >
           <lucide-icon [img]="link.icon" [size]="20" color="#69533f" />
-          <a [routerLink]="link.route">{{ link.label }}</a>
+          <a>{{ link.label }}</a>
         </li>
       }
     </ul>
 
     <div class="flex flex-col items-center justify-center mt-auto w-[80%]">
-      <div class="flex items-center gap-3 w-full mb-2 2xl:mb-4">
+      <div class="flex items-center gap-3 w-full">
         <img src="/images/doctor.jpg" alt="user's profile" class="w-11 h-11 rounded-full mt-4" />
         <div>
           <p class="text-center text-sm font-semibold mt-2">Dr. Sarah Morgan</p>
           <p class="text-xs">Cardiologist</p>
         </div>
       </div>
-      <app-button title="Logout" customStyles="!w-full mt-2 2xl:mt-4" class="w-full"
-        >Logout</app-button
+      <app-button
+        title="Logout"
+        customStyles="!w-full mt-4 !flex !items-center !justify-center !gap-2"
+        class="w-full"
       >
+        <lucide-icon [img]="icons.LogOut" [size]="20" color="#69533f" class="inline" />
+        <p class="inline">Logout</p>
+      </app-button>
     </div>
   </div>
   <section class="w-[80%]">

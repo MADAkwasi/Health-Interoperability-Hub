@@ -18,6 +18,7 @@ export class InputComponent {
   iconPosition = input<'left' | 'right'>('left');
   control = input<FormControl>(new FormControl());
   errorMessage = input<string>('');
+  isDisabled = input<boolean>(false);
 
   @Output() inputBlur = new EventEmitter<FocusEvent>();
 }

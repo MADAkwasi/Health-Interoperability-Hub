@@ -35,6 +35,8 @@ module.exports = {
         'inactive-tab-text': '#464646',
         'active-tab-text': '#f8f8f8',
         'typo-active': '#4e3e35',
+        'tab-secondary-typo': '#656565',
+        'tab-secondary-active-typo': '#342721',
       },
     },
   },

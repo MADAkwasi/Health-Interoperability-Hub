@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, Signal, signal } from '@a
 import { RouterModule } from '@angular/router';
 import { ButtonComponent } from '@libs/components/button/button.component';
 import { adminDashboardNavigation, providerDashboardNavigation } from '@libs/constants/dashboard';
-import { Bell, CircleUserRound, LucideAngularModule } from 'lucide-angular';
+import { Bell, CircleUserRound, LogOut, LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-dashboard',
@@ -13,7 +13,7 @@ import { Bell, CircleUserRound, LucideAngularModule } from 'lucide-angular';
 })
 export class DashboardComponent {
   protected userRole: Signal<'admin' | 'provider'> = signal('admin');
-  protected readonly icons = { Bell, CircleUserRound };
+  protected readonly icons = { Bell, CircleUserRound, LogOut };
   protected readonly links = computed(() =>
     this.userRole() === 'admin' ? adminDashboardNavigation : providerDashboardNavigation,
   );
