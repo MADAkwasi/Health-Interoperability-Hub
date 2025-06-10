@@ -1,0 +1,73 @@
+<footer
+  class="bg-tertiary-black md:py-[5rem] md:px-[4rem] py-[3rem] px-[1.25rem] w-full flex flex-col md:gap-[5rem] gap-[3rem]"
+>
+  <div
+    class="max-w-7xl mx-auto flex justify-between items-center md:flex-row flex-col md:gap-0 gap-[3rem] w-full"
+  >
+    <a routerLink="/" aria-label="Home">
+      <img
+        src="./images/Logo.png"
+        class="lg:w-[12rem] lg:h-[6.625rem] w-[6rem] h-[3.3125rem] pb-[0.5rem] lg:pb-[1rem] cursor-pointer"
+        alt="HIH Logo"
+      />
+    </a>
+
+    @if (hasPrimaryNavLinks()) {
+      <nav aria-label="Primary navigation">
+        <ul class="flex flex-col md:flex-row gap-[0.5rem] text-secondary-black text-base">
+          @for (link of primaryNavlinks; track link.label) {
+            <li>
+              <a [routerLink]="link.route" class="hover:underline cursor-pointer">{{
+                link.label
+              }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+
+    <nav aria-label="Social media links">
+      <ul class="flex gap-[0.75rem] text-secondary-black text-base font-bold items-center">
+        @for (social of SocialLinks; track social.label) {
+          <li>
+            <a
+              [href]="social.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block w-[1.25rem] h-[1.25rem]"
+            >
+              <img
+                [src]="social.icon"
+                class="w-full h-full object-contain cursor-pointer"
+                [alt]="social.label"
+                loading="lazy"
+              />
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <div
+    class="flex pt-[2rem] border-t border-secondary-black text-[0.875rem] text-secondary-black justify-center items-center"
+  >
+    <div
+      class="max-w-7xl flex md:flex-row flex-col-reverse justify-center items-center md:gap-[1rem] gap-[2rem] w-full md:px-[4rem] px-[2rem]"
+    >
+      <div>&copy; {{ currentYear() }} All rights reserved.</div>
+
+      <nav aria-label="Secondary navigation">
+        <ul class="flex flex-col md:flex-row gap-[1rem]">
+          @for (link of SecondaryNavlinks; track link.label) {
+            <li>
+              <a [routerLink]="link.route" class="underline hover:no-underline cursor-pointer">{{
+                link.label
+              }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
