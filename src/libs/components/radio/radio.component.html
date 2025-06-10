@@ -3,10 +3,7 @@
   (click)="toggle()"
   (keydown.enter)="toggle()"
   (keydown.space)="toggle(); $event.preventDefault()"
-  role="radio"
   tabindex="0"
-  [attr.aria-checked]="checked()"
-  [attr.aria-label]="checked() ? 'Selected' : 'Not selected'"
 >
   <div
     [ngClass]="{
