@@ -44,6 +44,8 @@ module.exports = {
         'primary-gray': '#CFD3D4',
         'secondary-gray': '#83898C',
         'typo-active': '#4e3e35',
+        'tab-secondary-typo': '#656565',
+        'tab-secondary-active-typo': '#342721',
       },
     },
   },

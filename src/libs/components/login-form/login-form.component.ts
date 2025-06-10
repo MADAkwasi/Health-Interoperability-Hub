@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonComponent } from '@libs/components/button/button.component';
 import { InputComponent } from '@libs/components/input/input.component';
+import { customEmailValidator } from '@libs/utils/validators/validators';
 import { Eye, EyeClosed, LucideAngularModule, Mail } from 'lucide-angular';
 
 @Component({
@@ -23,7 +24,7 @@ export class LoginFormComponent {
           password: new FormControl('', [Validators.required]),
         }
       : {
-          email: new FormControl('', [Validators.required, Validators.email]),
+          email: new FormControl('', [Validators.required, customEmailValidator]),
           password: new FormControl('', [Validators.required]),
         },
   );

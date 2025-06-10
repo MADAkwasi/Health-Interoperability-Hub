@@ -1,12 +1,26 @@
 <div
-  class="w-full flex justify-between items-center text-sm md:text-base p-1 bg-tab-bg text-inactive-tab-text rounded-md"
+  class="w-full flex items-center text-sm md:text-base"
+  [ngClass]="{
+    'bg-tab-bg text-inactive-tab-text rounded-md justify-between p-1': variant() === 'primary',
+    'bg-transparent border-b border-b-primary gap-8 text-tab-secondary-typo mb-4':
+      variant() === 'secondary',
+  }"
 >
   @for (tab of tabs(); track $index) {
     <button
       [title]="tab.title()"
-      class="capitalize py-1 rounded-md"
-      [ngClass]="getCombinedClass($index)"
       (click)="selectTab($index)"
+      class="capitalize"
+      [class]="variant() === 'primary' ? 'py-1 rounded-md' : ''"
+      [ngClass]="
+        variant() === 'primary'
+          ? getCombinedClass($index)
+          : {
+              'py-2 px-3': true,
+              'text-tab-secondary-active-typo font-bold border-b-2 border-b-primary border-hover':
+                activeIndex() === $index,
+            }
+      "
     >
       {{ tab.title() }}
     </button>

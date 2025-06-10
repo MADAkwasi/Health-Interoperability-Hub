@@ -19,6 +19,7 @@ export class InputComponent {
   control = input<FormControl>(new FormControl());
   errorMessage = input<string>('');
   required = input<boolean>(false);
+  isDisabled = input<boolean>(false);
 
   @Output() inputBlur = new EventEmitter<FocusEvent>();
 }
