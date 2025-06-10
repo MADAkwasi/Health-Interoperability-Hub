@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { TabComponent } from '../tab/tab.component';
+import { Variant } from '@libs/models/tabs';
 
 @Component({
   selector: 'app-tabs',
@@ -20,7 +21,7 @@ import { TabComponent } from '../tab/tab.component';
 })
 export class TabsComponent implements OnInit, AfterViewInit {
   public readonly tabsComponents = contentChildren(TabComponent);
-  public readonly variant = input<'primary' | 'secondary'>('primary');
+  public readonly variant = input<Variant>('primary');
 
   protected readonly activeIndex = signal(0);
   protected readonly tabs = signal<TabComponent[]>([]);
