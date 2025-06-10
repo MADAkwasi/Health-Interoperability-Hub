@@ -32,6 +32,7 @@ describe('DashboardComponent', () => {
     expect(component['icons']).toEqual({
       Bell: expect.anything(),
       CircleUserRound: expect.anything(),
+      LogOut: expect.anything(),
     });
   });
 
