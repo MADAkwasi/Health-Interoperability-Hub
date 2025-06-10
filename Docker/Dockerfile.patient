@@ -1,0 +1,32 @@
+# ---------- Stage 1: Build Angular Universal SSR App ----------
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Copy dependencies and install
+COPY package*.json ./
+COPY angular.json tsconfig.* ./
+COPY src/ ./src/
+COPY tailwind.config.js ./
+
+RUN npm ci
+
+# Build the app with Angular Universal (SSR)
+RUN npm run build:patient && npm run prerender:patient
+
+# ---------- Stage 2: Production Node Server ----------
+FROM node:20-alpine AS runner
+
+WORKDIR /app
+
+# Only copy the built app and required files
+COPY --from=builder /app/dist/patient /app/dist
+COPY --from=builder /app/node_modules /app/node_modules
+COPY --from=builder /app/package.json /app/
+
+# Set NODE_ENV for production
+ENV NODE_ENV=production
+EXPOSE 4201
+
+# Start the SSR server
+CMD ["node", "dist/server/main.js"]

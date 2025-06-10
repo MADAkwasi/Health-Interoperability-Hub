@@ -1,0 +1,8 @@
+services:
+  hih-frontend:
+    container_name: hih-frontend
+    build:
+      context: .
+      dockerfile: Docker/Dockerfile.admin
+    ports:
+      - '82:80'
