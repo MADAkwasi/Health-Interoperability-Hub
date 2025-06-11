@@ -1,4 +1,4 @@
-<div class="flex flex-col gap-2 mb-8">
+<div class="flex flex-col gap-2" [class]="description() ? 'mb-8' : 'mb-4'">
   <div class="flex items-center gap-2">
     @if (icon()) {
       <lucide-icon [img]="icon()" [size]="30" color="#69533f" />
