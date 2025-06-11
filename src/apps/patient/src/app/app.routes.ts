@@ -14,7 +14,7 @@ export const routes: Routes = [
     component: SandwitchLayoutComponent,
     children: [
       {
-        path: '/',
+        path: '',
         loadComponent: () =>
           import('./presentation/pages/home/home.component').then(
             (Default) => Default.HomePageComponent,
