@@ -53,7 +53,7 @@ if [ -n "$CHANGED_TS_FILES" ]; then
   # Parse coverage summary
   SUMMARY_FILE="coverage/coverage-summary.json"
   if [ ! -f "$SUMMARY_FILE" ]; then
-    echo " Coverage summary not found!"
+    echo " Coverage summary not found!!"
     exit 1
   fi
 
