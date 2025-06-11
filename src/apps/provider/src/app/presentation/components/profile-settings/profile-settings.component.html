@@ -1,11 +1,9 @@
 <form class="border border-primary rounded-md p-4 pt-6" [formGroup]="profileForm">
-  <div class="flex flex-col gap-2 mb-8">
-    <div class="flex items-center gap-2">
-      <lucide-icon [img]="icons.User" [size]="30" color="#69533f" />
-      <h3 class="text-2xl font-bold text-typo-active">Personal Information</h3>
-    </div>
-    <p class="text-typo-primary text-sm">Update your personal and professional information</p>
-  </div>
+  <app-settings-heading
+    title="Personal Information"
+    description="Update your personal and professional information"
+    [icon]="icons.User"
+  />
 
   <div>
     <div class="flex items-center justify-between">
