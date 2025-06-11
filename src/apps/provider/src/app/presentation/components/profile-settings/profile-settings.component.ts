@@ -4,11 +4,18 @@ import { InputComponent } from '@libs/components/input/input.component';
 import { ButtonComponent } from '@libs/components/button/button.component';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { userInfo } from '@libs/constants/userProfile';
+import { SettingsHeadingComponent } from '@libs/components/settings-heading/settings-heading.component';
 
 @Component({
   selector: 'app-profile-settings',
   standalone: true,
-  imports: [LucideAngularModule, InputComponent, ButtonComponent, ReactiveFormsModule],
+  imports: [
+    LucideAngularModule,
+    InputComponent,
+    ButtonComponent,
+    ReactiveFormsModule,
+    SettingsHeadingComponent,
+  ],
   templateUrl: './profile-settings.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -44,6 +51,5 @@ export class ProfileSettingsComponent {
       phoneNumber,
       professionalBio,
     });
-    this.profileForm.markAsPristine();
   }
 }

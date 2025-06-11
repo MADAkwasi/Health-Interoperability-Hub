@@ -1,4 +1,5 @@
-import { FormControl, FormGroup } from '@angular/forms';
+import { mfaValidator } from './validators';
+import { FormControl, FormGroup, FormBuilder } from '@angular/forms';
 import { passwordsMatchValidator, customEmailValidator } from './validators';
 
 describe('customEmailValidator', () => {
@@ -50,5 +51,71 @@ describe('passwordsMatchValidator', () => {
 
     const result = passwordsMatchValidator(group);
     expect(result).toEqual({ passwordsMismatch: true });
+  });
+});
+
+describe('mfaValidator', () => {
+  let formBuilder: FormBuilder;
+  let formGroup: FormGroup;
+
+  beforeEach(() => {
+    formBuilder = new FormBuilder();
+    formGroup = formBuilder.group(
+      {
+        enableMFA: [false],
+        smsAuth: [false],
+        emailAuth: [false],
+      },
+      { validators: mfaValidator() },
+    );
+  });
+
+  it('should return null when MFA is disabled', () => {
+    formGroup.patchValue({
+      enableMFA: false,
+      smsAuth: false,
+      emailAuth: false,
+    });
+    expect(formGroup.valid).toBeTruthy();
+    expect(formGroup.errors).toBeNull();
+  });
+
+  it('should return null when MFA is enabled with SMS selected', () => {
+    formGroup.patchValue({
+      enableMFA: true,
+      smsAuth: true,
+      emailAuth: false,
+    });
+    expect(formGroup.valid).toBeTruthy();
+    expect(formGroup.errors).toBeNull();
+  });
+
+  it('should return null when MFA is enabled with email selected', () => {
+    formGroup.patchValue({
+      enableMFA: true,
+      smsAuth: false,
+      emailAuth: true,
+    });
+    expect(formGroup.valid).toBeTruthy();
+    expect(formGroup.errors).toBeNull();
+  });
+
+  it('should return error when MFA is enabled but no method selected', () => {
+    formGroup.patchValue({
+      enableMFA: true,
+      smsAuth: false,
+      emailAuth: false,
+    });
+    expect(formGroup.valid).toBeFalsy();
+    expect(formGroup.errors).toEqual({ noAuthMethodSelected: true });
+  });
+
+  it('should return error when MFA is enabled and both methods selected', () => {
+    formGroup.patchValue({
+      enableMFA: true,
+      smsAuth: true,
+      emailAuth: true,
+    });
+    expect(formGroup.valid).toBeTruthy();
   });
 });

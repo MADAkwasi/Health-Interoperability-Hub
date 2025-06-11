@@ -26,6 +26,7 @@
     [class.pl-10]="hasIcon() && iconPosition() === 'left'"
     [class.pr-10]="hasIcon() && iconPosition() === 'right'"
     (blur)="inputBlur.emit($event)"
+    class="py-2 px-3 border block w-full rounded-lg border-primary shadow-sm outline-none"
     [ngClass]="{
       'border-[#FF6565]': !!errorMessage(),
       'border-primary': !errorMessage(),

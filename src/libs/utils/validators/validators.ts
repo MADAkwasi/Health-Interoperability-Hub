@@ -1,4 +1,4 @@
-import { AbstractControl, ValidationErrors } from '@angular/forms';
+import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 export function passwordsMatchValidator(group: AbstractControl): ValidationErrors | null {
   const password = group.get('newPassword')?.value;
@@ -15,4 +15,18 @@ export function customEmailValidator(control: AbstractControl): ValidationErrors
   const isValid = emailRegex.test(value);
 
   return isValid ? null : { invalidEmail: true };
+}
+
+export function mfaValidator(): ValidatorFn {
+  return (group: AbstractControl): ValidationErrors | null => {
+    const enableMFA = group.get('enableMFA')?.value;
+    const smsAuth = group.get('smsAuth')?.value;
+    const emailAuth = group.get('emailAuth')?.value;
+
+    if (enableMFA && !smsAuth && !emailAuth) {
+      return { noAuthMethodSelected: true };
+    }
+
+    return null;
+  };
 }
