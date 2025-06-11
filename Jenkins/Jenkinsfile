@@ -3,11 +3,11 @@ pipeline {
 
     environment {
         // Define separate ECR repositories for each app
-        ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
-        PATIENT_ECR_REPOSITORY = credentials('patient-service-repo-uri')
-        PROVIDER_ECR_REPOSITORY = credentials('provider-service-repo-uri')
-        AWS_REGION = credentials('aws-primary-region')
-        ECR_REGISTRY = credentials('ecr-registry')
+        // ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
+        // PATIENT_ECR_REPOSITORY = credentials('patient-service-repo-uri')
+        // PROVIDER_ECR_REPOSITORY = credentials('provider-service-repo-uri')
+        // AWS_REGION = credentials('aws-primary-region')
+        // ECR_REGISTRY = credentials('ecr-registry')
 
         // Node environment
         NODE_ENV = 'development'
@@ -127,77 +127,77 @@ pipeline {
             }
         }
 
-        stage('Docker Build & Push') {
-            when {
-                expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
-            }
-            parallel {
-                stage('Admin Docker') {
-                    when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
-                    steps {
-                        script {
-                            sh """
-                                aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
-                                docker build -t ${ADMIN_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.admin .
-                                docker push ${ADMIN_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
-                            """
-                        }
-                    }
-                }
-                stage('Patient Docker') {
-                    when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
-                    steps {
-                        script {
-                            sh """
-                                aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
-                                docker build -t ${PATIENT_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.patient .
-                                docker push ${PATIENT_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
-                            """
-                        }
-                    }
-                }
-                stage('Provider Docker') {
-                    when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
-                    steps {
-                        script {
-                            sh """
-                                aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
-                                docker build -t ${PROVIDER_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.provider .
-                                docker push ${PROVIDER_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
-                            """
-                        }
-                    }
-                }
-            }
-        }
+        // stage('Docker Build & Push') {
+        //     when {
+        //         expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
+        //     }
+        //     parallel {
+        //         stage('Admin Docker') {
+        //             when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
+        //             steps {
+        //                 script {
+        //                     sh """
+        //                         aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
+        //                         docker build -t ${ADMIN_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.admin .
+        //                         docker push ${ADMIN_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
+        //                     """
+        //                 }
+        //             }
+        //         }
+        //         stage('Patient Docker') {
+        //             when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
+        //             steps {
+        //                 script {
+        //                     sh """
+        //                         aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
+        //                         docker build -t ${PATIENT_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.patient .
+        //                         docker push ${PATIENT_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
+        //                     """
+        //                 }
+        //             }
+        //         }
+        //         stage('Provider Docker') {
+        //             when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
+        //             steps {
+        //                 script {
+        //                     sh """
+        //                         aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
+        //                         docker build -t ${PROVIDER_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.provider .
+        //                         docker push ${PROVIDER_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
+        //                     """
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
 
-        stage('Scan Docker Image with Trivy') {
-            when{
-                anyOf {
-                    branch 'develop'
-                    branch 'main'
-                }
-            }
-            environment {
-                ECR_REPO_URI = credentials('angular-service-repo-url')
-                IMAGE_TAG = "${env.BUILD_NUMBER}"
-            }
-            steps {
-                script {
-                    def imageName = "${ECR_REPO_URI}:${IMAGE_TAG}"
+        // stage('Scan Docker Image with Trivy') {
+        //     when{
+        //         anyOf {
+        //             branch 'develop'
+        //             branch 'main'
+        //         }
+        //     }
+        //     environment {
+        //         ECR_REPO_URI = credentials('angular-service-repo-url')
+        //         IMAGE_TAG = "${env.BUILD_NUMBER}"
+        //     }
+        //     steps {
+        //         script {
+        //             def imageName = "${ECR_REPO_URI}:${IMAGE_TAG}"
 
-                    sh """
-                        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-                        aquasec/trivy:0.57.1 image --exit-code 1 --severity HIGH,CRITICAL ${imageName}
-                    """
-                    // archiveArtifacts artifacts: 'trivy-results.json', fingerprint: true
-                }
-            }
-        }
+        //             sh """
+        //                 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+        //                 aquasec/trivy:0.57.1 image --exit-code 1 --severity HIGH,CRITICAL ${imageName}
+        //             """
+        //             // archiveArtifacts artifacts: 'trivy-results.json', fingerprint: true
+        //         }
+        //     }
+        // }
 
         stage('Deploy to Dev') {
             when {
-                expression { env.BRANCH_NAME == 'develop' }
+                expression { env.BRANCH_NAME == 'skip' }
             }
             parallel {
                 stage('Admin') {
@@ -241,7 +241,7 @@ pipeline {
 
         stage('Deploy to Prod') {
             when {
-                expression { env.BRANCH_NAME == 'main' }
+                expression { env.BRANCH_NAME == 'skip' }
             }
             parallel {
                 stage('Admin') {
@@ -287,7 +287,9 @@ pipeline {
     post {
         always {
             echo 'Finished running pipeline.'
-            cleanWs()
+            node {
+                cleanWs()
+            }
             setBuildStatus("Pipeline finished", "PENDING")
         }
         success {
