@@ -51,6 +51,5 @@ export class ProfileSettingsComponent {
       phoneNumber,
       professionalBio,
     });
-    this.profileForm.markAsPristine();
   }
 }

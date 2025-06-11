@@ -10,6 +10,6 @@ import { LucideAngularModule, LucideIconData } from 'lucide-angular';
 })
 export class SettingsHeadingComponent {
   public readonly title = input.required<string>();
-  public readonly description = input.required<string>();
+  public readonly description = input<string>();
   public readonly icon = input<LucideIconData>();
 }
