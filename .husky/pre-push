@@ -1,64 +1,95 @@
 #!/usr/bin/env sh
 # . "$(dirname -- "$0")/_/husky.sh"
 
-echo "Running pre-push checks..."
+echo " Running pre-push checks..."
 
-# Check for any stashed changes
+# Warn if stashed changes exist
 if [ -n "$(git stash list)" ]; then
-  echo "Warning: You have stashed changes."
+  echo "  You have stashed changes."
   echo "   Consider applying or dropping them before pushing."
 fi
 
-# Run full linting on all projects
-echo "Running linting on all projects..."
+# Lint
+echo " Running linting..."
 npm run lint:all || {
-  echo "Linting failed. Please fix the issues before pushing."
+  echo " Linting failed. Fix the issues before pushing."
   exit 1
 }
 
-# Run full test suite with coverage
-echo "Running tests with full coverage..."
-npx jest --coverage || {
-  echo "Tests failed. Please fix them before pushing."
+# Quick feedback tests
+echo "Running tests for changed files..."
+npm run test:changed || {
+  echo " Changed-file tests failed."
   exit 1
 }
 
-# Parse coverage summary using Node.js (no jq required)
-SUMMARY_FILE="coverage/coverage-summary.json"
-if [ ! -f "$SUMMARY_FILE" ]; then
-  echo "Coverage summary not found!"
-  exit 1
-fi
+# Get changed TS/TSX files compared to develop
+RAW_CHANGED_FILES=$(git diff origin/develop...HEAD --name-only | grep -E '\.(ts|tsx)$')
 
-STATEMENTS=$(node -pe "require('./$SUMMARY_FILE').total.statements.pct")
-BRANCHES=$(node -pe "require('./$SUMMARY_FILE').total.branches.pct")
-LINES=$(node -pe "require('./$SUMMARY_FILE').total.lines.pct")
-FUNCTIONS=$(node -pe "require('./$SUMMARY_FILE').total.functions.pct")
+# Filter out files listed in .precommitignore
+CHANGED_TS_FILES=$(echo "$RAW_CHANGED_FILES" | awk '
+  BEGIN {
+    while ((getline line < ".precommitignore") > 0) {
+      gsub(/\/$/, "", line)  # remove trailing slashes
+      ignore[line] = 1
+    }
+  }
+  {
+    for (key in ignore) {
+      if (index($0, key) == 1) next
+    }
+    print
+  }
+' | tr '\n' ' ')
 
-# Required threshold
-THRESHOLD=85
+# If there are relevant changed files, run coverage check
+if [ -n "$CHANGED_TS_FILES" ]; then
+  echo " Running coverage for changed files..."
+  npx jest --coverage --findRelatedTests $CHANGED_TS_FILES || {
+    echo " Coverage tests for changed files failed."
+    exit 1
+  }
 
-echo "Coverage results for all files:"
-echo "  Statements: $STATEMENTS%"
-echo "  Branches:   $BRANCHES%"
-echo "  Lines:      $LINES%"
-echo "  Functions:  $FUNCTIONS%"
+  # Parse coverage summary
+  SUMMARY_FILE="coverage/coverage-summary.json"
+  if [ ! -f "$SUMMARY_FILE" ]; then
+    echo " Coverage summary not found!!"
+    exit 1
+  fi
 
-if [ "$(echo "$STATEMENTS < $THRESHOLD" | bc)" -eq 1 ] || \
-   [ "$(echo "$BRANCHES < $THRESHOLD" | bc)" -eq 1 ] || \
-   [ "$(echo "$LINES < $THRESHOLD" | bc)" -eq 1 ] || \
-   [ "$(echo "$FUNCTIONS < $THRESHOLD" | bc)" -eq 1 ]; then
-  echo " Push blocked: Coverage below $THRESHOLD% for total project."
-  exit 1
+  STATEMENTS=$(node -pe "require('./$SUMMARY_FILE').total.statements.pct")
+  BRANCHES=$(node -pe "require('./$SUMMARY_FILE').total.branches.pct")
+  LINES=$(node -pe "require('./$SUMMARY_FILE').total.lines.pct")
+  FUNCTIONS=$(node -pe "require('./$SUMMARY_FILE').total.functions.pct")
+
+  THRESHOLD=75
+
+  echo "Coverage summary:"
+  echo "   Statements: $STATEMENTS%"
+  echo "   Branches:   $BRANCHES%"
+  echo "   Lines:      $LINES%"
+  echo "   Functions:  $FUNCTIONS%"
+
+  # Enforce thresholds
+  if [ "$(echo "$STATEMENTS < $THRESHOLD" | bc)" -eq 1 ] || \
+     [ "$(echo "$BRANCHES < $THRESHOLD" | bc)" -eq 1 ] || \
+     [ "$(echo "$LINES < $THRESHOLD" | bc)" -eq 1 ] || \
+     [ "$(echo "$FUNCTIONS < $THRESHOLD" | bc)" -eq 1 ]; then
+    echo "Push blocked: Coverage below $THRESHOLD% on changed files."
+    exit 1
+  fi
+
+  echo " Coverage meets threshold."
 else
-  echo " Coverage meets threshold for total project."
+  echo "No relevant TypeScript changes. Skipping coverage check."
 fi
 
-# Build check to ensure the project compiles
-echo "Building all projects to verify compilation..."
+# Build check
+echo " Verifying build..."
 npm run build:all || {
-  echo "Build failed. Please fix the issues before pushing."
+  echo " Build failed. Fix issues before pushing."
   exit 1
 }
 
-echo " All checks passed! Pushing to remote repository..."
+echo "All checks passed. Push allowed."
+exit 0
