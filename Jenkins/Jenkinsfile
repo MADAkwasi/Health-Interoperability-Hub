@@ -1,10 +1,28 @@
 pipeline {
     agent any
 
+    environment {
+        // Define separate ECR repositories for each app
+        // ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
+        // PATIENT_ECR_REPOSITORY = credentials('patient-service-repo-uri')
+        // PROVIDER_ECR_REPOSITORY = credentials('provider-service-repo-uri')
+        // AWS_REGION = credentials('aws-primary-region')
+        // ECR_REGISTRY = credentials('ecr-registry')
+
+        // Node environment
+        NODE_ENV = 'development'
+    }
+
     stages {
         stage('Checkout') {
             steps {
                 checkout scm
+                script {
+                    env.GIT_COMMIT_SHORT = sh(
+                        script: 'git rev-parse --short HEAD',
+                        returnStdout: true
+                    ).trim()
+                }
             }
         }
 
@@ -30,7 +48,7 @@ pipeline {
             }
         }
 
-       stage('SonarQube Analysis') {
+        stage('SonarQube Analysis') {
             environment {
                 scannerHome = tool 'sonar'
             }
@@ -38,8 +56,8 @@ pipeline {
                 withSonarQubeEnv('sonar') {
                     sh "${scannerHome}/bin/sonar-scanner"
                 }
-            }  
-        } 
+            }
+        }
 
         stage('SonarQube Quality Gate') {
             steps {
@@ -48,35 +66,270 @@ pipeline {
                 }
             }
         }
+
+        stage('Detect Changes') {
+            steps {
+                script {
+                    def diffCmd = "git diff --name-only origin/${env.BRANCH_NAME}..HEAD"
+
+                    env.ADMIN_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/admin/' || true", returnStatus: true) == 0 ? 'true' : 'false'
+                    env.PATIENT_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/patient/' || true", returnStatus: true) == 0 ? 'true' : 'false'
+                    env.PROVIDER_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/provider/' || true", returnStatus: true) == 0 ? 'true' : 'false'
+
+                    env.IS_PR = env.CHANGE_ID ? 'true' : 'false'
+                }
+            }
+        }
+
+        stage('Lint and Test') {
+            parallel {
+                stage('Admin App') {
+                    when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    stages {
+                        stage('Lint') { steps { sh 'npm run lint:admin' } }
+                        stage('Test') { steps { sh 'npm run test:admin' } }
+                    }
+                }
+                stage('Patient App') {
+                    when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    stages {
+                        stage('Lint') { steps { sh 'npm run lint:patient' } }
+                        stage('Test') { steps { sh 'npm run test:patient' } }
+                    }
+                }
+                stage('Provider App') {
+                    when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    stages {
+                        stage('Lint') { steps { sh 'npm run lint:provider' } }
+                        stage('Test') { steps { sh 'npm run test:provider' } }
+                    }
+                }
+            }
+        }
+
+        stage('Build Angular Apps') {
+            when {
+                expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
+            }
+            parallel {
+                stage('Build Admin') {
+                    when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    steps { sh 'npm run build:admin' }
+                }
+                stage('Build Patient') {
+                    when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    steps { sh 'npm run build:patient' }
+                }
+                stage('Build Provider') {
+                    when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    steps { sh 'npm run build:provider' }
+                }
+            }
+        }
+
+        // stage('Docker Build & Push') {
+        //     when {
+        //         expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
+        //     }
+        //     parallel {
+        //         stage('Admin Docker') {
+        //             when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
+        //             steps {
+        //                 script {
+        //                     sh """
+        //                         aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
+        //                         docker build -t ${ADMIN_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.admin .
+        //                         docker push ${ADMIN_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
+        //                     """
+        //                 }
+        //             }
+        //         }
+        //         stage('Patient Docker') {
+        //             when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
+        //             steps {
+        //                 script {
+        //                     sh """
+        //                         aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
+        //                         docker build -t ${PATIENT_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.patient .
+        //                         docker push ${PATIENT_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
+        //                     """
+        //                 }
+        //             }
+        //         }
+        //         stage('Provider Docker') {
+        //             when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
+        //             steps {
+        //                 script {
+        //                     sh """
+        //                         aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
+        //                         docker build -t ${PROVIDER_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.provider .
+        //                         docker push ${PROVIDER_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
+        //                     """
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
+
+        // stage('Scan Docker Image with Trivy') {
+        //     when{
+        //         anyOf {
+        //             branch 'develop'
+        //             branch 'main'
+        //         }
+        //     }
+        //     environment {
+        //         ECR_REPO_URI = credentials('angular-service-repo-url')
+        //         IMAGE_TAG = "${env.BUILD_NUMBER}"
+        //     }
+        //     steps {
+        //         script {
+        //             def imageName = "${ECR_REPO_URI}:${IMAGE_TAG}"
+
+        //             sh """
+        //                 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+        //                 aquasec/trivy:0.57.1 image --exit-code 1 --severity HIGH,CRITICAL ${imageName}
+        //             """
+        //             // archiveArtifacts artifacts: 'trivy-results.json', fingerprint: true
+        //         }
+        //     }
+        // }
+
+        stage('Deploy to Dev') {
+            when {
+                expression { env.BRANCH_NAME == 'skip' }
+            }
+            parallel {
+                stage('Admin') {
+                    when { expression { env.ADMIN_CHANGED == 'true' } }
+                    steps {
+                        sh """
+                            aws ecs update-service \
+                                --cluster dev-cluster \
+                                --service admin-service \
+                                --force-new-deployment \
+                                --region ${AWS_REGION}
+                        """
+                    }
+                }
+                stage('Patient') {
+                    when { expression { env.PATIENT_CHANGED == 'true' } }
+                    steps {
+                        sh """
+                            aws ecs update-service \
+                                --cluster dev-cluster \
+                                --service patient-service \
+                                --force-new-deployment \
+                                --region ${AWS_REGION}
+                        """
+                    }
+                }
+                stage('Provider') {
+                    when { expression { env.PROVIDER_CHANGED == 'true' } }
+                    steps {
+                        sh """
+                            aws ecs update-service \
+                                --cluster dev-cluster \
+                                --service provider-service \
+                                --force-new-deployment \
+                                --region ${AWS_REGION}
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Deploy to Prod') {
+            when {
+                expression { env.BRANCH_NAME == 'skip' }
+            }
+            parallel {
+                stage('Admin') {
+                    when { expression { env.ADMIN_CHANGED == 'true' } }
+                    steps {
+                        sh """
+                            aws ecs update-service \
+                                --cluster prod-cluster \
+                                --service admin-service \
+                                --force-new-deployment \
+                                --region ${AWS_REGION}
+                        """
+                    }
+                }
+                stage('Patient') {
+                    when { expression { env.PATIENT_CHANGED == 'true' } }
+                    steps {
+                        sh """
+                            aws ecs update-service \
+                                --cluster prod-cluster \
+                                --service patient-service \
+                                --force-new-deployment \
+                                --region ${AWS_REGION}
+                        """
+                    }
+                }
+                stage('Provider') {
+                    when { expression { env.PROVIDER_CHANGED == 'true' } }
+                    steps {
+                        sh """
+                            aws ecs update-service \
+                                --cluster prod-cluster \
+                                --service provider-service \
+                                --force-new-deployment \
+                                --region ${AWS_REGION}
+                        """
+                    }
+                }
+            }
+        }
     }
 
     post {
         always {
-            echo 'Finished running checks.'
-            cleanWs()
-            setBuildStatus("Build finished", "PENDING") 
+            echo 'Finished running pipeline.'
+            script { 
+                cleanWs()
+            }
+            setBuildStatus("Pipeline finished", "PENDING")
         }
         success {
-            echo 'All checks passed.'
-            setBuildStatus("Build successful", "SUCCESS")
+            echo 'Pipeline completed successfully.'
+            setBuildStatus("Pipeline successful", "SUCCESS")
         }
         failure {
-            echo 'One or more checks failed!'
-            setBuildStatus("Build failed", "FAILURE")
+            echo 'Pipeline failed!'
+            setBuildStatus("Pipeline failed", "FAILURE")
         }
         unstable {
-            echo 'Build was unstable.'
-            setBuildStatus("Build unstable", "UNSTABLE")
+            echo 'Pipeline was unstable.'
+            setBuildStatus("Pipeline unstable", "UNSTABLE")
         }
     }
 }
 
+// GitHub commit status helper
 void setBuildStatus(String message, String state) {
     step([
-        $class: "GitHubCommitStatusSetter",
-        reposSource: [$class: "ManuallyEnteredRepositorySource", url: "https://github.com/Amali-Tech/HIH-Frontend.git"],
-        contextSource: [$class: "ManuallyEnteredCommitContextSource", context: "ci/jenkins/build-status"],
-        errorHandlers: [[$class: "ChangingBuildStatusErrorHandler", result: "UNSTABLE"]],
-        statusResultSource: [ $class: "ConditionalStatusResultSource", results: [[$class: "AnyBuildResult", message: message, state: state]]]
-    ]);
+        $class: 'GitHubCommitStatusSetter',
+        reposSource: [
+            $class: 'ManuallyEnteredRepositorySource',
+            url: 'https://github.com/Amali-Tech/profile-service.git'
+        ],
+        contextSource: [
+            $class: 'ManuallyEnteredCommitContextSource',
+            context: 'ci/jenkins/build-status'
+        ],
+        errorHandlers: [[
+            $class: 'ChangingBuildStatusErrorHandler',
+            result: 'UNSTABLE'
+        ]],
+        statusResultSource: [
+            $class: 'ConditionalStatusResultSource',
+            results: [[
+                $class: 'AnyBuildResult',
+                message: message,
+                state: state
+            ]]
+        ]
+    ])
 }

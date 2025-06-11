@@ -13,6 +13,9 @@
 
   <label [for]="id()" class="block" [class]="isDisabled() ? 'opacity-50' : ''">
     {{ label() }}
+    @if (required()) {
+      <span class="text-[#C70E0E]">*</span>
+    }
   </label>
 
   <input
@@ -23,11 +26,14 @@
     [class.pl-10]="hasIcon() && iconPosition() === 'left'"
     [class.pr-10]="hasIcon() && iconPosition() === 'right'"
     (blur)="inputBlur.emit($event)"
-    class="py-2 px-3 border block w-full rounded-lg border-primary shadow-sm outline-none"
-    [class]="isDisabled() ? 'bg-gray-100 cursor-not-allowed opacity-50' : ''"
+    [ngClass]="{
+      'border-[#FF6565]': !!errorMessage(),
+      'border-primary': !errorMessage(),
+      'bg-gray-100 cursor-not-allowed opacity-50': isDisabled(),
+    }"
   />
 
   @if (!!errorMessage()) {
-    <span class="text-xs mt-1">{{ errorMessage() }}</span>
+    <span class="text-xs mt-1 text-[#C70E0E]">{{ errorMessage() }}</span>
   }
 </div>
