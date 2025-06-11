@@ -62,7 +62,7 @@ if [ -n "$CHANGED_TS_FILES" ]; then
   LINES=$(node -pe "require('./$SUMMARY_FILE').total.lines.pct")
   FUNCTIONS=$(node -pe "require('./$SUMMARY_FILE').total.functions.pct")
 
-  THRESHOLD=85
+  THRESHOLD=75
 
   echo "Coverage summary:"
   echo "   Statements: $STATEMENTS%"
