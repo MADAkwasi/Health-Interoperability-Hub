@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { Eye, EyeClosed, Lock, LucideAngularModule } from 'lucide-angular';
 import { SettingsHeadingComponent } from '../settings-heading/settings-heading.component';
 import { InputComponent } from '../input/input.component';
@@ -7,6 +7,7 @@ import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angu
 import { passwordsMatchValidator, mfaValidator } from '@libs/utils/validators/validators';
 import { SlideToggleComponent } from '../slide-toggle/slide-toggle.component';
 import { mfaMethods } from '@libs/constants/mfa';
+import { UserRole } from '@libs/models/userRoles';
 
 @Component({
   selector: 'app-security-settings',
@@ -24,6 +25,7 @@ import { mfaMethods } from '@libs/constants/mfa';
 })
 export class SecuritySettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  public readonly userRole = input.required<UserRole>();
   protected readonly mfaMethods = mfaMethods;
   protected readonly icons = { Lock, Eye, EyeClosed };
   protected readonly isPasswordVisible = signal([false, false, false]);

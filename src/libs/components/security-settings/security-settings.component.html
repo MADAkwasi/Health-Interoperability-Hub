@@ -1,6 +1,6 @@
 <form class="border border-primary rounded-md p-4 pt-6" [formGroup]="passwordForm">
   <app-settings-heading
-    title="Security Settings"
+    [title]="userRole() === 'provider' ? 'Security Settings' : 'Password & Authentication'"
     description="Manage your security settings and preferences"
     [icon]="icons.Lock"
   />
