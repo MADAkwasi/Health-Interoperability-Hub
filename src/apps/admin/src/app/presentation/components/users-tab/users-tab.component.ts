@@ -57,7 +57,7 @@ export class UsersTabComponent {
   public visiblePages: number[] = [];
 
   // eslint-disable-next-line no-unused-vars
-  public constructor(private cdr: ChangeDetectorRef) {
+  public constructor(private readonly cdr: ChangeDetectorRef) {
     effect(() => {
       this.applyFilters();
     });

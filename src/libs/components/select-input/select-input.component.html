@@ -5,7 +5,7 @@
     </label>
   }
 
-  <div
+  <button
     class="relative flex h-[3rem] items-center justify-between rounded-[0.5rem] border border-primary bg-white px-2 w-full outline-none transition-all duration-200 ease-in-out focus:outline-none"
     [class.cursor-not-allowed]="!disabled()"
     [class.bg-gray-100]="!disabled()"
@@ -13,7 +13,6 @@
     [class.cursor-pointer]="!disabled()"
     [class.open]="isOpen()"
     (click)="toggleDropdown()"
-    tabindex="0"
     (keydown.enter)="toggleDropdown()"
     (keydown.space)="toggleDropdown(); $event.preventDefault()"
   >
@@ -26,7 +25,7 @@
     >
       <lucide-icon [img]="arrowIcon" class="flex h-6 w-6 items-center justify-center"></lucide-icon>
     </div>
-  </div>
+  </button>
 
   @if (isOpen()) {
     <div
