@@ -6,6 +6,7 @@ import { ButtonComponent } from '@libs/components/button/button.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { patientInfo } from '@libs/constants/userProfile';
 import { By } from '@angular/platform-browser';
+import { formatDate } from '@libs/utils/helpers/dates';
 
 describe('ProfileSettingsComponent', () => {
   let component: ProfileSettingsComponent;
@@ -35,7 +36,7 @@ describe('ProfileSettingsComponent', () => {
     expect(component['profileForm'].getRawValue()).toEqual({
       firstName: patientInfo.firstName,
       lastName: patientInfo.lastName,
-      dateOfBirth: patientInfo.dateOfBirth,
+      dateOfBirth: formatDate(patientInfo.dateOfBirth),
       gender: patientInfo.gender,
       emailAddress: patientInfo.emailAddress,
       phoneNumber: patientInfo.phoneNumber,
@@ -119,7 +120,7 @@ describe('ProfileSettingsComponent', () => {
       expect(component['profileForm'].getRawValue()).toEqual({
         firstName: patientInfo.firstName,
         lastName: patientInfo.lastName,
-        dateOfBirth: patientInfo.dateOfBirth,
+        dateOfBirth: formatDate(patientInfo.dateOfBirth),
         gender: patientInfo.gender,
         emailAddress: patientInfo.emailAddress,
         phoneNumber: patientInfo.phoneNumber,

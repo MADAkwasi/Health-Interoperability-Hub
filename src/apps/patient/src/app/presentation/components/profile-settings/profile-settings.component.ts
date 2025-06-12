@@ -6,6 +6,7 @@ import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angu
 import { patientInfo } from '@libs/constants/userProfile';
 import { SettingsHeadingComponent } from '@libs/components/settings-heading/settings-heading.component';
 import { DatePickerComponent } from '../../../../../../../libs/components/datepicker/datepicker.component';
+import { formatDate } from '@libs/utils/helpers/dates';
 
 @Component({
   selector: 'app-profile-settings',
@@ -30,7 +31,7 @@ export class ProfileSettingsComponent {
       Validators.minLength(3),
     ]),
     lastName: new FormControl(patientInfo.lastName, [Validators.required, Validators.minLength(3)]),
-    dateOfBirth: new FormControl(patientInfo.dateOfBirth),
+    dateOfBirth: new FormControl(formatDate(patientInfo.dateOfBirth)),
     gender: new FormControl(patientInfo.gender),
     emailAddress: new FormControl({ value: patientInfo.emailAddress, disabled: true }),
     phoneNumber: new FormControl(patientInfo.phoneNumber, [
@@ -50,7 +51,7 @@ export class ProfileSettingsComponent {
     this.profileForm.reset({
       firstName,
       lastName,
-      dateOfBirth,
+      dateOfBirth: formatDate(dateOfBirth),
       gender,
       emailAddress,
       homeAddress,
