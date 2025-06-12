@@ -1,0 +1,404 @@
+<div class="p-1 bg-white rounded-xl mt-6 flex flex-col">
+  <div class="flex justify-between items-center">
+    <app-input
+      id="search-input"
+      [control]="searchTerm"
+      className="w-[25rem]"
+      [hasIcon]="true"
+      iconPosition="left"
+      placeholder="Search by username or email..."
+    >
+      <lucide-icon [img]="icons.Search" [size]="18" color="#69533f" />
+    </app-input>
+    <app-button
+      customStyles="text-sm px-[2.65rem]"
+      title="add-user"
+      (click)="showAddUserModal = true"
+    >
+      Add User
+    </app-button>
+  </div>
+  <div class="flex flex-col py-6 px-2">
+    <h2 class="font-bold text-xl text-gray-900">User Accounts</h2>
+    <p class="text-base text-gray-600">Manage user accounts and their settings</p>
+  </div>
+
+  <div class="overflow-hidden">
+    @if (filteredUsers.length > 0) {
+      <table class="w-full">
+        <thead class="bg-tertiary-black">
+          <tr>
+            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
+              <div class="flex items-center">
+                <span>Name</span>
+              </div>
+            </th>
+            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
+              <div class="flex items-center justify-between">
+                <span>Role</span>
+                <app-button-dropdown
+                  className="top-9 w-[10.625rem]"
+                  [options]="options[0].items"
+                  (itemSelected)="onSortSelected($event)"
+                />
+              </div>
+            </th>
+            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
+              <div class="flex items-center justify-between">
+                <span>Department</span>
+                <app-button-dropdown
+                  className="top-9 w-[10.625rem]"
+                  [options]="options[1].items"
+                  (itemSelected)="onSortSelected($event)"
+                />
+              </div>
+            </th>
+            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">Contact</th>
+            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
+              <div class="flex items-center justify-between">
+                <span>Status</span>
+                <app-button-dropdown
+                  className="top-9 w-[9rem]"
+                  [options]="options[2].items"
+                  (itemSelected)="onSortSelected($event)"
+                />
+              </div>
+            </th>
+            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">Action</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-tertiary-black">
+          <tr
+            *ngFor="let user of paginatedUsers"
+            (click)="selectUser(user)"
+            (keydown.enter)="selectUser(user)"
+            tabindex="0"
+            [class]="
+              'hover:bg-gray-50 cursor-pointer transition-colors ' +
+              (selectedUser?.id === user.id ? 'bg-blue-50' : '')
+            "
+          >
+            <td class="px-6 py-4">
+              <div class="flex flex-col">
+                <span class="font-medium text-gray-900">{{ user.name }}</span>
+                <span class="text-sm text-gray-500">{{ user.email }}</span>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-sm text-gray-700">
+              {{ user.role }}
+            </td>
+            <td class="px-6 py-4 text-sm text-gray-700">
+              {{ user.department }}
+            </td>
+            <td class="px-6 py-4 text-sm text-gray-700">
+              {{ user.contact }}
+            </td>
+            <td class="px-6 py-4">
+              <span
+                [class]="
+                  'w-[3.75rem] h-[1.875rem] flex text-center justify-center items-center rounded-full text-xs font-medium ' +
+                  (user.status === 'Active'
+                    ? 'bg-green-100 text-green-800 border  border-green-300'
+                    : 'bg-red-100 text-red-800')
+                "
+              >
+                {{ user.status }}
+              </span>
+            </td>
+            <td class="px-6 py-4 relative">
+              <button
+                class="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                (click)="toggleUserModal(user.id, $event)"
+              >
+                <svg
+                  class="w-5 h-5 text-gray-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zM12 13a1 1 0 110-2 1 1 0 010 2zM12 20a1 1 0 110-2 1 1 0 010 2z"
+                  ></path>
+                </svg>
+              </button>
+              @if (openModalUserId === user.id) {
+                <div
+                  class="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+                >
+                  <button
+                    class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                    (click)="editUser(user, $event)"
+                  >
+                    Edit User
+                  </button>
+                  <button
+                    class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                    (click)="toggleUserStatus(user, $event)"
+                  >
+                    {{ user.status === 'Active' ? 'Deactivate' : 'Activate' }} User
+                  </button>
+                  <button
+                    class="block w-full px-4 py-2 text-left text-sm text-red-500 hover:bg-gray-100"
+                    (click)="deleteUser(user, $event)"
+                  >
+                    Delete User
+                  </button>
+                </div>
+              }
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-white">
+        <div class="flex-1 flex justify-between sm:hidden">
+          <button
+            (click)="goToPreviousPage()"
+            [disabled]="currentPage === 1"
+            class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Previous
+          </button>
+          <button
+            (click)="goToNextPage()"
+            [disabled]="currentPage === totalPages"
+            class="ml-3 relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Next
+          </button>
+        </div>
+
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p class="text-sm text-gray-700">
+              Showing
+              <span class="font-medium">{{ endItem }}</span> of
+              <span class="font-medium">{{ totalItems }}</span> results
+            </p>
+          </div>
+
+          <div>
+            <nav class="relative z-0 flex rounded-md gap-4 items-center" aria-label="Pagination">
+              <app-button
+                (click)="goToPreviousPage()"
+                [disabled]="currentPage === 1"
+                variant="secondary"
+                title="previous-pagination"
+              >
+                Previous</app-button
+              >
+
+              <button
+                *ngFor="let page of visiblePages"
+                (click)="goToPage(page)"
+                [class]="
+                  'relative inline-flex items-center rounded-md text-black px-4 h-[2.5rem] border text-sm font-medium transition-colors ' +
+                  (page === currentPage
+                    ? 'z-10 bg-primary border-primary'
+                    : 'bg-white border-primary hover:bg-gray-50')
+                "
+              >
+                {{ page }}
+              </button>
+              <app-button
+                (click)="goToNextPage()"
+                [disabled]="currentPage === totalPages"
+                variant="secondary"
+                title="previous-pagination"
+              >
+                Next</app-button
+              >
+            </nav>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="w-full flex-col flex justify-center items-center gap-4 py-8">
+        <img src="./images/no-data.png" alt="no data" />
+        <p class="text-typo-primary">No Data Found</p>
+      </div>
+    }
+    @if (showEditModal && userPendingAction) {
+      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
+        <div class="bg-white rounded-md p-6 w-[31.25rem] shadow-xl flex flex-col gap-4 text-center">
+          <div class="flex justify-between items-center">
+            <h2>Edit User</h2>
+
+            <button type="button" (click)="closeEditModal()" (keydown.enter)="closeEditModal()">
+              <lucide-icon [img]="icons.X" [size]="18" color="#69533f" />
+            </button>
+          </div>
+          <div class="flex justify-between gap-4 flex-col">
+            <div class="flex justify-between gap-4">
+              <app-input
+                id="firstName"
+                label="First Name"
+                [required]="true"
+                [control]="firstName"
+                [placeholder]="userPendingAction.name"
+                class="w-full"
+              /><app-input
+                id="lastName"
+                label="Last Name"
+                [required]="true"
+                [control]="lastName"
+                [placeholder]="userPendingAction.name"
+                class="w-full"
+              />
+            </div>
+            <app-input
+              id="email"
+              label="Email"
+              [control]="email"
+              [required]="true"
+              className="w-full"
+              [placeholder]="userPendingAction.email"
+            />
+            <app-select-input
+              [options]="options[0].items"
+              placeholder="Select Role"
+              label="Select Role"
+              [control]="roleControl"
+            />
+            <app-select-input
+              [options]="options[1].items"
+              placeholder="Select Department"
+              label="Department"
+              [control]="departmentControl"
+            />
+          </div>
+          <div class="flex justify-end w-full">
+            <app-button
+              class=""
+              customStyles=""
+              (click)="saveChages(userPendingAction.id)"
+              title="cancel-confirmation"
+            >
+              Save Changes
+            </app-button>
+          </div>
+        </div>
+      </div>
+    }
+    @if (showAddUserModal) {
+      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
+        <div class="bg-white rounded-md p-6 w-[31.25rem] shadow-xl flex flex-col gap-4 text-center">
+          <div class="flex justify-between items-center">
+            <div class="flex flex-col items-start">
+              <h2>Add New User</h2>
+              <p class="text-[0.75rem]">Invite New User</p>
+            </div>
+            <button
+              type="button"
+              (click)="showAddUserModal = false; resetFormControls()"
+              (keydown.enter)="showAddUserModal = false; resetFormControls()"
+            >
+              <lucide-icon [img]="icons.X" [size]="18" color="#69533f" />
+            </button>
+          </div>
+          <div class="flex justify-between gap-4 flex-col">
+            <div class="flex justify-between gap-4">
+              <app-input
+                id="add-firstName"
+                label="First Name"
+                [required]="true"
+                [control]="firstName"
+                placeholder="Enter first name"
+                class="w-full"
+              />
+              <app-input
+                id="add-lastName"
+                label="Last Name"
+                [required]="true"
+                [control]="lastName"
+                placeholder="Enter last name"
+                class="w-full"
+              />
+            </div>
+            <app-input
+              id="add-email"
+              label="Email"
+              [control]="email"
+              [required]="true"
+              placeholder="Enter email"
+              className="w-full"
+            />
+            <app-select-input
+              [options]="options[0].items"
+              placeholder="Select Role"
+              label="Select Role"
+              [control]="roleControl"
+            />
+            <app-select-input
+              [options]="options[1].items"
+              placeholder="Select Department"
+              label="Department"
+              [control]="departmentControl"
+            />
+
+            <div class="flex gap-4 text-sm items-center">
+              <p>Force the user to reset password after first login</p>
+              <app-slide-toggle />
+            </div>
+          </div>
+          <div class="flex justify-end w-full">
+            <app-button class="" customStyles="" (click)="createUser()" title="create-user">
+              Create User
+            </app-button>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (showConfirmationModal && userPendingAction) {
+      <div
+        (click)="closeConfirmationModal()"
+        (keydown.enter)="closeConfirmationModal()"
+        tabindex="0"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70"
+      >
+        <div class="bg-white rounded-md p-6 w-[24rem] shadow-xl text-center">
+          <h2 class="text-lg font-semibold text-gray-900 mb-2">
+            {{
+              confirmationAction === 'delete'
+                ? 'Delete'
+                : userPendingAction.status
+                  ? 'Activate'
+                  : 'Deactivate'
+            }}
+
+            {{ userPendingAction.name }}
+          </h2>
+          <p class="text-sm text-gray-600 mb-4">
+            Are you sure you want to
+            {{ confirmationAction === 'delete' ? 'permanently delete' : 'change the status of' }}
+            user <strong>{{ userPendingAction.name }}</strong
+            >?
+          </p>
+          <div class="flex justify-between gap-4">
+            <app-button
+              class="w-full"
+              customStyles="!w-full"
+              variant="secondary"
+              (click)="closeConfirmationModal()"
+              title="cancel-confirmation"
+            >
+              Cancel
+            </app-button>
+            <app-button
+              class="w-full"
+              customStyles="!w-full"
+              (click)="confirmAction()"
+              title="cancel-confirmation"
+            >
+              Confirm
+            </app-button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
