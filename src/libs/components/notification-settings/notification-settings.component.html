@@ -7,7 +7,7 @@
 
   <div class="border border-primary rounded-lg p-4 pt-6 mb-3">
     <app-settings-heading
-      [title]="role() === 'provider' ? 'Communication Channels' : 'Email Notifications'"
+      [title]="userRole() === 'provider' ? 'Communication Channels' : 'Email Notifications'"
     />
     @for (option of settingsOptions().firstSet; track $index) {
       <div class="flex items-center justify-between mb-4">
@@ -22,7 +22,7 @@
 
   <div class="border border-primary rounded-lg p-4 pt-6 mb-3">
     <app-settings-heading
-      [title]="role() === 'provider' ? 'Notification Types' : 'SMS Notifications'"
+      [title]="userRole() === 'provider' ? 'Notification Types' : 'SMS Notifications'"
     />
     @for (option of settingsOptions().secondSet; track $index) {
       <div class="flex items-center justify-between mb-4">

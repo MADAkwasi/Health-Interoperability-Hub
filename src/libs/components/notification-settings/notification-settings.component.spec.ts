@@ -24,6 +24,7 @@ describe('NotificationSettingsComponent', () => {
 
     fixture = TestBed.createComponent(NotificationSettingsComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('userRole', 'provider');
     fixture.detectChanges();
   });
 
@@ -32,10 +33,6 @@ describe('NotificationSettingsComponent', () => {
   });
 
   describe('Role-based initialization', () => {
-    it('should initialize with provider role by default', () => {
-      expect(component['role']()).toBe('provider');
-    });
-
     it('should create correct form controls for provider', () => {
       const controls = component['formControls']();
       expect(controls).toEqual({
@@ -49,7 +46,7 @@ describe('NotificationSettingsComponent', () => {
     });
 
     it('should create correct form controls for patient when role changes', () => {
-      component['role'].set('patient');
+      fixture.componentRef.setInput('userRole', 'patient');
       const controls = component['formControls']();
       expect(controls).toEqual({
         notifyByEmailAppointments: expect.any(FormControl),
@@ -73,7 +70,7 @@ describe('NotificationSettingsComponent', () => {
     });
 
     it('should update form group when role changes', () => {
-      component['role'].set('patient');
+      fixture.componentRef.setInput('userRole', 'patient');
       const form = component['notificationForm']();
       expect(form.contains('notifyByEmailAppointments')).toBeTruthy();
       expect(form.contains('notifyBySMSPrescriptionReady')).toBeTruthy();
@@ -94,7 +91,7 @@ describe('NotificationSettingsComponent', () => {
     });
 
     it('should split patient controls correctly', () => {
-      component['role'].set('patient');
+      fixture.componentRef.setInput('userRole', 'patient');
       const firstSet = component['firstSet']();
       const secondSet = component['secondSet']();
 
@@ -120,7 +117,7 @@ describe('NotificationSettingsComponent', () => {
     });
 
     it('should reset form to patient defaults when role is patient', () => {
-      component['role'].set('patient');
+      fixture.componentRef.setInput('userRole', 'patient');
       const form = component['notificationForm']();
       form.patchValue({ notifyByEmailAppointments: false });
       form.markAsDirty();
@@ -142,7 +139,7 @@ describe('NotificationSettingsComponent', () => {
     });
 
     it('should display correct section titles for patient', () => {
-      component['role'].set('patient');
+      fixture.componentRef.setInput('userRole', 'patient');
       fixture.detectChanges();
       const compiled = fixture.nativeElement;
       const headings = compiled.querySelectorAll('app-settings-heading');
@@ -155,7 +152,7 @@ describe('NotificationSettingsComponent', () => {
       let toggles = compiled.querySelectorAll('app-slide-toggle');
       expect(toggles.length).toBe(6);
 
-      component['role'].set('patient');
+      fixture.componentRef.setInput('userRole', 'patient');
       fixture.detectChanges();
       toggles = compiled.querySelectorAll('app-slide-toggle');
       expect(toggles.length).toBe(8);

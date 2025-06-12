@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { LucideAngularModule, Bell } from 'lucide-angular';
 
@@ -11,6 +11,7 @@ import {
   providersDefault,
   patientDefault,
 } from '@libs/constants/notifications';
+import { UserRole } from '@libs/models/userRoles';
 
 @Component({
   selector: 'app-notification-settings',
@@ -29,10 +30,10 @@ import {
 export class NotificationSettingsComponent {
   private readonly fb = inject(FormBuilder);
   protected readonly icons = { Bell };
-  protected readonly role = signal<'provider' | 'patient'>('provider');
+  public readonly userRole = input.required<UserRole>();
 
   protected readonly formControls = computed(() => {
-    return this.role() === 'provider'
+    return this.userRole() === 'provider'
       ? {
           notifyByEmail: new FormControl(true),
           notifyByInAppMessage: new FormControl(false),
@@ -54,7 +55,7 @@ export class NotificationSettingsComponent {
   });
 
   protected readonly settingsOptions = computed(() =>
-    this.role() === 'provider' ? providerSettings : patientSettings,
+    this.userRole() === 'provider' ? providerSettings : patientSettings,
   );
 
   protected readonly notificationForm = computed(() => this.fb.group(this.formControls()));
@@ -62,15 +63,17 @@ export class NotificationSettingsComponent {
   protected readonly formEntries = computed(() => Object.entries(this.formControls()));
 
   protected readonly firstSet = computed(() =>
-    this.role() === 'provider' ? this.formEntries().slice(0, 3) : this.formEntries().slice(0, 5),
+    this.userRole() === 'provider'
+      ? this.formEntries().slice(0, 3)
+      : this.formEntries().slice(0, 5),
   );
 
   protected readonly secondSet = computed(() =>
-    this.role() === 'provider' ? this.formEntries().slice(3) : this.formEntries().slice(5),
+    this.userRole() === 'provider' ? this.formEntries().slice(3) : this.formEntries().slice(5),
   );
 
   protected handleCancel(): void {
-    if (this.role() === 'provider') this.notificationForm().reset(providersDefault);
+    if (this.userRole() === 'provider') this.notificationForm().reset(providersDefault);
     else this.notificationForm().reset(patientDefault);
   }
 }
