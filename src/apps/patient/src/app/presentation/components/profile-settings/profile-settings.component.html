@@ -6,51 +6,51 @@
   />
 
   <div>
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col md:flex-row items-center justify-between">
       <app-input
         id="first-name-field"
         label="First Name"
-        class="w-[45%]"
+        class="w-full md:w-[45%]"
         [control]="profileFormControls.firstName"
       />
       <app-input
         id="last-name-field"
         label="Last Name"
-        class="w-[45%]"
+        class="w-full md:w-[45%]"
         [control]="profileFormControls.lastName"
       />
     </div>
-    <div class="flex items-center w-full justify-between">
+    <div class="flex flex-col md:flex-row items-center w-full justify-between">
       <app-input
         id="date-of-birth-field"
         label="Date of Birth"
-        class="w-[45%]"
+        class="w-full md:w-[45%]"
         [control]="profileFormControls.dateOfBirth"
       />
       <app-input
         id="gender-field"
         label="Gender"
-        class="w-[45%]"
-        [control]="profileFormControls.phoneNumber"
+        class="w-full md:w-[45%]"
+        [control]="profileFormControls.gender"
       />
     </div>
   </div>
 
-  <h3 class="text-2xl font-bold text-typo-active my-6">Contact Information</h3>
+  <h3 class="text-xl md:text-2xl font-bold text-typo-active my-6">Contact Information</h3>
 
   <div class="pt-3">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col md:flex-row items-center justify-between">
       <app-input
         id="email-address-field"
         label="Email Address"
-        class="w-[45%]"
+        class="w-full md:w-[45%]"
         [isDisabled]="true"
         [control]="profileFormControls.emailAddress"
       />
       <app-input
         id="phone-number-field"
         label="Phone Number"
-        class="w-[45%]"
+        class="w-full md:w-[45%]"
         [control]="profileFormControls.phoneNumber"
       />
     </div>
@@ -64,7 +64,7 @@
     </div>
   </div>
 
-  <div class="flex items-center justify-end gap-4 mt-4">
+  <div class="flex items-center justify-between md:justify-end gap-4 mt-6">
     <app-button
       title="Cancel"
       variant="secondary"
