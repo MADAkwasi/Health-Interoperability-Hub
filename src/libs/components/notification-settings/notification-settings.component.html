@@ -10,7 +10,7 @@
       [title]="userRole() === 'provider' ? 'Communication Channels' : 'Email Notifications'"
     />
     @for (option of settingsOptions().firstSet; track $index) {
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center justify-between mb-4 gap-3">
         <div>
           <h6 class="font-bold">{{ option.name }}</h6>
           <p class="text-sm">{{ option.description }}</p>
@@ -25,7 +25,7 @@
       [title]="userRole() === 'provider' ? 'Notification Types' : 'SMS Notifications'"
     />
     @for (option of settingsOptions().secondSet; track $index) {
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center justify-between mb-4 gap-3">
         <div>
           <h6 class="font-bold">{{ option.name }}</h6>
           <p class="text-sm">{{ option.description }}</p>
@@ -36,15 +36,17 @@
   </div>
 
   <div class="flex items-center justify-end gap-4 mt-4">
-    <app-button
-      title="Cancel"
-      variant="secondary"
-      class="w-40"
-      customStyles="w-full"
-      (clickEvent)="handleCancel()"
-      [disabled]="!notificationForm().dirty"
-      >Cancel</app-button
-    >
+    @if (userRole() === 'provider') {
+      <app-button
+        title="Cancel"
+        variant="secondary"
+        class="w-40"
+        customStyles="w-full"
+        (clickEvent)="handleCancel()"
+        [disabled]="!notificationForm().dirty"
+        >Cancel</app-button
+      >
+    }
     <app-button
       title="Save Changes"
       class="min-w-40"
