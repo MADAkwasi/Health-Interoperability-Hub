@@ -3,7 +3,7 @@ import { LucideAngularModule, User } from 'lucide-angular';
 import { InputComponent } from '@libs/components/input/input.component';
 import { ButtonComponent } from '@libs/components/button/button.component';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { userInfo } from '@libs/constants/userProfile';
+import { providerInfo } from '@libs/constants/userProfile';
 import { SettingsHeadingComponent } from '@libs/components/settings-heading/settings-heading.component';
 
 @Component({
@@ -23,16 +23,19 @@ export class ProfileSettingsComponent {
   private readonly fb = inject(FormBuilder);
   protected readonly icons = { User };
   protected readonly profileFormControls = {
-    fullName: new FormControl(userInfo.fullName, [Validators.required, Validators.minLength(3)]),
-    title: new FormControl(userInfo.title, [Validators.required, Validators.minLength(3)]),
-    email: new FormControl({ value: userInfo.email, disabled: true }),
-    department: new FormControl({ value: userInfo.department, disabled: true }),
-    licenseNumber: new FormControl({ value: userInfo.licenseNumber, disabled: true }),
-    phoneNumber: new FormControl(userInfo.phoneNumber, [
+    fullName: new FormControl(providerInfo.fullName, [
+      Validators.required,
+      Validators.minLength(3),
+    ]),
+    title: new FormControl(providerInfo.title, [Validators.required, Validators.minLength(3)]),
+    email: new FormControl({ value: providerInfo.email, disabled: true }),
+    department: new FormControl({ value: providerInfo.department, disabled: true }),
+    licenseNumber: new FormControl({ value: providerInfo.licenseNumber, disabled: true }),
+    phoneNumber: new FormControl(providerInfo.phoneNumber, [
       Validators.required,
       Validators.pattern(/^\+?[1-9]\d{1,14}$/),
     ]),
-    professionalBio: new FormControl(userInfo.professionalBio, [
+    professionalBio: new FormControl(providerInfo.professionalBio, [
       Validators.required,
       Validators.minLength(10),
     ]),
@@ -41,7 +44,7 @@ export class ProfileSettingsComponent {
 
   protected handleCancel(): void {
     const { fullName, title, phoneNumber, email, department, licenseNumber, professionalBio } =
-      userInfo;
+      providerInfo;
     this.profileForm.reset({
       fullName,
       title,
