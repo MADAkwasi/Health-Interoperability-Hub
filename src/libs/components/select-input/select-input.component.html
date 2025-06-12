@@ -32,7 +32,7 @@
       class="absolute left-0 right-0 top-full z-50 mt-1 max-h-[15rem] overflow-y-auto rounded border border-gray-200 bg-white shadow-lg flex flex-col items-start"
     >
       @for (option of options(); track option.id) {
-        <div
+        <button
           class="cursor-pointer px-4 py-3 w-full flex items-start text-gray-500 transition-colors duration-200 ease-in-out hover:bg-gray-100 focus:bg-gray-200 focus:outline-none"
           (click)="selectOption(option.id)"
           (keydown.enter)="selectOption(option.id)"
@@ -41,11 +41,12 @@
           [class.bg-blue-50]="control()?.value === option.id"
         >
           {{ option.label }}
-        </div>
+        </button>
       }
     </div>
     <div
       class="fixed inset-0 z-40 bg-transparent"
+      role="button"
       (click)="closeDropdown()"
       (keydown.enter)="closeDropdown()"
       (keydown.space)="closeDropdown(); $event.preventDefault()"

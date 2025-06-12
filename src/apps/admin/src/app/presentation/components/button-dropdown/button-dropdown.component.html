@@ -11,7 +11,7 @@
     </div>
   </button>
   @if (isOpen) {
-    <div
+    <button
       [class]="className()"
       class="absolute right-0 z-10 origin-top-right bg-[#F8F8F8] rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
       role="menu"
@@ -27,6 +27,6 @@
       >
         {{ item.label }}
       </button>
-    </div>
+    </button>
   }
 </div>
