@@ -13,7 +13,7 @@
     <app-button
       customStyles="text-sm px-[2.65rem]"
       title="add-user"
-      (click)="showAddUserModal = true"
+      (clickEvent)="showAddUserModal = true"
     >
       Add User
     </app-button>
@@ -183,7 +183,7 @@
           <div>
             <nav class="relative z-0 flex rounded-md gap-4 items-center" aria-label="Pagination">
               <app-button
-                (click)="goToPreviousPage()"
+                (clickEvent)="goToPreviousPage()"
                 [disabled]="currentPage === 1"
                 variant="secondary"
                 title="previous-pagination"
@@ -204,7 +204,7 @@
                 {{ page }}
               </button>
               <app-button
-                (click)="goToNextPage()"
+                (clickEvent)="goToNextPage()"
                 [disabled]="currentPage === totalPages"
                 variant="secondary"
                 title="previous-pagination"
@@ -274,7 +274,7 @@
             <app-button
               class=""
               customStyles=""
-              (click)="saveChages(userPendingAction.id)"
+              (clickEvent)="saveChages(userPendingAction.id)"
               title="cancel-confirmation"
             >
               Save Changes
@@ -345,7 +345,7 @@
             </div>
           </div>
           <div class="flex justify-end w-full">
-            <app-button class="" customStyles="" (click)="createUser()" title="create-user">
+            <app-button class="" customStyles="" (clickEvent)="createUser()" title="create-user">
               Create User
             </app-button>
           </div>
@@ -383,7 +383,7 @@
               class="w-full"
               customStyles="!w-full"
               variant="secondary"
-              (click)="closeConfirmationModal()"
+              (clickEvent)="closeConfirmationModal()"
               title="cancel-confirmation"
             >
               Cancel
@@ -391,7 +391,7 @@
             <app-button
               class="w-full"
               customStyles="!w-full"
-              (click)="confirmAction()"
+              (clickEvent)="confirmAction()"
               title="cancel-confirmation"
             >
               Confirm
