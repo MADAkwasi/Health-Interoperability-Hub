@@ -44,13 +44,14 @@
         </button>
       }
     </div>
-    <div
+    <button
       class="fixed inset-0 z-40 bg-transparent"
-      role="button"
       (click)="closeDropdown()"
       (keydown.enter)="closeDropdown()"
       (keydown.space)="closeDropdown(); $event.preventDefault()"
       tabindex="0"
-    ></div>
+    >
+      <span class="sr-only">Close dropdown</span>
+    </button>
   }
 </div>
