@@ -36,21 +36,19 @@
   </div>
 
   <div class="flex items-center justify-end gap-4 mt-4">
-    @if (userRole() === 'provider') {
-      <app-button
-        title="Cancel"
-        variant="secondary"
-        class="w-40"
-        customStyles="w-full"
-        (clickEvent)="handleCancel()"
-        [disabled]="!notificationForm().dirty"
-        >Cancel</app-button
-      >
-    }
+    <app-button
+      title="Cancel"
+      variant="secondary"
+      class="w-[40%] min-w-fit md:w-40"
+      customStyles="w-full text-sm md:text-base"
+      (clickEvent)="handleCancel()"
+      [disabled]="!notificationForm().dirty"
+      >Cancel</app-button
+    >
     <app-button
       title="Save Changes"
-      class="min-w-40"
-      customStyles="w-full"
+      class="w-[40%] min-w-fit md:min-w-40 md:w-fit"
+      customStyles="w-full text-sm md:text-base"
       [disabled]="!notificationForm().dirty"
       >Save Preferences</app-button
     >
