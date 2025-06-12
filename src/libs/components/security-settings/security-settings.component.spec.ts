@@ -27,6 +27,8 @@ describe('SecuritySettingsComponent', () => {
 
     fixture = TestBed.createComponent(SecuritySettingsComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('userRole', 'provider');
+
     fixture.detectChanges();
   });
 
