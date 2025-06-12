@@ -116,8 +116,12 @@ describe('TabsComponent (unit - getCombinedClass)', () => {
       } as unknown as TabComponent),
     );
     component['activeIndex'].set(1);
+    fixture.componentRef.setInput('variant', 'primary');
+
     const result = component['getCombinedClass'](1);
-    expect(result['bg-active-tab-bg text-active-tab-text']).toBe(true);
+
+    expect(result['bg-active-tab-bg']).toBe(true);
+    expect(result['text-active-tab-text']).toBe(true);
   });
 
   it('should apply "w-auto px-2" when there are more than 5 tabs', () => {
@@ -182,6 +186,7 @@ describe('TabsComponent (edge cases)', () => {
   it('should handle empty tabs gracefully', () => {
     component['tabs'].set([]);
     component['activeIndex'].set(0);
+    fixture.componentRef.setInput('variant', 'primary');
 
     const classes = component['getCombinedClass'](0);
 
@@ -191,7 +196,8 @@ describe('TabsComponent (edge cases)', () => {
       'w-1/4': false,
       'w-1/5': false,
       'w-auto px-2': false,
-      'bg-active-tab-bg text-active-tab-text': true,
+      'bg-active-tab-bg': true,
+      'text-active-tab-text': true,
     });
 
     expect(() => component['updateActiveStates']()).not.toThrow();

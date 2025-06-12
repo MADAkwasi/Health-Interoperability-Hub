@@ -1,6 +1,5 @@
-import { mfaValidator } from './validators';
+import { mfaValidator, passwordsMatchValidator, customEmailValidator } from './validators';
 import { FormControl, FormGroup, FormBuilder } from '@angular/forms';
-import { passwordsMatchValidator, customEmailValidator } from './validators';
 
 describe('customEmailValidator', () => {
   it('should return null for valid email', () => {

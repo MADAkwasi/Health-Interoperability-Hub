@@ -69,9 +69,16 @@ export class TabsComponent implements OnInit, AfterViewInit {
       'w-auto px-2': length === 1 || length > 5,
     };
 
+    const colorsObj =
+      this.variant() === 'primary'
+        ? 'bg-active-tab-bg text-active-tab-text'
+        : 'bg-hover text-tab-secondary-active-typo font-bold';
+
     return {
       ...tabWidth,
-      ...(this.activeIndex() === index ? { 'bg-active-tab-bg text-active-tab-text': true } : {}),
+      ...(this.activeIndex() === index
+        ? Object.fromEntries(colorsObj.split(' ').map((c) => [c, true]))
+        : {}),
     };
   }
 }
