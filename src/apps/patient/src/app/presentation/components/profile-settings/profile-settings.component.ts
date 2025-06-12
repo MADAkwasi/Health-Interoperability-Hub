@@ -5,6 +5,7 @@ import { ButtonComponent } from '@libs/components/button/button.component';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { patientInfo } from '@libs/constants/userProfile';
 import { SettingsHeadingComponent } from '@libs/components/settings-heading/settings-heading.component';
+import { DatePickerComponent } from '../../../../../../../libs/components/datepicker/datepicker.component';
 
 @Component({
   selector: 'app-profile-settings',
@@ -15,6 +16,7 @@ import { SettingsHeadingComponent } from '@libs/components/settings-heading/sett
     ButtonComponent,
     ReactiveFormsModule,
     SettingsHeadingComponent,
+    DatePickerComponent,
   ],
   templateUrl: './profile-settings.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

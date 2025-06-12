@@ -12,7 +12,7 @@ export const providerInfo = {
 export const patientInfo = {
   firstName: 'John',
   lastName: 'Doe',
-  dateOfBirth: '',
+  dateOfBirth: '01/15/1975',
   gender: 'Male',
   emailAddress: 'john.doe@gmail.com',
   phoneNumber: '+233 546 544 4568',

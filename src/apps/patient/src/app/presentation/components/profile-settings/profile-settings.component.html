@@ -21,11 +21,11 @@
       />
     </div>
     <div class="flex flex-col md:flex-row items-center w-full justify-between">
-      <app-input
-        id="date-of-birth-field"
-        label="Date of Birth"
+      <app-date-picker
         class="w-full md:w-[45%]"
+        label="Date of Birth"
         [control]="profileFormControls.dateOfBirth"
+        id="date-of-birth-field"
       />
       <app-input
         id="gender-field"

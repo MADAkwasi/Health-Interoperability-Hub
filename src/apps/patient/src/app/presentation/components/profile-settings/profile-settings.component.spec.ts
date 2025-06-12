@@ -131,6 +131,8 @@ describe('ProfileSettingsComponent', () => {
 
   it('should render all form fields', () => {
     const formFields = fixture.debugElement.queryAll(By.css('app-input'));
-    expect(formFields.length).toBe(7);
+    const datePicker = fixture.debugElement.queryAll(By.css('app-date-picker'));
+    expect(formFields.length).toBe(6);
+    expect(datePicker.length).toBe(1);
   });
 });
