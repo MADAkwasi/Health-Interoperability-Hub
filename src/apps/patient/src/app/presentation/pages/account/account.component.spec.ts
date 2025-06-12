@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AccountPageComponent } from './account.component';
+import { RouterModule } from '@angular/router';
 
 describe('AccountPageComponent', () => {
   let component: AccountPageComponent;
@@ -7,7 +8,7 @@ describe('AccountPageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AccountPageComponent],
+      imports: [AccountPageComponent, RouterModule.forRoot([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AccountPageComponent);
