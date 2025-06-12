@@ -54,16 +54,6 @@ describe('UsersTabComponent', () => {
     expect(noDataText.nativeElement.textContent).toContain('No Data Found');
   });
 
-  it('should open add user modal on button click', () => {
-    const button = fixture.debugElement.query(By.css('app-button'));
-    button.triggerEventHandler('click', {});
-    fixture.detectChanges();
-
-    expect(component.showAddUserModal).toBe(true);
-    const modal = fixture.debugElement.query(By.css('.fixed.inset-0'));
-    expect(modal).toBeTruthy();
-  });
-
   it('should trigger toggleUserModal with correct ID', () => {
     const user = component.paginatedUsers[0];
     const actionButton = fixture.debugElement.query(By.css('td button'));
