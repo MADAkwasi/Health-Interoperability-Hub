@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TabsComponent } from '@libs/components/tabs/tabs.component';
 import { TabComponent } from '@libs/components/tab/tab.component';
 import { SecuritySettingsComponent } from '@libs/components/security-settings/security-settings.component';
-import { NotificationSettingsComponent } from '../../../../../../provider/src/app/presentation/components/notification-settings/notification-settings.component';
 import { ChevronRight, LucideAngularModule } from 'lucide-angular';
 import { RouterModule } from '@angular/router';
+import { NotificationSettingsComponent } from '@libs/components/notification-settings/notification-settings.component';
+import { ProfileSettingsComponent } from '../../components/profile-settings/profile-settings.component';
 
 @Component({
   selector: 'app-account-page',
@@ -14,6 +15,7 @@ import { RouterModule } from '@angular/router';
     TabComponent,
     SecuritySettingsComponent,
     NotificationSettingsComponent,
+    ProfileSettingsComponent,
     LucideAngularModule,
     RouterModule,
   ],

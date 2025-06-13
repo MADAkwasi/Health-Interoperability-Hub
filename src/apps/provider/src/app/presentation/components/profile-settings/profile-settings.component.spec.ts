@@ -4,7 +4,7 @@ import { ProfileSettingsComponent } from './profile-settings.component';
 import { InputComponent } from '@libs/components/input/input.component';
 import { ButtonComponent } from '@libs/components/button/button.component';
 import { LucideAngularModule } from 'lucide-angular';
-import { userInfo } from '@libs/constants/userProfile';
+import { providerInfo } from '@libs/constants/userProfile';
 import { By } from '@angular/platform-browser';
 
 describe('ProfileSettingsComponent', () => {
@@ -33,13 +33,13 @@ describe('ProfileSettingsComponent', () => {
 
   it('should initialize form with userInfo values', () => {
     expect(component['profileForm'].getRawValue()).toEqual({
-      fullName: userInfo.fullName,
-      title: userInfo.title,
-      email: userInfo.email,
-      department: userInfo.department,
-      licenseNumber: userInfo.licenseNumber,
-      phoneNumber: userInfo.phoneNumber,
-      professionalBio: userInfo.professionalBio,
+      fullName: providerInfo.fullName,
+      title: providerInfo.title,
+      email: providerInfo.email,
+      department: providerInfo.department,
+      licenseNumber: providerInfo.licenseNumber,
+      phoneNumber: providerInfo.phoneNumber,
+      professionalBio: providerInfo.professionalBio,
     });
   });
 
@@ -117,13 +117,13 @@ describe('ProfileSettingsComponent', () => {
       component['handleCancel']();
 
       expect(component['profileForm'].getRawValue()).toEqual({
-        fullName: userInfo.fullName,
-        title: userInfo.title,
-        email: userInfo.email,
-        department: userInfo.department,
-        licenseNumber: userInfo.licenseNumber,
-        phoneNumber: userInfo.phoneNumber,
-        professionalBio: userInfo.professionalBio,
+        fullName: providerInfo.fullName,
+        title: providerInfo.title,
+        email: providerInfo.email,
+        department: providerInfo.department,
+        licenseNumber: providerInfo.licenseNumber,
+        phoneNumber: providerInfo.phoneNumber,
+        professionalBio: providerInfo.professionalBio,
       });
       expect(component['profileForm'].pristine).toBe(true);
     });
