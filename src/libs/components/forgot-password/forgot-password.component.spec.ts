@@ -169,8 +169,8 @@ describe('ForgotPasswordComponent', () => {
       component['resetForm'].controls.verificationCode.setValue('123456');
       component['advanceStep']();
 
-      component['resetForm'].controls.newPassword.setValue('password123');
-      component['resetForm'].controls.confirmPassword.setValue('password123');
+      component['resetForm'].controls.newPassword.setValue('exactly12!!!!');
+      component['resetForm'].controls.confirmPassword.setValue('exactly12!!!!');
       component['advanceStep']();
 
       expect(component['step']()).toBe(4);
@@ -198,8 +198,8 @@ describe('ForgotPasswordComponent', () => {
 
       expect(component['isCurrentStepInvalid']()).toBe(true);
 
-      component['resetForm'].controls.newPassword.setValue('password123');
-      component['resetForm'].controls.confirmPassword.setValue('password123');
+      component['resetForm'].controls.newPassword.setValue('exactly12!!!!');
+      component['resetForm'].controls.confirmPassword.setValue('exactly12!!!!');
       expect(component['isCurrentStepInvalid']()).toBe(false);
     });
   });

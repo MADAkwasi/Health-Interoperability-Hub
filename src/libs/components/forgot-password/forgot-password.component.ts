@@ -2,22 +2,28 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { InputComponent } from '../input/input.component';
 import { ButtonComponent } from '../button/button.component';
 import { Eye, EyeClosed, LucideAngularModule, Mail } from 'lucide-angular';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastService } from '@libs/core/services/toast/toast.service';
-import { customEmailValidator, passwordsMatchValidator } from '@libs/utils/validators/validators';
+import {
+  customEmailValidator,
+  customPasswordValidator,
+  passwordsMatchValidator,
+} from '@libs/utils/validators/validators';
 import { toastNotifications } from '@libs/constants/toast';
 import { ToastType } from '@libs/models/toast';
+import { checkFieldErrors } from '@libs/utils/helpers/errorHanlers';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [InputComponent, ButtonComponent, LucideAngularModule],
+  imports: [InputComponent, ButtonComponent, LucideAngularModule, ReactiveFormsModule],
   templateUrl: './forgot-password.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPasswordComponent {
   private readonly fb = inject(FormBuilder);
   private readonly toast = inject(ToastService);
+  protected readonly checkFieldErrors = checkFieldErrors;
 
   protected readonly icons = { Mail, Eye, EyeClosed };
   protected readonly step = signal(1);
@@ -28,8 +34,8 @@ export class ForgotPasswordComponent {
     {
       email: this.fb.control('', [Validators.required, customEmailValidator]),
       verificationCode: this.fb.control('', [Validators.required]),
-      newPassword: this.fb.control('', [Validators.required]),
-      confirmPassword: this.fb.control('', [Validators.required]),
+      newPassword: this.fb.control('', [Validators.required, customPasswordValidator()]),
+      confirmPassword: this.fb.control('', [Validators.required, customPasswordValidator()]),
     },
     { validators: passwordsMatchValidator },
   );
