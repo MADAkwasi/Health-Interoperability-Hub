@@ -14,6 +14,7 @@
       placeholder="name@exmaple.com"
       [hasIcon]="true"
       iconPosition="left"
+      [errorMessage]="checkFieldError(authForm(), 'email') ?? ''"
     >
       <app-button title="Email" variant="tertiary" customStyles="!p-0"
         ><lucide-icon [img]="icons.Mail" [size]="18" color="#69533f"
@@ -29,6 +30,7 @@
     iconPosition="right"
     [control]="authFormControls().password"
     placeholder="**********************"
+    [errorMessage]="checkFieldError(authForm(), 'password') ?? ''"
   >
     <app-button
       [title]="isPasswordVisible() ? 'Hide Password' : 'View Password'"
@@ -42,9 +44,11 @@
     /></app-button>
   </app-input>
 
-  <p class="xl:text-sm text-xs text-left">
-    Passwords must be at least 12 characters with letters, numbers, and symbols
-  </p>
+  @if (!checkFieldError(authForm(), 'password')) {
+    <p class="xl:text-sm text-xs text-left">
+      Passwords must be at least 12 characters with letters, numbers, and symbols
+    </p>
+  }
 
   <app-button
     title="Sign in button"
