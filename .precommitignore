@@ -4,3 +4,4 @@ tsconfig.json
 tsconfig.doc.json
 jest.config.ts
 typings.d.ts
+**/*/main.ts
