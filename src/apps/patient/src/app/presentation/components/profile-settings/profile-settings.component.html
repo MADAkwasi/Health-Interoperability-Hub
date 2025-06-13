@@ -12,12 +12,14 @@
         label="First Name"
         class="w-full md:w-[45%]"
         [control]="profileFormControls.firstName"
+        [errorMessage]="checkFieldErrors(profileForm, 'firstName') ?? ''"
       />
       <app-input
         id="last-name-field"
         label="Last Name"
         class="w-full md:w-[45%]"
         [control]="profileFormControls.lastName"
+        [errorMessage]="checkFieldErrors(profileForm, 'lastName') ?? ''"
       />
     </div>
     <div class="flex flex-col md:flex-row items-center w-full justify-between">
@@ -26,12 +28,14 @@
         label="Date of Birth"
         [control]="profileFormControls.dateOfBirth"
         id="date-of-birth-field"
+        [errorMessage]="checkFieldErrors(profileForm, 'dateOfBirth') ?? ''"
       />
       <app-input
         id="gender-field"
         label="Gender"
         class="w-full md:w-[45%]"
         [control]="profileFormControls.gender"
+        [errorMessage]="checkFieldErrors(profileForm, 'gender') ?? ''"
       />
     </div>
   </div>
@@ -46,12 +50,14 @@
         class="w-full md:w-[45%]"
         [isDisabled]="true"
         [control]="profileFormControls.emailAddress"
+        [errorMessage]="checkFieldErrors(profileForm, 'email') ?? ''"
       />
       <app-input
         id="phone-number-field"
         label="Phone Number"
         class="w-full md:w-[45%]"
         [control]="profileFormControls.phoneNumber"
+        [errorMessage]="checkFieldErrors(profileForm, 'phoneNumber') ?? ''"
       />
     </div>
     <div>
@@ -60,6 +66,7 @@
         label="Home Address"
         class="w-[45%]"
         [control]="profileFormControls.homeAddress"
+        [errorMessage]="checkFieldErrors(profileForm, 'homeAddress') ?? ''"
       />
     </div>
   </div>

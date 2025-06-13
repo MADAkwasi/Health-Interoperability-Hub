@@ -7,6 +7,7 @@ import { patientInfo } from '@libs/constants/userProfile';
 import { SettingsHeadingComponent } from '@libs/components/settings-heading/settings-heading.component';
 import { DatePickerComponent } from '../../../../../../../libs/components/datepicker/datepicker.component';
 import { formatDate } from '@libs/utils/helpers/dates';
+import { checkFieldErrors } from '@libs/utils/helpers/errorHanlers';
 
 @Component({
   selector: 'app-profile-settings',
@@ -25,6 +26,7 @@ import { formatDate } from '@libs/utils/helpers/dates';
 export class ProfileSettingsComponent {
   private readonly fb = inject(FormBuilder);
   protected readonly icons = { User };
+  protected readonly checkFieldErrors = checkFieldErrors;
   protected readonly profileFormControls = {
     firstName: new FormControl(patientInfo.firstName, [
       Validators.required,
