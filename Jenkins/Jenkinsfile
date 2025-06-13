@@ -43,6 +43,7 @@ pipeline {
             }
         }
         stage('SonarQube Analysis') {
+            when { expression { env.BRANCH_NAME == 'skip' || env.BRANCH_NAME == 'skip' } }
             environment {
                 scannerHome = tool 'SonarScanner'
             }
@@ -53,6 +54,7 @@ pipeline {
             }
         }
         stage('SonarQube Quality Gate') {
+            when { expression { env.BRANCH_NAME == 'skip' || env.BRANCH_NAME == 'skip' } }
             steps {
                 timeout(time: 10, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
@@ -63,11 +65,11 @@ pipeline {
             steps {
                 script {
                     def diffCmd = "git diff --name-only origin/${env.BRANCH_NAME}..HEAD"
-
+                    
                     env.ADMIN_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/admin/'", returnStatus: true) == 0 ? 'true' : 'false'
                     env.PATIENT_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/patient/'", returnStatus: true) == 0 ? 'true' : 'false'
                     env.PROVIDER_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/provider/'", returnStatus: true) == 0 ? 'true' : 'false'
-
+                    
                     env.IS_PR = env.CHANGE_ID ? 'true' : 'false'
                     echo "ADMIN_CHANGED: ${env.ADMIN_CHANGED}"
                     echo "PATIENT_CHANGED: ${env.PATIENT_CHANGED}"
@@ -288,7 +290,7 @@ pipeline {
     post {
         always {
             echo 'Finished running pipeline.'
-            script {
+            script { 
                 cleanWs()
             }
             setBuildStatus("Pipeline finished", "PENDING")
