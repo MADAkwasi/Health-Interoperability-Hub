@@ -1,4 +1,9 @@
-import { mfaValidator, passwordsMatchValidator, customEmailValidator } from './validators';
+import {
+  mfaValidator,
+  passwordsMatchValidator,
+  customEmailValidator,
+  customPasswordValidator,
+} from './validators';
 import { FormControl, FormGroup, FormBuilder } from '@angular/forms';
 
 describe('customEmailValidator', () => {
@@ -116,5 +121,69 @@ describe('mfaValidator', () => {
       emailAuth: true,
     });
     expect(formGroup.valid).toBeTruthy();
+  });
+});
+
+describe('customPasswordValidator', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let validatorFn: any;
+
+  beforeEach(() => {
+    validatorFn = customPasswordValidator();
+  });
+
+  it('should return null for valid password (12+ chars with letter, number, symbol)', () => {
+    const control = new FormControl('SecurePass123!');
+    expect(validatorFn(control)).toBeNull();
+  });
+
+  it('should return validation error for password without letters', () => {
+    const control = new FormControl('1234567890!@');
+    expect(validatorFn(control)).toEqual({ strongPassword: true });
+  });
+
+  it('should return validation error for password without numbers', () => {
+    const control = new FormControl('JustLettersAnd!@#');
+    expect(validatorFn(control)).toEqual({ strongPassword: true });
+  });
+
+  it('should return validation error for password without symbols', () => {
+    const control = new FormControl('NoSymbols12345');
+    expect(validatorFn(control)).toEqual({ strongPassword: true });
+  });
+
+  it('should return validation error for password that is too short', () => {
+    const control = new FormControl('Short1!');
+    expect(validatorFn(control)).toEqual({ strongPassword: true });
+  });
+
+  it('should return null for empty value (optional field)', () => {
+    const control = new FormControl('');
+    expect(validatorFn(control)).toBeNull();
+  });
+
+  it('should return null for null value (optional field)', () => {
+    const control = new FormControl(null);
+    expect(validatorFn(control)).toBeNull();
+  });
+
+  it('should return null for undefined value (optional field)', () => {
+    const control = new FormControl(undefined);
+    expect(validatorFn(control)).toBeNull();
+  });
+
+  it('should handle exactly 12 character password', () => {
+    const control = new FormControl('Exactly12!!!');
+    expect(validatorFn(control)).toBeNull();
+  });
+
+  it('should handle complex password with mixed characters', () => {
+    const control = new FormControl('P@ssw0rdIsV3ryS3cur3!');
+    expect(validatorFn(control)).toBeNull();
+  });
+
+  it('should handle unicode symbols', () => {
+    const control = new FormControl('Password123€¥£');
+    expect(validatorFn(control)).toBeNull();
   });
 });
