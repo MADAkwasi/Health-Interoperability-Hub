@@ -40,7 +40,7 @@ CHANGED_TS_FILES=$(echo "$RAW_CHANGED_FILES" | awk '
 ' | tr '\n' ' ')
 
 # Additional filtering for files that typically don't need tests
-TESTABLE_FILES=$(echo "$CHANGED_TS_FILES" | tr ' ' '\n' | grep -v -E '(main\.ts|index\.ts|\.d\.ts|\.config\.ts|\.setup\.ts)$' | tr '\n' ' ')
+TESTABLE_FILES=$(echo "$CHANGED_TS_FILES" | tr ' ' '\n' | grep -v -E '(main\.ts|index\.ts|\.d\.ts|\.config\.ts|\.setup\.ts)$' | grep . | tr '\n' ' ')
 
 # If there are relevant changed files that need testing, run coverage check
 if [ -n "$TESTABLE_FILES" ]; then
