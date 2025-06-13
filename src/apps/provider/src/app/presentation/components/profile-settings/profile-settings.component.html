@@ -12,12 +12,14 @@
         label="Full Name"
         class="w-[45%]"
         [control]="profileFormControls.fullName"
+        [errorMessage]="checkFieldErrors(profileForm, 'fullName') ?? ''"
       />
       <app-input
         id="title-field"
         label="Title"
         class="w-[45%]"
         [control]="profileFormControls.title"
+        [errorMessage]="checkFieldErrors(profileForm, 'title') ?? ''"
       />
     </div>
     <div class="flex items-center w-full justify-between">
@@ -33,6 +35,7 @@
         label="Phone Number"
         class="w-[45%]"
         [control]="profileFormControls.phoneNumber"
+        [errorMessage]="checkFieldErrors(profileForm, 'phoneNumber') ?? ''"
       />
     </div>
   </div>
@@ -60,9 +63,11 @@
       <label for="" class="inline-block mb-3 text-sm">Professional Bio</label>
       <textarea
         class="w-full border border-primary rounded-md px-3 py-1 focus:outline-0 text-sm"
+        [class.border-red-500]="checkFieldErrors(profileForm, 'professionalBio')"
         rows="4"
         [formControl]="profileFormControls.professionalBio"
       ></textarea>
+      <p class="text-red-500 text-xs">{{ checkFieldErrors(profileForm, 'professionalBio') }}</p>
     </div>
   </div>
 

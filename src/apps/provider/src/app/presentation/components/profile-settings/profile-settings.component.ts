@@ -5,6 +5,7 @@ import { ButtonComponent } from '@libs/components/button/button.component';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { providerInfo } from '@libs/constants/userProfile';
 import { SettingsHeadingComponent } from '@libs/components/settings-heading/settings-heading.component';
+import { checkFieldErrors } from '@libs/utils/helpers/errorHanlers';
 
 @Component({
   selector: 'app-profile-settings',
@@ -22,6 +23,7 @@ import { SettingsHeadingComponent } from '@libs/components/settings-heading/sett
 export class ProfileSettingsComponent {
   private readonly fb = inject(FormBuilder);
   protected readonly icons = { User };
+  protected readonly checkFieldErrors = checkFieldErrors;
   protected readonly profileFormControls = {
     fullName: new FormControl(providerInfo.fullName, [
       Validators.required,

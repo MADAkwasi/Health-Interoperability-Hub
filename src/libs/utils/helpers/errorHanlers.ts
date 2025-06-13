@@ -20,6 +20,7 @@ export function checkFieldErrors(form: FormGroup, field: string): string | undef
   if (!errors) return;
 
   if (errors['required']) return errorMessages.required;
+  if (field === 'professionalBio' && errors['minlength']) return errorMessages.minLength(10);
   if (errors['minlength']) return errorMessages.minLength(3);
   if (passwordFields.includes(field) && errors['strongPassword']) return errorMessages.password;
   if (field === 'email' && errors['invalidEmail']) return errorMessages.email;
