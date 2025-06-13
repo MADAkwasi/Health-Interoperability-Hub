@@ -21,7 +21,7 @@
     "test:admin": "jest --projects src/apps/admin",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:changed": "jest --onlyChanged",
+    "test:changed": "jest --passWithNoTests --findRelatedTests $(git diff --cached --name-only --diff-filter=ACMR | grep -E '\\.(ts|tsx)$' | xargs)",
     "format": "prettier --write \"src/**/*.{ts,html,css,scss}\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,css,scss}\"",
     "serve:ssr:health-interoperability-hub": "node dist/health-interoperability-hub/server/server.mjs",
