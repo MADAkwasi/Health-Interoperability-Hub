@@ -21,7 +21,8 @@ export class ForgotPasswordComponent {
 
   protected readonly icons = { Mail, Eye, EyeClosed };
   protected readonly step = signal(1);
-  protected readonly isPasswordVisible = signal(false);
+  protected readonly isFirstPasswordVisible = signal(false);
+  protected readonly isSecondPasswordVisible = signal(false);
 
   protected readonly resetForm = this.fb.group(
     {
@@ -33,8 +34,9 @@ export class ForgotPasswordComponent {
     { validators: passwordsMatchValidator },
   );
 
-  protected togglePasswordVisibility(): void {
-    this.isPasswordVisible.update((prev) => !prev);
+  protected togglePasswordVisibility(position: string): void {
+    if (position === 'first') this.isFirstPasswordVisible.update((prev) => !prev);
+    else this.isSecondPasswordVisible.update((prev) => !prev);
   }
 
   protected advanceStep(): void {

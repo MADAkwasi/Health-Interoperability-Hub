@@ -35,7 +35,8 @@ describe('ForgotPasswordComponent', () => {
 
   it('should have password visibility initially hidden', async () => {
     const { fixture } = await setup();
-    expect(fixture.componentInstance['isPasswordVisible']()).toBe(false);
+    expect(fixture.componentInstance['isFirstPasswordVisible']()).toBe(false);
+    expect(fixture.componentInstance['isSecondPasswordVisible']()).toBe(false);
   });
 
   describe('Step 1: Email Input', () => {
@@ -129,11 +130,15 @@ describe('ForgotPasswordComponent', () => {
       const { fixture } = await setup();
       const component = fixture.componentInstance;
 
-      component['togglePasswordVisibility']();
-      expect(component['isPasswordVisible']()).toBe(true);
+      component['togglePasswordVisibility']('first');
+      expect(component['isFirstPasswordVisible']()).toBe(true);
+      component['togglePasswordVisibility']('second');
+      expect(component['isSecondPasswordVisible']()).toBe(true);
 
-      component['togglePasswordVisibility']();
-      expect(component['isPasswordVisible']()).toBe(false);
+      component['togglePasswordVisibility']('first');
+      expect(component['isFirstPasswordVisible']()).toBe(false);
+      component['togglePasswordVisibility']('second');
+      expect(component['isSecondPasswordVisible']()).toBe(false);
     });
 
     it('should not complete reset if passwords are invalid', async () => {
