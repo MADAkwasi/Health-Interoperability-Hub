@@ -18,7 +18,7 @@ npm run lint:all || {
 
 # Quick feedback tests - run only if there are changed files
 echo "Running tests for changed files..."
-CHANGED_FILES=$(git diff origin/develop...HEAD --name-only | grep -E '\.(ts|tsx|js|jsx)
+CHANGED_FILES=$(git diff origin/develop...HEAD --name-only | grep -E '\.(ts|tsx|js|jsx)$')
 
 # Get changed TS/TSX files compared to develop
 RAW_CHANGED_FILES=$(git diff origin/develop...HEAD --name-only | grep -E '\.(ts|tsx)$')
@@ -99,7 +99,8 @@ npm run build:all || {
 }
 
 echo "All checks passed. Push allowed."
-exit 0 | head -5)
+exit 0
+
 if [ -n "$CHANGED_FILES" ]; then
   npm run test:changed || {
     echo " Changed-file tests failed."
