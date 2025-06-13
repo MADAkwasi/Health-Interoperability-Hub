@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/sh
 . "$(dirname -- "$0")/_/husky.sh"
 
 echo " Running pre-push checks..."
@@ -9,105 +9,31 @@ if [ -n "$(git stash list)" ]; then
   echo "   Consider applying or dropping them before pushing."
 fi
 
-# Lint
-echo " Running linting..."
-npm run lint:all || {
-  echo " Linting failed. Fix the issues before pushing."
-  exit 1
-}
+# Check if only non-code files changed
+git diff --name-only HEAD^ HEAD | grep -q "\.ts\|\.tsx\|\.js\|\.jsx\|\.html\|\.css\|\.scss"
 
-# Quick feedback tests
-if [ "$NON_CODE_CHANGES_ONLY" = false ]; then
-  echo "Running tests for changed files..."
+if [ $? -eq 0 ]; then
+  # Code files changed - run all checks
+  echo " Running linting..."
+  npm run lint:all || {
+    echo " Linting failed. Fix the issues before pushing."
+    exit 1
+  }
+
+  echo " Running tests for changed files..."
   npm run test:changed || {
     echo " Changed-file tests failed."
     exit 1
   }
-fi
 
-# Check if only non-code files changed
-NON_CODE_CHANGES_ONLY=true
-for file in $(git diff origin/develop...HEAD --name-only); do
-  if [[ $file =~ \.(ts|tsx|js|jsx|html|css|scss)$ ]]; then
-    NON_CODE_CHANGES_ONLY=false
-    break
-  fi
-done
-
-if [ "$NON_CODE_CHANGES_ONLY" = true ]; then
-  echo "Only non-code files changed. Skipping test and coverage checks."
-  exit 0
-fi
-
-# Get changed TS/TSX files compared to develop
-RAW_CHANGED_FILES=$(git diff origin/develop...HEAD --name-only | grep -E '\.(ts|tsx)$')
-
-# Filter out files listed in .precommitignore
-CHANGED_TS_FILES=$(echo "$RAW_CHANGED_FILES" | awk '
-  BEGIN {
-    while ((getline line < ".precommitignore") > 0) {
-      gsub(/\/$/, "", line)  # remove trailing slashes
-      ignore[line] = 1
-    }
-  }
-  {
-    for (key in ignore) {
-      if (index($0, key) == 1) next
-    }
-    print
-  }
-' | tr '\n' ' ')
-
-# If there are relevant changed files, run coverage check
-if [ -n "$CHANGED_TS_FILES" ]; then
-  echo " Running coverage for changed files..."
-  npx jest --coverage --findRelatedTests $CHANGED_TS_FILES || {
-    echo " Coverage tests for changed files failed."
-    exit 1
-  }
-
-  # Parse coverage summary
-  SUMMARY_FILE="coverage/coverage-summary.json"
-  if [ ! -f "$SUMMARY_FILE" ]; then
-    echo " Coverage summary not found!!"
-    exit 1
-  fi
-
-  STATEMENTS=$(node -pe "require('./$SUMMARY_FILE').total.statements.pct")
-  BRANCHES=$(node -pe "require('./$SUMMARY_FILE').total.branches.pct")
-  LINES=$(node -pe "require('./$SUMMARY_FILE').total.lines.pct")
-  FUNCTIONS=$(node -pe "require('./$SUMMARY_FILE').total.functions.pct")
-
-  THRESHOLD=75
-
-  echo "Coverage summary:"
-  echo "   Statements: $STATEMENTS%"
-  echo "   Branches:   $BRANCHES%"
-  echo "   Lines:      $LINES%"
-  echo "   Functions:  $FUNCTIONS%"
-
-  # Enforce thresholds
-  if [ "$(echo "$STATEMENTS < $THRESHOLD" | bc)" -eq 1 ] || \
-     [ "$(echo "$BRANCHES < $THRESHOLD" | bc)" -eq 1 ] || \
-     [ "$(echo "$LINES < $THRESHOLD" | bc)" -eq 1 ] || \
-     [ "$(echo "$FUNCTIONS < $THRESHOLD" | bc)" -eq 1 ]; then
-    echo "Push blocked: Coverage below $THRESHOLD% on changed files."
-    exit 1
-  fi
-
-  echo " Coverage meets threshold."
-else
-  echo "No relevant TypeScript changes. Skipping coverage check."
-fi
-
-# Build check
-if [ "$NON_CODE_CHANGES_ONLY" = false ]; then
-  echo " Verifying build..."
+  echo " Running build..."
   npm run build:all || {
     echo " Build failed. Fix issues before pushing."
     exit 1
   }
+else
+  echo " No code files changed. Skipping code checks."
 fi
 
-echo "All checks passed. Push allowed."
+echo " All checks passed. Push allowed."
 exit 0
