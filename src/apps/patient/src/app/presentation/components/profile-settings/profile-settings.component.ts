@@ -7,7 +7,7 @@ import { patientInfo } from '@libs/constants/userProfile';
 import { SettingsHeadingComponent } from '@libs/components/settings-heading/settings-heading.component';
 import { DatePickerComponent } from '../../../../../../../libs/components/datepicker/datepicker.component';
 import { formatDate } from '@libs/utils/helpers/dates';
-import { checkFieldErrors } from '@libs/utils/helpers/errorHanlers';
+import { checkFieldErrors } from '@libs/utils/helpers/errorHandlers';
 
 @Component({
   selector: 'app-profile-settings',

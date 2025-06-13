@@ -12,7 +12,7 @@ import {
 import { SlideToggleComponent } from '../slide-toggle/slide-toggle.component';
 import { mfaMethods } from '@libs/constants/mfa';
 import { UserRole } from '@libs/models/userRoles';
-import { checkFieldErrors } from '@libs/utils/helpers/errorHanlers';
+import { checkFieldErrors } from '@libs/utils/helpers/errorHandlers';
 
 @Component({
   selector: 'app-security-settings',

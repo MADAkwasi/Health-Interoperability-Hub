@@ -4,7 +4,7 @@ import {
   customPasswordValidator,
   passwordsMatchValidator,
 } from '../validators/validators';
-import { checkFieldErrors } from './errorHanlers';
+import { checkFieldErrors } from './errorHandlers';
 import { errorMessages } from '@libs/constants/errors';
 
 describe('checkFieldErrors', () => {

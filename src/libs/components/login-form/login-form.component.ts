@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonComponent } from '@libs/components/button/button.component';
 import { InputComponent } from '@libs/components/input/input.component';
-import { checkFieldErrors } from '@libs/utils/helpers/errorHanlers';
+import { checkFieldErrors } from '@libs/utils/helpers/errorHandlers';
 import { customEmailValidator, customPasswordValidator } from '@libs/utils/validators/validators';
 import { Eye, EyeClosed, LucideAngularModule, Mail } from 'lucide-angular';
 

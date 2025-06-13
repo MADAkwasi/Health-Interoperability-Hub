@@ -5,7 +5,7 @@ import { ButtonComponent } from '@libs/components/button/button.component';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { providerInfo } from '@libs/constants/userProfile';
 import { SettingsHeadingComponent } from '@libs/components/settings-heading/settings-heading.component';
-import { checkFieldErrors } from '@libs/utils/helpers/errorHanlers';
+import { checkFieldErrors } from '@libs/utils/helpers/errorHandlers';
 
 @Component({
   selector: 'app-profile-settings',

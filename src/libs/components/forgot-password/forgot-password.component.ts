@@ -11,7 +11,7 @@ import {
 } from '@libs/utils/validators/validators';
 import { toastNotifications } from '@libs/constants/toast';
 import { ToastType } from '@libs/models/toast';
-import { checkFieldErrors } from '@libs/utils/helpers/errorHanlers';
+import { checkFieldErrors } from '@libs/utils/helpers/errorHandlers';
 
 @Component({
   selector: 'app-forgot-password',
