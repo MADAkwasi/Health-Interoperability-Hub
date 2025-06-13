@@ -22,6 +22,15 @@ pipeline {
                         script: 'git rev-parse --short HEAD',
                         returnStdout: true
                     ).trim()
+
+                    // Get the branch name
+                    env.BRANCH_NAME = sh(
+                        script: 'git rev-parse --abbrev-ref HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    echo "Building branch: ${env.BRANCH_NAME}"
+                    echo "Commit SHA: ${env.GIT_COMMIT_SHORT}"
                 }
             }
         }
@@ -42,60 +51,85 @@ pipeline {
                 sh 'npm run test:coverage'
             }
         }
-        stage('SonarQube Analysis') {
-            when { expression { env.BRANCH_NAME == 'skip' || env.BRANCH_NAME == 'skip' } }
-            environment {
-                scannerHome = tool 'SonarScanner'
-            }
-            steps {
-                withSonarQubeEnv('SonarQube') {
-                    sh "${scannerHome}/bin/sonar-scanner"
-                }
-            }
-        }
-        stage('SonarQube Quality Gate') {
-            when { expression { env.BRANCH_NAME == 'skip' || env.BRANCH_NAME == 'skip' } }
-            steps {
-                timeout(time: 10, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
-            }
-        }
         stage('Detect Changes') {
             steps {
                 script {
-                    def diffCmd = "git diff --name-only origin/${env.BRANCH_NAME}..HEAD"
-                    
-                    env.ADMIN_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/admin/'", returnStatus: true) == 0 ? 'true' : 'false'
-                    env.PATIENT_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/patient/'", returnStatus: true) == 0 ? 'true' : 'false'
-                    env.PROVIDER_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/provider/'", returnStatus: true) == 0 ? 'true' : 'false'
-                    
-                    env.IS_PR = env.CHANGE_ID ? 'true' : 'false'
+                    // For direct commits, get changes from the current commit
+                    def changedFiles = sh(
+                        script: 'git diff-tree --no-commit-id --name-only -r HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    echo "Changed files:\n${changedFiles}"
+
+                    // Check for changes in each app
+                    env.ADMIN_CHANGED = sh(
+                        script: "echo '${changedFiles}' | grep -q '^src/apps/admin/' || echo '${changedFiles}' | grep -q '^shared/'",
+                        returnStatus: true
+                    ) == 0 ? 'true' : 'false'
+
+                    env.PATIENT_CHANGED = sh(
+                        script: "echo '${changedFiles}' | grep -q '^src/apps/patient/' || echo '${changedFiles}' | grep -q '^shared/'",
+                        returnStatus: true
+                    ) == 0 ? 'true' : 'false'
+
+                    env.PROVIDER_CHANGED = sh(
+                        script: "echo '${changedFiles}' | grep -q '^src/apps/provider/' || echo '${changedFiles}' | grep -q '^shared/'",
+                        returnStatus: true
+                    ) == 0 ? 'true' : 'false'
+
+                    // Check if any changes were detected
+                    env.ANY_APP_CHANGED = (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true').toString()
+
                     echo "ADMIN_CHANGED: ${env.ADMIN_CHANGED}"
                     echo "PATIENT_CHANGED: ${env.PATIENT_CHANGED}"
                     echo "PROVIDER_CHANGED: ${env.PROVIDER_CHANGED}"
-                    echo "IS_PR: ${env.IS_PR}"
+                    echo "ANY_APP_CHANGED: ${env.ANY_APP_CHANGED}"
                 }
             }
         }
         stage('Lint and Test') {
             parallel {
                 stage('Admin App') {
-                    when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when {
+                        anyOf {
+                            expression { env.ADMIN_CHANGED == 'true' }
+                            branch 'develop'
+                            branch 'main'
+                            branch pattern: "feature/.*", comparator: "REGEXP"
+                            branch pattern: "ci/.*", comparator: "REGEXP"
+                        }
+                    }
                     stages {
                         stage('Lint') { steps { sh 'npm run lint:admin' } }
                         stage('Test') { steps { sh 'npm run test:admin' } }
                     }
                 }
                 stage('Patient App') {
-                    when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when {
+                        anyOf {
+                            expression { env.PATIENT_CHANGED == 'true' }
+                            branch 'develop'
+                            branch 'main'
+                            branch pattern: "feature/.*", comparator: "REGEXP"
+                            branch pattern: "ci/.*", comparator: "REGEXP"
+                        }
+                    }
                     stages {
                         stage('Lint') { steps { sh 'npm run lint:patient' } }
                         stage('Test') { steps { sh 'npm run test:patient' } }
                     }
                 }
                 stage('Provider App') {
-                    when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when {
+                        anyOf {
+                            expression { env.PROVIDER_CHANGED == 'true' }
+                            branch 'develop'
+                            branch 'main'
+                            branch pattern: "feature/.*", comparator: "REGEXP"
+                            branch pattern: "ci/.*", comparator: "REGEXP"
+                        }
+                    }
                     stages {
                         stage('Lint') { steps { sh 'npm run lint:provider' } }
                         stage('Test') { steps { sh 'npm run test:provider' } }
@@ -105,28 +139,52 @@ pipeline {
         }
         stage('Build Angular Apps') {
             when {
-                expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
+                anyOf {
+                    allOf {
+                        expression { env.ANY_APP_CHANGED == 'true' }
+                        anyOf {
+                            branch 'develop'
+                            branch 'main'
+                            branch pattern: "feature/.*", comparator: "REGEXP"
+                            branch pattern: "ci/.*", comparator: "REGEXP"
+                        }
+                    }
+                    branch 'develop'
+                    branch 'main'
+                }
             }
             parallel {
                 stage('Build Admin') {
-                    when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when { expression { env.ADMIN_CHANGED == 'true' } }
                     steps { sh 'npm run build:admin' }
                 }
                 stage('Build Patient') {
-                    when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when { expression { env.PATIENT_CHANGED == 'true' } }
                     steps { sh 'npm run build:patient' }
                 }
                 stage('Build Provider') {
-                    when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when { expression { env.PROVIDER_CHANGED == 'true' } }
                     steps { sh 'npm run build:provider' }
                 }
             }
         }
         stage('Docker Build & Push') {
             when {
-                expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
+                anyOf {
+                    allOf {
+                        expression { env.ANY_APP_CHANGED == 'true' }
+                        anyOf {
+                            branch 'develop'
+                            branch 'main'
+                            branch pattern: "feature/.*", comparator: "REGEXP"
+                            branch pattern: "ci/.*", comparator: "REGEXP"
+                        }
+                    }
+                    branch 'develop'
+                    branch 'main'
+                }
             }
-             environment {
+            environment {
                 ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
                 PATIENT_ECR_REPOSITORY = credentials('patient-service-repo-uri')
                 PROVIDER_ECR_REPOSITORY = credentials('provider-service-repo-uri')
@@ -135,7 +193,7 @@ pipeline {
             }
             parallel {
                 stage('Admin Docker') {
-                    when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when { expression { env.ADMIN_CHANGED == 'true' } }
                     steps {
                         script {
                             sh """
@@ -147,7 +205,7 @@ pipeline {
                     }
                 }
                 stage('Patient Docker') {
-                    when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when { expression { env.PATIENT_CHANGED == 'true' } }
                     steps {
                         script {
                             sh """
@@ -159,7 +217,7 @@ pipeline {
                     }
                 }
                 stage('Provider Docker') {
-                    when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when { expression { env.PROVIDER_CHANGED == 'true' } }
                     steps {
                         script {
                             sh """
@@ -172,31 +230,57 @@ pipeline {
                 }
             }
         }
-        stage('Scan Docker Image with Trivy') {
-            when{
+        stage('Scan Docker Images') {
+            when {
                 anyOf {
                     branch 'develop'
                     branch 'main'
+                    branch pattern: "feature/.*", comparator: "REGEXP"
+                    branch pattern: "ci/.*", comparator: "REGEXP"
                 }
             }
-            environment {
-                ECR_REPO_URI = credentials('ecr-registry')
-                IMAGE_TAG = "${env.BUILD_NUMBER}"
-            }
-            steps {
-                script {
-                    def imageName = "${ECR_REPO_URI}:${IMAGE_TAG}"
-                    sh """
-                        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-                        aquasec/trivy:0.57.1 image --exit-code 1 --severity HIGH,CRITICAL ${imageName}
-                    """
-                    // archiveArtifacts artifacts: 'trivy-results.json', fingerprint: true
+            parallel {
+                stage('Scan Admin') {
+                    when { expression { env.ADMIN_CHANGED == 'true' } }
+                    steps {
+                        script {
+                            def imageName = "${ADMIN_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}"
+                            sh """
+                                docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                                aquasec/trivy:0.57.1 image --exit-code 1 --severity HIGH,CRITICAL ${imageName}
+                            """
+                        }
+                    }
+                }
+                stage('Scan Patient') {
+                    when { expression { env.PATIENT_CHANGED == 'true' } }
+                    steps {
+                        script {
+                            def imageName = "${PATIENT_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}"
+                            sh """
+                                docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                                aquasec/trivy:0.57.1 image --exit-code 1 --severity HIGH,CRITICAL ${imageName}
+                            """
+                        }
+                    }
+                }
+                stage('Scan Provider') {
+                    when { expression { env.PROVIDER_CHANGED == 'true' } }
+                    steps {
+                        script {
+                            def imageName = "${PROVIDER_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}"
+                            sh """
+                                docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                                aquasec/trivy:0.57.1 image --exit-code 1 --severity HIGH,CRITICAL ${imageName}
+                            """
+                        }
+                    }
                 }
             }
         }
         stage('Deploy to Dev') {
             when {
-                expression { env.BRANCH_NAME == 'skip' }
+                branch 'develop'
             }
             environment {
                 AWS_REGION = credentials('aws-primary-region')
@@ -242,7 +326,7 @@ pipeline {
         }
         stage('Deploy to Prod') {
             when {
-                expression { env.BRANCH_NAME == 'skip' }
+                branch 'main'
             }
             environment {
                 AWS_REGION = credentials('aws-primary-region')
@@ -290,7 +374,7 @@ pipeline {
     post {
         always {
             echo 'Finished running pipeline.'
-            script { 
+            script {
                 cleanWs()
             }
             setBuildStatus("Pipeline finished", "PENDING")
@@ -309,13 +393,14 @@ pipeline {
         }
     }
 }
+
 // GitHub commit status helper
 void setBuildStatus(String message, String state) {
     step([
         $class: 'GitHubCommitStatusSetter',
         reposSource: [
             $class: 'ManuallyEnteredRepositorySource',
-            url: 'https://github.com/Amali-Tech/profile-service.git'
+            url: 'https://github.com/Amali-Tech/HIH-Frontend.git'
         ],
         contextSource: [
             $class: 'ManuallyEnteredCommitContextSource',
