@@ -54,7 +54,7 @@ TESTABLE_FILES=$(echo "$CHANGED_TS_FILES" | tr ' ' '\n' | grep -v -E '(main\.ts|
 if [ -n "$TESTABLE_FILES" ]; then
   echo " Running coverage for changed files..."
   echo " Files to test: $TESTABLE_FILES"
-  
+
   # Run Jest with passWithNoTests to handle cases where no test files exist
   npx jest --coverage --findRelatedTests --passWithNoTests $TESTABLE_FILES || {
     echo " Coverage tests for changed files failed."
