@@ -22,13 +22,6 @@ pipeline {
                         script: 'git rev-parse --short HEAD',
                         returnStdout: true
                     ).trim()
-                    // Store branch name for later use
-                    env.BRANCH_NAME = sh(
-                        script: 'git rev-parse --abbrev-ref HEAD',
-                        returnStdout: true
-                    ).trim()
-                    echo "Current branch: ${env.BRANCH_NAME}"
-                    echo "Commit SHA: ${env.GIT_COMMIT_SHORT}"
                 }
             }
         }
@@ -37,83 +30,74 @@ pipeline {
                 sh 'npm ci'
             }
         }
+        stage('Husky Checks') {
+            steps {
+                echo 'Running Prettier Check (as in pre-commit)...'
+                sh 'npm run format:check'
+                echo 'Running ESLint (as in pre-commit)...'
+                sh 'npm run lint'
+                echo 'Running Tests...'
+                sh 'npm run test'
+                echo 'Running Test Coverage...'
+                sh 'npm run test:coverage'
+            }
+        }
+        stage('SonarQube Analysis') {
+            // FIX: Change condition to run on main branches instead of 'skip'
+            when { expression { env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main' } }
+            environment {
+                scannerHome = tool 'SonarScanner'
+            }
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh "${scannerHome}/bin/sonar-scanner"
+                }
+            }
+        }
+        stage('SonarQube Quality Gate') {
+            // FIX: Change condition to run on main branches instead of 'skip'
+            when { expression { env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main' } }
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
         stage('Detect Changes') {
             steps {
                 script {
-                    // Always run on ci/jenkins branch for testing
-                    if (env.BRANCH_NAME == 'ci/jenkins') {
-                        env.ADMIN_CHANGED = 'true'
-                        env.PATIENT_CHANGED = 'true'
-                        env.PROVIDER_CHANGED = 'true'
-                        env.FORCE_RUN = 'true'
-                        echo "CI/Jenkins branch detected - forcing all app changes to true"
-                    } else {
-                        // For other branches, detect actual changes
-                        def changedFiles = sh(
-                            script: 'git diff-tree --no-commit-id --name-only -r HEAD',
-                            returnStdout: true
-                        ).trim()
+                    def diffCmd = "git diff --name-only origin/${env.BRANCH_NAME}..HEAD"
 
-                        echo "Changed files:\n${changedFiles}"
+                    env.ADMIN_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/admin/'", returnStatus: true) == 0 ? 'true' : 'false'
+                    env.PATIENT_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/patient/'", returnStatus: true) == 0 ? 'true' : 'false'
+                    env.PROVIDER_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/provider/'", returnStatus: true) == 0 ? 'true' : 'false'
 
-                        env.ADMIN_CHANGED = sh(
-                            script: "echo '${changedFiles}' | grep -q '^src/apps/admin/' || echo '${changedFiles}' | grep -q '^shared/'",
-                            returnStatus: true
-                        ) == 0 ? 'true' : 'false'
-
-                        env.PATIENT_CHANGED = sh(
-                            script: "echo '${changedFiles}' | grep -q '^src/apps/patient/' || echo '${changedFiles}' | grep -q '^shared/'",
-                            returnStatus: true
-                        ) == 0 ? 'true' : 'false'
-
-                        env.PROVIDER_CHANGED = sh(
-                            script: "echo '${changedFiles}' | grep -q '^src/apps/provider/' || echo '${changedFiles}' | grep -q '^shared/'",
-                            returnStatus: true
-                        ) == 0 ? 'true' : 'false'
-
-                        env.FORCE_RUN = 'false'
-                    }
-
+                    env.IS_PR = env.CHANGE_ID ? 'true' : 'false'
                     echo "ADMIN_CHANGED: ${env.ADMIN_CHANGED}"
                     echo "PATIENT_CHANGED: ${env.PATIENT_CHANGED}"
                     echo "PROVIDER_CHANGED: ${env.PROVIDER_CHANGED}"
-                    echo "FORCE_RUN: ${env.FORCE_RUN}"
+                    echo "IS_PR: ${env.IS_PR}"
                 }
             }
         }
         stage('Lint and Test') {
             parallel {
                 stage('Admin App') {
-                    when {
-                        anyOf {
-                            expression { env.ADMIN_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
                     stages {
                         stage('Lint') { steps { sh 'npm run lint:admin' } }
                         stage('Test') { steps { sh 'npm run test:admin' } }
                     }
                 }
                 stage('Patient App') {
-                    when {
-                        anyOf {
-                            expression { env.PATIENT_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
                     stages {
                         stage('Lint') { steps { sh 'npm run lint:patient' } }
                         stage('Test') { steps { sh 'npm run test:patient' } }
                     }
                 }
                 stage('Provider App') {
-                    when {
-                        anyOf {
-                            expression { env.PROVIDER_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
                     stages {
                         stage('Lint') { steps { sh 'npm run lint:provider' } }
                         stage('Test') { steps { sh 'npm run test:provider' } }
@@ -123,65 +107,28 @@ pipeline {
         }
         stage('Build Angular Apps') {
             when {
-                anyOf {
-                    expression { env.FORCE_RUN == 'true' }
-                    allOf {
-                        expression { env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' }
-                        anyOf {
-                            branch 'develop'
-                            branch 'main'
-                            branch pattern: "feature/.*", comparator: "REGEXP"
-                            branch pattern: "ci/.*", comparator: "REGEXP"
-                        }
-                    }
-                }
+                expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
             }
             parallel {
                 stage('Build Admin') {
-                    when {
-                        anyOf {
-                            expression { env.ADMIN_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
                     steps { sh 'npm run build:admin' }
                 }
                 stage('Build Patient') {
-                    when {
-                        anyOf {
-                            expression { env.PATIENT_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
                     steps { sh 'npm run build:patient' }
                 }
                 stage('Build Provider') {
-                    when {
-                        anyOf {
-                            expression { env.PROVIDER_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
                     steps { sh 'npm run build:provider' }
                 }
             }
         }
         stage('Docker Build & Push') {
             when {
-                anyOf {
-                    expression { env.FORCE_RUN == 'true' }
-                    allOf {
-                        expression { env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' }
-                        anyOf {
-                            branch 'develop'
-                            branch 'main'
-                            branch pattern: "feature/.*", comparator: "REGEXP"
-                            branch pattern: "ci/.*", comparator: "REGEXP"
-                        }
-                    }
-                }
+                expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
             }
-            environment {
+             environment {
                 ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
                 PATIENT_ECR_REPOSITORY = credentials('patient-service-repo-uri')
                 PROVIDER_ECR_REPOSITORY = credentials('provider-service-repo-uri')
@@ -190,12 +137,7 @@ pipeline {
             }
             parallel {
                 stage('Admin Docker') {
-                    when {
-                        anyOf {
-                            expression { env.ADMIN_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
                     steps {
                         script {
                             sh """
@@ -207,12 +149,7 @@ pipeline {
                     }
                 }
                 stage('Patient Docker') {
-                    when {
-                        anyOf {
-                            expression { env.PATIENT_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
                     steps {
                         script {
                             sh """
@@ -224,12 +161,7 @@ pipeline {
                     }
                 }
                 stage('Provider Docker') {
-                    when {
-                        anyOf {
-                            expression { env.PROVIDER_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
                     steps {
                         script {
                             sh """
@@ -242,29 +174,23 @@ pipeline {
                 }
             }
         }
+        // FIX: Proper Docker scanning for each app
         stage('Scan Docker Images') {
-            when {
+            when{
                 anyOf {
-                    expression { env.FORCE_RUN == 'true' }
-                    allOf {
-                        expression { env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' }
-                        anyOf {
-                            branch 'develop'
-                            branch 'main'
-                            branch pattern: "feature/.*", comparator: "REGEXP"
-                            branch pattern: "ci/.*", comparator: "REGEXP"
-                        }
-                    }
+                    branch 'develop'
+                    branch 'main'
                 }
+            }
+            environment {
+                ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
+                PATIENT_ECR_REPOSITORY = credentials('patient-service-repo-uri')
+                PROVIDER_ECR_REPOSITORY = credentials('provider-service-repo-uri')
+                AWS_REGION = credentials('aws-primary-region')
             }
             parallel {
                 stage('Scan Admin') {
-                    when {
-                        anyOf {
-                            expression { env.ADMIN_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.ADMIN_CHANGED == 'true' } }
                     steps {
                         script {
                             def imageName = "${ADMIN_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}"
@@ -276,12 +202,7 @@ pipeline {
                     }
                 }
                 stage('Scan Patient') {
-                    when {
-                        anyOf {
-                            expression { env.PATIENT_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PATIENT_CHANGED == 'true' } }
                     steps {
                         script {
                             def imageName = "${PATIENT_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}"
@@ -293,12 +214,7 @@ pipeline {
                     }
                 }
                 stage('Scan Provider') {
-                    when {
-                        anyOf {
-                            expression { env.PROVIDER_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PROVIDER_CHANGED == 'true' } }
                     steps {
                         script {
                             def imageName = "${PROVIDER_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}"
@@ -312,23 +228,16 @@ pipeline {
             }
         }
         stage('Deploy to Dev') {
+            // FIX: Change to run on develop branch instead of 'skip'
             when {
-                anyOf {
-                    branch 'develop'
-                    expression { env.FORCE_RUN == 'true' }
-                }
+                expression { env.BRANCH_NAME == 'develop' }
             }
             environment {
                 AWS_REGION = credentials('aws-primary-region')
             }
             parallel {
                 stage('Admin') {
-                    when {
-                        anyOf {
-                            expression { env.ADMIN_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.ADMIN_CHANGED == 'true' } }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -340,12 +249,7 @@ pipeline {
                     }
                 }
                 stage('Patient') {
-                    when {
-                        anyOf {
-                            expression { env.PATIENT_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PATIENT_CHANGED == 'true' } }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -357,12 +261,7 @@ pipeline {
                     }
                 }
                 stage('Provider') {
-                    when {
-                        anyOf {
-                            expression { env.PROVIDER_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PROVIDER_CHANGED == 'true' } }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -376,23 +275,16 @@ pipeline {
             }
         }
         stage('Deploy to Prod') {
+            // FIX: Change to run on main branch instead of 'skip'
             when {
-                anyOf {
-                    branch 'main'
-                    expression { env.FORCE_RUN == 'true' }
-                }
+                expression { env.BRANCH_NAME == 'main' }
             }
             environment {
                 AWS_REGION = credentials('aws-primary-region')
             }
             parallel {
                 stage('Admin') {
-                    when {
-                        anyOf {
-                            expression { env.ADMIN_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.ADMIN_CHANGED == 'true' } }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -404,12 +296,7 @@ pipeline {
                     }
                 }
                 stage('Patient') {
-                    when {
-                        anyOf {
-                            expression { env.PATIENT_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PATIENT_CHANGED == 'true' } }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -421,12 +308,7 @@ pipeline {
                     }
                 }
                 stage('Provider') {
-                    when {
-                        anyOf {
-                            expression { env.PROVIDER_CHANGED == 'true' }
-                            expression { env.FORCE_RUN == 'true' }
-                        }
-                    }
+                    when { expression { env.PROVIDER_CHANGED == 'true' } }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -469,7 +351,7 @@ void setBuildStatus(String message, String state) {
         $class: 'GitHubCommitStatusSetter',
         reposSource: [
             $class: 'ManuallyEnteredRepositorySource',
-            url: 'https://github.com/Amali-Tech/HIH-Frontend.git'
+            url: 'https://github.com/Amali-Tech/profile-service.git'
         ],
         contextSource: [
             $class: 'ManuallyEnteredCommitContextSource',
