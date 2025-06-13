@@ -3,7 +3,7 @@ import { errorMessages } from '@libs/constants/errors';
 
 export function checkFieldErrors(form: FormGroup, field: string): string | undefined {
   const element = form.get(field);
-  const passwordFields = ['password', 'newPassword', 'confirmPassword'];
+  const passwordFields = ['password', 'newPassword', 'confirmPassword', 'currentPassword'];
 
   if (
     passwordFields.includes(field) &&

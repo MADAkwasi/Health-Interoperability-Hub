@@ -14,6 +14,7 @@
         [hasIcon]="true"
         [control]="control[1]"
         iconPosition="right"
+        [errorMessage]="checkFieldErrors(passwordForm, control[0]) ?? ''"
       >
         <app-button
           [title]="isPasswordVisible().at($index) ? 'Hide Password' : 'View Password'"
