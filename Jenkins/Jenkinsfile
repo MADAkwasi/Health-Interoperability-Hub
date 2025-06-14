@@ -408,52 +408,60 @@ pipeline {
     }
     post {
         always {
-            echo 'Finished running pipeline.'
-            script {
-                echo "Cleaning up Docker images for changed apps..."
-                def ecrRegistryUri = credentials('ecr-registry-hih-frontend')
-                def changedAppsToCleanup = []
-                if (env.CHANGED_APPS_LIST) {
-                    changedAppsToCleanup = env.CHANGED_APPS_LIST.split(',').findAll { it }
-                }
-                if (changedAppsToCleanup) {
-                    changedAppsToCleanup.each { appName ->
-                        def ecrRepoUri
-                        switch (appName) {
-                            case 'admin': ecrRepoUri = credentials('admin-service-repo-uri'); break
-                            case 'patient': ecrRepoUri = credentials('patient-service-repo-uri'); break
-                            case 'provider': ecrRepoUri = credentials('provider-service-repo-uri'); break
-                            default:
-                                echo "Skipping cleanup for unknown app: ${appName}"
-                                return
-                        }
-                        def imageTag = "${ecrRegistryUri}/${ecrRepoUri}:${gitSha}"
-                        try {
-                            sh "docker rmi ${imageTag}"
-                            echo "Removed image: ${imageTag}"
-                        } catch (e) {
-                            echo "Failed to remove image ${imageTag}: ${e.getMessage()}"
-                        }
+            node {
+                echo 'Finished running pipeline.'
+                script {
+                    echo "Cleaning up Docker images for changed apps..."
+                    def ecrRegistryUri = credentials('ecr-registry-hih-frontend')
+                    def changedAppsToCleanup = []
+                    if (env.CHANGED_APPS_LIST) {
+                        changedAppsToCleanup = env.CHANGED_APPS_LIST.split(',').findAll { it }
                     }
-                } else {
-                    echo "No changed apps detected for Docker image cleanup."
+                    if (changedAppsToCleanup) {
+                        changedAppsToCleanup.each { appName ->
+                            def ecrRepoUri
+                            switch (appName) {
+                                case 'admin': ecrRepoUri = credentials('admin-service-repo-uri'); break
+                                case 'patient': ecrRepoUri = credentials('patient-service-repo-uri'); break
+                                case 'provider': ecrRepoUri = credentials('provider-service-repo-uri'); break
+                                default:
+                                    echo "Skipping cleanup for unknown app: ${appName}"
+                                    return
+                            }
+                            def imageTag = "${ecrRegistryUri}/${ecrRepoUri}:${gitSha}"
+                            try {
+                                sh "docker rmi ${imageTag}"
+                                echo "Removed image: ${imageTag}"
+                            } catch (e) {
+                                echo "Failed to remove image ${imageTag}: ${e.getMessage()}"
+                            }
+                        }
+                    } else {
+                        echo "No changed apps detected for Docker image cleanup."
+                    }
+                    sh 'docker system prune -f'
+                    cleanWs()
                 }
-                sh 'docker system prune -f'
-                cleanWs()
+                setBuildStatus("Pipeline finished", "PENDING")
             }
-            setBuildStatus("Pipeline finished", "PENDING")
         }
         success {
-            echo 'Pipeline completed successfully.'
-            setBuildStatus("Pipeline successful", "SUCCESS")
+            node {
+                echo 'Pipeline completed successfully.'
+                setBuildStatus("Pipeline successful", "SUCCESS")
+            }
         }
         failure {
-            echo 'Pipeline failed!'
-            setBuildStatus("Pipeline failed", "FAILURE")
+            node {
+                echo 'Pipeline failed!'
+                setBuildStatus("Pipeline failed", "FAILURE")
+            }
         }
         unstable {
-            echo 'Pipeline was unstable.'
-            setBuildStatus("Pipeline unstable", "UNSTABLE")
+            node {
+                echo 'Pipeline was unstable.'
+                setBuildStatus("Pipeline unstable", "UNSTABLE")
+            }
         }
     }
 }
