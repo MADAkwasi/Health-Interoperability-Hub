@@ -43,8 +43,8 @@ pipeline {
             }
         }
         stage('SonarQube Analysis') {
-            // FIX: Change condition to run on main branches instead of 'skip'
-            when { expression { env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main' } }
+            // Runs on any branch
+            when { expression { true } }
             environment {
                 scannerHome = tool 'SonarScanner'
             }
@@ -55,8 +55,8 @@ pipeline {
             }
         }
         stage('SonarQube Quality Gate') {
-            // FIX: Change condition to run on main branches instead of 'skip'
-            when { expression { env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main' } }
+            // Runs on any branch
+            when { expression { true } }
             steps {
                 timeout(time: 10, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
@@ -107,7 +107,7 @@ pipeline {
         }
         stage('Build Angular Apps') {
             when {
-                expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
+                expression { env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' }
             }
             parallel {
                 stage('Build Admin') {
@@ -126,7 +126,7 @@ pipeline {
         }
         stage('Docker Build & Push') {
             when {
-                expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
+                expression { env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' }
             }
              environment {
                 ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
@@ -174,13 +174,10 @@ pipeline {
                 }
             }
         }
-        // FIX: Proper Docker scanning for each app
+        // Docker scanning runs on any branch
         stage('Scan Docker Images') {
-            when{
-                anyOf {
-                    branch 'develop'
-                    branch 'main'
-                }
+            when {
+                expression { env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' }
             }
             environment {
                 ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
@@ -228,9 +225,9 @@ pipeline {
             }
         }
         stage('Deploy to Dev') {
-            // FIX: Change to run on develop branch instead of 'skip'
+            // Runs on any branch - you may want to restrict this later
             when {
-                expression { env.BRANCH_NAME == 'develop' }
+                expression { env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' }
             }
             environment {
                 AWS_REGION = credentials('aws-primary-region')
@@ -275,9 +272,9 @@ pipeline {
             }
         }
         stage('Deploy to Prod') {
-            // FIX: Change to run on main branch instead of 'skip'
+            // Runs on any branch - you may want to restrict this later
             when {
-                expression { env.BRANCH_NAME == 'main' }
+                expression { env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' }
             }
             environment {
                 AWS_REGION = credentials('aws-primary-region')
