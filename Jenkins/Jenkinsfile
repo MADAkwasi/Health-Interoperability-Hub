@@ -40,8 +40,6 @@ pipeline {
             }
         }
         stage('SonarQube Analysis') {
-            // FIX: Change condition to run on main branches instead of 'skip'
-            when { expression { env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main' } }
             environment {
                 scannerHome = tool 'SonarScanner'
             }
@@ -52,8 +50,6 @@ pipeline {
             }
         }
         stage('SonarQube Quality Gate') {
-            // FIX: Change condition to run on main branches instead of 'skip'
-            when { expression { env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main' } }
             steps {
                 timeout(time: 10, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
