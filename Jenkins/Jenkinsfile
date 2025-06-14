@@ -312,7 +312,7 @@ pipeline {
                     changedApps.each { appName ->
                         stage("Deploy ${appName} to Dev ECS") {
                             def ecrRepoUri // ECR repo containing the new image
-                            def ecsServiceName // ECS service name for the app
+                            def ecsServiceName // ECS service name for the application
 
                             switch (appName) {
                                 case 'admin':
