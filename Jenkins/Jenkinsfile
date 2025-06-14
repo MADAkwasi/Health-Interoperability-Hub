@@ -14,13 +14,8 @@ pipeline {
         ANGULAR_APPS = "admin,patient,provider"
         AWS_REGION_DEFAULT = 'eu-west-1'
         SHARED_BRANCHES = "main,develop"
-        // Declare an empty default for CHANGED_APPS_LIST here
-        // It will be updated in the 'Identify Changed Apps' stage
         CHANGED_APPS_LIST = ''
     }
-
-    // `def` variables must be declared INSIDE a `script` block within a stage.
-    // We'll manage 'changedApps' persistence via 'env.CHANGED_APPS_LIST'.
 
     stages {
         stage('Checkout SCM') {
@@ -38,11 +33,8 @@ pipeline {
         stage('Identify Changed Apps') {
             steps {
                 script {
-                    // Initialize def variables for use within this script block.
-                    // 'lastMergeCommit' is local to this stage.
                     def lastMergeCommit = ''
-                    def changedApps = [] // This is a local Groovy list for this script block
-
+                    def changedApps = []
                     def angularAppsList = ANGULAR_APPS.split(',')
                     def sharedBranchesList = SHARED_BRANCHES.split(',')
 
@@ -108,9 +100,6 @@ pipeline {
                         }
                     }
 
-                    // *** THIS IS THE KEY ADDITION ***
-                    // Store the 'changedApps' list into an environment variable
-                    // by joining its elements into a comma-separated string.
                     env.CHANGED_APPS_LIST = changedApps.join(',')
                     echo "Set env.CHANGED_APPS_LIST to: ${env.CHANGED_APPS_LIST}"
                 }
@@ -147,25 +136,14 @@ pipeline {
             }
         }
 
-        // stage('SonarQube Quality Gate') {
-        //     steps {
-        //         timeout(time: 10, unit: 'MINUTES') {
-        //             waitForQualityGate abortPipeline: true
-        //         }
-        //     }
-        // }
-
         stage('Lint and Test Changed Apps') {
             when {
-                // Now, get the list from the environment variable
                 expression { env.CHANGED_APPS_LIST && env.CHANGED_APPS_LIST.split(',').findAll { it }.size() > 0 }
             }
-            parallel {
+            steps {
                 script {
                     def stagesToRun = [:]
-                    // Parse the list from the environment variable
                     def changedAppsForParallel = env.CHANGED_APPS_LIST.split(',').findAll { it }
-
                     changedAppsForParallel.each { appName ->
                         stagesToRun["Lint & Test ${appName}"] = {
                             stage("Lint & Test ${appName}") {
@@ -187,17 +165,14 @@ pipeline {
             when {
                 expression {
                     def sharedBranchesList = SHARED_BRANCHES.split(',')
-                    // Get the list from the environment variable
                     def changedAppsForWhen = env.CHANGED_APPS_LIST.split(',').findAll { it }
                     changedAppsForWhen.size() > 0 && (currentBranch in sharedBranchesList || env.CHANGE_ID)
                 }
             }
-            parallel {
+            steps {
                 script {
                     def stagesToRun = [:]
-                    // Parse the list from the environment variable
                     def changedAppsForParallel = env.CHANGED_APPS_LIST.split(',').findAll { it }
-
                     changedAppsForParallel.each { appName ->
                         stagesToRun["Build ${appName}"] = {
                             stage("Build ${appName}") {
@@ -217,7 +192,6 @@ pipeline {
             when {
                 expression {
                     def sharedBranchesList = SHARED_BRANCHES.split(',')
-                    // Get the list from the environment variable
                     def changedAppsForWhen = env.CHANGED_APPS_LIST.split(',').findAll { it }
                     changedAppsForWhen.size() > 0 && (currentBranch in sharedBranchesList || env.CHANGE_ID)
                 }
@@ -229,19 +203,16 @@ pipeline {
                 ECR_REGISTRY_URI = credentials('ecr-registry-hih-frontend')
                 ECR_LOGIN_CRED_ID = 'ecr-auth-cred-hih'
             }
-            parallel {
+            steps {
                 script {
                     def stagesToRun = [:]
-                    // Parse the list from the environment variable
                     def changedAppsForParallel = env.CHANGED_APPS_LIST.split(',').findAll { it }
-
                     changedAppsForParallel.each { appName ->
                         stagesToRun["Docker for ${appName}"] = {
                             stage("Docker for ${appName}") {
                                 steps {
                                     def ecrRepoUri
                                     def appRegistry
-
                                     switch (appName) {
                                         case 'admin':
                                             appRegistry = "${ECR_REGISTRY_URI}/${ADMIN_ECR_REPO}"
@@ -255,16 +226,13 @@ pipeline {
                                         default:
                                             error "Unknown Angular app: ${appName}"
                                     }
-
                                     def imageTag = "${appRegistry}:${gitSha}"
                                     def dockerfilePath = "Docker/Dockerfile.${appName}"
-
                                     echo "Building Docker image for ${appName} with tag: ${imageTag}"
                                     echo "Using Dockerfile: ${dockerfilePath}"
-
                                     script {
                                         def contextPath = '.'
-                                        docker.build( imageTag , "-f ${dockerfilePath} ${contextPath}")
+                                        docker.build(imageTag, "-f ${dockerfilePath} ${contextPath}")
                                     }
                                 }
                             }
@@ -279,7 +247,6 @@ pipeline {
             when {
                 expression {
                     def sharedBranchesList = SHARED_BRANCHES.split(',')
-                    // Get the list from the environment variable
                     def changedAppsForWhen = env.CHANGED_APPS_LIST.split(',').findAll { it }
                     changedAppsForWhen.size() > 0 && (currentBranch in sharedBranchesList)
                 }
@@ -291,19 +258,16 @@ pipeline {
                 ECR_REGISTRY_URI = credentials('ecr-registry-hih-frontend')
                 ECR_LOGIN_CRED_ID = 'ecr-auth-cred-hih'
             }
-            parallel {
+            steps {
                 script {
                     def stagesToRun = [:]
-                    // Parse the list from the environment variable
                     def changedAppsForParallel = env.CHANGED_APPS_LIST.split(',').findAll { it }
-
                     changedAppsForParallel.each { appName ->
                         stagesToRun["Scan ${appName} Image"] = {
                             stage("Scan ${appName} Image") {
                                 steps {
                                     def ecrRepoUri
                                     def appRegistry
-
                                     switch (appName) {
                                         case 'admin':
                                             appRegistry = "${ECR_REGISTRY_URI}/${ADMIN_ECR_REPO}"
@@ -317,7 +281,6 @@ pipeline {
                                         default:
                                             error "Unknown Angular app: ${appName}"
                                     }
-
                                     def imageTag = "${appRegistry}:${gitSha}"
                                     script {
                                         echo "Scanning Docker image: ${imageTag}"
@@ -337,7 +300,6 @@ pipeline {
 
         stage('Deploy Changed Apps to Dev ECS') {
             when {
-                // Get the list from the environment variable
                 expression { env.CHANGED_APPS_LIST && env.CHANGED_APPS_LIST.split(',').findAll { it }.size() > 0 && currentBranch == 'develop' }
             }
             environment {
@@ -352,19 +314,16 @@ pipeline {
                 PATIENT_ECS_CONTAINER_NAME = 'patient-app'
                 PROVIDER_ECS_CONTAINER_NAME = 'provider-app'
             }
-            parallel {
+            steps {
                 script {
                     def stagesToRun = [:]
-                    // Parse the list from the environment variable
                     def changedAppsForParallel = env.CHANGED_APPS_LIST.split(',').findAll { it }
-
                     changedAppsForParallel.each { appName ->
                         stagesToRun["Deploy ${appName} to Dev ECS"] = {
                             stage("Deploy ${appName} to Dev ECS") {
                                 steps {
                                     def ecsServiceName
                                     def containerName
-
                                     switch (appName) {
                                         case 'admin':
                                             ecsServiceName = ADMIN_ECS_SERVICE_NAME
@@ -381,7 +340,6 @@ pipeline {
                                         default:
                                             error "Unknown Angular app: ${appName}"
                                     }
-
                                     withAWS(credentials: 'ecs-auth-cred', region: "${AWS_REGION_DEFAULT}") {
                                         sh "aws ecs update-service --cluster ${DEV_ECS_CLUSTER} --service ${ecsServiceName} --force-new-deployment"
                                     }
@@ -396,7 +354,6 @@ pipeline {
 
         stage('Deploy Changed Apps to Prod ECS') {
             when {
-                // Get the list from the environment variable
                 expression { env.CHANGED_APPS_LIST && env.CHANGED_APPS_LIST.split(',').findAll { it }.size() > 0 && currentBranch == 'main' }
             }
             environment {
@@ -411,19 +368,16 @@ pipeline {
                 PATIENT_ECS_CONTAINER_NAME = 'patient-app'
                 PROVIDER_ECS_CONTAINER_NAME = 'provider-app'
             }
-            parallel {
+            steps {
                 script {
                     def stagesToRun = [:]
-                    // Parse the list from the environment variable
                     def changedAppsForParallel = env.CHANGED_APPS_LIST.split(',').findAll { it }
-
                     changedAppsForParallel.each { appName ->
                         stagesToRun["Deploy ${appName} to Prod ECS"] = {
                             stage("Deploy ${appName} to Prod ECS") {
                                 steps {
                                     def ecsServiceName
                                     def containerName
-
                                     switch (appName) {
                                         case 'admin':
                                             ecsServiceName = ADMIN_ECS_SERVICE_NAME
@@ -440,7 +394,6 @@ pipeline {
                                         default:
                                             error "Unknown Angular app: ${appName}"
                                     }
-
                                     withAWS(credentials: 'ecs-auth-cred', region: "${AWS_REGION_DEFAULT}") {
                                         sh "aws ecs update-service --cluster ${PROD_ECS_CLUSTER} --service ${ecsServiceName} --force-new-deployment"
                                     }
@@ -458,15 +411,11 @@ pipeline {
             echo 'Finished running pipeline.'
             script {
                 echo "Cleaning up Docker images for changed apps..."
-
-                // Retrieve the list from the environment variable
                 def ecrRegistryUri = credentials('ecr-registry-hih-frontend')
                 def changedAppsToCleanup = []
                 if (env.CHANGED_APPS_LIST) {
                     changedAppsToCleanup = env.CHANGED_APPS_LIST.split(',').findAll { it }
                 }
-
-                // Only proceed if there are apps to clean up
                 if (changedAppsToCleanup) {
                     changedAppsToCleanup.each { appName ->
                         def ecrRepoUri
@@ -476,7 +425,7 @@ pipeline {
                             case 'provider': ecrRepoUri = credentials('provider-service-repo-uri'); break
                             default:
                                 echo "Skipping cleanup for unknown app: ${appName}"
-                                return // Skip to next app in the loop
+                                return
                         }
                         def imageTag = "${ecrRegistryUri}/${ecrRepoUri}:${gitSha}"
                         try {
@@ -489,9 +438,7 @@ pipeline {
                 } else {
                     echo "No changed apps detected for Docker image cleanup."
                 }
-
-                sh 'docker system prune -f' // Prune unused Docker data
-
+                sh 'docker system prune -f'
                 cleanWs()
             }
             setBuildStatus("Pipeline finished", "PENDING")
@@ -511,29 +458,12 @@ pipeline {
     }
 }
 
-// GitHub commit status helper (assuming this function is available/defined globally or in a shared library)
 void setBuildStatus(String message, String state) {
     step([
         $class: 'GitHubCommitStatusSetter',
-        reposSource: [
-            $class: 'ManuallyEnteredRepositorySource',
-            url: 'https://github.com/Amali-Tech/HIH-Frontend.git'
-        ],
-        contextSource: [
-            $class: 'ManuallyEnteredCommitContextSource',
-            context: 'ci/jenkins/build-status'
-        ],
-        errorHandlers: [[
-            $class: 'ChangingBuildStatusErrorHandler',
-            result: 'UNSTABLE'
-        ]],
-        statusResultSource: [
-            $class: 'ConditionalStatusResultSource',
-            results: [[
-                $class: 'AnyBuildResult',
-                message: message,
-                state: state
-            ]]
-        ]
+        reposSource: [$class: 'ManuallyEnteredRepositorySource', url: 'https://github.com/Amali-Tech/HIH-Frontend.git'],
+        contextSource: [$class: 'ManuallyEnteredCommitContextSource', context: 'ci/jenkins/build-status'],
+        errorHandlers: [[$class: 'ChangingBuildStatusErrorHandler', result: 'UNSTABLE']],
+        statusResultSource: [$class: 'ConditionalStatusResultSource', results: [[$class: 'AnyBuildResult', message: message, state: state]]]
     ])
 }
