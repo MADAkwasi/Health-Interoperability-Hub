@@ -1,27 +1,27 @@
-
 pipeline {
     agent any
     options {
         buildDiscarder(logRotator(numToKeepStr: '10'))
         skipDefaultCheckout(true)
         preserveStashes(buildCount: 5)
-        timeout(time: 1, unit: 'HOURS') 
+        timeout(time: 1, unit: 'HOURS')
     }
     environment {
-
         NODE_ENV = 'development'
-
         currentBranch = "${env.BRANCH_NAME}"
-        gitSha = sh(script: 'git rev-parse HEAD', returnStdout: true).trim() 
-        gitShaShort = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim() 
-
-        ANGULAR_APPS = ['admin', 'patient', 'provider']
-
+        gitSha = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+        gitShaShort = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+        // Environment variables must be single or double quoted, or a function call
+        ANGULAR_APPS = "admin,patient,provider" // Changed to a string, then parsed as list in script block
         AWS_REGION_DEFAULT = 'eu-west-1'
-
-        SHARED_BRANCHES = ['main', 'develop']
+        // Environment variables must be single or double quoted, or a function call
+        SHARED_BRANCHES = "main,develop" // Changed to a string, then parsed as list in script block
     }
 
+    // Define def variables within a script block or outside the pipeline block if global
+    // For this case, they are more appropriately defined within the script steps where they are used.
+    // However, if they need to be accessed across multiple stages, they can be defined
+    // at the top level of the pipeline, but outside of 'stages' and 'environment' blocks, like this:
     def changedApps = []
     def lastMergeCommit = ''
 
@@ -41,6 +41,10 @@ pipeline {
         stage('Identify Changed Apps') {
             steps {
                 script {
+                    // Convert string environment variables to lists for use in groovy
+                    def angularAppsList = ANGULAR_APPS.split(',')
+                    def sharedBranchesList = SHARED_BRANCHES.split(',')
+
                     echo "Identifying the last merge commit on origin/${currentBranch}..."
                     try {
                         lastMergeCommit = sh(
@@ -61,7 +65,7 @@ pipeline {
 
                     if (!lastMergeCommit) {
                         echo "Fallback: No suitable base commit found. Defaulting to diffing against origin/${currentBranch} (might be less accurate)."
-                        lastMergeCommit = "origin/${currentBranch}" 
+                        lastMergeCommit = "origin/${currentBranch}"
                     }
 
                     echo "Comparing changes from: ${lastMergeCommit} to HEAD"
@@ -69,12 +73,12 @@ pipeline {
                     def detectedChangesFiles = sh(
                         script: "git diff --name-only ${lastMergeCommit}...HEAD",
                         returnStdout: true
-                    ).trim().split("\n").findAll { it.length() > 0 } 
+                    ).trim().split("\n").findAll { it.length() > 0 }
 
                     if (!detectedChangesFiles) {
                         echo "No changes detected in the repository."
                         changedApps = []
-                        return 
+                        return
                     }
 
                     echo "Detected changed files:\n${detectedChangesFiles.join('\n')}"
@@ -82,13 +86,13 @@ pipeline {
                     def appsInChanges = detectedChangesFiles.collect { change ->
                         def matcher = change =~ /^src\/apps\/([^\/]+)\/.*/
                         if (matcher.matches()) {
-                            return matcher[0][1] 
+                            return matcher[0][1]
                         }
                         return null
-                    }.findAll { it }.unique() 
+                    }.findAll { it }.unique()
 
                     changedApps = appsInChanges.findAll { appName ->
-                        ANGULAR_APPS.contains(appName)
+                        angularAppsList.contains(appName)
                     }
 
                     if (changedApps) {
@@ -97,10 +101,10 @@ pipeline {
                         echo "No changes detected in configured Angular apps."
                     }
 
-                    if (env.CHANGE_ID) { 
+                    if (env.CHANGE_ID) {
                         echo "Pull Request detected (${env.CHANGE_ID}). Overriding change detection to build/test all Angular apps for full validation."
-                        changedApps = ANGULAR_APPS 
-                    } else if (changedApps.isEmpty() && currentBranch in SHARED_BRANCHES) {
+                        changedApps = angularAppsList
+                    } else if (changedApps.isEmpty() && currentBranch in sharedBranchesList) {
                         echo "No Angular app changes detected, and not a PR. Subsequent app-specific stages will be skipped."
                     }
                 }
@@ -147,18 +151,21 @@ pipeline {
 
         stage('Lint and Test Changed Apps') {
             when {
-                
                 expression { changedApps.size() > 0 }
             }
+            // Use 'stages' block within 'parallel' if you want a named stage for each parallel execution.
+            // Otherwise, 'script' block and direct steps are fine.
             parallel {
+                // Each parallel branch needs to be a named stage directly if not using a dynamic script block for individual steps
+                // or the entire loop needs to be inside one `script` block.
                 script {
                     changedApps.each { appName ->
                         stage("Lint & Test ${appName}") {
                             steps {
                                 echo "Running Lint for ${appName}..."
-                                sh "npm run lint:${appName}" 
+                                sh "npm run lint:${appName}"
                                 echo "Running Tests for ${appName}..."
-                                sh "npm run test:${appName}" 
+                                sh "npm run test:${appName}"
                             }
                         }
                     }
@@ -168,8 +175,10 @@ pipeline {
 
         stage('Build Changed Angular Apps') {
             when {
-                // Only run if there are changed apps AND it's a shared branch or a PR
-                expression { changedApps.size() > 0 && (currentBranch in SHARED_BRANCHES || env.CHANGE_ID) }
+                expression {
+                    def sharedBranchesList = SHARED_BRANCHES.split(',')
+                    changedApps.size() > 0 && (currentBranch in sharedBranchesList || env.CHANGE_ID)
+                }
             }
             parallel {
                 script {
@@ -188,47 +197,50 @@ pipeline {
 
         stage('Docker Build & Push Changed Apps') {
             when {
-                expression { changedApps.size() > 0 && (currentBranch in SHARED_BRANCHES || env.CHANGE_ID) }
+                expression {
+                    def sharedBranchesList = SHARED_BRANCHES.split(',')
+                    changedApps.size() > 0 && (currentBranch in sharedBranchesList || env.CHANGE_ID)
+                }
             }
             environment {
                 ADMIN_ECR_REPO = credentials('admin-service-repo-uri')
                 PATIENT_ECR_REPO = credentials('patient-service-repo-uri')
                 PROVIDER_ECR_REPO = credentials('provider-service-repo-uri')
-                ECR_REGISTRY_URI = credentials('ecr-registry-hih-frontend') 
-                ECR_LOGIN_CRED_ID = 'ecr-auth-cred-hih' 
-                
+                ECR_REGISTRY_URI = credentials('ecr-registry-hih-frontend')
+                ECR_LOGIN_CRED_ID = 'ecr-auth-cred-hih'
             }
             parallel {
                 script {
                     changedApps.each { appName ->
                         stage("Docker for ${appName}") {
-                            def ecrRepoUri 
-                            def appRegistry 
-
-                            switch (appName) {
-                                case 'admin':
-                                    appRegistry = "${ECR_REGISTRY_URI}/${ADMIN_ECR_REPO}"
-                                    break
-                                case 'patient':
-                                    appRegistry = "${ECR_REGISTRY_URI}/${PATIENT_ECR_REPO}"
-                                    break
-                                case 'provider':
-                                    appRegistry = "${ECR_REGISTRY_URI}/${PROVIDER_ECR_REPO}"
-                                    break
-                                default:
-                                    error "Unknown Angular app: ${appName}"
-                            }
-
-                            def imageTag = "${appRegistry}:${gitSha}"
-                            def dockerfilePath = "Docker/Dockerfile.${appName}"
-
-                            echo "Building Docker image for ${appName} with tag: ${imageTag}"
-                            echo "Using Dockerfile: ${dockerfilePath}"
-
                             steps {
+                                def ecrRepoUri
+                                def appRegistry
+
+                                switch (appName) {
+                                    case 'admin':
+                                        appRegistry = "${ECR_REGISTRY_URI}/${ADMIN_ECR_REPO}"
+                                        break
+                                    case 'patient':
+                                        appRegistry = "${ECR_REGISTRY_URI}/${PATIENT_ECR_REPO}"
+                                        break
+                                    case 'provider':
+                                        appRegistry = "${ECR_REGISTRY_URI}/${PROVIDER_ECR_REPO}"
+                                        break
+                                    default:
+                                        error "Unknown Angular app: ${appName}"
+                                }
+
+                                def imageTag = "${appRegistry}:${gitSha}"
+                                def dockerfilePath = "Docker/Dockerfile.${appName}"
+
+                                echo "Building Docker image for ${appName} with tag: ${imageTag}"
+                                echo "Using Dockerfile: ${dockerfilePath}"
+
+                                // Docker build must be within a script block in declarative pipeline steps
                                 script {
                                     def contextPath = '.'
-                                    dockerImage = docker.build( imageTag , "-f ${dockerfilePath} ${contextPath}")
+                                    docker.build( imageTag , "-f ${dockerfilePath} ${contextPath}")
                                 }
                             }
                         }
@@ -239,39 +251,41 @@ pipeline {
 
         stage('Scan Docker Images') {
             when {
-                // Only scan if there are changed apps and it's a shared branch (no PR scanning here unless desired)
-                expression { changedApps.size() > 0 && (currentBranch in SHARED_BRANCHES) }
+                expression {
+                    def sharedBranchesList = SHARED_BRANCHES.split(',')
+                    changedApps.size() > 0 && (currentBranch in sharedBranchesList)
+                }
             }
             environment {
                 ADMIN_ECR_REPO = credentials('admin-service-repo-uri')
                 PATIENT_ECR_REPO = credentials('patient-service-repo-uri')
                 PROVIDER_ECR_REPO = credentials('provider-service-repo-uri')
-                ECR_REGISTRY_URI = credentials('ecr-registry-hih-frontend') 
+                ECR_REGISTRY_URI = credentials('ecr-registry-hih-frontend')
                 ECR_LOGIN_CRED_ID = 'ecr-auth-cred-hih'
             }
             parallel {
                 script {
                     changedApps.each { appName ->
                         stage("Scan ${appName} Image") {
-                            def ecrRepoUri 
-                            def appRegistry 
-
-                            switch (appName) {
-                                case 'admin':
-                                    appRegistry = "${ECR_REGISTRY_URI}/${ADMIN_ECR_REPO}"
-                                    break
-                                case 'patient':
-                                    appRegistry = "${ECR_REGISTRY_URI}/${PATIENT_ECR_REPO}"
-                                    break
-                                case 'provider':
-                                    appRegistry = "${ECR_REGISTRY_URI}/${PROVIDER_ECR_REPO}"
-                                    break
-                                default:
-                                    error "Unknown Angular app: ${appName}"
-                            }
-
-                            def imageTag = "${appRegistry}:${gitSha}"
                             steps {
+                                def ecrRepoUri
+                                def appRegistry
+
+                                switch (appName) {
+                                    case 'admin':
+                                        appRegistry = "${ECR_REGISTRY_URI}/${ADMIN_ECR_REPO}"
+                                        break
+                                    case 'patient':
+                                        appRegistry = "${ECR_REGISTRY_URI}/${PATIENT_ECR_REPO}"
+                                        break
+                                    case 'provider':
+                                        appRegistry = "${ECR_REGISTRY_URI}/${PROVIDER_ECR_REPO}"
+                                        break
+                                    default:
+                                        error "Unknown Angular app: ${appName}"
+                                }
+
+                                def imageTag = "${appRegistry}:${gitSha}"
                                 script {
                                     echo "Scanning Docker image: ${imageTag}"
                                     sh """
@@ -288,22 +302,17 @@ pipeline {
 
         stage('Deploy Changed Apps to Dev ECS') {
             when {
-                // Only deploy if changes are detected and branch is 'develop'
                 expression { changedApps.size() > 0 && currentBranch == 'develop' }
             }
             environment {
-                
-                DEV_ECS_CLUSTER = 'Healthcare-Inter-Hub-ecs-cluster' 
-
+                DEV_ECS_CLUSTER = 'Healthcare-Inter-Hub-ecs-cluster'
                 ADMIN_ECR_REPO = credentials('admin-service-repo-uri')
                 PATIENT_ECR_REPO = credentials('patient-service-repo-uri')
                 PROVIDER_ECR_REPO = credentials('provider-service-repo-uri')
-
-                ADMIN_ECS_SERVICE_NAME = 'Healthcare-Inter-Hub-admin' 
+                ADMIN_ECS_SERVICE_NAME = 'Healthcare-Inter-Hub-admin'
                 PATIENT_ECS_SERVICE_NAME = 'Healthcare-Inter-Hub-patient'
                 PROVIDER_ECS_SERVICE_NAME = 'Healthcare-Inter-Hub-provider'
-
-                ADMIN_ECS_CONTAINER_NAME = 'admin-app' 
+                ADMIN_ECS_CONTAINER_NAME = 'admin-app'
                 PATIENT_ECS_CONTAINER_NAME = 'patient-app'
                 PROVIDER_ECS_CONTAINER_NAME = 'provider-app'
             }
@@ -311,31 +320,29 @@ pipeline {
                 script {
                     changedApps.each { appName ->
                         stage("Deploy ${appName} to Dev ECS") {
-                            def ecrRepoUri // ECR repo containing the new image
-                            def ecsServiceName // ECS service name for the application
-
-                            switch (appName) {
-                                case 'admin':
-                                    ecrRepoUri = ADMIN_ECR_REPO
-                                    ecsServiceName = ADMIN_ECS_SERVICE_NAME
-                                    break
-                                case 'patient':
-                                    ecrRepoUri = PATIENT_ECR_REPO
-                                    ecsServiceName = PATIENT_ECS_SERVICE_NAME
-                                    
-                                    break
-                                case 'provider':
-                                    ecrRepoUri = PROVIDER_ECR_REPO
-                                    ecsServiceName = PROVIDER_ECS_SERVICE_NAME
-                                    break
-                                default:
-                                    error "Unknown Angular app: ${appName}"
-                            }
-
-
                             steps {
-                                withAWS(credentials: 'ecs-auth-cred', region: "${AWS_REGION}") {
-                                    sh 'aws ecs update-service --cluster ${DEV_ECS_CLUSTER} --service ${ecsServiceName} --force-new-deployment'
+                                def ecsServiceName // ECS service name for the application
+                                def containerName // ECS container name for the application
+
+                                switch (appName) {
+                                    case 'admin':
+                                        ecsServiceName = ADMIN_ECS_SERVICE_NAME
+                                        containerName = ADMIN_ECS_CONTAINER_NAME
+                                        break
+                                    case 'patient':
+                                        ecsServiceName = PATIENT_ECS_SERVICE_NAME
+                                        containerName = PATIENT_ECS_CONTAINER_NAME
+                                        break
+                                    case 'provider':
+                                        ecsServiceName = PROVIDER_ECS_SERVICE_NAME
+                                        containerName = PROVIDER_ECS_CONTAINER_NAME
+                                        break
+                                    default:
+                                        error "Unknown Angular app: ${appName}"
+                                }
+
+                                withAWS(credentials: 'ecs-auth-cred', region: "${AWS_REGION_DEFAULT}") { // Use AWS_REGION_DEFAULT
+                                    sh "aws ecs update-service --cluster ${DEV_ECS_CLUSTER} --service ${ecsServiceName} --force-new-deployment"
                                 }
                             }
                         }
@@ -346,22 +353,17 @@ pipeline {
 
         stage('Deploy Changed Apps to Prod ECS') {
             when {
-                // Only deploy if changes are detected and branch is 'main'
                 expression { changedApps.size() > 0 && currentBranch == 'main' }
             }
             environment {
-                // Define your ECS cluster and service names for 'prod'
                 PROD_ECS_CLUSTER = 'Prod-Healthcare-Inter-Hub-ecs-cluster'
-
                 ADMIN_ECR_REPO = credentials('admin-service-repo-uri')
                 PATIENT_ECR_REPO = credentials('patient-service-repo-uri')
                 PROVIDER_ECR_REPO = credentials('provider-service-repo-uri')
-
-                ADMIN_ECS_SERVICE_NAME = 'Healthcare-Inter-Hub-admin' 
+                ADMIN_ECS_SERVICE_NAME = 'Healthcare-Inter-Hub-admin'
                 PATIENT_ECS_SERVICE_NAME = 'Healthcare-Inter-Hub-patient'
                 PROVIDER_ECS_SERVICE_NAME = 'Healthcare-Inter-Hub-provider'
-
-                ADMIN_ECS_CONTAINER_NAME = 'admin-app' 
+                ADMIN_ECS_CONTAINER_NAME = 'admin-app'
                 PATIENT_ECS_CONTAINER_NAME = 'patient-app'
                 PROVIDER_ECS_CONTAINER_NAME = 'provider-app'
             }
@@ -369,31 +371,29 @@ pipeline {
                 script {
                     changedApps.each { appName ->
                         stage("Deploy ${appName} to Prod ECS") {
-                            def ecrRepoUri 
-                            def ecsServiceName 
-
-                            switch (appName) {
-                                case 'admin':
-                                    ecrRepoUri = ADMIN_ECR_REPO
-                                    ecsServiceName = ADMIN_ECS_SERVICE_NAME
-                                    break
-                                case 'patient':
-                                    ecrRepoUri = PATIENT_ECR_REPO
-                                    ecsServiceName = PATIENT_ECS_SERVICE_NAME
-                                    
-                                    break
-                                case 'provider':
-                                    ecrRepoUri = PROVIDER_ECR_REPO
-                                    ecsServiceName = PROVIDER_ECS_SERVICE_NAME
-                                    break
-                                default:
-                                    error "Unknown Angular app: ${appName}"
-                            }
-
-
                             steps {
-                                withAWS(credentials: 'ecs-auth-cred', region: "${AWS_REGION}") {
-                                    sh 'aws ecs update-service --cluster ${DEV_ECS_CLUSTER} --service ${ecsServiceName} --force-new-deployment'
+                                def ecsServiceName
+                                def containerName
+
+                                switch (appName) {
+                                    case 'admin':
+                                        ecsServiceName = ADMIN_ECS_SERVICE_NAME
+                                        containerName = ADMIN_ECS_CONTAINER_NAME
+                                        break
+                                    case 'patient':
+                                        ecsServiceName = PATIENT_ECS_SERVICE_NAME
+                                        containerName = PATIENT_ECS_CONTAINER_NAME
+                                        break
+                                    case 'provider':
+                                        ecsServiceName = PROVIDER_ECS_SERVICE_NAME
+                                        containerName = PROVIDER_ECS_CONTAINER_NAME
+                                        break
+                                    default:
+                                        error "Unknown Angular app: ${appName}"
+                                }
+
+                                withAWS(credentials: 'ecs-auth-cred', region: "${AWS_REGION_DEFAULT}") { // Use AWS_REGION_DEFAULT
+                                    sh "aws ecs update-service --cluster ${PROD_ECS_CLUSTER} --service ${ecsServiceName} --force-new-deployment"
                                 }
                             }
                         }
@@ -408,6 +408,8 @@ pipeline {
             script {
                 // Ensure Docker cleanup
                 echo "Cleaning up Docker images for changed apps..."
+                // Define ECR_REGISTRY_URI inside the script block or pass it as an argument
+                def ecrRegistryUri = credentials('ecr-registry-hih-frontend')
                 changedApps.each { appName ->
                     def ecrRepoUri
                     switch (appName) {
@@ -415,7 +417,7 @@ pipeline {
                         case 'patient': ecrRepoUri = credentials('patient-service-repo-uri'); break
                         case 'provider': ecrRepoUri = credentials('provider-service-repo-uri'); break
                     }
-                    def imageTag = "${ecrRepoUri}:${gitSha}"
+                    def imageTag = "${ecrRegistryUri}/${ecrRepoUri}:${gitSha}" // Corrected imageTag for cleanup
                     try {
                         sh "docker rmi ${imageTag}"
                         echo "Removed image: ${imageTag}"
@@ -450,7 +452,7 @@ void setBuildStatus(String message, String state) {
         $class: 'GitHubCommitStatusSetter',
         reposSource: [
             $class: 'ManuallyEnteredRepositorySource',
-            url: 'https://github.com/Amali-Tech/HIH-Frontend.git' 
+            url: 'https://github.com/Amali-Tech/HIH-Frontend.git'
         ],
         contextSource: [
             $class: 'ManuallyEnteredCommitContextSource',
