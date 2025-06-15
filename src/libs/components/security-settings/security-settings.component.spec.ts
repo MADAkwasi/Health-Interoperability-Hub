@@ -117,16 +117,16 @@ describe('SecuritySettingsComponent', () => {
 
     it('should validate password match', () => {
       component['passwordForm'].setValue({
-        currentPassword: 'oldPass123',
-        newPassword: 'newPass123',
-        confirmPassword: 'newPass123',
+        currentPassword: 'oldPass123!!!!!!',
+        newPassword: 'newPass123!!!!!!!',
+        confirmPassword: 'newPass123!!!!!!!',
       });
       expect(component['passwordForm'].valid).toBeTruthy();
 
       component['passwordForm'].setValue({
-        currentPassword: 'oldPass123',
-        newPassword: 'newPass123',
-        confirmPassword: 'differentPass',
+        currentPassword: 'oldPass123!!!!!!!!',
+        newPassword: 'newPass123!!!!!!!!',
+        confirmPassword: 'differentPass123!!!!!',
       });
       expect(component['passwordForm'].valid).toBeFalsy();
     });

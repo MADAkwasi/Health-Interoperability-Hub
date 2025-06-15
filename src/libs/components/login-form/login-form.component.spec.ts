@@ -55,7 +55,7 @@ describe('LoginFormComponent', () => {
 
   it('should allow form submission if form is valid', () => {
     const form = component['authForm']();
-    form.setValue({ email: 'test@example.com', password: '12345678' });
+    form.setValue({ email: 'test@example.com', password: 'Exactly12!!!!' });
     expect(form.valid).toBe(true);
   });
 });

@@ -4,10 +4,15 @@ import { SettingsHeadingComponent } from '../settings-heading/settings-heading.c
 import { InputComponent } from '../input/input.component';
 import { ButtonComponent } from '../button/button.component';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { passwordsMatchValidator, mfaValidator } from '@libs/utils/validators/validators';
+import {
+  passwordsMatchValidator,
+  mfaValidator,
+  customPasswordValidator,
+} from '@libs/utils/validators/validators';
 import { SlideToggleComponent } from '../slide-toggle/slide-toggle.component';
 import { mfaMethods } from '@libs/constants/mfa';
 import { UserRole } from '@libs/models/userRoles';
+import { checkFieldErrors } from '@libs/utils/helpers/errorHandlers';
 
 @Component({
   selector: 'app-security-settings',
@@ -27,14 +32,15 @@ export class SecuritySettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   public readonly userRole = input.required<UserRole>();
   protected readonly mfaMethods = mfaMethods;
+  protected readonly checkFieldErrors = checkFieldErrors;
   protected readonly icons = { Lock, Eye, EyeClosed };
   protected readonly isPasswordVisible = signal([false, false, false]);
   protected readonly isEnabled = signal([false, false, false]);
   protected readonly passwordForm = this.fb.group(
     {
-      currentPassword: new FormControl('', [Validators.required]),
-      newPassword: new FormControl('', [Validators.required]),
-      confirmPassword: new FormControl('', [Validators.required]),
+      currentPassword: new FormControl('', [Validators.required, customPasswordValidator()]),
+      newPassword: new FormControl('', [Validators.required, customPasswordValidator()]),
+      confirmPassword: new FormControl('', [Validators.required, customPasswordValidator()]),
     },
     { validators: passwordsMatchValidator },
   );

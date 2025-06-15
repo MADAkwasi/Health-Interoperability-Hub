@@ -30,3 +30,20 @@ export function mfaValidator(): ValidatorFn {
     return null;
   };
 }
+
+export function customPasswordValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    if (!value) return null;
+
+    const hasMinLength = value.length >= 12;
+    const hasLetter = /[a-zA-Z]/.test(value);
+    const hasNumber = /\d/.test(value);
+    const hasSymbol = /[^a-zA-Z0-9]/.test(value);
+
+    const valid = hasMinLength && hasLetter && hasNumber && hasSymbol;
+
+    return valid ? null : { strongPassword: true };
+  };
+}
