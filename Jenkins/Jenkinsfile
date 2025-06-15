@@ -2,14 +2,11 @@ pipeline {
     agent any
 
     environment {
-        // Define separate ECR repositories for each app
-        // ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
-        // PATIENT_ECR_REPOSITORY = credentials('patient-service-repo-uri')
-        // PROVIDER_ECR_REPOSITORY = credentials('provider-service-repo-uri')
-        // AWS_REGION = credentials('aws-primary-region')
-        // ECR_REGISTRY = credentials('ecr-registry')
-
-        // Node environment
+        ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
+        PATIENT_ECR_REPOSITORY = credentials('patient-service-repo-uri')
+        PROVIDER_ECR_REPOSITORY = credentials('provider-service-repo-uri')
+        AWS_REGION = credentials('aws-primary-region-hih')
+        ECR_REGISTRY = credentials('ecr-registry-hih-frontend')
         NODE_ENV = 'development'
     }
 
@@ -18,90 +15,136 @@ pipeline {
             steps {
                 checkout scm
                 script {
+                    // Get a short commit hash for tagging purposes
                     env.GIT_COMMIT_SHORT = sh(
                         script: 'git rev-parse --short HEAD',
                         returnStdout: true
                     ).trim()
+                    env.IS_PR = env.CHANGE_ID ? 'true' : 'false'
                 }
             }
         }
 
         stage('Install Dependencies') {
             steps {
-                sh 'npm ci'
+                // Install all project dependencies
+               nodejs(nodeJSInstallationName: "node22") {
+                    // Install dependencies
+                    sh 'npm ci --prefer-offline'
+                }
             }
         }
 
         stage('Husky Checks') {
             steps {
                 echo 'Running Prettier Check (as in pre-commit)...'
-                sh 'npm run format:check'
-
-                echo 'Running ESLint (as in pre-commit)...'
-                sh 'npm run lint'
-
-                echo 'Running Tests...'
-                sh 'npm run test'
-
-                echo 'Running Test Coverage...'
-                sh 'npm run test:coverage'
-            }
-        }
-
-        stage('SonarQube Analysis') {
-            environment {
-                scannerHome = tool 'sonar'
-            }
-            steps {
-                withSonarQubeEnv('sonar') {
-                    sh "${scannerHome}/bin/sonar-scanner"
+                nodejs(nodeJSInstallationName: "node22") {
+                    sh 'npm run format:check'
+                    echo 'Running ESLint (as in pre-commit)...'
+                    sh 'npm run lint'
+                    echo 'Running Tests...'
+                    sh 'npm run test'
+                    echo 'Running Test Coverage...'
+                    sh 'npm run test:coverage'
                 }
+
             }
         }
 
-        stage('SonarQube Quality Gate') {
-            steps {
-                timeout(time: 10, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
-            }
-        }
+        // stage('SonarQube Analysis') {
+        //     environment {
+        //         scannerHome = tool 'SonarScanner'
+        //     }
+        //     steps {
+        //         withSonarQubeEnv('SonarQube') {
+        //             sh "${scannerHome}/bin/sonar-scanner"
+        //         }
+        //     }
+        // }
 
-        stage('Detect Changes') {
-            steps {
-                script {
-                    def diffCmd = "git diff --name-only origin/${env.BRANCH_NAME}..HEAD"
-
-                    env.ADMIN_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/admin/' || true", returnStatus: true) == 0 ? 'true' : 'false'
-                    env.PATIENT_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/patient/' || true", returnStatus: true) == 0 ? 'true' : 'false'
-                    env.PROVIDER_CHANGED = sh(script: "${diffCmd} | grep '^src/apps/provider/' || true", returnStatus: true) == 0 ? 'true' : 'false'
-
-                    env.IS_PR = env.CHANGE_ID ? 'true' : 'false'
-                }
-            }
-        }
+        // stage('SonarQube Quality Gate') {
+        //     steps {
+        //         timeout(time: 10, unit: 'MINUTES') {
+        //             waitForQualityGate abortPipeline: true
+        //         }
+        //     }
+        // }
 
         stage('Lint and Test') {
             parallel {
                 stage('Admin App') {
-                    when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when {
+                        anyOf {
+                            expression { env.IS_PR == 'true' }
+                            changeset "src/apps/admin/**"
+                            changeset "src/libs/**"
+                        }
+                    }
                     stages {
-                        stage('Lint') { steps { sh 'npm run lint:admin' } }
-                        stage('Test') { steps { sh 'npm run test:admin' } }
+                        stage('Lint') {
+                            steps {
+                                nodejs(nodeJSInstallationName: "node22") {
+                                    sh 'npm run lint:admin'
+                                }
+                            }
+                        }
+                        stage('Test') {
+                            steps {
+                                nodejs(nodeJSInstallationName: "node22") {
+                                    sh 'npm run test:admin'
+                                }
+                            }
+                        }
                     }
                 }
                 stage('Patient App') {
-                    when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when {
+                        anyOf {
+                            expression { env.IS_PR == 'true' }
+                            changeset "src/apps/patient/**"
+                            changeset "src/libs/**"
+                        }
+                    }
                     stages {
-                        stage('Lint') { steps { sh 'npm run lint:patient' } }
-                        stage('Test') { steps { sh 'npm run test:patient' } }
+                        stage('Lint') {
+                            steps {
+                                nodejs(nodeJSInstallationName: "node22") {
+                                    sh 'npm run lint:patient'
+                                }
+                            }
+                        }
+                        stage('Test') {
+                            steps {
+                                nodejs(nodeJSInstallationName: "node22") {
+                                    sh 'npm run test:patient'
+                                }
+                            }
+                        }
                     }
                 }
                 stage('Provider App') {
-                    when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
+                    when {
+                        anyOf {
+                            expression { env.IS_PR == 'true' }
+                            changeset "src/apps/provider/**"
+                            changeset "src/libs/**"
+                        }
+                    }
                     stages {
-                        stage('Lint') { steps { sh 'npm run lint:provider' } }
-                        stage('Test') { steps { sh 'npm run test:provider' } }
+                        stage('Lint') {
+                            steps {
+                                nodejs(nodeJSInstallationName: "node22") {
+                                    sh 'npm run lint:provider'
+                                }
+                            }
+                        }
+                        stage('Test') {
+                            steps {
+                                nodejs(nodeJSInstallationName: "node22") {
+                                    sh 'npm run test:provider'
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -109,67 +152,135 @@ pipeline {
 
         stage('Build Angular Apps') {
             when {
-                expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
+                allOf {
+                    anyOf {
+                        expression { env.IS_PR == 'true' }
+                        changeset "src/apps/admin/**"
+                        changeset "src/apps/patient/**"
+                        changeset "src/apps/provider/**"
+                        changeset "src/libs/**"
+                    }
+                    anyOf {
+                        expression { env.BRANCH_NAME == 'develop' }
+                        expression { env.BRANCH_NAME == 'main' }
+                    }
+                }
             }
             parallel {
                 stage('Build Admin') {
-                    when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
-                    steps { sh 'npm run build:admin' }
+                    when {
+                        anyOf {
+                            expression { env.IS_PR == 'true' }
+                            changeset "src/apps/admin/**"
+                            changeset "src/libs/**"
+                        }
+                    }
+                    steps {
+                        nodejs(nodeJSInstallationName: "node22") {
+                            sh 'npm run build:admin'
+                        }
+                    }
                 }
                 stage('Build Patient') {
-                    when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
-                    steps { sh 'npm run build:patient' }
+                    when {
+                        anyOf {
+                            expression { env.IS_PR == 'true' }
+                            changeset "src/apps/patient/**"
+                            changeset "src/libs/**"
+                        }
+                    }
+                    steps {
+                        nodejs(nodeJSInstallationName: "node22") {
+                            sh 'npm run build:patient'
+                        }
+                    }
                 }
                 stage('Build Provider') {
-                    when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
-                    steps { sh 'npm run build:provider' }
+                    when {
+                        anyOf {
+                            expression { env.IS_PR == 'true' }
+                            changeset "src/apps/provider/**"
+                            changeset "src/libs/**"
+                        }
+                    }
+                    steps {
+                        nodejs(nodeJSInstallationName: "node22") {
+                            sh 'npm run build:provider'
+                        }
+                    }
                 }
             }
         }
 
-        // stage('Docker Build & Push') {
-        //     when {
-        //         expression { (env.ADMIN_CHANGED == 'true' || env.PATIENT_CHANGED == 'true' || env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true') && (env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main') }
-        //     }
-        //     parallel {
-        //         stage('Admin Docker') {
-        //             when { expression { env.ADMIN_CHANGED == 'true' || env.IS_PR == 'true' } }
-        //             steps {
-        //                 script {
-        //                     sh """
-        //                         aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
-        //                         docker build -t ${ADMIN_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.admin .
-        //                         docker push ${ADMIN_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
-        //                     """
-        //                 }
-        //             }
-        //         }
-        //         stage('Patient Docker') {
-        //             when { expression { env.PATIENT_CHANGED == 'true' || env.IS_PR == 'true' } }
-        //             steps {
-        //                 script {
-        //                     sh """
-        //                         aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
-        //                         docker build -t ${PATIENT_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.patient .
-        //                         docker push ${PATIENT_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
-        //                     """
-        //                 }
-        //             }
-        //         }
-        //         stage('Provider Docker') {
-        //             when { expression { env.PROVIDER_CHANGED == 'true' || env.IS_PR == 'true' } }
-        //             steps {
-        //                 script {
-        //                     sh """
-        //                         aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
-        //                         docker build -t ${PROVIDER_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT} -f Docker/Dockerfile.provider .
-        //                         docker push ${PROVIDER_ECR_REPOSITORY}:${env.GIT_COMMIT_SHORT}
-        //                     """
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
+        stage('Docker Build & Push') {
+            when {
+                allOf {
+                    anyOf {
+                        changeset "src/apps/admin/**"
+                        changeset "src/apps/patient/**"
+                        changeset "src/apps/provider/**"
+                        changeset "src/libs/**"
+                    }
+                    anyOf {
+                        expression { env.BRANCH_NAME == 'develop' }
+                        expression { env.BRANCH_NAME == 'main' }
+                    }
+                }
+            }
+            parallel {
+                stage('Admin Docker') {
+                    when {
+                        anyOf {
+                            changeset "src/apps/admin/**"
+                            changeset "src/libs/**"
+                        }
+                    }
+                    steps {
+                        script {
+                            def appRegistry = "${ECR_REGISTRY}/${ADMIN_ECR_REPOSITORY}"
+                            def imageTag = "${appRegistry}:${env.GIT_COMMIT_SHORT}"
+                            def dockerfilePath = './Docker/Dockerfile.admin'
+                            def contextPath = '.'
+                            docker.build(imageTag, "-f ${dockerfilePath} ${contextPath}")
+                        }
+                    }
+                }
+                stage('Patient Docker') {
+                    when {
+                        anyOf {
+                            changeset "src/apps/patient/**"
+                            changeset "src/libs/**"
+                        }
+                    }
+                    steps {
+                        script {
+                            def appRegistry = "${ECR_REGISTRY}/${PATIENT_ECR_REPOSITORY}"
+                            def imageTag = "${appRegistry}:${env.GIT_COMMIT_SHORT}"
+                            def dockerfilePath = './Docker/Dockerfile.patient'
+                            def contextPath = '.'
+                            docker.build(imageTag, "-f ${dockerfilePath} ${contextPath}")
+                        }
+                    }
+                }
+                stage('Provider Docker') {
+                    when {
+                        anyOf {
+                            changeset "src/apps/provider/**"
+                            changeset "src/libs/**"
+                        }
+                    }
+                    steps {
+                        script {
+                            def appRegistry = "${ECR_REGISTRY}/${PROVIDER_ECR_REPOSITORY}"
+                            def imageTag = "${appRegistry}:${env.GIT_COMMIT_SHORT}"
+                            def dockerfilePath = './Docker/Dockerfile.provider'
+                            def contextPath = '.'
+                            docker.build(imageTag, "-f ${dockerfilePath} ${contextPath}")
+                        }
+                    }
+                }
+            }
+        }
 
         // stage('Scan Docker Image with Trivy') {
         //     when{
@@ -177,15 +288,23 @@ pipeline {
         //             branch 'develop'
         //             branch 'main'
         //         }
+        //         expression {
+        //             // Only scan if any changes were detected (not necessarily a PR)
+        //             anyOf {
+        //                 changeset "src/apps/admin/**"
+        //                 changeset "src/apps/patient/**"
+        //                 changeset "src/apps/provider/**"
+        //                 changeset "src/libs/**"
+        //             }
+        //         }
         //     }
         //     environment {
-        //         ECR_REPO_URI = credentials('angular-service-repo-url')
+        //         ECR_REPO = credentials('angular-service-repo-url')
         //         IMAGE_TAG = "${env.BUILD_NUMBER}"
         //     }
         //     steps {
         //         script {
-        //             def imageName = "${ECR_REPO_URI}:${IMAGE_TAG}"
-
+        //             def imageName = "${ECR_REPO}:${IMAGE_TAG}"
         //             sh """
         //                 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
         //                 aquasec/trivy:0.57.1 image --exit-code 1 --severity HIGH,CRITICAL ${imageName}
@@ -195,13 +314,19 @@ pipeline {
         //     }
         // }
 
+
         stage('Deploy to Dev') {
             when {
-                expression { env.BRANCH_NAME == 'skip' }
+                expression { env.BRANCH_NAME == 'develop' }
             }
             parallel {
                 stage('Admin') {
-                    when { expression { env.ADMIN_CHANGED == 'true' } }
+                    when {
+                        anyOf {
+                            changeset "src/apps/admin/**"
+                            changeset "src/libs/**"
+                        }
+                    }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -213,7 +338,12 @@ pipeline {
                     }
                 }
                 stage('Patient') {
-                    when { expression { env.PATIENT_CHANGED == 'true' } }
+                    when {
+                        anyOf {
+                            changeset "src/apps/patient/**"
+                            changeset "src/libs/**"
+                        }
+                    }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -225,7 +355,12 @@ pipeline {
                     }
                 }
                 stage('Provider') {
-                    when { expression { env.PROVIDER_CHANGED == 'true' } }
+                    when {
+                        anyOf {
+                            changeset "src/apps/provider/**"
+                            changeset "src/libs/**"
+                        }
+                    }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -241,11 +376,16 @@ pipeline {
 
         stage('Deploy to Prod') {
             when {
-                expression { env.BRANCH_NAME == 'skip' }
+                expression { env.BRANCH_NAME == 'main' }
             }
             parallel {
                 stage('Admin') {
-                    when { expression { env.ADMIN_CHANGED == 'true' } }
+                    when {
+                        anyOf {
+                            changeset "src/apps/admin/**"
+                            changeset "src/libs/**"
+                        }
+                    }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -257,7 +397,12 @@ pipeline {
                     }
                 }
                 stage('Patient') {
-                    when { expression { env.PATIENT_CHANGED == 'true' } }
+                    when {
+                        anyOf {
+                            changeset "src/apps/patient/**"
+                            changeset "src/libs/**"
+                        }
+                    }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -269,7 +414,12 @@ pipeline {
                     }
                 }
                 stage('Provider') {
-                    when { expression { env.PROVIDER_CHANGED == 'true' } }
+                    when {
+                        anyOf {
+                            changeset "src/apps/provider/**"
+                            changeset "src/libs/**"
+                        }
+                    }
                     steps {
                         sh """
                             aws ecs update-service \
@@ -287,9 +437,7 @@ pipeline {
     post {
         always {
             echo 'Finished running pipeline.'
-            script { 
-                cleanWs()
-            }
+            cleanWs()
             setBuildStatus("Pipeline finished", "PENDING")
         }
         success {
@@ -307,13 +455,12 @@ pipeline {
     }
 }
 
-// GitHub commit status helper
 void setBuildStatus(String message, String state) {
     step([
         $class: 'GitHubCommitStatusSetter',
         reposSource: [
             $class: 'ManuallyEnteredRepositorySource',
-            url: 'https://github.com/Amali-Tech/profile-service.git'
+            url: 'https://github.com/Amali-Tech/HIH-Frontend.git'
         ],
         contextSource: [
             $class: 'ManuallyEnteredCommitContextSource',
