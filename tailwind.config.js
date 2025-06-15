@@ -44,6 +44,7 @@ module.exports = {
         'typo-active': '#4e3e35',
         'tab-secondary-typo': '#656565',
         'tab-secondary-active-typo': '#342721',
+        'custom-brown': '#826A4C',
       },
     },
   },
