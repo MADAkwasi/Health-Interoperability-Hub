@@ -227,7 +227,7 @@ pipeline {
                         script {
                             def appRegistry = "${ECR_REGISTRY}/${ADMIN_ECR_REPOSITORY}"
                             def imageTag = "${appRegistry}:${env.GIT_COMMIT_SHORT}"
-                            def dockerfilePath = './Docker/Dockerfile'
+                            def dockerfilePath = './Docker/Dockerfile.admin'
                             def contextPath = '.'
                             docker.build(imageTag, "-f ${dockerfilePath} ${contextPath}")
                         }
