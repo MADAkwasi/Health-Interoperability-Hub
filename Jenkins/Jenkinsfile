@@ -1,14 +1,14 @@
 pipeline {
     agent any
 
-     environment {
-         ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
-         PATIENT_ECR_REPOSITORY = credentials('patient-service-repo-uri')
-         PROVIDER_ECR_REPOSITORY = credentials('provider-service-repo-uri')
+    environment {
+        ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
+        PATIENT_ECR_REPOSITORY = credentials('patient-service-repo-uri')
+        PROVIDER_ECR_REPOSITORY = credentials('provider-service-repo-uri')
         AWS_REGION = credentials('aws-primary-region-hih')
         ECR_REGISTRY = credentials('ecr-registry-hih-frontend')
         NODE_ENV = 'development'
-     }
+    }
 
     stages {
         stage('Checkout') {
@@ -152,12 +152,18 @@ pipeline {
 
         stage('Build Angular Apps') {
             when {
-                anyOf {
-                    expression { env.IS_PR == 'true' }
-                    changeset "src/apps/admin/**"
-                    changeset "src/apps/patient/**"
-                    changeset "src/apps/provider/**"
-                    changeset "src/libs/**"
+                allOf {
+                    anyOf {
+                        expression { env.IS_PR == 'true' }
+                        changeset "src/apps/admin/**"
+                        changeset "src/apps/patient/**"
+                        changeset "src/apps/provider/**"
+                        changeset "src/libs/**"
+                    }
+                    anyOf {
+                        expression { env.BRANCH_NAME == 'develop' }
+                        expression { env.BRANCH_NAME == 'main' }
+                    }
                 }
             }
             parallel {
@@ -208,11 +214,17 @@ pipeline {
 
         stage('Docker Build & Push') {
             when {
-                anyOf {
-                    changeset "src/apps/admin/**"
-                    changeset "src/apps/patient/**"
-                    changeset "src/apps/provider/**"
-                    changeset "src/libs/**"
+                allOf {
+                    anyOf {
+                        changeset "src/apps/admin/**"
+                        changeset "src/apps/patient/**"
+                        changeset "src/apps/provider/**"
+                        changeset "src/libs/**"
+                    }
+                    anyOf {
+                        expression { env.BRANCH_NAME == 'develop' }
+                        expression { env.BRANCH_NAME == 'main' }
+                    }
                 }
             }
             parallel {
@@ -244,7 +256,7 @@ pipeline {
                         script {
                             def appRegistry = "${ECR_REGISTRY}/${PATIENT_ECR_REPOSITORY}"
                             def imageTag = "${appRegistry}:${env.GIT_COMMIT_SHORT}"
-                            def dockerfilePath = './Docker/Dockerfile'
+                            def dockerfilePath = './Docker/Dockerfile.patient'
                             def contextPath = '.'
                             docker.build(imageTag, "-f ${dockerfilePath} ${contextPath}")
                         }
@@ -261,7 +273,7 @@ pipeline {
                         script {
                             def appRegistry = "${ECR_REGISTRY}/${PROVIDER_ECR_REPOSITORY}"
                             def imageTag = "${appRegistry}:${env.GIT_COMMIT_SHORT}"
-                            def dockerfilePath = './Docker/Dockerfile'
+                            def dockerfilePath = './Docker/Dockerfile.provider'
                             def contextPath = '.'
                             docker.build(imageTag, "-f ${dockerfilePath} ${contextPath}")
                         }
