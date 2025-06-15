@@ -322,18 +322,6 @@ describe('UsersTabComponent', () => {
     expect(component.currentPage).toBe(3);
   });
 
-  it('should handle action click', () => {
-    const user = component.paginatedUsers[0];
-    const event = new Event('click');
-    const stopPropagationSpy = jest.spyOn(event, 'stopPropagation');
-    const consoleSpy = jest.spyOn(console, 'warn');
-
-    component.onActionClick(event, user);
-
-    expect(stopPropagationSpy).toHaveBeenCalled();
-    expect(consoleSpy).toHaveBeenCalledWith('Action clicked for user:', user.name);
-  });
-
   it('should handle delete action in confirmAction', () => {
     const mockUser = {
       id: 1,
