@@ -10,6 +10,7 @@ import { ToastService } from '@libs/core/services/toast/toast.service';
   templateUrl: './app.component.html',
 })
 export class AppComponent implements AfterViewInit {
+  // title = 'Admin Dashboard';  Added for pipeline test
   private readonly toastService = inject(ToastService);
   private readonly toast = viewChild(ToastComponent);
 

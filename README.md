@@ -120,7 +120,7 @@ If any step fails, the push is blocked with a clear error message. This ensures 
 
 ---
 
-## 🎨 Custom Fonts
+##  Custom Fonts
 
 The Lato font (including Light and Italic variants) is installed locally in `public/fonts` and loaded globally via `styles.css`.
 
