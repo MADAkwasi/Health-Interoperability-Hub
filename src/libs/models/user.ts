@@ -7,3 +7,11 @@ export interface User {
   contact: string;
   status: 'Active' | 'Inactive';
 }
+
+export interface Role {
+  id: number;
+  name: string;
+  createdAt: string;
+  status: 'Active' | 'Inactive';
+  description?: string;
+}
