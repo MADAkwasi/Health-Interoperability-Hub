@@ -11,9 +11,8 @@ pipeline {
     // }
 
     stages {
-        stage('Checkout SCM') {
+        stage('Checkout') {
             steps {
-                cleanWs()
                 checkout scm
                 script {
                     // Get a short commit hash for tagging purposes
@@ -279,7 +278,6 @@ pipeline {
                             docker.build(imageTag, "-f ${dockerfilePath} ${contextPath}")
                         }
                     }
-                    parallel stagesToRun
                 }
             }
         }
@@ -372,7 +370,6 @@ pipeline {
                                 --region ${AWS_REGION}
                         """
                     }
-                    parallel stagesToRun
                 }
             }
         }
@@ -432,7 +429,6 @@ pipeline {
                                 --region ${AWS_REGION}
                         """
                     }
-                    parallel stagesToRun
                 }
             }
         }
@@ -445,22 +441,16 @@ pipeline {
             setBuildStatus("Pipeline finished", "PENDING")
         }
         success {
-            node {
-                echo 'Pipeline completed successfully.'
-                setBuildStatus("Pipeline successful", "SUCCESS")
-            }
+            echo 'Pipeline completed successfully.'
+            setBuildStatus("Pipeline successful", "SUCCESS")
         }
         failure {
-            node {
-                echo 'Pipeline failed!'
-                setBuildStatus("Pipeline failed", "FAILURE")
-            }
+            echo 'Pipeline failed!'
+            setBuildStatus("Pipeline failed", "FAILURE")
         }
         unstable {
-            node {
-                echo 'Pipeline was unstable.'
-                setBuildStatus("Pipeline unstable", "UNSTABLE")
-            }
+            echo 'Pipeline was unstable.'
+            setBuildStatus("Pipeline unstable", "UNSTABLE")
         }
     }
 }
@@ -468,7 +458,6 @@ pipeline {
 void setBuildStatus(String message, String state) {
     step([
         $class: 'GitHubCommitStatusSetter',
-<<<<<<< HEAD
         reposSource: [
             $class: 'ManuallyEnteredRepositorySource',
             url: 'https://github.com/Amali-Tech/HIH-Frontend.git'
@@ -489,11 +478,5 @@ void setBuildStatus(String message, String state) {
                 state: state
             ]]
         ]
-=======
-        reposSource: [$class: 'ManuallyEnteredRepositorySource', url: 'https://github.com/Amali-Tech/HIH-Frontend.git'],
-        contextSource: [$class: 'ManuallyEnteredCommitContextSource', context: 'ci/jenkins/build-status'],
-        errorHandlers: [[$class: 'ChangingBuildStatusErrorHandler', result: 'UNSTABLE']],
-        statusResultSource: [$class: 'ConditionalStatusResultSource', results: [[$class: 'AnyBuildResult', message: message, state: state]]]
->>>>>>> 62aec668292efa9482219463f20d833b5601903f
     ])
 }
