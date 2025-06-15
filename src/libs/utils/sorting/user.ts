@@ -1,4 +1,4 @@
-import { User } from '@libs/models';
+import { User, Role } from '@libs/models';
 
 export function filterUsersBySearchTerm(users: User[], searchTerm: string): User[] {
   if (!searchTerm.trim()) return users;
@@ -6,6 +6,12 @@ export function filterUsersBySearchTerm(users: User[], searchTerm: string): User
   return users.filter(
     (user) => user.name.toLowerCase().includes(term) || user.email.toLowerCase().includes(term),
   );
+}
+
+export function filterRolesBySearchTerm(roles: Role[], searchTerm: string): Role[] {
+  if (!searchTerm.trim()) return roles;
+  const term = searchTerm.toLowerCase();
+  return roles.filter((role) => role.name.toLowerCase().includes(term));
 }
 
 export function sortUsersByCriteria(users: User[], sortId: string): User[] {
