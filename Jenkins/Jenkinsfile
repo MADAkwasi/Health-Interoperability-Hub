@@ -152,18 +152,12 @@ pipeline {
 
         stage('Build Angular Apps') {
             when {
-                allOf {
-                    anyOf {
-                        expression { env.IS_PR == 'true' }
-                        changeset "src/apps/admin/**"
-                        changeset "src/apps/patient/**"
-                        changeset "src/apps/provider/**"
-                        changeset "src/libs/**"
-                    }
-                    anyOf {
-                        expression { env.BRANCH_NAME == 'develop' }
-                        expression { env.BRANCH_NAME == 'main' }
-                    }
+                anyOf {
+                    expression { env.IS_PR == 'true' }
+                    changeset "src/apps/admin/**"
+                    changeset "src/apps/patient/**"
+                    changeset "src/apps/provider/**"
+                    changeset "src/libs/**"
                 }
             }
             parallel {
@@ -214,17 +208,11 @@ pipeline {
 
         stage('Docker Build & Push') {
             when {
-                allOf {
-                    anyOf {
-                        changeset "src/apps/admin/**"
-                        changeset "src/apps/patient/**"
-                        changeset "src/apps/provider/**"
-                        changeset "src/libs/**"
-                    }
-                    anyOf {
-                        expression { env.BRANCH_NAME == 'develop' }
-                        expression { env.BRANCH_NAME == 'main' }
-                    }
+                anyOf {
+                    changeset "src/apps/admin/**"
+                    changeset "src/apps/patient/**"
+                    changeset "src/apps/provider/**"
+                    changeset "src/libs/**"
                 }
             }
             parallel {
