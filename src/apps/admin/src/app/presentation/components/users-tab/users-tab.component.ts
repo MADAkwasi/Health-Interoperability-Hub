@@ -76,11 +76,6 @@ export class UsersTabComponent {
     this.selectedUser = user;
   }
 
-  public onActionClick(event: Event, user: User): void {
-    event.stopPropagation();
-    console.warn('Action clicked for user:', user.name);
-  }
-
   public toggleUserModal(userId: number, event: Event): void {
     event.stopPropagation();
     this.openModalUserId = this.openModalUserId === userId ? null : userId;
