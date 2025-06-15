@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable no-unused-vars */
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, effect } from '@angular/core';
 import { FormControl } from '@angular/forms';
@@ -25,7 +27,7 @@ import { EditRoleModalComponent } from './edit-role-modal/edit-role-modal.compon
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RolesTabComponent {
-  protected allRoles: Role[] = mockedRoles;
+  public allRoles: Role[] = mockedRoles;
   public filteredRoles: Role[] = this.allRoles;
   public paginatedRole: Role[] = [];
   protected options = sortOptions;
@@ -49,7 +51,6 @@ export class RolesTabComponent {
   public totalPages = 0;
   public visiblePages: number[] = [];
 
-  // eslint-disable-next-line no-unused-vars
   constructor(private readonly cdr: ChangeDetectorRef) {
     effect(() => {
       this.applyFilters();
@@ -99,7 +100,6 @@ export class RolesTabComponent {
   }
 
   public saveChanges(id: number): void {
-    console.warn(id);
     this.showEditModal = false;
     this.openModalRoleId = null;
   }
