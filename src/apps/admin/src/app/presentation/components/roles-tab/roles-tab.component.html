@@ -45,6 +45,7 @@
                     class="hover:bg-gray-50 cursor-pointer"
                     (click)="selectRole(role)"
                     [class.bg-blue-50]="selectedRole?.id === role.id"
+                    (keydown.enter)="selectRole(role)"
                   >
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="text-sm font-medium text-gray-900">{{ role.name }}</div>
