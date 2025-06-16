@@ -1,20 +1,23 @@
 <div
-  class="flex items-center gap-2 cursor-pointer select-none border-black-400 w-[1.5rem] border rounded-[0.25rem]"
+  class="flex items-center gap-2 cursor-pointer select-none border-[#826A4C] w-[1.5rem] border rounded-[0.25rem]"
   (click)="toggle()"
-  (keydown)="toggle()"
+  (keydown.enter)="toggle()"
   role="checkbox"
   tabindex="0"
-  [attr.aria-checked]="checked()"
+  [attr.aria-checked]="control()?.value"
+  [class.opacity-50]="disabled()"
+  [class.cursor-not-allowed]="disabled()"
 >
   <div
     [ngClass]="{
       'w-[1.25rem] h-[1.25rem] m-[0.0625rem] rounded-md flex items-center justify-center transition-colors duration-200': true,
-      'bg-black-900': checked(),
+      'bg-tab-secondary-active-typo': control()?.value,
+      'bg-transparent': !control()?.value,
     }"
   >
     <svg
       width="0.625rem"
-      *ngIf="checked()"
+      *ngIf="control()?.value"
       height="0.5rem"
       viewBox="0 0 10 8"
       fill="none"

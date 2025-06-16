@@ -1,0 +1,90 @@
+import { User } from '@libs/models';
+import { sortUsersByCriteria, filterUsersBySearchTerm } from './user';
+import { mockedUsers } from '@libs/constants/user';
+
+describe('User Sorting and Filtering', () => {
+  const mockUsers: User[] = mockedUsers;
+
+  describe('sortUsersByCriteria', () => {
+    it('should sort users by role when sortId is a role', () => {
+      const sortedUsers = sortUsersByCriteria(mockUsers, 'Doctor');
+      expect(sortedUsers[0].role).toBe('Doctor');
+      expect(sortedUsers[0].name).toBe('Dr. John Smith');
+    });
+
+    it('should sort users by department when sortId is a department', () => {
+      const sortedUsers = sortUsersByCriteria(mockUsers, 'Orthopedics');
+      expect(sortedUsers[0].department).toBe('Orthopedics');
+      expect(sortedUsers[0].name).toBe('Robert Johnson');
+      expect(sortedUsers[1].department).toBe('Orthopedics');
+      expect(sortedUsers[1].name).toBe('Emily Davis');
+    });
+
+    it('should sort users by status when sortId is a status', () => {
+      const sortedUsers = sortUsersByCriteria(mockUsers, 'Active');
+      expect(sortedUsers[0].status).toBe('Active');
+      expect(sortedUsers[0].name).toBe('Dr. John Smith');
+      expect(sortedUsers[1].status).toBe('Active');
+      expect(sortedUsers[1].name).toBe('Jane Doe');
+    });
+
+    it('should return unsorted array when sortId is not recognized', () => {
+      const sortedUsers = sortUsersByCriteria(mockUsers, 'Unknown');
+      expect(sortedUsers).toEqual(mockUsers);
+    });
+
+    it('should handle empty array', () => {
+      const sortedUsers = sortUsersByCriteria([], 'Doctor');
+      expect(sortedUsers).toEqual([]);
+    });
+
+    it('should maintain relative order of non-matching items', () => {
+      const sortedUsers = sortUsersByCriteria(mockUsers, 'Doctor');
+      const nonDoctorUsers = sortedUsers.filter((user) => user.role !== 'Doctor');
+      expect(nonDoctorUsers[0].name).toBe('Robert Johnson');
+      expect(nonDoctorUsers[1].name).toBe('Emily Davis');
+      expect(nonDoctorUsers[2].name).toBe('Michael Brown');
+    });
+  });
+
+  describe('filterUsersBySearchTerm', () => {
+    it('should filter users by name', () => {
+      const filteredUsers = filterUsersBySearchTerm(mockUsers, 'John');
+      expect(filteredUsers.length).toBe(2);
+      expect(filteredUsers[0].name).toBe('Dr. John Smith');
+    });
+
+    it('should filter users by email', () => {
+      const filteredUsers = filterUsersBySearchTerm(mockUsers, 'sarah.miller@medconnect.com');
+      expect(filteredUsers.length).toBe(2);
+      expect(filteredUsers[0].name).toBe('Sarah Miller');
+    });
+
+    it('should be case insensitive', () => {
+      const filteredUsers = filterUsersBySearchTerm(mockUsers, 'JOHN');
+      expect(filteredUsers.length).toBe(2);
+      expect(filteredUsers[0].name).toBe('Dr. John Smith');
+    });
+
+    it('should return all users when search term is empty', () => {
+      const filteredUsers = filterUsersBySearchTerm(mockUsers, '');
+      expect(filteredUsers).toEqual(mockUsers);
+    });
+
+    it('should return all users when search term is only whitespace', () => {
+      const filteredUsers = filterUsersBySearchTerm(mockUsers, '   ');
+      expect(filteredUsers).toEqual(mockUsers);
+    });
+
+    it('should handle empty array', () => {
+      const filteredUsers = filterUsersBySearchTerm([], 'John');
+      expect(filteredUsers).toEqual([]);
+    });
+
+    it('should match partial strings', () => {
+      const filteredUsers = filterUsersBySearchTerm(mockUsers, 'doe');
+      expect(filteredUsers.length).toBe(1);
+      expect(filteredUsers[0].name).toBe('Jane Doe');
+    });
+  });
+});

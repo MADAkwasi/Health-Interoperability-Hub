@@ -76,13 +76,13 @@ export class SlideToggleComponent implements ControlValueAccessor {
       case 'primary':
         return {
           track: `${baseClasses} w-[40px] h-[12px] ${this.isOn() ? 'bg-[#5570F166]' : 'bg-[#5570F11F]'}`,
-          thumb: `w-[20px] h-[20px] bg-white rounded-full shadow-md transition-transform duration-300 ${this.isOn() ? 'translate-x-6 bg-[#5570F1]' : 'translate-x-0 bg-[#BBC5CB]'}`,
+          thumb: `w-[20px] h-[20px] rounded-full shadow-md transition-transform duration-300 ${this.isOn() ? 'translate-x-6 bg-[#5570F1]' : 'translate-x-0 bg-[#BBC5CB]'}`,
           showIcon: false,
         };
       case 'primary-icon':
         return {
           track: `${baseClasses} w-[40px] h-[12px] ${this.isOn() ? 'bg-[#5570F166]' : 'bg-[#5570F11F]'}`,
-          thumb: `w-[20px] h-[20px] bg-white rounded-full shadow-md flex items-center justify-center transition-transform duration-300 ${this.isOn() ? 'translate-x-6 bg-[#5570F1]' : 'translate-x-0 bg-[#BBC5CB]'}`,
+          thumb: `w-[20px] h-[20px]  rounded-full shadow-md flex items-center justify-center transition-transform duration-300 ${this.isOn() ? 'translate-x-6 bg-[#5570F1]' : 'translate-x-0 bg-[#BBC5CB]'}`,
           showIcon: true,
         };
       case 'secondary':
@@ -100,7 +100,7 @@ export class SlideToggleComponent implements ControlValueAccessor {
       default:
         return {
           track: `${baseClasses} w-[40px] h-[12px] ${this.isOn() ? 'bg-[#5570F166]' : 'bg-[#5570F11F]'}`,
-          thumb: `w-[20px] h-[20px] bg-white rounded-full shadow-md flex items-center justify-center transition-transform duration-300 ${this.isOn() ? 'translate-x-6 bg-[#5570F1]' : 'translate-x-0 bg-[#BBC5CB]'}`,
+          thumb: `w-[20px] h-[20px] rounded-full shadow-md flex items-center justify-center transition-transform duration-300 ${this.isOn() ? 'translate-x-6 bg-[#5570F1]' : 'translate-x-0 bg-[#BBC5CB]'}`,
           showIcon: false,
         };
     }
