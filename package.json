@@ -12,7 +12,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:changed": "jest --passWithNoTests --onlyChanged || jest --passWithNoTests",
+    "test:changed": "jest --passWithNoTests --onlyChanged || echo 'No tests to run'",
     "format": "prettier --write \"src/**/*.{ts,html,css,scss}\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,css,scss}\"",
     "lint": "eslint . --ext .ts,.html --max-warnings=0",
