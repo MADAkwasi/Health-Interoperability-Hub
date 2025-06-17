@@ -58,7 +58,6 @@
     "@storybook/addon-onboarding": "^9.0.4",
     "@storybook/angular": "^9.0.4",
     "@storybook/builder-vite": "^9.0.4",
-    "@storybook/manager-vite": "^9.0.4",
     "@testing-library/angular": "^17.3.7",
     "@testing-library/jest-dom": "^6.6.3",
     "@types/express": "^4.17.17",
