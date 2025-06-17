@@ -11,7 +11,7 @@ fi
 
 # Lint
 echo " Running linting..."
-npm run lint:all || {
+npm run lint || {
   echo " Linting failed. Fix the issues before pushing."
   exit 1
 }
@@ -101,7 +101,7 @@ fi
 
 # Build check
 echo " Verifying build..."
-npm run build:all || {
+npm run build || {
   echo " Build failed. Fix issues before pushing."
   exit 1
 }
