@@ -1,0 +1,92 @@
+<form class="border border-primary rounded-md p-4 pt-6" [formGroup]="profileForm">
+  <app-settings-heading
+    title="Personal Information"
+    description="Update your personal and professional information"
+    [icon]="icons.User"
+  />
+
+  <div>
+    <div class="flex items-center justify-between">
+      <app-input
+        id="full-name-field"
+        label="Full Name"
+        class="w-[45%]"
+        [control]="profileFormControls.fullName"
+        [errorMessage]="checkFieldErrors(profileForm, 'fullName') ?? ''"
+      />
+      <app-input
+        id="title-field"
+        label="Title"
+        class="w-[45%]"
+        [control]="profileFormControls.title"
+        [errorMessage]="checkFieldErrors(profileForm, 'title') ?? ''"
+      />
+    </div>
+    <div class="flex items-center w-full justify-between">
+      <app-input
+        id="email-address-field"
+        label="Email Address"
+        class="w-[45%]"
+        [isDisabled]="true"
+        [control]="profileFormControls.email"
+      />
+      <app-input
+        id="phone-number-field"
+        label="Phone Number"
+        class="w-[45%]"
+        [control]="profileFormControls.phoneNumber"
+        [errorMessage]="checkFieldErrors(profileForm, 'phoneNumber') ?? ''"
+      />
+    </div>
+  </div>
+
+  <h3 class="text-2xl font-bold text-typo-active my-6">Professional Information</h3>
+
+  <div class="pt-3">
+    <div class="flex items-center justify-between">
+      <app-input
+        id="department-field"
+        label="Department"
+        class="w-[45%]"
+        [isDisabled]="true"
+        [control]="profileFormControls.department"
+      />
+      <app-input
+        id="license-number-field"
+        label="License Number"
+        class="w-[45%]"
+        [isDisabled]="true"
+        [control]="profileFormControls.licenseNumber"
+      />
+    </div>
+    <div>
+      <label for="" class="inline-block mb-3 text-sm">Professional Bio</label>
+      <textarea
+        class="w-full border border-primary rounded-md px-3 py-1 focus:outline-0 text-sm"
+        [class.border-red-500]="checkFieldErrors(profileForm, 'professionalBio')"
+        rows="4"
+        [formControl]="profileFormControls.professionalBio"
+      ></textarea>
+      <p class="text-red-500 text-xs">{{ checkFieldErrors(profileForm, 'professionalBio') }}</p>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-end gap-4 mt-4">
+    <app-button
+      title="Cancel"
+      variant="secondary"
+      class="w-40"
+      customStyles="w-full"
+      (clickEvent)="handleCancel()"
+      [disabled]="!profileForm.dirty"
+      >Cancel</app-button
+    >
+    <app-button
+      title="Save Changes"
+      class="w-40"
+      customStyles="w-full"
+      [disabled]="!profileForm.dirty"
+      >Save Changes</app-button
+    >
+  </div>
+</form>
