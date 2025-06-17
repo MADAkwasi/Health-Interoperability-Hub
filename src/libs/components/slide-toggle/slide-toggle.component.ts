@@ -71,39 +71,43 @@ export class SlideToggleComponent implements ControlValueAccessor {
 
   protected getVariantClasses() {
     const baseClasses = 'rounded-full transition-all duration-300 ease-in-out flex items-center';
+    const variant = this.variant();
+    const isOn = this.isOn();
 
-    switch (this.variant()) {
-      case 'primary':
-        return {
-          track: `${baseClasses} w-[40px] h-[12px] ${this.isOn() ? 'bg-[#5570F166]' : 'bg-[#5570F11F]'}`,
-          thumb: `w-[20px] h-[20px] rounded-full shadow-md transition-transform duration-300 ${this.isOn() ? 'translate-x-6 bg-[#5570F1]' : 'translate-x-0 bg-[#BBC5CB]'}`,
-          showIcon: false,
-        };
-      case 'primary-icon':
-        return {
-          track: `${baseClasses} w-[40px] h-[12px] ${this.isOn() ? 'bg-[#5570F166]' : 'bg-[#5570F11F]'}`,
-          thumb: `w-[20px] h-[20px]  rounded-full shadow-md flex items-center justify-center transition-transform duration-300 ${this.isOn() ? 'translate-x-6 bg-[#5570F1]' : 'translate-x-0 bg-[#BBC5CB]'}`,
-          showIcon: true,
-        };
-      case 'secondary':
-        return {
-          track: `${baseClasses} w-[40px] h-[20px] ${this.isOn() ? 'bg-[#5570F166]' : 'bg-[#5570F11F]'}`,
-          thumb: `w-[16px] h-[16px] rounded-full transition-transform duration-300 ${this.isOn() ? 'translate-x-[21px] bg-[#5570F1]' : 'translate-x-[3px] bg-[#BBC5CB]'}`,
-          showIcon: false,
-        };
-      case 'secondary-icon':
-        return {
-          track: `${baseClasses} w-[40px] h-[20px] ${this.isOn() ? 'bg-[#5570F166]' : 'bg-[#5570F11F]'}`,
-          thumb: `w-[16px] flex items-center justify-center h-[16px] rounded-full transition-transform duration-300 ${this.isOn() ? 'translate-x-[21px] bg-[#5570F1]' : 'translate-x-[3px] bg-[#BBC5CB]'}`,
-          showIcon: true,
-        };
-      default:
-        return {
-          track: `${baseClasses} w-[40px] h-[12px] ${this.isOn() ? 'bg-[#5570F166]' : 'bg-[#5570F11F]'}`,
-          thumb: `w-[20px] h-[20px] rounded-full shadow-md flex items-center justify-center transition-transform duration-300 ${this.isOn() ? 'translate-x-6 bg-[#5570F1]' : 'translate-x-0 bg-[#BBC5CB]'}`,
-          showIcon: false,
-        };
-    }
+    const trackStyles = {
+      primary: 'w-[40px] h-[12px]',
+      secondary: 'w-[40px] h-[20px]',
+    };
+
+    const thumbStyles = {
+      primary: {
+        size: 'w-[20px] h-[20px]',
+        transform: isOn ? 'translate-x-6' : 'translate-x-0',
+      },
+      secondary: {
+        size: 'w-[16px] h-[16px]',
+        transform: isOn ? 'translate-x-[21px]' : 'translate-x-[3px]',
+      },
+    };
+
+    const getTrackClass = () => {
+      const size = variant.includes('primary') ? trackStyles.primary : trackStyles.secondary;
+      const bgColor = isOn ? 'bg-[#5570F166]' : 'bg-[#5570F11F]';
+      return `${baseClasses} ${size} ${bgColor}`;
+    };
+
+    const getThumbClass = () => {
+      const style = variant.includes('primary') ? thumbStyles.primary : thumbStyles.secondary;
+      const bgColor = isOn ? 'bg-[#5570F1]' : 'bg-[#BBC5CB]';
+      const iconClass = variant.includes('icon') ? 'flex items-center justify-center' : '';
+      return `${style.size} ${iconClass} rounded-full shadow-md transition-transform duration-300 ${style.transform} ${bgColor}`;
+    };
+
+    return {
+      track: getTrackClass(),
+      thumb: getThumbClass(),
+      showIcon: variant.includes('icon'),
+    };
   }
 
   protected getIcon() {
