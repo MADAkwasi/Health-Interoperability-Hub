@@ -13,7 +13,9 @@ export default {
     ],
   },
   moduleNameMapper: {
-    '^@libs/(.*)$': '<rootDir>/src/libs/$1',
+    '^@core/(.*)$': '<rootDir>/src/app/core/$1',
+    '^@feature/(.*)$': '<rootDir>/src/app/feature/$1',
+    '^@shared/(.*)$': '<rootDir>/src/app/shared/$1',
   },
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
   moduleFileExtensions: ['ts', 'html', 'js', 'json', 'mjs'],

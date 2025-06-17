@@ -6,7 +6,9 @@
     "outDir": "./dist/out-tsc",
     "baseUrl": "src",
     "paths": {
-      "@libs/*": ["libs/*"]
+      "@core/*": ["app/core/*"],
+      "@feature/*": ["app/feature/*"],
+      "@shared/*": ["app/shared/*"]
     },
     "strict": true,
     "noImplicitOverride": true,

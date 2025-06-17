@@ -1,13 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    './src/apps/patient/src/**/*.{html,ts}',
-    './src/apps/provider/src/**/*.{html,ts}',
-    './src/apps/admin/src/**/*.{html,ts}',
-    './src/libs/**/*.{html,ts}',
-    './.storybook/preview.ts',
-    './src/**/*.stories.{ts,tsx,mdx}',
-  ],
+  content: ['./src/**/*.{html,ts}', './.storybook/preview.ts', './src/**/*.stories.{ts,tsx,mdx}'],
   theme: {
     extend: {
       fontFamily: {
