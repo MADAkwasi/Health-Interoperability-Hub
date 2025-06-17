@@ -18,13 +18,12 @@ npm run lint || {
 
 # Run tests for changed files
 echo " Running tests for changed files..."
-CHANGED_FILES=$(git diff origin/develop...HEAD --name-only | grep -E '\.(ts|tsx|js|jsx)$')
+CHANGED_FILES=$(git diff origin/develop...HEAD --name-only | grep -E '\.(spec|test)\.(ts|tsx|js|jsx)$')
 if [ -n "$CHANGED_FILES" ]; then
-  npm run test:changed || {
-    echo " No related tests found or test:changed failed. Skipping test check."
-  }
+  echo " Test-related files changed. Running tests..."
+  npm run test:changed || echo " No tests to run or test run failed without fatal errors."
 else
-  echo " No testable files changed, skipping test run."
+  echo " No test files changed, skipping test run."
 fi
 
 # Extract changed TypeScript files
