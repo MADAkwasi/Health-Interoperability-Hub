@@ -10,7 +10,7 @@ const prettierRecommended = require('eslint-plugin-prettier/recommended');
 
 module.exports = tseslint.config(
   {
-    ignores: ['.angular/**/*', 'coverage/**/*', '.storybook/**/*'],
+    ignores: ['.angular/**/*', 'coverage/**/*', '.storybook/**/*', 'dist/**'],
   },
   {
     files: ['**/*.ts'],
