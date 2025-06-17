@@ -1,53 +1,83 @@
 pipeline {
     agent any
 
-    environment {
-        ADMIN_ECR_REPOSITORY = credentials('admin-service-repo-uri')
-        PATIENT_ECR_REPOSITORY = credentials('patient-service-repo-uri')
-        PROVIDER_ECR_REPOSITORY = credentials('provider-service-repo-uri')
-        AWS_REGION = credentials('aws-primary-region-hih')
-        ECR_REGISTRY = credentials('ecr-registry-hih-frontend')
-        NODE_ENV = 'development'
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        skipDefaultCheckout(true)
+        preserveStashes(buildCount: 5)
+        timeout(time: 1, unit: 'HOURS')
     }
+    environment {
+        ECR_REGISTRY = credentials('ecr-registry-hih')
+        AWS_REGION = credentials('aws-primary-region-hih')
+        ECR_REPOSITORY = "hih/-frontend"
+        NODE_ENV = 'development'
+        registryCredential = "ecr:${AWS_REGION}:awscredentials"
+        appRegistry = "${ECR_REGISTRY}/${ECR_REPOSITORY}"
+        frontendRegistry = "https://${ECR_REGISTRY}"
+        cluster = 'HIH-cluster'
+        service = 'hih-frontend'
+    }
+
+
+    tools {
+        nodejs 'node22'
+    }
+
 
     stages {
         stage('Checkout') {
             steps {
                 checkout scm
                 script {
-                    // Get a short commit hash for tagging purposes
-                    env.GIT_COMMIT_SHORT = sh(
-                        script: 'git rev-parse --short HEAD',
-                        returnStdout: true
-                    ).trim()
-                    env.IS_PR = env.CHANGE_ID ? 'true' : 'false'
+                    stash includes: 'package*.json', name: 'package-json'
+                    if (fileExists('node_modules')) {
+                        stash includes: 'node_modules/**', name: 'node-modules'
+                    }
                 }
             }
         }
 
         stage('Install Dependencies') {
+            tools{
+                nodejs 'node22'
+            }
             steps {
-                // Install all project dependencies
-               nodejs(nodeJSInstallationName: "node22") {
-                    // Install dependencies
-                    sh 'npm ci --prefer-offline'
+                script {
+                    sh '''
+                        echo "Node version: $(node -v)"
+                        echo "NPM version: $(npm -v)"
+                    '''
+                    retry(3) {
+                        try {
+                            unstash 'node-modules'
+                            echo 'Successfully restored node_modules from cache'
+                        } catch (Exception e) {
+                            echo 'No cached node_modules found, running fresh install'
+                            sh 'npm ci'
+                            stash includes: 'node_modules/**', name: 'node-modules'
+                        }
+                    }
                 }
             }
         }
 
         stage('Husky Checks') {
+            tools{
+                nodejs 'node20'
+            }
             steps {
-                echo 'Running Prettier Check (as in pre-commit)...'
-                nodejs(nodeJSInstallationName: "node22") {
-                    sh 'npm run format:check'
-                    echo 'Running ESLint (as in pre-commit)...'
-                    sh 'npm run lint'
-                    echo 'Running Tests...'
-                    sh 'npm run test'
-                    echo 'Running Test Coverage...'
-                    sh 'npm run test:coverage'
-                }
+                echo 'Running Prettier Check'
+                sh 'npm run format:check'
 
+                echo 'Running ESLint'
+                sh 'npm run lint'
+
+                echo 'Running Tests...'
+                sh 'npm run test'
+
+                echo 'Running Test Coverage...'
+                sh 'npm run test:coverage'
             }
         }
 
@@ -70,365 +100,86 @@ pipeline {
             }
         }
 
-        stage('Lint and Test') {
-            parallel {
-                stage('Admin App') {
-                    when {
-                        anyOf {
-                            expression { env.IS_PR == 'true' }
-                            changeset "src/apps/admin/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    stages {
-                        stage('Lint') {
-                            steps {
-                                nodejs(nodeJSInstallationName: "node22") {
-                                    sh 'npm run lint:admin'
-                                }
-                            }
-                        }
-                        stage('Test') {
-                            steps {
-                                nodejs(nodeJSInstallationName: "node22") {
-                                    sh 'npm run test:admin'
-                                }
-                            }
-                        }
-                    }
+        stage('Build Docker Image') {
+            options {
+                timeout(time: 15, unit: 'MINUTES')
+            }
+            when{
+                anyOf {
+                    branch 'develop'
+                    branch 'main'
                 }
-                stage('Patient App') {
-                    when {
-                        anyOf {
-                            expression { env.IS_PR == 'true' }
-                            changeset "src/apps/patient/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    stages {
-                        stage('Lint') {
-                            steps {
-                                nodejs(nodeJSInstallationName: "node22") {
-                                    sh 'npm run lint:patient'
-                                }
-                            }
-                        }
-                        stage('Test') {
-                            steps {
-                                nodejs(nodeJSInstallationName: "node22") {
-                                    sh 'npm run test:patient'
-                                }
-                            }
-                        }
-                    }
+            }
+
+            steps {
+                script {
+                    def dockerfilePath = './Docker/Dockerfile'
+                    def contextPath = '.'
+                    dockerImage = docker.build( appRegistry + ":$BUILD_NUMBER", "-f ${dockerfilePath} ${contextPath}")
                 }
-                stage('Provider App') {
-                    when {
-                        anyOf {
-                            expression { env.IS_PR == 'true' }
-                            changeset "src/apps/provider/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    stages {
-                        stage('Lint') {
-                            steps {
-                                nodejs(nodeJSInstallationName: "node22") {
-                                    sh 'npm run lint:provider'
-                                }
-                            }
-                        }
-                        stage('Test') {
-                            steps {
-                                nodejs(nodeJSInstallationName: "node22") {
-                                    sh 'npm run test:provider'
-                                }
-                            }
-                        }
-                    }
+            }
+
+            
+        }
+
+        stage('Scan Docker Image with Trivy') {
+            when{
+                anyOf {
+                    branch 'develop'
+                    branch 'main'
+                }
+            }
+
+            steps {
+                script {
+                    sh """
+                        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                        aquasec/trivy:0.57.1 image --exit-code 1 --severity HIGH,CRITICAL ${appRegistry}:$BUILD_NUMBER
+                    """
                 }
             }
         }
 
-        stage('Build Angular Apps') {
+        stage('Build and Push Image to ECR') {
             when {
-                allOf {
-                    anyOf {
-                        expression { env.IS_PR == 'true' }
-                        changeset "src/apps/admin/**"
-                        changeset "src/apps/patient/**"
-                        changeset "src/apps/provider/**"
-                        changeset "src/libs/**"
-                    }
-                    anyOf {
-                        expression { env.BRANCH_NAME == 'develop' }
-                        expression { env.BRANCH_NAME == 'main' }
-                    }
+                anyOf {
+                    branch 'develop'
+                    branch 'main'
                 }
             }
-            parallel {
-                stage('Build Admin') {
-                    when {
-                        anyOf {
-                            expression { env.IS_PR == 'true' }
-                            changeset "src/apps/admin/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        nodejs(nodeJSInstallationName: "node22") {
-                            sh 'npm run build:admin'
-                        }
-                    }
-                }
-                stage('Build Patient') {
-                    when {
-                        anyOf {
-                            expression { env.IS_PR == 'true' }
-                            changeset "src/apps/patient/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        nodejs(nodeJSInstallationName: "node22") {
-                            sh 'npm run build:patient'
-                        }
-                    }
-                }
-                stage('Build Provider') {
-                    when {
-                        anyOf {
-                            expression { env.IS_PR == 'true' }
-                            changeset "src/apps/provider/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        nodejs(nodeJSInstallationName: "node22") {
-                            sh 'npm run build:provider'
-                        }
-                    }
+            steps {
+                script {
+                    docker.withRegistry( frontendRegistry, registryCredential ){
+                        dockerImage.push("$BUILD_NUMBER")
+                        dockerImage.push('latest')
+                    }       
                 }
             }
         }
-
-        stage('Docker Build & Push') {
-            when {
-                allOf {
-                    anyOf {
-                        changeset "src/apps/admin/**"
-                        changeset "src/apps/patient/**"
-                        changeset "src/apps/provider/**"
-                        changeset "src/libs/**"
-                    }
-                    anyOf {
-                        expression { env.BRANCH_NAME == 'develop' }
-                        expression { env.BRANCH_NAME == 'main' }
-                    }
-                }
-            }
-            parallel {
-                stage('Admin Docker') {
-                    when {
-                        anyOf {
-                            changeset "src/apps/admin/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        script {
-                            def appRegistry = "${ECR_REGISTRY}/${ADMIN_ECR_REPOSITORY}"
-                            def imageTag = "${appRegistry}:${env.GIT_COMMIT_SHORT}"
-                            def dockerfilePath = './Docker/Dockerfile.admin'
-                            def contextPath = '.'
-                            docker.build(imageTag, "-f ${dockerfilePath} ${contextPath}")
-                        }
-                    }
-                }
-                stage('Patient Docker') {
-                    when {
-                        anyOf {
-                            changeset "src/apps/patient/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        script {
-                            def appRegistry = "${ECR_REGISTRY}/${PATIENT_ECR_REPOSITORY}"
-                            def imageTag = "${appRegistry}:${env.GIT_COMMIT_SHORT}"
-                            def dockerfilePath = './Docker/Dockerfile.patient'
-                            def contextPath = '.'
-                            docker.build(imageTag, "-f ${dockerfilePath} ${contextPath}")
-                        }
-                    }
-                }
-                stage('Provider Docker') {
-                    when {
-                        anyOf {
-                            changeset "src/apps/provider/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        script {
-                            def appRegistry = "${ECR_REGISTRY}/${PROVIDER_ECR_REPOSITORY}"
-                            def imageTag = "${appRegistry}:${env.GIT_COMMIT_SHORT}"
-                            def dockerfilePath = './Docker/Dockerfile.provider'
-                            def contextPath = '.'
-                            docker.build(imageTag, "-f ${dockerfilePath} ${contextPath}")
-                        }
-                    }
-                }
-            }
-        }
-
-        // stage('Scan Docker Image with Trivy') {
-        //     when{
-        //         anyOf {
-        //             branch 'develop'
-        //             branch 'main'
-        //         }
-        //         expression {
-        //             // Only scan if any changes were detected (not necessarily a PR)
-        //             anyOf {
-        //                 changeset "src/apps/admin/**"
-        //                 changeset "src/apps/patient/**"
-        //                 changeset "src/apps/provider/**"
-        //                 changeset "src/libs/**"
-        //             }
-        //         }
-        //     }
-        //     environment {
-        //         ECR_REPO = credentials('angular-service-repo-url')
-        //         IMAGE_TAG = "${env.BUILD_NUMBER}"
-        //     }
-        //     steps {
-        //         script {
-        //             def imageName = "${ECR_REPO}:${IMAGE_TAG}"
-        //             sh """
-        //                 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-        //                 aquasec/trivy:0.57.1 image --exit-code 1 --severity HIGH,CRITICAL ${imageName}
-        //             """
-        //             // archiveArtifacts artifacts: 'trivy-results.json', fingerprint: true
-        //         }
-        //     }
-        // }
 
 
         stage('Deploy to Dev') {
-            when {
-                expression { env.BRANCH_NAME == 'develop' }
+            when{
+                anyOf {
+                    branch 'develop'
+                }
             }
-            parallel {
-                stage('Admin') {
-                    when {
-                        anyOf {
-                            changeset "src/apps/admin/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        sh """
-                            aws ecs update-service \
-                                --cluster dev-cluster \
-                                --service admin-service \
-                                --force-new-deployment \
-                                --region ${AWS_REGION}
-                        """
-                    }
-                }
-                stage('Patient') {
-                    when {
-                        anyOf {
-                            changeset "src/apps/patient/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        sh """
-                            aws ecs update-service \
-                                --cluster dev-cluster \
-                                --service patient-service \
-                                --force-new-deployment \
-                                --region ${AWS_REGION}
-                        """
-                    }
-                }
-                stage('Provider') {
-                    when {
-                        anyOf {
-                            changeset "src/apps/provider/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        sh """
-                            aws ecs update-service \
-                                --cluster dev-cluster \
-                                --service provider-service \
-                                --force-new-deployment \
-                                --region ${AWS_REGION}
-                        """
-                    }
+            steps {
+                withAWS(credentials: 'awscredentials', region: "${AWS_REGION}") {
+                    sh 'aws ecs update-service --cluster ${cluster} --service ${service} --force-new-deployment'
                 }
             }
         }
 
         stage('Deploy to Prod') {
-            when {
-                expression { env.BRANCH_NAME == 'main' }
+            when{
+                anyOf {
+                    branch 'main'
+                }
             }
-            parallel {
-                stage('Admin') {
-                    when {
-                        anyOf {
-                            changeset "src/apps/admin/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        sh """
-                            aws ecs update-service \
-                                --cluster prod-cluster \
-                                --service admin-service \
-                                --force-new-deployment \
-                                --region ${AWS_REGION}
-                        """
-                    }
-                }
-                stage('Patient') {
-                    when {
-                        anyOf {
-                            changeset "src/apps/patient/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        sh """
-                            aws ecs update-service \
-                                --cluster prod-cluster \
-                                --service patient-service \
-                                --force-new-deployment \
-                                --region ${AWS_REGION}
-                        """
-                    }
-                }
-                stage('Provider') {
-                    when {
-                        anyOf {
-                            changeset "src/apps/provider/**"
-                            changeset "src/libs/**"
-                        }
-                    }
-                    steps {
-                        sh """
-                            aws ecs update-service \
-                                --cluster prod-cluster \
-                                --service provider-service \
-                                --force-new-deployment \
-                                --region ${AWS_REGION}
-                        """
-                    }
+            steps {
+                withAWS(credentials: 'awscredentials', region: "${AWS_REGION}") {
+                    sh 'aws ecs update-service --cluster ${cluster} --service ${service} --force-new-deployment'
                 }
             }
         }
@@ -436,6 +187,10 @@ pipeline {
 
     post {
         always {
+            script {
+                currentBuild.displayName = "#${BUILD_NUMBER} - ${env.BRANCH_NAME}"
+                currentBuild.description = "Build on ${env.BRANCH_NAME}"
+            }
             echo 'Finished running pipeline.'
             cleanWs()
             setBuildStatus("Pipeline finished", "PENDING")
