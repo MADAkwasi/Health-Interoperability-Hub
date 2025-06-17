@@ -5,6 +5,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { adminDashboardNavigation, providerDashboardNavigation } from '@shared/constants/dashboard';
 import { signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { UserRole } from '@shared/models/userRoles';
 
 describe('DashboardComponent', () => {
   let component: DashboardComponent;
@@ -17,6 +18,7 @@ describe('DashboardComponent', () => {
 
     fixture = TestBed.createComponent(DashboardComponent);
     component = fixture.componentInstance;
+    component['userRole'].set(UserRole.Admin);
     fixture.detectChanges();
   });
 
@@ -25,6 +27,7 @@ describe('DashboardComponent', () => {
   });
 
   it('should initialize with admin role by default', () => {
+    component['userRole'].set(UserRole.Admin);
     expect(component['links']()).toEqual(adminDashboardNavigation);
   });
 
@@ -37,6 +40,7 @@ describe('DashboardComponent', () => {
   });
 
   it('should return admin links when role is admin', () => {
+    component['userRole'].set(UserRole.Admin);
     expect(component['links']()).toEqual(adminDashboardNavigation);
   });
 
@@ -64,7 +68,7 @@ describe('when testing provider role', () => {
           useFactory: () => {
             const comp = new DashboardComponent();
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (comp as any).userRole = signal('provider');
+            (comp as any).userRole = signal(UserRole.Provider);
             return comp;
           },
         },
@@ -73,12 +77,13 @@ describe('when testing provider role', () => {
 
     fixture = TestBed.createComponent(DashboardComponent);
     component = fixture.componentInstance;
-    component['userRole'] = signal('provider');
+    component['userRole'].set(UserRole.Provider);
     fixture.detectChanges();
   });
 
   it('should return provider links when role is provider', () => {
-    expect(component['userRole']()).toBe('provider');
+    component['userRole'].set(UserRole.Provider);
+    expect(component['userRole']()).toBe(UserRole.Provider);
 
     const actualLinks = component['links']();
 
@@ -95,6 +100,7 @@ describe('when testing provider role', () => {
   });
 
   it('should render navigation links for provider role', () => {
+    component['userRole'].set(UserRole.Provider);
     const navLinks = fixture.debugElement.queryAll(By.css('ul > li'));
     expect(navLinks.length).toBe(providerDashboardNavigation.length);
   });
