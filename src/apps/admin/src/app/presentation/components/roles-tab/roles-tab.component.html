@@ -25,12 +25,18 @@
     <div class="p-6 rounded-md border border-primary flex flex-col gap-4">
       <div class="flex flex-col">
         <h2 class="font-bold text-xl">Roles & Permissions</h2>
-        <p class="text-sm text-gray-600">Manage roles and their associated permissions</p>
+        <p id="roles-description" class="text-sm text-gray-600">
+          Manage roles and their associated permissions
+        </p>
       </div>
       @if (filteredRoles.length > 0) {
         <div class="bg-white rounded-lg">
           <div class="overflow-x-auto">
-            <table class="w-full">
+            <table
+              class="w-full"
+              aria-label="Roles and Permissions"
+              aria-describedby="roles-description"
+            >
               <thead class="bg-tertiary-black text-gray-700">
                 <tr>
                   <th class="px-6 py-3 text-left text-sm font-medium">Role Name</th>
