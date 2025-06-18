@@ -3,13 +3,6 @@ import { SandwitchLayoutComponent } from '@core/layouts/sandwitch/sandwitch.comp
 
 export const PATIENT_ROUTES: Routes = [
   {
-    path: 'login',
-    loadComponent: () =>
-      import('./presentation/pages/login/login.component').then(
-        (Default) => Default.LoginPageComponent,
-      ),
-  },
-  {
     path: '',
     component: SandwitchLayoutComponent,
     children: [
