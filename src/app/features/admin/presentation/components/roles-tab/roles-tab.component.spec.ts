@@ -5,8 +5,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { InputComponent } from '@shared/components/input/input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { LucideAngularModule } from 'lucide-angular';
-import { AddRoleModalComponent } from './add-role-modal/add-role-modal.component';
-import { EditRoleModalComponent } from './edit-role-modal/edit-role-modal.component';
 import { Role } from '@shared/models';
 import { mockedRoles } from '@shared/constants/user';
 
@@ -30,8 +28,6 @@ describe('RolesTabComponent', () => {
         InputComponent,
         ButtonComponent,
         LucideAngularModule,
-        AddRoleModalComponent,
-        EditRoleModalComponent,
       ],
     }).compileComponents();
 
@@ -50,8 +46,6 @@ describe('RolesTabComponent', () => {
     expect(component.filteredRoles).toEqual(mockedRoles);
     expect(component.currentPage).toBe(1);
     expect(component.itemsPerPage).toBe(8);
-    expect(component.showAddRoleModal).toBeFalsy();
-    expect(component.showEditModal).toBeFalsy();
     expect(component.showConfirmationModal).toBeFalsy();
   });
 
@@ -76,17 +70,10 @@ describe('RolesTabComponent', () => {
     expect(component.openModalRoleId).toBeNull();
   });
 
-  it('should handle role creation', () => {
-    component.showAddRoleModal = true;
-    component.createRole();
-    expect(component.showAddRoleModal).toBeFalsy();
-  });
-
   it('should handle role editing', () => {
     const event = new Event('click');
     component.editRole(mockRole as Role, event);
     expect(component.rolePendingAction).toEqual(mockRole);
-    expect(component.showEditModal).toBeTruthy();
   });
 
   it('should handle role status toggle', () => {
@@ -113,7 +100,6 @@ describe('RolesTabComponent', () => {
     component.confirmAction();
     fixture.detectChanges();
     expect(component.allRoles[0].status).toBe('Inactive');
-    expect(component.showEditModal).toBeFalsy();
     expect(component.openModalRoleId).toBeNull();
   });
 
@@ -123,18 +109,7 @@ describe('RolesTabComponent', () => {
     component.allRoles = [mockRole as Role];
     component.confirmAction();
     expect(component.allRoles).not.toContain(mockRole);
-    expect(component.showEditModal).toBeFalsy();
     expect(component.openModalRoleId).toBeNull();
-  });
-
-  it('should close edit modal', () => {
-    component.showEditModal = true;
-    component.confirmationAction = 'toggle-status';
-    component.rolePendingAction = mockRole as Role;
-    component.closeEditModal();
-    expect(component.showEditModal).toBeFalsy();
-    expect(component.confirmationAction).toBeNull();
-    expect(component.rolePendingAction).toBeNull();
   });
 
   it('should close confirmation modal', () => {
