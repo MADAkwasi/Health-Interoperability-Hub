@@ -14,6 +14,13 @@ export const APP_ROUTES: Routes = [
     path: 'admin',
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('@shared/components/reset-password/reset-password.component').then(
+        (Default) => Default.ResetPasswordComponent,
+      ),
+  },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' },
 ];
