@@ -22,6 +22,13 @@ export const APP_ROUTES: Routes = [
     // canActivate: [roleGuard],
     // data: { roles: [UserRole.Admin] },
   },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('@shared/components/reset-password/reset-password.component').then(
+        (Default) => Default.ResetPasswordComponent,
+      ),
+  },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' },
 ];
