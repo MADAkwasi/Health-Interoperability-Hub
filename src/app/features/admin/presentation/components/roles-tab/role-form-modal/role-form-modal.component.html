@@ -1,7 +1,7 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
   <div class="bg-white rounded-md p-6 w-[31.25rem] shadow-xl flex flex-col gap-4 text-center">
     <div class="flex justify-between items-center">
-      <h2>Edit Role</h2>
+      <h2>{{ isEditMode() ? 'Edit Role' : 'Create New Role' }}</h2>
 
       <button type="button" (click)="onCloseModal()" (keydown.enter)="onCloseModal()">
         <lucide-icon [img]="icons.X" [size]="18" color="#69533f" />
@@ -13,7 +13,7 @@
         label="Role Name"
         [required]="true"
         [control]="RoleName"
-        [placeholder]="role.name"
+        [placeholder]="isEditMode() ? (role()?.name ?? 'Role Name') : 'Role Name'"
         class="w-full"
       />
       <div class="flex flex-col items-start text-sm">
@@ -78,9 +78,17 @@
         </div>
       </div>
     </div>
-    <div class="flex justify-end w-full">
-      <app-button class="" customStyles="" (clickEvent)="saveChanges()" title="cancel-confirmation">
-        Save Changes
+    <div class="flex justify-end w-full gap-3">
+      <app-button
+        variant="secondary"
+        customStyles=""
+        (clickEvent)="onCloseModal()"
+        title="cancel-role"
+      >
+        Cancel
+      </app-button>
+      <app-button customStyles="" (clickEvent)="saveChanges()" title="save-role">
+        {{ isEditMode() ? 'Save Changes' : 'Add Role' }}
       </app-button>
     </div>
   </div>

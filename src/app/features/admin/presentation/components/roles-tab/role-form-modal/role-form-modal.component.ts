@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { InputComponent } from '@shared/components/input/input.component';
 import { CheckboxComponent } from '@shared/components/custom-checkbox/custom-checkbox.component';
 import { LucideAngularModule, X } from 'lucide-angular';
+import { Role } from '@shared/models';
 
 @Component({
-  selector: 'app-add-role-modal',
+  selector: 'app-role-form-modal',
   standalone: true,
   imports: [
     CommonModule,
@@ -17,11 +18,13 @@ import { LucideAngularModule, X } from 'lucide-angular';
     CheckboxComponent,
     LucideAngularModule,
   ],
-  templateUrl: './add-role-modal.component.html',
+  templateUrl: './role-form-modal.component.html',
 })
-export class AddRoleModalComponent {
+export class RoleFormModalComponent {
+  role = input<Role | null>(null);
+  isEditMode = input<boolean>(false);
   closeModalEvent = output<void>();
-  create = output<void>();
+  save = output<number | void>();
 
   public RoleName = new FormControl('');
   public RoleDescription = new FormControl('');
@@ -39,12 +42,16 @@ export class AddRoleModalComponent {
 
   public icons = { X };
 
-  closeModal(): void {
+  onCloseModal(): void {
     this.closeModalEvent.emit();
   }
 
-  createRole(): void {
-    this.create.emit();
+  saveChanges(): void {
+    if (this.isEditMode() && this.role()) {
+      this.save.emit(this.role()?.id);
+    } else {
+      this.save.emit();
+    }
   }
 
   resetFormControls(): void {

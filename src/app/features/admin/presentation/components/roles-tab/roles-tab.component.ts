@@ -9,8 +9,7 @@ import { Role } from '@shared/models';
 import { mockedRoles, sortOptions } from '@shared/constants/user';
 import { filterRolesBySearchTerm } from '@shared/utils/sorting/user';
 import { LucideAngularModule, Search, X } from 'lucide-angular';
-import { AddRoleModalComponent } from './add-role-modal/add-role-modal.component';
-import { EditRoleModalComponent } from './edit-role-modal/edit-role-modal.component';
+import { RoleFormModalComponent } from './role-form-modal/role-form-modal.component';
 
 @Component({
   selector: 'app-roles-tab',
@@ -20,8 +19,7 @@ import { EditRoleModalComponent } from './edit-role-modal/edit-role-modal.compon
     InputComponent,
     ButtonComponent,
     LucideAngularModule,
-    AddRoleModalComponent,
-    EditRoleModalComponent,
+    RoleFormModalComponent,
   ],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,10 +37,10 @@ export class RolesTabComponent {
   public openModalRoleId: number | null = null;
   public selectedRole: Role | null = null;
   public actionsModalOpen = false;
-  public showAddRoleModal = false;
+  public showRoleModal = false;
   public showConfirmationModal = false;
-  public showEditModal = false;
   public confirmationAction: 'toggle-status' | 'delete' | null = null;
+  public isEditMode = false;
   public rolePendingAction: Role | null = null;
 
   public currentPage = 1;
@@ -75,14 +73,17 @@ export class RolesTabComponent {
     this.openModalRoleId = this.openModalRoleId === roleId ? null : roleId;
   }
 
-  public createRole(): void {
-    this.showAddRoleModal = false;
+  public openAddRoleModal(): void {
+    this.isEditMode = false;
+    this.rolePendingAction = null;
+    this.showRoleModal = true;
   }
 
   public editRole(role: Role, event: Event): void {
     event.stopPropagation();
+    this.isEditMode = true;
     this.rolePendingAction = role;
-    this.showEditModal = true;
+    this.showRoleModal = true;
   }
 
   public toggleRoleStatus(role: Role, event: Event): void {
@@ -99,9 +100,15 @@ export class RolesTabComponent {
     this.showConfirmationModal = true;
   }
 
-  public saveChanges(id: number): void {
-    this.showEditModal = false;
+  public saveChanges(id?: number | void): void {
+    this.showRoleModal = false;
     this.openModalRoleId = null;
+    this.rolePendingAction = null;
+  }
+
+  public closeRoleModal(): void {
+    this.showRoleModal = false;
+    this.rolePendingAction = null;
   }
 
   public confirmAction(): void {
@@ -115,14 +122,8 @@ export class RolesTabComponent {
     }
 
     this.applyFilters();
-    this.closeEditModal();
+    this.closeRoleModal();
     this.openModalRoleId = null;
-  }
-
-  public closeEditModal(): void {
-    this.showEditModal = false;
-    this.confirmationAction = null;
-    this.rolePendingAction = null;
   }
 
   public closeConfirmationModal(): void {
