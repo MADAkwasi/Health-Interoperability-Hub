@@ -1,17 +1,8 @@
 import { inject } from '@angular/core';
-import {
-  ActivatedRouteSnapshot,
-  CanActivateFn,
-  Router,
-  // RouterStateSnapshot,
-} from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
 import { AuthService } from 'app/core/services/auth/auth.service';
-// import { UserRole } from '@shared/models/userRoles';
 
-export const roleGuard: CanActivateFn = (
-  next: ActivatedRouteSnapshot,
-  // state: RouterStateSnapshot,
-) => {
+export const roleGuard: CanActivateFn = (next: ActivatedRouteSnapshot) => {
   const authService = inject(AuthService);
   const router = inject(Router);
   const requiredRoles = next.data['roles'];
