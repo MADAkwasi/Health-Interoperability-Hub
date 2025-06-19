@@ -1,7 +1,11 @@
 <div class="p-[1.25rem] flex flex-col gap-6">
-  <app-context-header [icon]="icon()" [title]="title()" [subtitle]="subtitle()">
-  </app-context-header>
-
+  <app-context-header
+    [icon]="icon()"
+    [title]="title()"
+    [subtitle]="subtitle()"
+    (contextButtonAction)="contextButtonAction.emit($event)"
+    [contextButtonText]="contextButtonText()"
+  />
   <ul class="text-primary-black flex gap-[0.9rem] flex-col">
     <ng-content></ng-content>
   </ul>
@@ -13,7 +17,7 @@
         [variant]="primaryButtonVariant()"
         class="w-full"
         customStyles="w-full"
-        (clickEvent)="primaryButtonClick.emit()"
+        (clickEvent)="primaryButtonClick.emit($event)"
       >
         {{ primaryButtonText() }}
       </app-button>
@@ -25,7 +29,7 @@
         [variant]="secondaryButtonVariant()"
         class="w-full"
         customStyles="w-full"
-        (clickEvent)="secondaryButtonClick.emit()"
+        (clickEvent)="secondaryButtonClick.emit($event)"
       >
         {{ secondaryButtonText() }}
       </app-button>
