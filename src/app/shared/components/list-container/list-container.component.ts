@@ -13,6 +13,8 @@ import { CommonModule } from '@angular/common';
 export class ListContainerComponent {
   icon = input.required<string>();
   title = input.required<string>();
+  contextButtonText = input<string>('');
+  contextButtonAction = output<Event>();
   subtitle = input<string>('');
   primaryButtonText = input<string>();
   primaryButtonTitle = input<string>();
@@ -21,6 +23,6 @@ export class ListContainerComponent {
   secondaryButtonTitle = input<string>();
   secondaryButtonVariant = input<'primary' | 'secondary'>('secondary');
 
-  primaryButtonClick = output();
-  secondaryButtonClick = output();
+  primaryButtonClick = output<Event>();
+  secondaryButtonClick = output<Event>();
 }
