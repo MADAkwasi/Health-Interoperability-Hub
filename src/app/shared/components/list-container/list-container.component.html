@@ -1,0 +1,34 @@
+<div class="p-[1.25rem] flex flex-col gap-6">
+  <app-context-header [icon]="icon()" [title]="title()" [subtitle]="subtitle()">
+  </app-context-header>
+
+  <ul class="text-primary-black flex gap-[0.9rem] flex-col">
+    <ng-content></ng-content>
+  </ul>
+
+  <div class="flex gap-6 justify-between items-center">
+    <ng-container *ngIf="primaryButtonText()">
+      <app-button
+        [title]="primaryButtonTitle() || 'primary-button'"
+        [variant]="primaryButtonVariant()"
+        class="w-full"
+        customStyles="w-full"
+        (clickEvent)="primaryButtonClick.emit()"
+      >
+        {{ primaryButtonText() }}
+      </app-button>
+    </ng-container>
+
+    <ng-container *ngIf="secondaryButtonText()">
+      <app-button
+        [title]="secondaryButtonTitle() || 'secondary-button'"
+        [variant]="secondaryButtonVariant()"
+        class="w-full"
+        customStyles="w-full"
+        (clickEvent)="secondaryButtonClick.emit()"
+      >
+        {{ secondaryButtonText() }}
+      </app-button>
+    </ng-container>
+  </div>
+</div>
