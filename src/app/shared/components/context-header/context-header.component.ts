@@ -1,10 +1,11 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-context-header',
   standalone: true,
   imports: [],
   templateUrl: './context-header.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContextHeaderComponent {
   public icon = input.required<string>();
