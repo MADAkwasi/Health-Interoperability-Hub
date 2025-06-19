@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 describe('ListContainerComponent', () => {
   let component: ListContainerComponent;
   let fixture: ComponentFixture<ListContainerComponent>;
+  const mockEvent = new Event('test-event');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -39,14 +40,14 @@ describe('ListContainerComponent', () => {
   it('should emit primaryButtonClick event', () => {
     const spy = jest.fn();
     component.primaryButtonClick.subscribe(spy);
-    component.primaryButtonClick.emit();
+    component.primaryButtonClick.emit(mockEvent);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should emit secondaryButtonClick event', () => {
     const spy = jest.fn();
     component.secondaryButtonClick.subscribe(spy);
-    component.secondaryButtonClick.emit();
+    component.secondaryButtonClick.emit(mockEvent);
     expect(spy).toHaveBeenCalled();
   });
 
