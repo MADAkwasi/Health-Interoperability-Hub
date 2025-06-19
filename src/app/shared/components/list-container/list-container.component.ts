@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ButtonComponent } from '../button/button.component';
 import { ContextHeaderComponent } from '../context-header/context-header.component';
 import { CommonModule } from '@angular/common';
@@ -8,6 +8,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [ButtonComponent, ContextHeaderComponent, CommonModule],
   templateUrl: './list-container.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListContainerComponent {
   icon = input.required<string>();
