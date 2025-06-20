@@ -3,14 +3,17 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { adminDashboardNavigation, providerDashboardNavigation } from '@shared/constants/dashboard';
 import { UserRole } from '@shared/models/userRoles';
 import { Bell, CircleUserRound, LogOut, LucideAngularModule } from 'lucide-angular';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,7 +23,8 @@ import { Bell, CircleUserRound, LogOut, LucideAngularModule } from 'lucide-angul
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent {
-  private readonly route = inject(Router);
+  private readonly router = inject(Router);
+  private readonly scrollContainerRef = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
   protected userRole = signal<UserRole>(UserRole.Admin);
   protected readonly icons = { Bell, CircleUserRound, LogOut };
   protected readonly links = computed(() =>
@@ -30,7 +34,7 @@ export class DashboardComponent {
   constructor() {
     effect(
       () => {
-        const url = this.route.url.replace('/', '');
+        const url = this.router.url.replace('/', '');
         const pathsArray = url.split('/');
         const role = pathsArray.at(0) as UserRole;
 
@@ -38,5 +42,11 @@ export class DashboardComponent {
       },
       { allowSignalWrites: true },
     );
+
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() =>
+        this.scrollContainerRef()?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' }),
+      );
   }
 }

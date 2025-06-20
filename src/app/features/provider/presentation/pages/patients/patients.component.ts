@@ -30,6 +30,6 @@ export class PatientsPageComponent {
   protected readonly headColumns = patientTableHeadColumns;
 
   handleViewRecords(id: string): void {
-    this.router.navigate(['/provider/settings', id]);
+    this.router.navigate(['/provider/patient', id]);
   }
 }

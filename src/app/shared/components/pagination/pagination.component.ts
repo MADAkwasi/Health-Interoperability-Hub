@@ -1,0 +1,47 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ButtonComponent } from '@shared/components/button/button.component';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Patient } from '@shared/models/patient';
+
+@Component({
+  selector: 'app-pagination',
+  standalone: true,
+  imports: [CommonModule, ButtonComponent],
+  templateUrl: './pagination.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PaginationComponent {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  public readonly dataPerPage = input.required<number>();
+  public readonly amountOnDisplay = input.required<number>();
+  public readonly data = input.required<Patient[]>();
+  protected readonly currentPage = signal(1);
+  protected readonly numOfPages = computed(() => {
+    const count = this.data().length;
+    return Math.ceil(count / this.dataPerPage()) || 1;
+  });
+  protected readonly pages = computed(() =>
+    Array.from({ length: this.numOfPages() }, (_, i) => i + 1),
+  );
+
+  constructor() {
+    this.route.queryParamMap.subscribe((params) => {
+      const page = Number(params.get('page'));
+      this.currentPage.set(!isNaN(page) && page > 0 ? page : 1);
+    });
+  }
+
+  protected onChangePage(direction?: 'next' | 'prev', page?: number): void {
+    if (direction === 'next') this.currentPage.update((p) => p + 1);
+    else if (direction === 'prev') this.currentPage.update((p) => p - 1);
+    else this.currentPage.set(page ?? 1);
+
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page: this.currentPage() },
+      queryParamsHandling: 'merge',
+    });
+  }
+}

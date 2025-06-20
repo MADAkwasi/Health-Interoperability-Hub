@@ -1,17 +1,32 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TableComponent } from './table.component';
 import { ButtonComponent } from '../button/button.component';
 import { Patient } from '@shared/models/patient';
 import { By } from '@angular/platform-browser';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 
 describe('TableComponent', () => {
   let component: TableComponent;
   let fixture: ComponentFixture<TableComponent>;
   let mockPatients: Patient[];
+  let mockActivatedRoute: any;
 
   beforeEach(async () => {
+    mockActivatedRoute = {
+      queryParams: of({ page: '1' }),
+      queryParamMap: of(convertToParamMap({ page: '1' })),
+    };
+
     await TestBed.configureTestingModule({
       imports: [TableComponent, ButtonComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: mockActivatedRoute,
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TableComponent);
@@ -87,7 +102,7 @@ describe('TableComponent', () => {
     fixture.componentRef.setInput('data', manyPatients);
     fixture.detectChanges();
 
-    expect(component['viewPerPage']().length).toBe(12);
+    expect(component['pageItems']().length).toBe(12);
   });
 
   it('should emit action event when button is clicked', () => {
@@ -130,5 +145,86 @@ describe('TableComponent', () => {
     expect(firstRowCells[2].nativeElement.textContent).toContain('11/22/33');
 
     expect(firstRowCells[3].nativeElement.textContent).toContain('123456');
+  });
+
+  describe('constructor queryParams handling', () => {
+    it('should set currentPage to 1 when no page param is provided', () => {
+      expect(component['currentPage']()).toBe(1);
+    });
+
+    it('should set currentPage to the provided page number when valid', fakeAsync(() => {
+      mockActivatedRoute.queryParams = of({ page: '3' });
+
+      fixture = TestBed.createComponent(TableComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('headCols', [
+        'Name',
+        'Date of Birth',
+        'Phone Number',
+        'Actions',
+      ]);
+      fixture.componentRef.setInput('data', mockPatients);
+
+      fixture.detectChanges();
+      tick();
+
+      expect(component['currentPage']()).toBe(3);
+    }));
+
+    it('should handle string page numbers and convert them to numbers', fakeAsync(() => {
+      mockActivatedRoute.queryParams = of({ page: '5' });
+
+      fixture = TestBed.createComponent(TableComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('headCols', [
+        'Name',
+        'Date of Birth',
+        'Phone Number',
+        'Actions',
+      ]);
+      fixture.componentRef.setInput('data', mockPatients);
+
+      fixture.detectChanges();
+      tick();
+
+      expect(component['currentPage']()).toBe(5);
+    }));
+
+    it('should default to page 1 when page param is NaN', () => {
+      mockActivatedRoute.queryParams = of({ page: 'invalid' });
+
+      expect(component['currentPage']()).toBe(1);
+    });
+
+    it('should default to page 1 when page param is missing', () => {
+      mockActivatedRoute.queryParams = of({});
+
+      expect(component['currentPage']()).toBe(1);
+    });
+
+    it('should default to page 1 when page param is empty string', () => {
+      mockActivatedRoute.queryParams = of({ page: '' });
+
+      expect(component['currentPage']()).toBe(1);
+    });
+
+    it('should handle decimal numbers by truncating them', fakeAsync(() => {
+      mockActivatedRoute.queryParams = of({ page: '2.99' });
+
+      fixture = TestBed.createComponent(TableComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('headCols', [
+        'Name',
+        'Date of Birth',
+        'Phone Number',
+        'Actions',
+      ]);
+      fixture.componentRef.setInput('data', mockPatients);
+
+      fixture.detectChanges();
+      tick();
+
+      expect(component['currentPage']()).toBe(2);
+    }));
   });
 });
