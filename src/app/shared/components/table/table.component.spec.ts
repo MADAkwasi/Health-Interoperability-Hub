@@ -106,7 +106,7 @@ describe('TableComponent', () => {
   });
 
   it('should emit action event when button is clicked', () => {
-    const emitSpy = jest.spyOn(component.action, 'emit');
+    const actionButton = jest.spyOn(component.action, 'emit');
 
     const button = fixture.debugElement.query(By.css('app-button'));
 
@@ -117,7 +117,7 @@ describe('TableComponent', () => {
 
     button.triggerEventHandler('clickEvent', mockEvent);
 
-    expect(emitSpy).toHaveBeenCalledWith('1');
+    expect(actionButton).toHaveBeenCalledWith('1');
   });
 
   it('should handle empty data gracefully', () => {
