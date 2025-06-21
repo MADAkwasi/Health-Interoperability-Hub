@@ -15,12 +15,16 @@ export const APP_ROUTES: Routes = [
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
   {
-    path: 'reset-password',
+    path: 'login',
     loadComponent: () =>
-      import('@shared/components/reset-password/reset-password.component').then(
-        (Default) => Default.ResetPasswordComponent,
+      import('@shared/components/login/login.component').then(
+        (Default) => Default.LoginPageComponent,
       ),
   },
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full',
+  },
   { path: '**', redirectTo: 'login' },
 ];
