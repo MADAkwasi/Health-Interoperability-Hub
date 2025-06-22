@@ -30,13 +30,13 @@ describe('LoginFormComponent', () => {
   });
 
   it('should initialize the form with email and password controls', () => {
-    const form = component['authForm']();
+    const form = component['authForm'];
     expect(form.contains('email')).toBe(true);
     expect(form.contains('password')).toBe(true);
   });
 
   it('should mark email as invalid if empty', () => {
-    const emailControl = component['authFormControls']().email;
+    const emailControl = component['authFormControls'].email;
     emailControl?.setValue('');
     expect(emailControl?.valid).toBe(false);
   });
@@ -48,13 +48,13 @@ describe('LoginFormComponent', () => {
   });
 
   it('should not allow form submission if form is invalid', () => {
-    const form = component['authForm']();
+    const form = component['authForm'];
     form.setValue({ email: '', password: '' });
     expect(form.valid).toBe(false);
   });
 
   it('should allow form submission if form is valid', () => {
-    const form = component['authForm']();
+    const form = component['authForm'];
     form.setValue({ email: 'test@example.com', password: 'Exactly12!!!!' });
     expect(form.valid).toBe(true);
   });

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { InputComponent } from '@shared/components/input/input.component';
@@ -17,21 +17,13 @@ export class LoginFormComponent {
   private readonly fb = inject(FormBuilder);
   protected readonly icons = { Eye, EyeClosed, Mail };
   protected readonly isPasswordVisible = signal(false);
-  public readonly for = input<'admin' | 'user'>('user');
   protected readonly checkFieldError = checkFieldErrors;
-  protected readonly authFormControls = computed(() =>
-    this.for() === 'admin'
-      ? {
-          adminID: new FormControl('', [Validators.required]),
-          password: new FormControl('', [Validators.required]),
-        }
-      : {
-          email: new FormControl('', [Validators.required, customEmailValidator]),
-          password: new FormControl('', [Validators.required, customPasswordValidator()]),
-        },
-  );
+  protected readonly authFormControls = {
+    email: new FormControl('', [Validators.required, customEmailValidator]),
+    password: new FormControl('', [Validators.required, customPasswordValidator()]),
+  };
 
-  protected readonly authForm = computed(() => this.fb.group(this.authFormControls()));
+  protected readonly authForm = this.fb.group(this.authFormControls);
 
   protected handlePasswordVisibility(): void {
     this.isPasswordVisible.update((prev) => !prev);
