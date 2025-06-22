@@ -1,15 +1,29 @@
-import { inject } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
+import { inject, Injectable } from '@angular/core';
+import { ActivatedRouteSnapshot, CanActivate, Router } from '@angular/router';
+import { UserRole } from '@shared/models/userRoles';
 import { AuthService } from 'app/core/services/auth/auth.service';
 
-export const roleGuard: CanActivateFn = (next: ActivatedRouteSnapshot) => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
-  const requiredRoles = next.data['roles'];
-  const UserRole = authService.getCurrentUserRole();
+@Injectable({
+  providedIn: 'root',
+})
+export class RoleGuard implements CanActivate {
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  if (requiredRoles.includes(UserRole)) return true;
+  canActivate(next: ActivatedRouteSnapshot): boolean {
+    const requiredRoles = next.data['roles'] as UserRole[];
 
-  router.navigate(['/unauthorized']);
-  return false;
-};
+    if (!requiredRoles || requiredRoles.length === 0) {
+      return true;
+    }
+
+    const userRole = this.authService.getUserRole();
+
+    if (userRole && requiredRoles.includes(userRole)) {
+      return true;
+    }
+
+    this.router.navigate(['/not-authorized']);
+    return false;
+  }
+}

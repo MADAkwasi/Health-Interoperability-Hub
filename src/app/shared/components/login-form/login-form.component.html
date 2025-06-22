@@ -46,7 +46,7 @@
     variant="primary"
     customStyles="w-full xl:mt-10 mt-6 justify-center align-item flex"
     type="submit"
-    [disabled]="authForm.invalid"
+    [disabled]="authForm.invalid || isLoading()"
   >
     @if (isLoading()) {
       <div class="animate-spin w-fit">
