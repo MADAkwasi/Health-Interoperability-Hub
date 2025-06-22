@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 })
 export class ApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'https://auth.degeneral.space/api/v1/';
+  private readonly baseUrl = 'https://auth.degeneral.space/api/v1';
 
   protected get<T>(endpoint: string, options?: object) {
     return this.http.get<T>(`${this.baseUrl}/${endpoint}`, options);
