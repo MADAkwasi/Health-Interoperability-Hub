@@ -156,7 +156,7 @@ describe('LoginFormComponent', () => {
 
       component['onSubmit']();
       expect(toastService.show).toHaveBeenCalledWith(
-        'Login Failed',
+        'Login failed',
         'error',
         'Invalid credentials',
       );

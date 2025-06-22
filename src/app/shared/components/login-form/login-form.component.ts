@@ -5,6 +5,8 @@ import { AuthService } from '@core/services/auth/auth.service';
 import { ToastService } from '@core/services/toast/toast.service';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { InputComponent } from '@shared/components/input/input.component';
+import { toastNotifications } from '@shared/constants/toast';
+import { ToastType } from '@shared/models/toast';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { customEmailValidator, customPasswordValidator } from '@shared/utils/validators/validators';
 import { Eye, EyeClosed, Loader, LucideAngularModule, Mail } from 'lucide-angular';
@@ -40,6 +42,7 @@ export class LoginFormComponent {
   protected onSubmit() {
     const email = this.authForm.value.email ?? '';
     const password = this.authForm.value.password ?? '';
+    const { messages, status } = toastNotifications;
 
     this.isLoading.set(true);
 
@@ -63,7 +66,8 @@ export class LoginFormComponent {
               this.router.navigate(['/unauthorized']);
           }
         },
-        error: (err) => this.toast.show('Login Failed', 'error', err.error.message),
+        error: (err) =>
+          this.toast.show(messages.loginFailed, status.error as ToastType, err.error.message),
       });
   }
 }
