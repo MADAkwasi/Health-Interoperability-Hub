@@ -12,7 +12,7 @@ import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { APP_ROUTES } from './app.routes';
 import { provideRouter } from '@angular/router';
-import { AuthInterceptor } from '@core/interceptors/auth.interceptor';
+import { AuthInterceptor } from '@core/interceptors/auth/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
