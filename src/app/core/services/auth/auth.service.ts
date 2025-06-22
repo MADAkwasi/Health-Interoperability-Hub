@@ -1,27 +1,25 @@
-import { Injectable, signal } from '@angular/core';
-import { UserRole } from 'app/shared/models/userRoles';
+import { Injectable } from '@angular/core';
+import { Observable, tap } from 'rxjs';
+import { ApiService } from '../api/api.service';
+import { LoginRequest, LoginResponse } from '@shared/models/auth';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class AuthService {
-  private readonly currentUserRole = signal<UserRole | null>(null);
-
-  public login(role: UserRole): void {
-    this.currentUserRole.set(role);
-    localStorage.setItem('userRole', role);
+@Injectable({ providedIn: 'root' })
+export class AuthService extends ApiService {
+  login(credentials: LoginRequest): Observable<LoginResponse> {
+    return this.post<LoginResponse>('auth/login', credentials).pipe(
+      tap((res) => localStorage.setItem('accessToken', res.accessToken)),
+    );
   }
 
-  public logout(): void {
-    this.currentUserRole.set(null);
-    localStorage.removeItem('userRole');
+  logout(): void {
+    localStorage.removeItem('accessToken');
   }
 
-  public getCurrentUserRole(): UserRole | null {
-    return this.currentUserRole() ?? (localStorage.getItem('userRole') as UserRole);
+  isAuthenticated(): boolean {
+    return !!localStorage.getItem('accessToken');
   }
 
-  public isLoggedIn(): boolean {
-    return !!this.getCurrentUserRole();
+  getToken(): string | null {
+    return localStorage.getItem('accessToken');
   }
 }
