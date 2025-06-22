@@ -26,5 +26,4 @@ export const APP_ROUTES: Routes = [
     redirectTo: 'login',
     pathMatch: 'full',
   },
-  { path: '**', redirectTo: 'login' },
 ];
