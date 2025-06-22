@@ -3,7 +3,7 @@
     class="w-[25%] bg-tertiary flex flex-col items-center justify-start gap-4 border-r h-screen border-primary pb-6 2xl:pb-10"
   >
     <img src="logo.png" alt="Health Zip Logo" class="w-24 h-24" />
-    <ul class="flex flex-col gap-3 w-[80%]">
+    <ul class="flex flex-col gap-2 w-[80%] 2xl:gap-3">
       @for (link of links(); track $index) {
         <li
           [routerLink]="link.route"
@@ -13,7 +13,7 @@
               ? { exact: true }
               : { exact: false }
           "
-          class="px-4 py-3 flex items-center gap-2 cursor-pointer"
+          class="px-4 py-3 flex items-center gap-2 cursor-pointer text-sm 2xl:text-base"
         >
           <lucide-icon [img]="link.icon" [size]="20" color="#69533f" />
           <a>{{ link.label }}</a>
@@ -33,6 +33,7 @@
         title="Logout"
         customStyles="!w-full mt-4 !flex !items-center !justify-center !gap-2"
         class="w-full"
+        (clickEvent)="handleLogout()"
       >
         <lucide-icon [img]="icons.LogOut" [size]="20" color="#69533f" class="inline" />
         <p class="inline">Logout</p>
@@ -49,7 +50,11 @@
         <p>Jane Doe</p>
       </div>
     </header>
-    <div class="overflow-y-scroll h-[calc(100vh-64px)]" #scrollContainer>
+    <div
+      class="overflow-y-scroll h-[calc(100vh-64px)]"
+      #scrollContainer
+      data-testid="scroll-container"
+    >
       <router-outlet />
     </div>
   </section>
