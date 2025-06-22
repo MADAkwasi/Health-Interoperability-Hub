@@ -8,7 +8,11 @@
         <li
           [routerLink]="link.route"
           routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
-          [routerLinkActiveOptions]="{ exact: true }"
+          [routerLinkActiveOptions]="
+            link.route === '/provider' || link.route === '/admin'
+              ? { exact: true }
+              : { exact: false }
+          "
           class="px-4 py-3 flex items-center gap-2 cursor-pointer"
         >
           <lucide-icon [img]="link.icon" [size]="20" color="#69533f" />
@@ -45,7 +49,7 @@
         <p>Jane Doe</p>
       </div>
     </header>
-    <div class="overflow-y-scroll h-[calc(100vh-64px)]">
+    <div class="overflow-y-scroll h-[calc(100vh-64px)]" #scrollContainer>
       <router-outlet />
     </div>
   </section>
