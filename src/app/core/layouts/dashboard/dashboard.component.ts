@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { AuthService } from '@core/services/auth/auth.service';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { adminDashboardNavigation, providerDashboardNavigation } from '@shared/constants/dashboard';
 import { UserRole } from '@shared/models/userRoles';
@@ -23,6 +24,7 @@ import { filter } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent {
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly scrollContainerRef = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
   protected userRole = signal<UserRole>(UserRole.Admin);
@@ -48,5 +50,10 @@ export class DashboardComponent {
       .subscribe(() =>
         this.scrollContainerRef()?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' }),
       );
+  }
+
+  protected handleLogout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }
