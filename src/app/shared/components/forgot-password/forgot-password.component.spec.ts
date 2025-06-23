@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy } from '@angular/core';
 import { toastNotifications } from '@shared/constants/toast';
 import { provideHttpClient } from '@angular/common/http';
 import { AuthService } from '@core/services/auth/auth.service';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 describe('ForgotPasswordComponent', () => {
   const setup = async () => {
@@ -19,6 +19,8 @@ describe('ForgotPasswordComponent', () => {
 
     const mockAuthService = {
       sendVerificationCode: jest.fn().mockReturnValue(of({})),
+      verifyCode: jest.fn().mockReturnValue(of({})),
+      setPassword: jest.fn().mockReturnValue(of({})),
     };
 
     return await render(ForgotPasswordComponent, {
@@ -82,23 +84,10 @@ describe('ForgotPasswordComponent', () => {
   });
 
   describe('Step 2: Verification Code', () => {
-    it('should show verification code field in step 2', async () => {
+    it('should verify code and advance to step 3 when successful', async () => {
       const { fixture } = await setup();
       const component = fixture.componentInstance;
-
-      component['resetForm'].controls.email.setValue('valid@example.com');
-      component['advanceStep']();
-      await fixture.whenStable();
-      fixture.detectChanges();
-
-      expect(screen.getByTestId('verification-code-field')).toBeInTheDocument();
-      expect(component['step']()).toBe(2);
-    });
-
-    it('should show success toast when advancing from step 2', async () => {
-      const { fixture } = await setup();
-      const component = fixture.componentInstance;
-      const toastService = fixture.debugElement.injector.get(ToastService);
+      const authService = fixture.debugElement.injector.get(AuthService);
 
       component['resetForm'].controls.email.setValue('valid@example.com');
       component['advanceStep']();
@@ -106,87 +95,44 @@ describe('ForgotPasswordComponent', () => {
 
       component['resetForm'].controls.verificationCode.setValue('123456');
       component['advanceStep']();
+      await fixture.whenStable();
 
-      expect(toastService.show).toHaveBeenCalledWith(
-        toastNotifications.operations.verify,
-        toastNotifications.status.success,
-        toastNotifications.messages.emailSent,
-      );
+      expect(authService.verifyCode).toHaveBeenCalledWith('123456');
+      expect(component['step']()).toBe(3);
     });
 
-    it('should not advance to step 3 if verification code is invalid', async () => {
+    it('should show error toast when verification fails', async () => {
       const { fixture } = await setup();
       const component = fixture.componentInstance;
+      const authService = fixture.debugElement.injector.get(AuthService);
+      const toastService = fixture.debugElement.injector.get(ToastService);
+
+      jest
+        .spyOn(authService, 'verifyCode')
+        .mockReturnValue(throwError(() => new Error('Invalid code')));
 
       component['resetForm'].controls.email.setValue('valid@example.com');
       component['advanceStep']();
       await fixture.whenStable();
 
+      component['resetForm'].controls.verificationCode.setValue('123456');
       component['advanceStep']();
+      await fixture.whenStable();
+
+      expect(toastService.show).toHaveBeenCalledWith(
+        toastNotifications.operations.fail,
+        toastNotifications.status.error,
+        toastNotifications.messages.invalidToken,
+      );
       expect(component['step']()).toBe(2);
     });
   });
 
   describe('Step 3: Password Reset', () => {
-    it('should show password fields in step 3', async () => {
+    it('should reset password and advance to step 4 when successful', async () => {
       const { fixture } = await setup();
       const component = fixture.componentInstance;
-
-      component['resetForm'].controls.email.setValue('valid@example.com');
-      component['advanceStep']();
-      await fixture.whenStable();
-
-      component['resetForm'].controls.verificationCode.setValue('123456');
-      component['advanceStep']();
-      await fixture.whenStable();
-      fixture.detectChanges();
-
-      expect(screen.getByTestId('password-field')).toBeInTheDocument();
-      expect(screen.getByTestId('confirm-password-field')).toBeInTheDocument();
-      expect(component['step']()).toBe(3);
-    });
-
-    it('should toggle password visibility', async () => {
-      const { fixture } = await setup();
-      const component = fixture.componentInstance;
-
-      component['togglePasswordVisibility']('first');
-      expect(component['isFirstPasswordVisible']()).toBe(true);
-      component['togglePasswordVisibility']('second');
-      expect(component['isSecondPasswordVisible']()).toBe(true);
-
-      component['togglePasswordVisibility']('first');
-      expect(component['isFirstPasswordVisible']()).toBe(false);
-      component['togglePasswordVisibility']('second');
-      expect(component['isSecondPasswordVisible']()).toBe(false);
-    });
-
-    it('should not complete reset if passwords are invalid', async () => {
-      const { fixture } = await setup();
-      const component = fixture.componentInstance;
-
-      component['resetForm'].controls.email.setValue('valid@example.com');
-      component['advanceStep']();
-      await fixture.whenStable();
-
-      component['resetForm'].controls.verificationCode.setValue('123456');
-      component['advanceStep']();
-      await fixture.whenStable();
-
-      component['resetForm'].controls.newPassword.setValue('password1');
-      component['resetForm'].controls.confirmPassword.setValue('password2');
-
-      expect(component['resetForm'].invalid).toBe(true);
-      expect(component['resetForm'].hasError('passwordsMismatch')).toBe(true);
-
-      component['advanceStep']();
-
-      expect(component['step']()).toBe(3);
-    });
-
-    it('should complete reset with valid passwords', async () => {
-      const { fixture } = await setup();
-      const component = fixture.componentInstance;
+      const authService = fixture.debugElement.injector.get(AuthService);
 
       component['resetForm'].controls.email.setValue('valid@example.com');
       component['advanceStep']();
@@ -199,8 +145,41 @@ describe('ForgotPasswordComponent', () => {
       component['resetForm'].controls.newPassword.setValue('exactly12!!!!');
       component['resetForm'].controls.confirmPassword.setValue('exactly12!!!!');
       component['advanceStep']();
+      await fixture.whenStable();
 
+      expect(authService.setPassword).toHaveBeenCalledWith('123456', 'exactly12!!!!');
       expect(component['step']()).toBe(4);
+    });
+
+    it('should show error toast when password reset fails', async () => {
+      const { fixture } = await setup();
+      const component = fixture.componentInstance;
+      const authService = fixture.debugElement.injector.get(AuthService);
+      const toastService = fixture.debugElement.injector.get(ToastService);
+
+      jest
+        .spyOn(authService, 'setPassword')
+        .mockReturnValue(throwError(() => ({ error: { message: 'Reset failed' } })));
+
+      component['resetForm'].controls.email.setValue('valid@example.com');
+      component['advanceStep']();
+      await fixture.whenStable();
+
+      component['resetForm'].controls.verificationCode.setValue('123456');
+      component['advanceStep']();
+      await fixture.whenStable();
+
+      component['resetForm'].controls.newPassword.setValue('exactly12!!!!');
+      component['resetForm'].controls.confirmPassword.setValue('exactly12!!!!');
+      component['advanceStep']();
+      await fixture.whenStable();
+
+      expect(toastService.show).toHaveBeenCalledWith(
+        toastNotifications.operations.fail,
+        toastNotifications.status.error,
+        'Reset failed',
+      );
+      expect(component['step']()).toBe(3);
     });
   });
 

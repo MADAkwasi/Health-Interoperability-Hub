@@ -35,6 +35,8 @@ export class ForgotPasswordComponent {
   private readonly toast = inject(ToastService);
   protected readonly checkFieldErrors = checkFieldErrors;
   protected readonly isSendingVerificationCode = signal(false);
+  protected readonly isVerifying = signal(false);
+  protected readonly isResettingPassword = signal(false);
 
   protected readonly icons = { Mail, Eye, EyeClosed };
   protected readonly step = signal(1);
@@ -61,7 +63,9 @@ export class ForgotPasswordComponent {
 
     if (this.step() === 1) return this.sendCode();
 
-    this.step.update((prev) => prev + 1);
+    if (this.step() === 2) return this.verifyCode();
+
+    if (this.step() === 3) return this.resetPassword();
   }
 
   protected isCurrentStepInvalid(): boolean {
@@ -115,9 +119,45 @@ export class ForgotPasswordComponent {
           this.toast.show(operations.verify, status.success as ToastType, messages.emailSent);
           this.step.set(2);
         },
-        error: (err) => {
-          this.toast.show(operations.fail, status.error as ToastType, err.error.message);
-        },
+        error: (err) =>
+          this.toast.show(operations.fail, status.error as ToastType, err.error.message),
+      });
+  }
+
+  protected verifyCode(): void {
+    this.isVerifying.set(true);
+    const { status, messages, operations } = toastNotifications;
+    const { verificationCode } = this.resetForm.value;
+    this.authService
+      .verifyCode(verificationCode ?? '')
+      .pipe(
+        finalize(() => {
+          this.isVerifying.set(false);
+        }),
+      )
+      .subscribe({
+        next: () => this.step.set(3),
+        error: () =>
+          this.toast.show(operations.fail, status.error as ToastType, messages.invalidToken),
+      });
+  }
+
+  protected resetPassword(): void {
+    this.isResettingPassword.set(true);
+    const { status, operations } = toastNotifications;
+    const { verificationCode, newPassword } = this.resetForm.value;
+
+    this.authService
+      .setPassword(verificationCode ?? '', newPassword ?? '')
+      .pipe(
+        finalize(() => {
+          this.isResettingPassword.set(false);
+        }),
+      )
+      .subscribe({
+        next: () => this.step.set(4),
+        error: (err) =>
+          this.toast.show(operations.fail, status.error as ToastType, err.error.message),
       });
   }
 }
