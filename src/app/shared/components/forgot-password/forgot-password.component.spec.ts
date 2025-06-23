@@ -53,6 +53,71 @@ describe('ForgotPasswordComponent', () => {
     expect(fixture.componentInstance['isSecondPasswordVisible']()).toBe(false);
   });
 
+  describe('sendCode', () => {
+    it('should handle error when sending verification code fails', async () => {
+      const { fixture } = await setup();
+      const component = fixture.componentInstance;
+      const authService = fixture.debugElement.injector.get(AuthService);
+      const toastService = fixture.debugElement.injector.get(ToastService);
+
+      const errorResponse = { error: { message: 'Failed to send code' } };
+      jest
+        .spyOn(authService, 'sendVerificationCode')
+        .mockReturnValue(throwError(() => errorResponse));
+
+      component['resetForm'].controls.email.setValue('valid@example.com');
+
+      component['sendCode']();
+      await fixture.whenStable();
+
+      expect(toastService.show).toHaveBeenCalledWith(
+        toastNotifications.operations.fail,
+        toastNotifications.status.error,
+        'Failed to send code',
+      );
+      expect(component['isSendingVerificationCode']()).toBe(false);
+      expect(component['step']()).toBe(1);
+    });
+  });
+
+  describe('togglePasswordVisibility', () => {
+    it('should toggle first password visibility when position is "first"', async () => {
+      const { fixture } = await setup();
+      const component = fixture.componentInstance;
+
+      expect(component['isFirstPasswordVisible']()).toBe(false);
+
+      component['togglePasswordVisibility']('first');
+      expect(component['isFirstPasswordVisible']()).toBe(true);
+
+      component['togglePasswordVisibility']('first');
+      expect(component['isFirstPasswordVisible']()).toBe(false);
+    });
+
+    it('should toggle second password visibility when position is not "first"', async () => {
+      const { fixture } = await setup();
+      const component = fixture.componentInstance;
+
+      expect(component['isSecondPasswordVisible']()).toBe(false);
+
+      component['togglePasswordVisibility']('second');
+      expect(component['isSecondPasswordVisible']()).toBe(true);
+
+      component['togglePasswordVisibility']('other');
+      expect(component['isSecondPasswordVisible']()).toBe(false);
+    });
+  });
+
+  describe('isCurrentStepInvalid', () => {
+    it('should return false for unknown step numbers', async () => {
+      const { fixture } = await setup();
+      const component = fixture.componentInstance;
+
+      component['step'].set(99);
+      expect(component['isCurrentStepInvalid']()).toBe(false);
+    });
+  });
+
   describe('Step 1: Email Input', () => {
     it('should show email field in step 1', async () => {
       await setup();
