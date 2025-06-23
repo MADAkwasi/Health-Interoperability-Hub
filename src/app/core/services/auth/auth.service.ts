@@ -8,7 +8,7 @@ import { UserRole } from '@shared/models/userRoles';
 export class AuthService {
   private readonly apiService = inject(ApiService);
 
-  login(credentials: LoginRequest): Observable<LoginResponse> {
+  public login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.apiService['post']<LoginResponse>('auth/login', credentials).pipe(
       tap((res) => {
         localStorage.setItem('accessToken', res.accessToken);
@@ -17,19 +17,19 @@ export class AuthService {
     );
   }
 
-  logout(): void {
+  public logout(): void {
     localStorage.removeItem('accessToken');
   }
 
-  isAuthenticated(): boolean {
+  public isAuthenticated(): boolean {
     return !!localStorage.getItem('accessToken');
   }
 
-  getToken(): string | null {
+  public getToken(): string | null {
     return localStorage.getItem('accessToken');
   }
 
-  getUserRole(): UserRole | null {
+  public getUserRole(): UserRole | null {
     try {
       const userJson = localStorage.getItem('user') ?? '[]';
       const user = JSON.parse(userJson);
@@ -42,5 +42,10 @@ export class AuthService {
       console.error(e);
       return null;
     }
+  }
+
+  public sendVerificationCode(email: string, resend: boolean): Observable<void> {
+    if (resend) return this.apiService['post'](`auth/password/reset/resend?email=${email}`);
+    else return this.apiService['post'](`auth/password/reset/initiate?email=${email}`);
   }
 }

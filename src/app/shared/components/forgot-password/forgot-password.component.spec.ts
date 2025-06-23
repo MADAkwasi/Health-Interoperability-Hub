@@ -7,6 +7,9 @@ import { FormBuilder } from '@angular/forms';
 import { ToastService } from '@core/services/toast/toast.service';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { toastNotifications } from '@shared/constants/toast';
+import { provideHttpClient } from '@angular/common/http';
+import { AuthService } from '@core/services/auth/auth.service';
+import { of } from 'rxjs';
 
 describe('ForgotPasswordComponent', () => {
   const setup = async () => {
@@ -14,9 +17,18 @@ describe('ForgotPasswordComponent', () => {
       show: jest.fn(),
     };
 
+    const mockAuthService = {
+      sendVerificationCode: jest.fn().mockReturnValue(of({})),
+    };
+
     return await render(ForgotPasswordComponent, {
       imports: [InputComponent, ButtonComponent, LucideAngularModule],
-      providers: [FormBuilder, { provide: ToastService, useValue: mockToastService }],
+      providers: [
+        FormBuilder,
+        { provide: ToastService, useValue: mockToastService },
+        { provide: AuthService, useValue: mockAuthService },
+        provideHttpClient(),
+      ],
       componentProperties: {
         changeDetection: ChangeDetectionStrategy.OnPush,
       },
@@ -63,6 +75,8 @@ describe('ForgotPasswordComponent', () => {
 
       component['resetForm'].controls.email.setValue('valid@example.com');
       component['advanceStep']();
+      fixture.detectChanges();
+
       expect(component['step']()).toBe(2);
     });
   });
@@ -74,6 +88,7 @@ describe('ForgotPasswordComponent', () => {
 
       component['resetForm'].controls.email.setValue('valid@example.com');
       component['advanceStep']();
+      await fixture.whenStable();
       fixture.detectChanges();
 
       expect(screen.getByTestId('verification-code-field')).toBeInTheDocument();
@@ -87,6 +102,7 @@ describe('ForgotPasswordComponent', () => {
 
       component['resetForm'].controls.email.setValue('valid@example.com');
       component['advanceStep']();
+      await fixture.whenStable();
 
       component['resetForm'].controls.verificationCode.setValue('123456');
       component['advanceStep']();
@@ -104,6 +120,7 @@ describe('ForgotPasswordComponent', () => {
 
       component['resetForm'].controls.email.setValue('valid@example.com');
       component['advanceStep']();
+      await fixture.whenStable();
 
       component['advanceStep']();
       expect(component['step']()).toBe(2);
@@ -117,8 +134,11 @@ describe('ForgotPasswordComponent', () => {
 
       component['resetForm'].controls.email.setValue('valid@example.com');
       component['advanceStep']();
+      await fixture.whenStable();
+
       component['resetForm'].controls.verificationCode.setValue('123456');
       component['advanceStep']();
+      await fixture.whenStable();
       fixture.detectChanges();
 
       expect(screen.getByTestId('password-field')).toBeInTheDocument();
@@ -147,8 +167,11 @@ describe('ForgotPasswordComponent', () => {
 
       component['resetForm'].controls.email.setValue('valid@example.com');
       component['advanceStep']();
+      await fixture.whenStable();
+
       component['resetForm'].controls.verificationCode.setValue('123456');
       component['advanceStep']();
+      await fixture.whenStable();
 
       component['resetForm'].controls.newPassword.setValue('password1');
       component['resetForm'].controls.confirmPassword.setValue('password2');
@@ -160,14 +183,18 @@ describe('ForgotPasswordComponent', () => {
 
       expect(component['step']()).toBe(3);
     });
+
     it('should complete reset with valid passwords', async () => {
       const { fixture } = await setup();
       const component = fixture.componentInstance;
 
       component['resetForm'].controls.email.setValue('valid@example.com');
       component['advanceStep']();
+      await fixture.whenStable();
+
       component['resetForm'].controls.verificationCode.setValue('123456');
       component['advanceStep']();
+      await fixture.whenStable();
 
       component['resetForm'].controls.newPassword.setValue('exactly12!!!!');
       component['resetForm'].controls.confirmPassword.setValue('exactly12!!!!');
@@ -188,6 +215,7 @@ describe('ForgotPasswordComponent', () => {
       expect(component['isCurrentStepInvalid']()).toBe(false);
 
       component['advanceStep']();
+      await fixture.whenStable();
 
       expect(component['isCurrentStepInvalid']()).toBe(true);
 
@@ -195,6 +223,7 @@ describe('ForgotPasswordComponent', () => {
       expect(component['isCurrentStepInvalid']()).toBe(false);
 
       component['advanceStep']();
+      await fixture.whenStable();
 
       expect(component['isCurrentStepInvalid']()).toBe(true);
 
@@ -211,6 +240,7 @@ describe('ForgotPasswordComponent', () => {
 
       component['resetForm'].controls.email.setValue('valid@example.com');
       component['advanceStep']();
+      await fixture.whenStable();
 
       component['reset']();
 
