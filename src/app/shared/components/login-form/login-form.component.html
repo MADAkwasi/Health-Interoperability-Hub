@@ -49,9 +49,7 @@
     [disabled]="authForm.invalid || isLoading()"
   >
     @if (isLoading()) {
-      <div class="animate-spin w-fit">
-        <lucide-icon [img]="icons.Loader" [size]="18" color="#69533f" />
-      </div>
+      <app-loader />
     } @else {
       <p>Sign In</p>
     }
