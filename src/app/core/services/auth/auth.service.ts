@@ -1,27 +1,46 @@
-import { Injectable, signal } from '@angular/core';
-import { UserRole } from 'app/shared/models/userRoles';
+import { inject, Injectable } from '@angular/core';
+import { Observable, tap } from 'rxjs';
+import { ApiService } from '../api/api.service';
+import { LoginRequest, LoginResponse, Role } from '@shared/models/auth';
+import { UserRole } from '@shared/models/userRoles';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly currentUserRole = signal<UserRole | null>(null);
+  private readonly apiService = inject(ApiService);
 
-  public login(role: UserRole): void {
-    this.currentUserRole.set(role);
-    localStorage.setItem('userRole', role);
+  login(credentials: LoginRequest): Observable<LoginResponse> {
+    return this.apiService['post']<LoginResponse>('auth/login', credentials).pipe(
+      tap((res) => {
+        localStorage.setItem('accessToken', res.accessToken);
+        localStorage.setItem('user', JSON.stringify(res.roles));
+      }),
+    );
   }
 
-  public logout(): void {
-    this.currentUserRole.set(null);
-    localStorage.removeItem('userRole');
+  logout(): void {
+    localStorage.removeItem('accessToken');
   }
 
-  public getCurrentUserRole(): UserRole | null {
-    return this.currentUserRole() ?? (localStorage.getItem('userRole') as UserRole);
+  isAuthenticated(): boolean {
+    return !!localStorage.getItem('accessToken');
   }
 
-  public isLoggedIn(): boolean {
-    return !!this.getCurrentUserRole();
+  getToken(): string | null {
+    return localStorage.getItem('accessToken');
+  }
+
+  getUserRole(): UserRole | null {
+    try {
+      const userJson = localStorage.getItem('user') ?? '[]';
+      const user = JSON.parse(userJson);
+      const userRoles = user.map((role: Role) => role.name);
+
+      if (!userRoles.length) return null;
+      if (userRoles.includes('ADMIN')) return 'admin' as UserRole;
+      return userRoles[0] as UserRole;
+    } catch (e) {
+      console.error(e);
+      return null;
+    }
   }
 }

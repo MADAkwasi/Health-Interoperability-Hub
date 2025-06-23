@@ -1,19 +1,37 @@
 import { Routes } from '@angular/router';
+import { AuthGuard } from '@core/guards/auth/auth.guard';
+import { RoleGuard } from '@core/guards/role/role.guard';
 
 export const APP_ROUTES: Routes = [
   {
     path: 'patient',
     loadChildren: () => import('./features/patient/patient.routes').then((m) => m.PATIENT_ROUTES),
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['patient'] },
   },
   {
     path: 'provider',
     loadChildren: () =>
       import('./features/provider/provider.routes').then((m) => m.PROVIDER_ROUTES),
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['provider'] },
   },
   {
     path: 'admin',
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['admin'] },
   },
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
-  { path: '**', redirectTo: 'login' },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('@shared/components/login/login.component').then(
+        (Default) => Default.LoginPageComponent,
+      ),
+  },
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full',
+  },
 ];

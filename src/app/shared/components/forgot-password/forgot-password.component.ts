@@ -52,9 +52,9 @@ export class ForgotPasswordComponent {
       return;
     }
 
-    if (this.step() === 2) {
+    if (this.step() === 1)
       this.toast.show(operations.verify, status.success as ToastType, messages.emailSent);
-    }
+
     this.step.update((prev) => prev + 1);
   }
 

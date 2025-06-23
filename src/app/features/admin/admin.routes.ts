@@ -43,11 +43,4 @@ export const ADMIN_ROUTES: Routes = [
       },
     ],
   },
-  {
-    path: 'login',
-    loadComponent: () =>
-      import('./presentation/pages/login/login.component').then(
-        (Default) => Default.LoginPageComponent,
-      ),
-  },
 ];
