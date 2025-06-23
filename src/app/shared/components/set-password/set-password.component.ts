@@ -46,8 +46,6 @@ export class SetPasswordComponent {
   }
 
   protected onSubmit(): void {
-    if (this.passwordForm.valid) {
-      this.router.navigate(['/login']);
-    }
+    if (this.passwordForm.valid) this.router.navigate(['/login']);
   }
 }
