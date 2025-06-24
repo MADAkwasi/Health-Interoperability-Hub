@@ -9,13 +9,20 @@ import { toastNotifications } from '@shared/constants/toast';
 import { ToastType } from '@shared/models/toast';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { customEmailValidator, customPasswordValidator } from '@shared/utils/validators/validators';
-import { Eye, EyeClosed, Loader, LucideAngularModule, Mail } from 'lucide-angular';
+import { Eye, EyeClosed, LucideAngularModule, Mail } from 'lucide-angular';
 import { finalize } from 'rxjs';
+import { LoaderComponent } from '../loader/loader.component';
 
 @Component({
   selector: 'app-login-form',
   standalone: true,
-  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, LucideAngularModule],
+  imports: [
+    ReactiveFormsModule,
+    ButtonComponent,
+    InputComponent,
+    LucideAngularModule,
+    LoaderComponent,
+  ],
   templateUrl: './login-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -24,7 +31,7 @@ export class LoginFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  protected readonly icons = { Eye, EyeClosed, Mail, Loader };
+  protected readonly icons = { Eye, EyeClosed, Mail };
   protected readonly isPasswordVisible = signal(false);
   protected readonly checkFieldError = checkFieldErrors;
   protected readonly isLoading = signal(false);

@@ -12,18 +12,31 @@ import {
 import { toastNotifications } from '@shared/constants/toast';
 import { ToastType } from '@shared/models/toast';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
+import { AuthService } from '@core/services/auth/auth.service';
+import { finalize } from 'rxjs';
+import { LoaderComponent } from '../loader/loader.component';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [InputComponent, ButtonComponent, LucideAngularModule, ReactiveFormsModule],
+  imports: [
+    InputComponent,
+    ButtonComponent,
+    LucideAngularModule,
+    ReactiveFormsModule,
+    LoaderComponent,
+  ],
   templateUrl: './forgot-password.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPasswordComponent {
+  private readonly authService = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly toast = inject(ToastService);
   protected readonly checkFieldErrors = checkFieldErrors;
+  protected readonly isSendingVerificationCode = signal(false);
+  protected readonly isVerifying = signal(false);
+  protected readonly isResettingPassword = signal(false);
 
   protected readonly icons = { Mail, Eye, EyeClosed };
   protected readonly step = signal(1);
@@ -46,20 +59,17 @@ export class ForgotPasswordComponent {
   }
 
   protected advanceStep(): void {
-    const { status, messages, operations } = toastNotifications;
+    if (this.isCurrentStepInvalid()) return;
 
-    if (this.isCurrentStepInvalid()) {
-      return;
-    }
+    if (this.step() === 1) return this.sendCode();
 
-    if (this.step() === 1)
-      this.toast.show(operations.verify, status.success as ToastType, messages.emailSent);
+    if (this.step() === 2) return this.verifyCode();
 
-    this.step.update((prev) => prev + 1);
+    if (this.step() === 3) return this.resetPassword();
   }
 
   protected isCurrentStepInvalid(): boolean {
-    const controls = this.resetForm.controls;
+    const { controls } = this.resetForm;
     const step = this.step();
 
     switch (step) {
@@ -84,15 +94,59 @@ export class ForgotPasswordComponent {
   }
 
   protected getStepButtonLabel(): string {
-    switch (this.step()) {
-      case 1:
-        return 'Continue';
-      case 2:
-        return 'Verify Code';
-      case 3:
-        return 'Reset Password';
-      default:
-        return 'Proceed to Login';
-    }
+    const labelMap: Record<number, string> = {
+      1: 'Continue',
+      2: 'Verify Code',
+      3: 'Reset Password',
+    };
+    return labelMap[this.step()] ?? 'Proceed to Login';
+  }
+
+  protected sendCode(resend = false): void {
+    this.isSendingVerificationCode.set(true);
+    const { status, messages, operations } = toastNotifications;
+    const { email } = this.resetForm.value;
+
+    this.authService
+      .sendVerificationCode(email ?? '', resend)
+      .pipe(finalize(() => this.isSendingVerificationCode.set(false)))
+      .subscribe({
+        next: () => {
+          this.toast.show(operations.verify, status.success as ToastType, messages.emailSent);
+          this.step.set(2);
+        },
+        error: (err) =>
+          this.toast.show(operations.fail, status.error as ToastType, err.error.message),
+      });
+  }
+
+  protected verifyCode(): void {
+    const { status, operations, messages } = toastNotifications;
+    this.isVerifying.set(true);
+    const code = this.resetForm.value.verificationCode ?? '';
+
+    this.authService
+      .verifyCode(code)
+      .pipe(finalize(() => this.isVerifying.set(false)))
+      .subscribe({
+        next: () => this.step.set(3),
+        error: () =>
+          this.toast.show(operations.fail, status.error as ToastType, messages.invalidToken),
+      });
+  }
+
+  protected resetPassword(): void {
+    const { status, operations } = toastNotifications;
+    this.isResettingPassword.set(true);
+    const { verificationCode, newPassword } = this.resetForm.value;
+
+    this.authService
+      .setPassword(verificationCode ?? '', newPassword ?? '')
+      .pipe(finalize(() => this.isResettingPassword.set(false)))
+      .subscribe({
+        next: () => this.step.set(4),
+        error: (err) =>
+          this.toast.show(operations.fail, status.error as ToastType, err.error.message),
+      });
   }
 }
