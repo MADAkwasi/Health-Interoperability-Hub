@@ -13,7 +13,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '@core/services/auth/auth.service';
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications } from '@shared/constants/toast';
-import { ToastType } from '@shared/models/toast';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -69,10 +68,10 @@ export class SetPasswordComponent {
 
     this.authService.setPassword(this.inviteToken(), password).subscribe({
       next: () => {
-        this.toast.show(operations.success, status.success as ToastType, messages.setPassword);
+        this.toast.show(operations.success, status.success, messages.setPassword);
         this.router.navigate(['/login']);
       },
-      error: () => this.toast.show(operations.fail, status.error as ToastType, messages.retry),
+      error: () => this.toast.show(operations.fail, status.error, messages.retry),
     });
   }
 }
