@@ -5,30 +5,40 @@
         <li><a routerLink="/provider/patients">Patients</a></li>
         <lucide-icon [img]="icons.ChevronRight" size="15" color="#69533F" />
         <li>
-          <p class="font-bold">{{ patient()?.firstName + ' ' + patient()?.lastName }}</p>
+          <p class="font-bold">
+            {{ patient() ? patient()?.firstName + ' ' + patient()?.lastName : 'No Patient Found' }}
+          </p>
         </li>
       </ul>
       <h3 class="text-xl md:text-2xl font-bold text-typo-active">
-        {{ patient()?.firstName + ' ' + patient()?.lastName }}
+        {{ patient() ? patient()?.firstName + ' ' + patient()?.lastName : 'No Patient Found' }}
       </h3>
 
       <ul class="flex list-disc gap-5 text-sm">
         <li class="list-none">
-          <p>{{ patient()?.gender }}</p>
+          <p>{{ patient()?.gender ?? 'N/A' }}</p>
         </li>
         <li>
-          <p>{{ getAgeFromDOB(patient()?.dateOfBirth ?? '') }} years old</p>
+          <p>
+            {{ patient() ? getAgeFromDOB(patient()?.dateOfBirth ?? '') + ' years old' : 'N/A' }}
+          </p>
         </li>
         <li>
-          <p>DOB: {{ patient()?.dateOfBirth | date: 'MMM d, y' }}</p>
+          <p>DOB: {{ patient() ? (patient()?.dateOfBirth ?? 'N/A' | date: 'MMM d, y') : 'N/A' }}</p>
         </li>
       </ul>
     </div>
     <div class="flex items-center justify-center gap-3">
-      <app-button title="Message patient" variant="secondary" customStyles="text-sm"
+      <app-button
+        title="Message patient"
+        variant="secondary"
+        customStyles="text-sm"
+        [disabled]="!patient()"
         >Message Patient</app-button
       >
-      <app-button title="Add new note" customStyles="text-sm">Add New Note</app-button>
+      <app-button title="Add new note" customStyles="text-sm" [disabled]="!patient()"
+        >Add New Note</app-button
+      >
     </div>
   </div>
 
