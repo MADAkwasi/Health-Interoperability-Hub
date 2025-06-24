@@ -109,11 +109,7 @@ export class ForgotPasswordComponent {
 
     this.authService
       .sendVerificationCode(email ?? '', resend)
-      .pipe(
-        finalize(() => {
-          this.isSendingVerificationCode.set(false);
-        }),
-      )
+      .pipe(finalize(() => this.isSendingVerificationCode.set(false)))
       .subscribe({
         next: () => {
           this.toast.show(operations.verify, status.success as ToastType, messages.emailSent);
