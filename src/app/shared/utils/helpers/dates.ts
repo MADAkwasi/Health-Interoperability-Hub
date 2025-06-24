@@ -5,3 +5,19 @@ export const formatDate = (input: string): string => {
   const formatted = datePipe.transform(input, 'yyyy-MM-dd') ?? '';
   return formatted;
 };
+
+export function getAgeFromDOB(dob: string | Date): number {
+  const birthDate = new Date(dob);
+  const today = new Date();
+
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const hasHadBirthdayThisYear =
+    today.getMonth() > birthDate.getMonth() ||
+    (today.getMonth() === birthDate.getMonth() && today.getDate() >= birthDate.getDate());
+
+  if (!hasHadBirthdayThisYear) {
+    age--;
+  }
+
+  return age;
+}

@@ -72,6 +72,7 @@ export class LoginFormComponent {
             default:
               this.router.navigate(['/unauthorized']);
           }
+          this.authForm.reset();
         },
         error: (err) =>
           this.toast.show(messages.loginFailed, status.error as ToastType, err.error.message),

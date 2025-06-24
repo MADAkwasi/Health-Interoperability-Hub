@@ -1,0 +1,52 @@
+<main class="px-6 py-12 flex flex-col gap-10">
+  <div class="flex items-center justify-between">
+    <div class="flex flex-col gap-1">
+      <ul class="flex items-center gap-2">
+        <li><a routerLink="/provider/patients">Patients</a></li>
+        <lucide-icon [img]="icons.ChevronRight" size="15" color="#69533F" />
+        <li>
+          <p class="font-bold">
+            {{ patient() ? patient()?.firstName + ' ' + patient()?.lastName : 'No Patient Found' }}
+          </p>
+        </li>
+      </ul>
+      <h3 class="text-xl md:text-2xl font-bold text-typo-active">
+        {{ patient() ? patient()?.firstName + ' ' + patient()?.lastName : 'No Patient Found' }}
+      </h3>
+
+      <ul class="flex list-disc gap-5 text-sm">
+        <li class="list-none">
+          <p>{{ patient()?.gender ?? 'N/A' }}</p>
+        </li>
+        <li>
+          <p>
+            {{ patient() ? getAgeFromDOB(patient()?.dateOfBirth ?? '') + ' years old' : 'N/A' }}
+          </p>
+        </li>
+        <li>
+          <p>DOB: {{ patient() ? (patient()?.dateOfBirth ?? 'N/A' | date: 'MMM d, y') : 'N/A' }}</p>
+        </li>
+      </ul>
+    </div>
+    <div class="flex items-center justify-center gap-3">
+      <app-button
+        title="Message patient"
+        variant="secondary"
+        customStyles="text-sm"
+        [disabled]="!patient()"
+        >Message Patient</app-button
+      >
+      <app-button title="Add new note" customStyles="text-sm" [disabled]="!patient()"
+        >Add New Note</app-button
+      >
+    </div>
+  </div>
+
+  <app-tabs variant="tertiary">
+    <app-tab title="Summary"></app-tab>
+    <app-tab title="Records"></app-tab>
+    <app-tab title="Visits"></app-tab>
+    <app-tab title="Notes"></app-tab>
+    <app-tab title="Documents"></app-tab>
+  </app-tabs>
+</main>
