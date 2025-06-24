@@ -12,7 +12,7 @@
 
   <div class="mt-10 flex flex-col gap-10 w-full">
     @let iconColor = '#69533F';
-    @for (visit of visits(); track $index) {
+    @for (visit of pageItems(); track $index) {
       <div [class.border-b]="!$last" class="border-primary flex flex-col gap-3 pb-2 w-full">
         <div class="flex gap-4 items-center">
           <lucide-icon [img]="icons.Calendar" [size]="27" [color]="iconColor" />
@@ -36,4 +36,5 @@
       </div>
     }
   </div>
+  <app-pagination [dataPerPage]="4" [amountOnDisplay]="4" [data]="visits()" />
 </section>
