@@ -2,7 +2,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TableComponent } from './table.component';
 import { ButtonComponent } from '../button/button.component';
-import { Patient } from '@shared/models/patient';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
@@ -10,7 +9,7 @@ import { of } from 'rxjs';
 describe('TableComponent', () => {
   let component: TableComponent;
   let fixture: ComponentFixture<TableComponent>;
-  let mockPatients: Patient[];
+  let mockPatients: any[];
   let mockActivatedRoute: any;
 
   beforeEach(async () => {
@@ -34,18 +33,18 @@ describe('TableComponent', () => {
 
     mockPatients = [
       {
-        id: '1',
-        firstName: 'John',
-        lastName: 'Doe',
-        dateOfBirth: '11/22/33',
-        phoneNumber: '123456',
+        id: 'QR1805',
+        firstName: 'Collen',
+        lastName: 'Lowde',
+        dateOfBirth: '6/27/2024',
+        phoneNumber: '+86-800-993-7513',
       },
       {
-        id: '2',
-        firstName: 'Jane',
-        lastName: 'Smith',
-        dateOfBirth: '44/55/66',
-        phoneNumber: '7890',
+        id: 'IB6405',
+        firstName: 'Prinz',
+        lastName: 'Doy',
+        dateOfBirth: '10/25/2024',
+        phoneNumber: '+387-324-956-5121',
       },
     ];
 
@@ -73,14 +72,11 @@ describe('TableComponent', () => {
     expect(rows.length).toBe(2);
 
     const firstRowCells = rows[0].queryAll(By.css('td'));
-    expect(firstRowCells[0].nativeElement.textContent).toContain('JD');
-    expect(firstRowCells[0].nativeElement.textContent).toContain('John Doe');
-
-    expect(firstRowCells[1].nativeElement.textContent).toContain('1');
-
-    expect(firstRowCells[2].nativeElement.textContent).toContain('11/22/33');
-
-    expect(firstRowCells[3].nativeElement.textContent).toContain('123456');
+    expect(firstRowCells[0].nativeElement.textContent).toContain('CL');
+    expect(firstRowCells[0].nativeElement.textContent).toContain('Collen Lowde');
+    expect(firstRowCells[1].nativeElement.textContent).toContain('QR1805');
+    expect(firstRowCells[2].nativeElement.textContent).toContain('6/27/2024');
+    expect(firstRowCells[3].nativeElement.textContent).toContain('+86-800-993-7513');
   });
 
   it('should generate correct patient initials', () => {
@@ -107,17 +103,15 @@ describe('TableComponent', () => {
 
   it('should emit action event when button is clicked', () => {
     const actionButton = jest.spyOn(component.action, 'emit');
-
-    const button = fixture.debugElement.query(By.css('app-button'));
+    const buttons = fixture.debugElement.queryAll(By.css('app-button'));
 
     const mockEvent = {
       stopPropagation: jest.fn(),
       preventDefault: jest.fn(),
     } as unknown as Event;
 
-    button.triggerEventHandler('clickEvent', mockEvent);
-
-    expect(actionButton).toHaveBeenCalledWith('1');
+    buttons[0].triggerEventHandler('clickEvent', mockEvent);
+    expect(actionButton).toHaveBeenCalledWith('QR1805');
   });
 
   it('should handle empty data gracefully', () => {
@@ -137,14 +131,11 @@ describe('TableComponent', () => {
     const rows = fixture.debugElement.queryAll(By.css('tbody tr'));
     const firstRowCells = rows[0].queryAll(By.css('td'));
 
-    expect(firstRowCells[0].nativeElement.textContent).toContain('JD');
-    expect(firstRowCells[0].nativeElement.textContent).toContain('John Doe');
-
-    expect(firstRowCells[1].nativeElement.textContent).toContain('1');
-
-    expect(firstRowCells[2].nativeElement.textContent).toContain('11/22/33');
-
-    expect(firstRowCells[3].nativeElement.textContent).toContain('123456');
+    expect(firstRowCells[0].nativeElement.textContent).toContain('CL');
+    expect(firstRowCells[0].nativeElement.textContent).toContain('Collen Lowde');
+    expect(firstRowCells[1].nativeElement.textContent).toContain('QR1805');
+    expect(firstRowCells[2].nativeElement.textContent).toContain('6/27/2024');
+    expect(firstRowCells[3].nativeElement.textContent).toContain('+86-800-993-7513');
   });
 
   describe('constructor queryParams handling', () => {

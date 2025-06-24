@@ -21,6 +21,13 @@ export const PROVIDER_ROUTES: Routes = [
           ),
       },
       {
+        path: 'patients/:id',
+        loadComponent: () =>
+          import('./presentation/pages/patient/patient.component').then(
+            (Default) => Default.PatientPageComponent,
+          ),
+      },
+      {
         path: 'settings',
         loadComponent: () =>
           import('./presentation/pages/settings/settings.component').then(

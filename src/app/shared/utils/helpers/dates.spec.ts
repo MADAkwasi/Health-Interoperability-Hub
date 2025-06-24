@@ -1,4 +1,4 @@
-import { formatDate } from './dates';
+import { formatDate, getAgeFromDOB } from './dates';
 import { DatePipe } from '@angular/common';
 
 const mockTransform = jest.fn();
@@ -50,5 +50,57 @@ describe('formatDate', () => {
     formatDate('2023-01-01');
 
     expect(MockDatePipe).toHaveBeenCalledWith('en-US');
+  });
+});
+
+describe('getAgeFromDOB', () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date('2023-06-15'));
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('should calculate age correctly when birthday has passed this year', () => {
+    const dob = '1990-05-20';
+    const age = getAgeFromDOB(dob);
+    expect(age).toBe(33);
+  });
+
+  it('should calculate age correctly when birthday has not passed this year', () => {
+    const dob = '1990-07-20';
+    const age = getAgeFromDOB(dob);
+    expect(age).toBe(32);
+  });
+
+  it('should calculate age correctly when birthday is today', () => {
+    const dob = '1990-06-15';
+    const age = getAgeFromDOB(dob);
+    expect(age).toBe(33);
+  });
+
+  it('should calculate age correctly with Date object input', () => {
+    const dob = new Date('1995-01-01');
+    const age = getAgeFromDOB(dob);
+    expect(age).toBe(28);
+  });
+
+  it('should handle leap year birthdays correctly', () => {
+    const dob = '2000-02-29';
+    const age = getAgeFromDOB(dob);
+    expect(age).toBe(23);
+  });
+
+  it('should return 0 for a baby born this year', () => {
+    const dob = '2023-01-01';
+    const age = getAgeFromDOB(dob);
+    expect(age).toBe(0);
+  });
+
+  it('should handle invalid date string by returning NaN', () => {
+    const dob = 'invalid-date';
+    const age = getAgeFromDOB(dob);
+    expect(age).toBeNaN();
   });
 });
