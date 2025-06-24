@@ -15,7 +15,7 @@ pipeline {
         registryCredential = "ecr:${AWS_REGION}:awscredentials"
         appRegistry = "${ECR_REGISTRY}/${ECR_REPOSITORY}"
         frontendRegistry = "https://${ECR_REGISTRY}"
-        cluster = 'HIH-cluster'
+        cluster = 'Healthcare-Inter-Hub-ecs-cluster'
         service = 'hih-frontend'
     }
 
