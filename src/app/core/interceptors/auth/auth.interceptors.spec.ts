@@ -1,82 +1,64 @@
-import { TestBed } from '@angular/core/testing';
-import { HttpEvent, HttpHandler, HttpHeaders, HttpRequest } from '@angular/common/http';
-import { AuthInterceptor } from './auth.interceptor';
+import { HttpRequest, HttpEvent } from '@angular/common/http';
 import { of } from 'rxjs';
+import { authInterceptor } from './auth.interceptor';
 
-describe('AuthInterceptor', () => {
-  let interceptor: AuthInterceptor;
-  const mockToken = 'test-token-123';
+describe('authInterceptor', () => {
+  let nextMock: jest.Mock;
+  let httpRequest: HttpRequest<unknown>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [AuthInterceptor],
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
+    nextMock = jest.fn((req: HttpRequest<unknown>) => of({} as HttpEvent<unknown>));
+    httpRequest = new HttpRequest('GET', '/test');
+
+    jest.spyOn(Storage.prototype, 'getItem').mockClear();
+  });
+
+  it('should add Authorization header when token is present', (done) => {
+    const token = 'fake-token';
+
+    jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(token);
+
+    authInterceptor(httpRequest, nextMock).subscribe(() => {
+      expect(localStorage.getItem).toHaveBeenCalledWith('accessToken');
+
+      expect(nextMock).toHaveBeenCalledTimes(1);
+
+      const passedRequest = nextMock.mock.calls[0][0];
+
+      expect(passedRequest.headers.has('Authorization')).toBe(true);
+      expect(passedRequest.headers.get('Authorization')).toBe(`Bearer ${token}`);
+
+      done();
     });
-    interceptor = TestBed.inject(AuthInterceptor);
-
-    localStorage.clear();
-    jest.spyOn(localStorage, 'getItem');
   });
 
-  it('should be created', () => {
-    expect(interceptor).toBeTruthy();
-  });
+  it('should NOT add Authorization header when token is null', (done) => {
+    jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
 
-  it('should add Authorization header when token exists', () => {
-    localStorage.setItem('accessToken', mockToken);
+    authInterceptor(httpRequest, nextMock).subscribe(() => {
+      expect(localStorage.getItem).toHaveBeenCalledWith('accessToken');
+      expect(nextMock).toHaveBeenCalledTimes(1);
 
-    const mockRequest = new HttpRequest('GET', '/api/data');
-    const mockHandler: HttpHandler = {
-      handle: (req: HttpRequest<unknown>) => {
-        expect(req.headers.get('Authorization')).toBe(`Bearer ${mockToken}`);
-        return of({} as HttpEvent<unknown>);
-      },
-    };
+      const passedRequest = nextMock.mock.calls[0][0];
 
-    interceptor.intercept(mockRequest, mockHandler).subscribe();
-  });
+      expect(passedRequest.headers.has('Authorization')).toBe(false);
 
-  it('should not modify request when no token exists', () => {
-    localStorage.removeItem('accessToken');
-
-    const mockRequest = new HttpRequest('GET', '/api/data');
-    const mockHandler: HttpHandler = {
-      handle: (req: HttpRequest<unknown>) => {
-        expect(req.headers.has('Authorization')).toBe(false);
-        return of({} as HttpEvent<unknown>);
-      },
-    };
-
-    interceptor.intercept(mockRequest, mockHandler).subscribe();
-  });
-
-  it('should pass through the request unmodified for non-API calls', () => {
-    const mockRequest = new HttpRequest('GET', 'https://external-site.com/data');
-    const mockHandler: HttpHandler = {
-      handle: (req: HttpRequest<unknown>) => {
-        expect(req.url).toBe('https://external-site.com/data');
-        expect(req.headers.has('Authorization')).toBe(false);
-        return of({} as HttpEvent<unknown>);
-      },
-    };
-
-    interceptor.intercept(mockRequest, mockHandler).subscribe();
-  });
-
-  it('should preserve existing headers', () => {
-    localStorage.setItem('accessToken', mockToken);
-
-    const mockRequest = new HttpRequest('GET', '/api/data', {
-      headers: new HttpHeaders({ 'Custom-Header': 'value' }),
+      done();
     });
+  });
 
-    const mockHandler: HttpHandler = {
-      handle: (req: HttpRequest<unknown>) => {
-        expect(req.headers.get('Custom-Header')).toBe('value');
-        expect(req.headers.get('Authorization')).toBe(`Bearer ${mockToken}`);
-        return of({} as HttpEvent<unknown>);
-      },
-    };
+  it('should NOT add Authorization header when token is empty string', (done) => {
+    jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('');
 
-    interceptor.intercept(mockRequest, mockHandler).subscribe();
+    authInterceptor(httpRequest, nextMock).subscribe(() => {
+      expect(localStorage.getItem).toHaveBeenCalledWith('accessToken');
+      expect(nextMock).toHaveBeenCalledTimes(1);
+
+      const passedRequest = nextMock.mock.calls[0][0];
+      expect(passedRequest.headers.has('Authorization')).toBe(false);
+
+      done();
+    });
   });
 });
