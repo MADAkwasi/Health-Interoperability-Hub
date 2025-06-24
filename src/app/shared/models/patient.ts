@@ -12,6 +12,7 @@ export interface Patient {
   medicalInfo: MedicalInfo;
   allergies: string[];
   conditions: string[];
+  visits?: Visit[];
 }
 
 export interface EmergencyContact {
@@ -29,4 +30,11 @@ export interface MedicalInfo {
   bloodType: string;
   height: number;
   weight: number;
+}
+
+export interface Visit {
+  date: string;
+  type: 'Check-up' | 'Follow-up' | 'Acute Visit';
+  doctor: string;
+  visitNotes: string;
 }

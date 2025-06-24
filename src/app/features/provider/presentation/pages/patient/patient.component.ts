@@ -9,6 +9,7 @@ import { ChevronRight, LucideAngularModule } from 'lucide-angular';
 import { TabsComponent } from '@shared/components/tabs/tabs.component';
 import { TabComponent } from '@shared/components/tab/tab.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PatientVisitsComponent } from '../../components/patient-visits/patient-visits.component';
 
 @Component({
   selector: 'app-patient-page',
@@ -20,6 +21,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     LucideAngularModule,
     TabsComponent,
     TabComponent,
+    PatientVisitsComponent,
   ],
   templateUrl: './patient.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
