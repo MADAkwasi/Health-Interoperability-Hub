@@ -14,6 +14,7 @@ import { AuthService } from '@core/services/auth/auth.service';
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications } from '@shared/constants/toast';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-set-password',
@@ -61,17 +62,21 @@ export class SetPasswordComponent {
   }
 
   protected onSubmit(): void {
+    this.isLoading.set(true);
     const { status, operations, messages } = toastNotifications;
     const { password } = this.passwordForm.value;
 
     if (!password) return;
 
-    this.authService.setPassword(this.inviteToken(), password).subscribe({
-      next: () => {
-        this.toast.show(operations.success, status.success, messages.setPassword);
-        this.router.navigate(['/login']);
-      },
-      error: () => this.toast.show(operations.fail, status.error, messages.retry),
-    });
+    this.authService
+      .setPassword(this.inviteToken(), password)
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: () => {
+          this.toast.show(operations.success, status.success, messages.setPassword);
+          this.router.navigate(['/login']);
+        },
+        error: () => this.toast.show(operations.fail, status.error, messages.retry),
+      });
   }
 }

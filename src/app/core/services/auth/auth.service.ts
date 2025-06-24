@@ -37,7 +37,7 @@ export class AuthService {
 
       if (!userRoles.length) return null;
       if (userRoles.includes('ADMIN')) return 'admin' as UserRole;
-      return userRoles[0] as UserRole;
+      return userRoles[0].toLowerCase() as UserRole;
     } catch (e) {
       console.error(e);
       return null;
