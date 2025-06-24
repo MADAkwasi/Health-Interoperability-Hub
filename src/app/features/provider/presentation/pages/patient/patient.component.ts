@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { patients } from '@shared/constants/patients';
 import { Patient } from '@shared/models/patient';
@@ -8,6 +8,7 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { ChevronRight, LucideAngularModule } from 'lucide-angular';
 import { TabsComponent } from '@shared/components/tabs/tabs.component';
 import { TabComponent } from '@shared/components/tab/tab.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-patient-page',
@@ -24,6 +25,7 @@ import { TabComponent } from '@shared/components/tab/tab.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientPageComponent {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   protected readonly icons = { ChevronRight };
   protected readonly patientId = signal('');
@@ -31,7 +33,7 @@ export class PatientPageComponent {
   protected readonly patient = signal<Patient | null>(null);
 
   constructor() {
-    this.route.params.subscribe((param) => {
+    this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((param) => {
       const id = param['id'];
       this.patient.set(patients.find((p) => p.id === id) ?? null);
     });
