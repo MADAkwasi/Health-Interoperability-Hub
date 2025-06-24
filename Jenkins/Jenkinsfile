@@ -16,7 +16,7 @@ pipeline {
         appRegistry = "${ECR_REGISTRY}/${ECR_REPOSITORY}"
         frontendRegistry = "https://${ECR_REGISTRY}"
         cluster = 'Healthcare-Inter-Hub-ecs-cluster'
-        service = 'hih-frontend'
+        service = 'Healthcare-Inter-Hub-frontend'
     }
 
 
