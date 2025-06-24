@@ -14,6 +14,7 @@ export const toastNotifications = {
     verify: 'Verification Code Sent',
     send: 'Sent Successfully',
     fail: 'Operation Failed',
+    success: 'Operation successful',
   },
   messages: {
     emailSent: 'Check your email for further instructions',
@@ -24,6 +25,8 @@ export const toastNotifications = {
     logoutSuccess: 'Logout successful',
     profileUpdated: 'Profile updated successfully',
     verificationRequired: 'Verification required, check your email',
+    setPassword: 'Password has been set',
+    retry: 'Try again',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;

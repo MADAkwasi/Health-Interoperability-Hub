@@ -4,14 +4,28 @@ import { InputComponent } from '../input/input.component';
 import { ButtonComponent } from '../button/button.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { ReactiveFormsModule } from '@angular/forms';
-import { Router, provideRouter } from '@angular/router';
+import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { AuthComponent } from '../auth/auth.component';
-import { APP_ROUTES } from '../../../app.routes';
+import { AuthService } from '@core/services/auth/auth.service';
+import { ToastService } from '@core/services/toast/toast.service';
+import { of, throwError } from 'rxjs';
 
 describe('SetPasswordComponent', () => {
-  const setup = async () => {
+  const setup = async (queryParams = {}) => {
     const mockRouter = {
       navigate: jest.fn(),
+    };
+
+    const mockActivatedRoute = {
+      queryParams: of(queryParams),
+    };
+
+    const mockAuthService = {
+      setPassword: jest.fn().mockReturnValue(of({})),
+    };
+
+    const mockToastService = {
+      show: jest.fn(),
     };
 
     return await render(SetPasswordComponent, {
@@ -21,8 +35,14 @@ describe('SetPasswordComponent', () => {
         LucideAngularModule,
         ReactiveFormsModule,
         AuthComponent,
+        RouterModule,
       ],
-      providers: [{ provide: Router, useValue: mockRouter }, provideRouter(APP_ROUTES)],
+      providers: [
+        { provide: Router, useValue: mockRouter },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: AuthService, useValue: mockAuthService },
+        { provide: ToastService, useValue: mockToastService },
+      ],
     });
   };
 
@@ -36,6 +56,13 @@ describe('SetPasswordComponent', () => {
     const component = fixture.componentInstance;
     expect(component['isFirstPasswordVisible']()).toBe(false);
     expect(component['isSecondPasswordVisible']()).toBe(false);
+  });
+
+  it('should set inviteToken from query params', async () => {
+    const testToken = 'test-token-123';
+    const { fixture } = await setup({ token: testToken });
+    const component = fixture.componentInstance;
+    expect(component['inviteToken']()).toBe(testToken);
   });
 
   describe('Form Validation', () => {
@@ -92,32 +119,61 @@ describe('SetPasswordComponent', () => {
       component['togglePasswordVisibility']('second');
       expect(component['isSecondPasswordVisible']()).toBe(true);
 
-      component['togglePasswordVisibility']('other'); // Test with non-first value
+      component['togglePasswordVisibility']('other');
       expect(component['isSecondPasswordVisible']()).toBe(false);
     });
   });
 
   describe('Form Submission', () => {
-    it('should navigate to login on submit', async () => {
-      const { fixture } = await setup();
+    it('should call authService.setPassword and navigate on successful submission', async () => {
+      const testToken = 'test-token-123';
+      const { fixture } = await setup({ token: testToken });
       const component = fixture.componentInstance;
       const router = fixture.debugElement.injector.get(Router);
+      const authService = fixture.debugElement.injector.get(AuthService);
+      const toastService = fixture.debugElement.injector.get(ToastService);
 
-      component['passwordForm'].controls.password.setValue('ValidPassword123!');
-      component['passwordForm'].controls.confirmPassword.setValue('ValidPassword123!');
+      const validPassword = 'ValidPassword123!@';
+      component['passwordForm'].controls.password.setValue(validPassword);
+      component['passwordForm'].controls.confirmPassword.setValue(validPassword);
 
       component['onSubmit']();
 
+      expect(authService.setPassword).toHaveBeenCalledWith(testToken, validPassword);
+      expect(toastService.show).toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledWith(['/login']);
     });
 
-    it('should not navigate if form is invalid', async () => {
+    it('should show error toast on failed submission', async () => {
+      const { fixture } = await setup({ token: 'test-token' });
+      const component = fixture.componentInstance;
+      const authService = fixture.debugElement.injector.get(AuthService);
+      const toastService = fixture.debugElement.injector.get(ToastService);
+
+      authService.setPassword = jest.fn().mockReturnValue(throwError(() => new Error('Failed')));
+
+      const validPassword = 'ValidPassword123!@';
+      component['passwordForm'].controls.password.setValue(validPassword);
+      component['passwordForm'].controls.confirmPassword.setValue(validPassword);
+
+      component['onSubmit']();
+
+      expect(toastService.show).toHaveBeenCalledWith(
+        expect.any(String),
+        'error',
+        expect.any(String),
+      );
+    });
+
+    it('should not submit if form is invalid', async () => {
       const { fixture } = await setup();
       const component = fixture.componentInstance;
+      const authService = fixture.debugElement.injector.get(AuthService);
       const router = fixture.debugElement.injector.get(Router);
 
       component['onSubmit']();
 
+      expect(authService.setPassword).not.toHaveBeenCalled();
       expect(router.navigate).not.toHaveBeenCalled();
     });
   });
