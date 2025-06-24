@@ -13,10 +13,11 @@ export const toastNotifications = {
     fetch: 'Fetched Successfully',
     verify: 'Verification Code Sent',
     send: 'Sent Successfully',
+    fail: 'Operation Failed',
   },
   messages: {
     emailSent: 'Check your email for further instructions',
-    reset: 'Reset successful',
+    invalidToken: 'Invalid token',
     accountCreated: 'Account created successfully',
     loginSuccess: 'Login successful',
     loginFailed: 'Login failed',

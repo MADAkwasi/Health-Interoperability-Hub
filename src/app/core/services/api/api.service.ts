@@ -17,7 +17,7 @@ export class ApiService {
 
   protected post<TResponse, TBody = unknown>(
     endpoint: string,
-    body: TBody,
+    body?: TBody,
     options?: HttpOptions,
   ): Observable<TResponse> {
     return this.http.post<TResponse>(`${this.baseUrl}/${endpoint}`, body, options);
