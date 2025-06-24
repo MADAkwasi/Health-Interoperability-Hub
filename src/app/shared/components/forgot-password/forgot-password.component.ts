@@ -125,16 +125,13 @@ export class ForgotPasswordComponent {
   }
 
   protected verifyCode(): void {
+    const { status, operations, messages } = toastNotifications;
     this.isVerifying.set(true);
-    const { status, messages, operations } = toastNotifications;
-    const { verificationCode } = this.resetForm.value;
+    const code = this.resetForm.value.verificationCode ?? '';
+
     this.authService
-      .verifyCode(verificationCode ?? '')
-      .pipe(
-        finalize(() => {
-          this.isVerifying.set(false);
-        }),
-      )
+      .verifyCode(code)
+      .pipe(finalize(() => this.isVerifying.set(false)))
       .subscribe({
         next: () => this.step.set(3),
         error: () =>
@@ -143,17 +140,13 @@ export class ForgotPasswordComponent {
   }
 
   protected resetPassword(): void {
-    this.isResettingPassword.set(true);
     const { status, operations } = toastNotifications;
+    this.isResettingPassword.set(true);
     const { verificationCode, newPassword } = this.resetForm.value;
 
     this.authService
       .setPassword(verificationCode ?? '', newPassword ?? '')
-      .pipe(
-        finalize(() => {
-          this.isResettingPassword.set(false);
-        }),
-      )
+      .pipe(finalize(() => this.isResettingPassword.set(false)))
       .subscribe({
         next: () => this.step.set(4),
         error: (err) =>
