@@ -30,6 +30,13 @@ export const APP_ROUTES: Routes = [
       ),
   },
   {
+    path: 'set-password',
+    loadComponent: () =>
+      import('@shared/components/set-password/set-password.component').then(
+        (Default) => Default.SetPasswordComponent,
+      ),
+  },
+  {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full',
