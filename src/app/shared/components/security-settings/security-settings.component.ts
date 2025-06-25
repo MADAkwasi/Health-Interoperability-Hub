@@ -199,8 +199,8 @@ export class SecuritySettingsComponent implements OnInit {
       .pipe(finalize(() => this.isUpdatingPassword.set(false)))
       .subscribe({
         next: () =>
-          this.toast.show(operations.passwordChange, status.success, messages.passwordChange),
-        error: () => this.toast.show(operations.passwordChange, status.error, operations.fail),
+          this.toast.show(operations.credentialChange, status.success, messages.credentialChange),
+        error: () => this.toast.show(operations.credentialChange, status.error, operations.fail),
       });
   }
 

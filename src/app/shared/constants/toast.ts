@@ -10,7 +10,7 @@ export const toastNotifications = {
 
   operations: {
     create: 'Created Successfully',
-    passwordChange: 'Password Update',
+    credentialChange: 'Security Update',
     update: 'Updated Successfully',
     delete: 'Deleted Successfully',
     fetch: 'Fetched Successfully',
@@ -28,7 +28,7 @@ export const toastNotifications = {
     loginFailed: 'Login failed',
     logoutSuccess: 'Logout successful',
     profileUpdated: 'Profile updated successfully',
-    passwordChange: 'Password has been changed successfully',
+    credentialChange: 'Update successful',
     verificationRequired: 'Verification required, check your email',
     setPassword: 'Password has been set',
     retry: 'Try again',
