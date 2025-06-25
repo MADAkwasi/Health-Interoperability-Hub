@@ -123,9 +123,9 @@ describe('AuthService', () => {
 
     it('should return first role when ADMIN role does not exist', () => {
       localStorageMock.getItem.mockImplementation((key: string) => {
-        return key === 'user' ? JSON.stringify([{ name: 'PROVIDER' }]) : null;
+        return key === 'user' ? JSON.stringify([{ name: 'provider' }]) : null;
       });
-      expect(service.getUserRole()).toBe('PROVIDER');
+      expect(service.getUserRole()).toBe('provider');
     });
 
     it('should return null when no user data exists', () => {

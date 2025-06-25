@@ -10,7 +10,6 @@ import {
   passwordsMatchValidator,
 } from '@shared/utils/validators/validators';
 import { toastNotifications } from '@shared/constants/toast';
-import { ToastType } from '@shared/models/toast';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { AuthService } from '@core/services/auth/auth.service';
 import { finalize } from 'rxjs';
@@ -112,11 +111,10 @@ export class ForgotPasswordComponent {
       .pipe(finalize(() => this.isSendingVerificationCode.set(false)))
       .subscribe({
         next: () => {
-          this.toast.show(operations.verify, status.success as ToastType, messages.emailSent);
+          this.toast.show(operations.verify, status.success, messages.emailSent);
           this.step.set(2);
         },
-        error: (err) =>
-          this.toast.show(operations.fail, status.error as ToastType, err.error.message),
+        error: (err) => this.toast.show(operations.fail, status.error, err.error.message),
       });
   }
 
@@ -130,8 +128,7 @@ export class ForgotPasswordComponent {
       .pipe(finalize(() => this.isVerifying.set(false)))
       .subscribe({
         next: () => this.step.set(3),
-        error: () =>
-          this.toast.show(operations.fail, status.error as ToastType, messages.invalidToken),
+        error: () => this.toast.show(operations.fail, status.error, messages.invalidToken),
       });
   }
 
@@ -145,8 +142,7 @@ export class ForgotPasswordComponent {
       .pipe(finalize(() => this.isResettingPassword.set(false)))
       .subscribe({
         next: () => this.step.set(4),
-        error: (err) =>
-          this.toast.show(operations.fail, status.error as ToastType, err.error.message),
+        error: (err) => this.toast.show(operations.fail, status.error, err.error.message),
       });
   }
 }
