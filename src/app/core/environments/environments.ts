@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  authUrl: 'https://auth.degeneral.space/api/v1',
+  baseUrl: 'https://api.degeneral.space/api/v1',
 };

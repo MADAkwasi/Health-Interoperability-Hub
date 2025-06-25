@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 })
 export class ApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = environment.authUrl;
+  private readonly baseUrl = environment.baseUrl;
 
   public get<T>(endpoint: string, options?: object) {
     return this.http.get<T>(`${this.baseUrl}/${endpoint}`, options);
