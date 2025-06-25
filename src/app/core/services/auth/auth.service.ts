@@ -9,7 +9,7 @@ export class AuthService {
   private readonly apiService = inject(ApiService);
 
   public login(credentials: LoginRequest): Observable<LoginResponse> {
-    return this.apiService['post']<LoginResponse>('auth/login', credentials).pipe(
+    return this.apiService.post<LoginResponse>('auth/login', credentials).pipe(
       tap((res) => {
         localStorage.setItem('accessToken', res.accessToken);
         localStorage.setItem('user', JSON.stringify(res.roles));
@@ -36,8 +36,8 @@ export class AuthService {
       const userRoles = user.map((role: Role) => role.name);
 
       if (!userRoles.length) return null;
-      if (userRoles.includes('ADMIN')) return 'admin' as UserRole;
-      return userRoles[0] as UserRole;
+      if (userRoles.includes('ADMIN')) return UserRole.Admin;
+      return userRoles[0].toLowerCase() as UserRole;
     } catch (e) {
       console.error(e);
       return null;

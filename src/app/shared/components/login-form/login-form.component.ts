@@ -6,7 +6,6 @@ import { ToastService } from '@core/services/toast/toast.service';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { InputComponent } from '@shared/components/input/input.component';
 import { toastNotifications } from '@shared/constants/toast';
-import { ToastType } from '@shared/models/toast';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { customEmailValidator, customPasswordValidator } from '@shared/utils/validators/validators';
 import { Eye, EyeClosed, LucideAngularModule, Mail } from 'lucide-angular';
@@ -74,8 +73,7 @@ export class LoginFormComponent {
           }
           this.authForm.reset();
         },
-        error: (err) =>
-          this.toast.show(messages.loginFailed, status.error as ToastType, err.error.message),
+        error: (err) => this.toast.show(messages.loginFailed, status.error, err.error.message),
       });
   }
 }
