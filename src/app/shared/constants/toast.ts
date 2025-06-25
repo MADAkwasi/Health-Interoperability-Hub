@@ -10,6 +10,7 @@ export const toastNotifications = {
 
   operations: {
     create: 'Created Successfully',
+    passwordChange: 'Password Update',
     update: 'Updated Successfully',
     delete: 'Deleted Successfully',
     fetch: 'Fetched Successfully',
@@ -17,6 +18,7 @@ export const toastNotifications = {
     send: 'Sent Successfully',
     fail: 'Operation Failed',
     success: 'Operation successful',
+    mfa: 'Two Step Authentication',
   },
   messages: {
     emailSent: 'Check your email for further instructions',
@@ -26,9 +28,14 @@ export const toastNotifications = {
     loginFailed: 'Login failed',
     logoutSuccess: 'Logout successful',
     profileUpdated: 'Profile updated successfully',
+    passwordChange: 'Password has been changed successfully',
     verificationRequired: 'Verification required, check your email',
     setPassword: 'Password has been set',
     retry: 'Try again',
+    email: 'Email verificaton has been enabled',
+    disabled: '2FA has been disabled',
+    sms: 'SMS verification has been enabled',
+    loadFailure: 'Failed to load profile data',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;
