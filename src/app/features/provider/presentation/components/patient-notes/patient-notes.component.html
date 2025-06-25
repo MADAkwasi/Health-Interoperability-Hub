@@ -27,19 +27,23 @@
     </div>
   </form>
 
-  <!-- Use defer for lazy loading later -->
-
   <div class="flex flex-col gap-3 mt-8">
     <h5 class="font-bold text-lg">Recent Notes</h5>
 
-    <div class="flex flex-col gap-3 max-h-[20rem] overflow-y-auto">
-      @for (visit of visits(); track $index) {
-        <div class="px-3 py-4 border border-primary rounded-md cursor-pointer mr-4">
-          <p class="font-bold">{{ visit.type }} - {{ visit.date | date: 'MMM d, y' }}</p>
-        </div>
-      }
-    </div>
+    @defer {
+      <div class="flex flex-col gap-3 max-h-[20rem] overflow-y-auto">
+        @for (visit of visits(); track $index) {
+          <div class="px-3 py-4 border border-primary rounded-md cursor-pointer mr-4">
+            <p class="font-bold">{{ visit.type }} - {{ visit.date | date: 'MMM d, y' }}</p>
+          </div>
+        }
+      </div>
+    } @placeholder {
+      <div
+        class="px-3 py-4 border border-primary rounded-md cursor-pointer mr-4 flex justify-center items-center"
+      >
+        <app-loader />
+      </div>
+    }
   </div>
-
-  <!-- Use defer for lazy loading later -->
 </section>

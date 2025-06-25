@@ -4,11 +4,12 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { Visit } from '@shared/models/patient';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { LoaderComponent } from '../../../../../shared/components/loader/loader.component';
 
 @Component({
   selector: 'app-patient-notes',
   standalone: true,
-  imports: [InputComponent, ButtonComponent, DatePipe, ReactiveFormsModule],
+  imports: [InputComponent, ButtonComponent, DatePipe, ReactiveFormsModule, LoaderComponent],
   templateUrl: './patient-notes.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
