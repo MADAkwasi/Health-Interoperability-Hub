@@ -4,20 +4,26 @@
     <p>Add a new note or view existing documentation</p>
   </div>
 
-  <form class="flex flex-col gap-2 mt-5">
-    <app-input id="note-title-field" label="Enter Note Title" placeholder="Enter title here" />
+  <form class="flex flex-col gap-2 mt-5" [formGroup]="noteForm">
+    <app-input
+      id="note-title-field"
+      label="Enter Note Title"
+      placeholder="Enter title here"
+      [control]="noteForm.controls.title"
+    />
 
     <div>
       <label for="" class="inline-block mb-3 text-sm">Create New Notes</label>
       <textarea
         class="w-full border border-primary rounded-md px-3 py-1 focus:outline-0 text-sm"
         placeholder="Enter your clinical notes here..."
+        [formControl]="noteForm.controls.note"
         rows="8"
       ></textarea>
     </div>
 
     <div class="flex justify-end">
-      <app-button title="Save note">Save Note</app-button>
+      <app-button title="Save note" [disabled]="noteForm.invalid">Save Note</app-button>
     </div>
   </form>
 

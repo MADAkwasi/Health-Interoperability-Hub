@@ -1,16 +1,23 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { InputComponent } from '@shared/components/input/input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { Visit } from '@shared/models/patient';
 import { DatePipe } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-patient-notes',
   standalone: true,
-  imports: [InputComponent, ButtonComponent, DatePipe],
+  imports: [InputComponent, ButtonComponent, DatePipe, ReactiveFormsModule],
   templateUrl: './patient-notes.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientNotesComponent {
+  private readonly fb = inject(FormBuilder);
   public readonly visits = input.required<Visit[]>();
+
+  protected readonly noteForm = this.fb.group({
+    title: this.fb.control('', [Validators.required]),
+    note: this.fb.control('', [Validators.required]),
+  });
 }
