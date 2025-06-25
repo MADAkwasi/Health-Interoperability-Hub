@@ -36,7 +36,18 @@
     }
   </div>
 
-  <app-button title="Update Password" [disabled]="passwordForm.invalid">Update Password</app-button>
+  <app-button
+    title="Update Password"
+    customStyles="justify-center align-item flex"
+    [disabled]="passwordForm.invalid || isUpdatingPassword()"
+    (clickEvent)="handlChangePassword()"
+  >
+    @if (isUpdatingPassword()) {
+      <app-loader />
+    } @else {
+      <p>Update Password</p>
+    }
+  </app-button>
 </form>
 
 <form class="border border-primary rounded-md p-4 pt-6 mt-3" [formGroup]="mfaForm">
@@ -68,9 +79,15 @@
     <app-button
       title="Save Changes"
       class="w-[40%] min-w-fit md:min-w-40 md:w-fit"
-      customStyles="w-full text-sm md:text-base"
-      [disabled]="mfaForm.invalid"
-      >Save Preferences</app-button
+      customStyles="w-full text-sm md:text-base justify-center align-item flex"
+      [disabled]="mfaForm.invalid || isUpdatingMfa()"
+      (clickEvent)="handleSavePreference()"
     >
+      @if (isUpdatingMfa()) {
+        <app-loader />
+      } @else {
+        <p>Save Preferences</p>
+      }
+    </app-button>
   </div>
 </form>
