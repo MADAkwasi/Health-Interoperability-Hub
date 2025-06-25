@@ -36,7 +36,7 @@ export class AuthService {
       const userRoles = user.map((role: Role) => role.name);
 
       if (!userRoles.length) return null;
-      if (userRoles.includes('ADMIN')) return 'admin' as UserRole;
+      if (userRoles.includes('ADMIN')) return UserRole.Admin;
       return userRoles[0].toLowerCase() as UserRole;
     } catch (e) {
       console.error(e);
