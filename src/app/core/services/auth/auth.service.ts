@@ -9,7 +9,7 @@ export class AuthService {
   private readonly apiService = inject(ApiService);
 
   public login(credentials: LoginRequest): Observable<LoginResponse> {
-    return this.apiService['post']<LoginResponse>('auth/login', credentials).pipe(
+    return this.apiService.post<LoginResponse>('auth/login', credentials).pipe(
       tap((res) => {
         localStorage.setItem('accessToken', res.accessToken);
         localStorage.setItem('user', JSON.stringify(res.roles));
