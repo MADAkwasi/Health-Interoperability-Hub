@@ -1,5 +1,5 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-
 /* eslint-disable no-empty-function */
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from './auth.service';
@@ -72,11 +72,8 @@ describe('AuthService', () => {
 
       await firstValueFrom(service.login(credentials));
 
-      // Verify the post was called
       expect(apiService['post']).toHaveBeenCalledTimes(1);
       expect(apiService['post']).toHaveBeenCalledWith('auth/login', credentials);
-
-      // Verify localStorage updates
       expect(localStorageMock.setItem).toHaveBeenCalledWith('accessToken', 'mock-token');
       expect(localStorageMock.setItem).toHaveBeenCalledWith(
         'user',
@@ -126,9 +123,9 @@ describe('AuthService', () => {
 
     it('should return first role when ADMIN role does not exist', () => {
       localStorageMock.getItem.mockImplementation((key: string) => {
-        return key === 'user' ? JSON.stringify([{ name: 'PROVIDER' }]) : null;
+        return key === 'user' ? JSON.stringify([{ name: 'provider' }]) : null;
       });
-      expect(service.getUserRole()).toBe('PROVIDER');
+      expect(service.getUserRole()).toBe('provider');
     });
 
     it('should return null when no user data exists', () => {
@@ -144,17 +141,52 @@ describe('AuthService', () => {
     });
 
     it('should handle malformed JSON gracefully', () => {
-      // eslint-disable-next-line @typescript-eslint/no-empty-function
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
       localStorageMock.getItem.mockImplementation((key: string) => {
         return key === 'user' ? 'invalid-json' : null;
       });
-
       expect(service.getUserRole()).toBeNull();
       expect(consoleSpy).toHaveBeenCalled();
-
       consoleSpy.mockRestore();
+    });
+  });
+
+  describe('Password Reset Methods', () => {
+    describe('sendVerificationCode', () => {
+      it('should call initiate endpoint for first time request', () => {
+        const email = 'test@example.com';
+        service.sendVerificationCode(email, false).subscribe();
+        expect(apiService['post']).toHaveBeenCalledWith(
+          'auth/password/reset/initiate?email=test@example.com',
+        );
+      });
+
+      it('should call resend endpoint for subsequent requests', () => {
+        const email = 'test@example.com';
+        service.sendVerificationCode(email, true).subscribe();
+        expect(apiService['post']).toHaveBeenCalledWith(
+          'auth/password/reset/resend?email=test@example.com',
+        );
+      });
+    });
+
+    describe('verifyCode', () => {
+      it('should call verify-token endpoint with token', () => {
+        const token = '123456';
+        service.verifyCode(token).subscribe();
+        expect(apiService['post']).toHaveBeenCalledWith(
+          'auth/password/reset/verify-token?token=123456',
+        );
+      });
+    });
+
+    describe('setPassword', () => {
+      it('should call password/set endpoint with token and password', () => {
+        const token = '123456';
+        const password = 'newPassword123!';
+        service.setPassword(token, password).subscribe();
+        expect(apiService['post']).toHaveBeenCalledWith('auth/password/set', { token, password });
+      });
     });
   });
 });

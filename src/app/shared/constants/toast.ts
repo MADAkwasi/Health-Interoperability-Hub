@@ -1,10 +1,12 @@
+import { ToastType } from '@shared/models/toast';
+
 export const toastNotifications = {
   status: {
     error: 'error',
     success: 'success',
     info: 'info',
     warning: 'warning',
-  },
+  } satisfies Record<string, ToastType>,
 
   operations: {
     create: 'Created Successfully',
@@ -13,16 +15,20 @@ export const toastNotifications = {
     fetch: 'Fetched Successfully',
     verify: 'Verification Code Sent',
     send: 'Sent Successfully',
+    fail: 'Operation Failed',
+    success: 'Operation successful',
   },
   messages: {
     emailSent: 'Check your email for further instructions',
-    reset: 'Reset successful',
+    invalidToken: 'Invalid token',
     accountCreated: 'Account created successfully',
     loginSuccess: 'Login successful',
     loginFailed: 'Login failed',
     logoutSuccess: 'Logout successful',
     profileUpdated: 'Profile updated successfully',
     verificationRequired: 'Verification required, check your email',
+    setPassword: 'Password has been set',
+    retry: 'Try again',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;
