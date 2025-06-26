@@ -5,19 +5,20 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { InputComponent } from '@shared/components/input/input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { LucideAngularModule } from 'lucide-angular';
-import { Role } from '@shared/models';
-import { mockedRoles } from '@shared/constants/user';
+import { Role, RolesResponse } from '@shared/models';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { of } from 'rxjs';
 
 describe('RolesTabComponent', () => {
   let component: RolesTabComponent;
   let fixture: ComponentFixture<RolesTabComponent>;
   let cdr: ChangeDetectorRef;
 
-  const mockRole: Partial<Role> = {
+  const mockRole: Role = {
     id: 1,
-    name: 'Test Role',
-    description: 'Test Description',
+    name: 'Admin',
     status: 'Active',
+    permissions: [],
   };
 
   beforeEach(async () => {
@@ -28,25 +29,21 @@ describe('RolesTabComponent', () => {
         InputComponent,
         ButtonComponent,
         LucideAngularModule,
+        HttpClientTestingModule,
       ],
     }).compileComponents();
-
     fixture = TestBed.createComponent(RolesTabComponent);
     component = fixture.componentInstance;
     cdr = fixture.componentRef.injector.get(ChangeDetectorRef);
     fixture.detectChanges();
+    fixture.componentRef.setInput('isEditMode', false);
+    component.rolePendingAction = null;
+    component.openModalRoleId = null;
+    fixture.componentRef.setInput('showRoleModal', false);
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should initialize with default values', () => {
-    expect(component.allRoles).toEqual(mockedRoles);
-    expect(component.filteredRoles).toEqual(mockedRoles);
-    expect(component.currentPage).toBe(1);
-    expect(component.itemsPerPage).toBe(8);
-    expect(component.showConfirmationModal).toBeFalsy();
   });
 
   it('should toggle actions modal', () => {
@@ -129,20 +126,6 @@ describe('RolesTabComponent', () => {
     expect(component.currentSort).toBeNull();
   });
 
-  it('should navigate to page', () => {
-    const markForCheckSpy = jest.spyOn(cdr, 'markForCheck');
-    // Set up pagination state
-    component.totalPages = 3;
-    component.totalItems = 24;
-    component.itemsPerPage = 8;
-    component.allRoles = Array(24).fill(mockRole);
-    component.goToPage(2);
-    cdr.markForCheck();
-    fixture.detectChanges();
-    expect(component.currentPage).toBe(2);
-    expect(markForCheckSpy).toHaveBeenCalled();
-  });
-
   it('should calculate start and end items correctly', () => {
     component.currentPage = 1;
     component.itemsPerPage = 8;
@@ -214,9 +197,51 @@ describe('RolesTabComponent', () => {
 
   it('should apply filters with search term', () => {
     component.allRoles = [mockRole as Role];
-    component.searchTerm.setValue('Test');
+    component.searchTerm.setValue('Admin');
     fixture.detectChanges();
     expect(component.filteredRoles).toEqual([mockRole]);
+  });
+
+  it('should apply open role modal', () => {
+    component.openAddRoleModal();
+    fixture.detectChanges();
+    cdr.markForCheck();
+    expect(component.isEditMode).toBe(false);
+    expect(component.rolePendingAction).toBe(null);
+    expect(component.showRoleModal).toBe(true);
+  });
+
+  it('should apply edit role', () => {
+    const mockEvent = new Event('click');
+    component.editRole(mockRole, mockEvent);
+    fixture.detectChanges();
+    expect(component.isEditMode).toBe(true);
+    expect(component.rolePendingAction).toBe(mockRole);
+    expect(component.showRoleModal).toBe(true);
+  });
+
+  it('should apply role modal', () => {
+    const mockEvent = new Event('click');
+
+    component.toggleRoleModal(1, mockEvent);
+    fixture.detectChanges();
+    expect(component.openModalRoleId).toBe(1);
+
+    component.toggleRoleModal(1, mockEvent);
+    fixture.detectChanges();
+    expect(component.openModalRoleId).toBeNull();
+    component.toggleRoleModal(2, mockEvent);
+    fixture.detectChanges();
+    expect(component.openModalRoleId).toBe(2);
+  });
+
+  it('should apply toggle role status change', () => {
+    const mockEvent = new Event('click');
+    component.toggleRoleStatus(mockRole, mockEvent);
+    fixture.detectChanges();
+    expect(component.rolePendingAction).toBe(mockRole);
+    expect(component.confirmationAction).toBe('toggle-status');
+    expect(component.showConfirmationModal).toBe(true);
   });
 
   it('should adjust current page when it exceeds total pages', () => {
@@ -225,5 +250,182 @@ describe('RolesTabComponent', () => {
     component.itemsPerPage = 1;
     component['applyFilters']();
     expect(component.currentPage).toBe(1);
+  });
+
+  it('should close the role modal and reset rolePendingAction', () => {
+    component.showRoleModal = true;
+    component.rolePendingAction = mockRole as Role;
+    component.closeRoleModal();
+    expect(component.showRoleModal).toBe(false);
+    expect(component.rolePendingAction).toBeNull();
+  });
+
+  it('should call fetchPermissions and set permissions', () => {
+    const permissions = [{ id: 1, name: 'PERM' }];
+    const permissionsResponse = { success: true, message: 'ok', data: permissions };
+    const getPermissionsSpy = jest
+      .spyOn(component['roleService'], 'getPermissions')
+      .mockReturnValue(of(permissionsResponse));
+    component.fetchPermissions();
+    expect(getPermissionsSpy).toHaveBeenCalled();
+    expect(component.permissions).toEqual(permissions);
+  });
+
+  it('should call fetchRoles and set allRoles', () => {
+    const roles = [{ id: 1, name: 'Admin', status: 'Active', permissions: [] }];
+    const rolesResponse = { message: 'ok', data: roles } as RolesResponse;
+    const getRolesSpy = jest
+      .spyOn(component['roleService'], 'getRoles')
+      .mockReturnValue(of(rolesResponse));
+    component.fetchRoles();
+    expect(getRolesSpy).toHaveBeenCalled();
+    expect(component.allRoles).toEqual(roles);
+  });
+
+  it('should call fetchPermissions and fetchRoles on ngOnInit', () => {
+    const fetchPermissionsSpy = jest.spyOn(component, 'fetchPermissions');
+    const fetchRolesSpy = jest.spyOn(component, 'fetchRoles');
+    component.ngOnInit();
+    expect(fetchPermissionsSpy).toHaveBeenCalled();
+    expect(fetchRolesSpy).toHaveBeenCalled();
+  });
+
+  it('should apply filters and update filteredRoles, totalItems, totalPages, paginatedRole', () => {
+    const roles: Role[] = [
+      { id: 1, name: 'Admin', status: 'Active', permissions: [] },
+      { id: 2, name: 'User', status: 'Inactive', permissions: [] },
+    ];
+    component.allRoles = roles;
+    component.searchTerm.setValue('');
+    component.applyFilters();
+    expect(component.filteredRoles).toEqual(roles);
+    expect(component.totalItems).toBe(2);
+    expect(component.totalPages).toBe(1);
+    expect(component.paginatedRole.length).toBeGreaterThan(0);
+  });
+
+  it('should call createRole and close modal on success', () => {
+    const role: Role = { id: 2, name: 'User', status: 'Active', permissions: [] };
+    const roles = [{ id: 2, name: 'User', status: 'Active', permissions: [] }];
+    const rolesResponse = { message: 'ok', data: roles } as RolesResponse;
+    const createRoleSpy = jest
+      .spyOn(component['roleService'], 'createRole')
+      .mockReturnValue(of(rolesResponse));
+    const applyFiltersSpy = jest.spyOn(component, 'applyFilters');
+    component.showRoleModal = true;
+    component.createRole(role);
+    expect(createRoleSpy).toHaveBeenCalledWith(role);
+    expect(applyFiltersSpy).toHaveBeenCalled();
+    expect(component.showRoleModal).toBe(false);
+  });
+
+  it('should call updateRole and close modal on success', () => {
+    const role: Role = { id: 2, name: 'User', status: 'Active', permissions: [] };
+    const roles = [{ id: 2, name: 'User', status: 'Active', permissions: [] }];
+    const rolesResponse = { message: 'ok', data: roles } as RolesResponse;
+    const updateRoleSpy = jest
+      .spyOn(component['roleService'], 'updateRole')
+      .mockReturnValue(of(rolesResponse));
+    const applyFiltersSpy = jest.spyOn(component, 'applyFilters');
+    component.showRoleModal = true;
+    component.allRoles = [role];
+    component.updateRole(2, role);
+    expect(updateRoleSpy).toHaveBeenCalledWith({ id: 2, roleData: role });
+    expect(applyFiltersSpy).toHaveBeenCalled();
+    expect(component.showRoleModal).toBe(false);
+  });
+
+  it('should call updateRoleStatus and close modal on success', () => {
+    const roles = [{ id: 2, name: 'User', status: 'Active', permissions: [] }];
+    const rolesResponse = { message: 'ok', data: roles } as RolesResponse;
+    const updateRoleStatusSpy = jest
+      .spyOn(component['roleService'], 'updateRoleStatus')
+      .mockReturnValue(of(rolesResponse));
+    const applyFiltersSpy = jest.spyOn(component, 'applyFilters');
+    component.openModalRoleId = 2;
+    component.updateRoleStatus(2);
+    expect(updateRoleStatusSpy).toHaveBeenCalledWith(2);
+    expect(applyFiltersSpy).toHaveBeenCalled();
+    expect(component.openModalRoleId).toBeNull();
+  });
+
+  it('should call confirmDeleteRole and close modal on success', () => {
+    const roles = [{ id: 2, name: 'User', status: 'Active', permissions: [] }];
+    const rolesResponse = { message: 'ok', data: roles } as RolesResponse;
+    const deleteRoleSpy = jest
+      .spyOn(component['roleService'], 'deleteRole')
+      .mockReturnValue(of(rolesResponse));
+    const applyFiltersSpy = jest.spyOn(component, 'applyFilters');
+    component.openModalRoleId = 2;
+    component['confirmDeleteRole'](2);
+    expect(deleteRoleSpy).toHaveBeenCalledWith(2);
+    expect(applyFiltersSpy).toHaveBeenCalled();
+    expect(component.openModalRoleId).toBeNull();
+  });
+
+  it('should update paginatedRole based on currentPage and itemsPerPage', () => {
+    const roles: Role[] = [];
+    for (let i = 1; i <= 10; i++) {
+      roles.push({ id: i, name: `Role${i}`, status: 'Active', permissions: [] });
+    }
+    component.filteredRoles = roles;
+    component.itemsPerPage = 5;
+    component.currentPage = 2;
+    (component as unknown as { updatePaginatedRoles: () => void }).updatePaginatedRoles();
+    expect(component.paginatedRole.length).toBe(5);
+    expect(component.paginatedRole[0].id).toBe(6);
+  });
+
+  it('should update visiblePages based on totalPages and currentPage', () => {
+    component.totalPages = 7;
+    component.currentPage = 4;
+    (component as unknown as { updateVisiblePages: () => void }).updateVisiblePages();
+    expect(component.visiblePages).toEqual([2, 3, 4, 5, 6]);
+  });
+
+  it('should not call goToPage if page is out of range', () => {
+    component.totalPages = 3;
+    component.currentPage = 1;
+    const prevPaginated = [...component.paginatedRole];
+    component.goToPage(0);
+    expect(component.currentPage).toBe(1);
+    expect(component.paginatedRole).toEqual(prevPaginated);
+    component.goToPage(4);
+    expect(component.currentPage).toBe(1);
+    expect(component.paginatedRole).toEqual(prevPaginated);
+  });
+
+  it('should handle confirmAction toggle-status branch', () => {
+    const role: Role = { id: 1, name: 'Admin', status: 'Active', permissions: [] };
+    component.rolePendingAction = { ...role };
+    component.confirmationAction = 'toggle-status';
+    const updateRoleStatusSpy = jest.spyOn(component, 'updateRoleStatus');
+    const fetchRolesSpy = jest.spyOn(component, 'fetchRoles');
+    component.confirmAction();
+    expect(updateRoleStatusSpy).toHaveBeenCalledWith(1);
+    expect(fetchRolesSpy).toHaveBeenCalled();
+  });
+
+  it('should handle confirmAction delete', () => {
+    const role: Role = { id: 1, name: 'Admin', status: 'Active', permissions: [] };
+    component.rolePendingAction = { ...role };
+    component.confirmationAction = 'delete';
+    const confirmDeleteRoleSpy = jest.spyOn(
+      component as unknown as { confirmDeleteRole: () => void },
+      'confirmDeleteRole',
+    );
+    const fetchRolesSpy = jest.spyOn(component, 'fetchRoles');
+    component.allRoles = [role];
+    component.confirmAction();
+    expect(confirmDeleteRoleSpy).toHaveBeenCalledWith(1);
+    expect(fetchRolesSpy).toHaveBeenCalled();
+    expect(component.allRoles).not.toContain(role);
+  });
+
+  it('should cover updateVisiblePages block for endPage - startPage + 1 < maxVisiblePages', () => {
+    component.totalPages = 10;
+    component.currentPage = 9;
+    (component as unknown as { updateVisiblePages: () => void }).updateVisiblePages();
+    expect(component.visiblePages).toEqual([6, 7, 8, 9, 10]);
   });
 });
