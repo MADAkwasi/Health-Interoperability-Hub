@@ -29,8 +29,8 @@ export class DashboardComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
-  protected readonly userInfo = signal<UserProfile | null>(null);
   private readonly scrollContainerRef = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
+  protected readonly userInfo = signal<UserProfile | null>(null);
   protected userRole = signal<UserRole>(UserRole.Admin);
   protected readonly icons = { Bell, CircleUserRound, LogOut };
   protected readonly links = computed(() =>
