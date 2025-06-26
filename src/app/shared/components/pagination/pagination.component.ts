@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Patient, Visit } from '@shared/models/patient';
+import { User } from '@shared/models';
 
 @Component({
   selector: 'app-pagination',
@@ -16,7 +17,7 @@ export class PaginationComponent {
   private readonly route = inject(ActivatedRoute);
   public readonly dataPerPage = input.required<number>();
   public readonly amountOnDisplay = input.required<number>();
-  public readonly data = input.required<Patient[] | Visit[]>();
+  public readonly data = input.required<Patient[] | User[] | Visit[]>();
   protected readonly currentPage = signal(1);
   protected readonly numOfPages = computed(() => {
     const count = this.data().length;

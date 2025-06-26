@@ -1,15 +1,29 @@
+/* eslint-disable no-unused-vars */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, effect } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  effect,
+  OnInit,
+  inject,
+  signal,
+  computed,
+} from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ButtonDropdownComponent } from '../button-dropdown/button-dropdown.component';
 import { InputComponent } from '@shared/components/input/input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
-import { User } from '@shared/models';
-import { mockedUsers, sortOptions } from '@shared/constants/user';
-import { sortUsersByCriteria, filterUsersBySearchTerm } from '@shared/utils/sorting/user';
+import { DropdownItem, Role, User } from '@shared/models';
+import { sortOptions } from '@shared/constants/user';
 import { LucideAngularModule, Search, X } from 'lucide-angular';
-import { SlideToggleComponent } from '@shared/components/slide-toggle/slide-toggle.component';
 import { SelectInputComponent } from '@shared/components/select-input/select-input.component';
+import { UserService } from '@core/services/user/user.service';
+import { ModalComponent } from '@shared/components';
+import { ToastService } from '@core/services/toast/toast.service';
+import { ToastStatus, toastNotifications } from '@shared/constants/toast';
+import { RoleService } from '@core/services/roles/roles.service';
+import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 
 @Component({
   selector: 'app-users-tab',
@@ -19,33 +33,44 @@ import { SelectInputComponent } from '@shared/components/select-input/select-inp
     ButtonDropdownComponent,
     InputComponent,
     ButtonComponent,
-    SlideToggleComponent,
     LucideAngularModule,
     SelectInputComponent,
+    ModalComponent,
+    PaginationComponent,
   ],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UsersTabComponent {
-  protected allUsers: User[] = mockedUsers;
-  public filteredUsers: User[] = this.allUsers;
-  public paginatedUsers: User[] = [];
+export class UsersTabComponent implements OnInit {
+  public allUsers = signal<User[]>([]);
   protected options = sortOptions;
-  public icons = { Search, X };
+  private roles = signal<Role[]>([]);
 
+  public allRoles = computed(() => {
+    return this.roles().map(
+      (role) =>
+        ({
+          id: role.id,
+          label: role.name,
+        }) as unknown as DropdownItem,
+    );
+  });
+
+  public icons = { Search, X };
+  public toast = inject(ToastService);
   public searchTerm: FormControl = new FormControl('');
   public firstName: FormControl = new FormControl('');
   public lastName: FormControl = new FormControl('');
   public email: FormControl = new FormControl('');
 
-  public currentSort: string | null = null;
+  public currentSort: string | boolean = true;
   public openModalUserId: number | null = null;
   public selectedUser: User | null = null;
   public actionsModalOpen = false;
   public showAddUserModal = false;
   public showConfirmationModal = false;
   public showEditModal = false;
-  public roleControl = new FormControl('');
+  public roleControl = new FormControl();
   public departmentControl = new FormControl('');
   public confirmationAction: 'toggle-status' | 'delete' | null = null;
   public userPendingAction: User | null = null;
@@ -56,15 +81,17 @@ export class UsersTabComponent {
   public totalPages = 0;
   public visiblePages: number[] = [];
 
-  // eslint-disable-next-line no-unused-vars
-  public constructor(private readonly cdr: ChangeDetectorRef) {
+  public constructor(
+    private readonly cdr: ChangeDetectorRef,
+    private userService: UserService,
+    private roleService: RoleService,
+  ) {
     effect(() => {
-      this.applyFilters();
+      return;
     });
 
     this.searchTerm.valueChanges.subscribe(() => {
       this.currentPage = 1;
-      this.applyFilters();
     });
   }
 
@@ -81,19 +108,58 @@ export class UsersTabComponent {
     this.openModalUserId = this.openModalUserId === userId ? null : userId;
   }
 
-  public createUser(): void {
-    const newUser: Partial<User> = {
-      name: `${this.firstName.value} ${this.lastName.value}`,
+  public handleUserSave(): void {
+    const newUser: User = {
+      firstName: this.firstName.value,
+      lastName: this.lastName.value,
       email: this.email.value,
-      role: this.roleControl.value ?? undefined,
-      department: this.departmentControl.value ?? undefined,
-      status: 'Active',
+      roles: this.roleControl.value ? [this.roleControl.value] : [],
+      department: this.departmentControl.value ?? '',
     };
 
-    console.warn('Creating new user:', newUser);
+    if (this.showEditModal && this.userPendingAction) {
+      this.userService.updateUser(this.userPendingAction.id!, newUser).subscribe({
+        next: (response) => {
+          this.showEditModal = false;
+          this.resetFormControls();
 
-    this.showAddUserModal = false;
-    this.resetFormControls();
+          this.getUsers();
+          this.toast.show(
+            toastNotifications.operations.update,
+            toastNotifications.status.success as ToastStatus,
+            response.message,
+          );
+        },
+        error: (error) => {
+          this.toast.show(
+            toastNotifications.operations.update,
+            toastNotifications.status.error as ToastStatus,
+            error.message,
+          );
+        },
+      });
+    } else {
+      this.userService.createUser(newUser).subscribe({
+        next: (response) => {
+          this.showAddUserModal = false;
+          this.resetFormControls();
+
+          this.getUsers();
+          this.toast.show(
+            toastNotifications.operations.create,
+            toastNotifications.status.success as ToastStatus,
+            response.message,
+          );
+        },
+        error: (error) => {
+          this.toast.show(
+            toastNotifications.operations.create,
+            toastNotifications.status.error as ToastStatus,
+            error.message,
+          );
+        },
+      });
+    }
   }
 
   public resetFormControls(): void {
@@ -119,36 +185,46 @@ export class UsersTabComponent {
 
   public deleteUser(user: User, event: Event): void {
     event.stopPropagation();
-    this.userPendingAction = user;
-    this.confirmationAction = 'delete';
-    this.showConfirmationModal = true;
-  }
-
-  public saveChages(id: number) {
-    console.warn(id);
-    this.showEditModal = false;
-    this.openModalUserId = null;
+    this.userService.deleteUser(user.id as number).subscribe({
+      next: (response) => {
+        this.getUsers();
+        this.toast.show(
+          toastNotifications.operations.delete,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
+      },
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.operations.delete,
+          toastNotifications.status.error as ToastStatus,
+          error.message,
+        );
+      },
+    });
   }
 
   public confirmAction(): void {
     if (!this.userPendingAction || !this.confirmationAction) return;
 
     if (this.confirmationAction === 'toggle-status') {
-      this.userPendingAction.status =
-        this.userPendingAction.status === 'Active' ? 'Inactive' : 'Active';
+      this.userPendingAction.active = !this.userPendingAction.active;
     } else if (this.confirmationAction === 'delete') {
-      this.allUsers = this.allUsers.filter((user) => user.id !== this.userPendingAction?.id);
+      this.allUsers.set(this.allUsers().filter((user) => user.id !== this.userPendingAction?.id));
     }
 
-    this.applyFilters();
-    this.closeEditModal();
+    this.closeCreateUpdateModal();
     this.openModalUserId = null;
   }
 
-  public closeEditModal(): void {
+  public closeCreateUpdateModal(): void {
     this.showEditModal = false;
+    this.showAddUserModal = false;
     this.confirmationAction = null;
     this.userPendingAction = null;
+    if (this.showAddUserModal) {
+      this.resetFormControls();
+    }
   }
 
   public closeConfirmationModal(): void {
@@ -157,93 +233,48 @@ export class UsersTabComponent {
     this.userPendingAction = null;
   }
 
-  public onSortSelected(sortId: string): void {
-    this.currentSort = this.currentSort === sortId ? null : sortId;
+  public onSortSelected(sortId: string | boolean): void {
+    this.currentSort = this.currentSort === sortId ? false : sortId;
     this.currentPage = 1;
-    this.applyFilters();
   }
 
-  public goToPage(page: number): void {
-    if (page >= 1 && page <= this.totalPages) {
-      this.currentPage = page;
-      this.updatePaginatedUsers();
-      this.updateVisiblePages();
-      this.cdr.markForCheck();
-    }
+  fetchRoles(): void {
+    this.roleService.getRoles().subscribe({
+      next: (response) => {
+        this.roles.set(response.data);
+      },
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.faildOperations.fetch,
+          toastNotifications.status.error as ToastStatus,
+          error.error.message,
+        );
+      },
+    });
   }
 
-  public goToPreviousPage(): void {
-    if (this.currentPage > 1) {
-      this.goToPage(this.currentPage - 1);
-    }
+  getUsers() {
+    this.userService.getUsers().subscribe({
+      next: (response) => {
+        this.allUsers.set(response.content);
+        this.toast.show(
+          toastNotifications.operations.fetch,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
+      },
+      error: (error) => {
+        this.toast.show(
+          error.error.error,
+          toastNotifications.status.error as ToastStatus,
+          error.message,
+        );
+      },
+    });
   }
 
-  public goToNextPage(): void {
-    if (this.currentPage < this.totalPages) {
-      this.goToPage(this.currentPage + 1);
-    }
-  }
-
-  public get startItem(): number {
-    return (this.currentPage - 1) * this.itemsPerPage + 1;
-  }
-
-  public get endItem(): number {
-    return Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
-  }
-
-  private applyFilters(): void {
-    let result = [...this.allUsers];
-
-    const search = this.searchTerm.value?.trim();
-    if (search) {
-      result = filterUsersBySearchTerm(result, search);
-    }
-
-    if (this.currentSort) {
-      result = sortUsersByCriteria(result, this.currentSort);
-    }
-
-    this.filteredUsers = result;
-    this.totalItems = result.length;
-    this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-
-    if (this.currentPage > this.totalPages && this.totalPages > 0) {
-      this.currentPage = this.totalPages;
-    }
-
-    this.updatePaginatedUsers();
-    this.updateVisiblePages();
-    this.cdr.markForCheck();
-  }
-
-  private updatePaginatedUsers(): void {
-    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-    const endIndex = startIndex + this.itemsPerPage;
-    this.paginatedUsers = this.filteredUsers.slice(startIndex, endIndex);
-  }
-
-  private updateVisiblePages(): void {
-    const maxVisiblePages = 5;
-    const pages: number[] = [];
-
-    if (this.totalPages <= maxVisiblePages) {
-      for (let i = 1; i <= this.totalPages; i++) {
-        pages.push(i);
-      }
-    } else {
-      let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
-      const endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
-
-      if (endPage - startPage + 1 < maxVisiblePages) {
-        startPage = Math.max(1, endPage - maxVisiblePages + 1);
-      }
-
-      for (let i = startPage; i <= endPage; i++) {
-        pages.push(i);
-      }
-    }
-
-    this.visiblePages = pages;
+  ngOnInit(): void {
+    this.getUsers();
+    this.fetchRoles();
   }
 }
