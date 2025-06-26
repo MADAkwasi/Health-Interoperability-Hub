@@ -4,35 +4,103 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { User } from '@shared/models/user';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ActivatedRoute, Router } from '@angular/router';
+import { of } from 'rxjs';
+import { UserService } from '@core/services/user/user.service';
+import { RoleService } from '@core/services/roles/roles.service';
+import { ToastService } from '@core/services/toast/toast.service';
 
 describe('UsersTabComponent', () => {
   let component: UsersTabComponent;
   let fixture: ComponentFixture<UsersTabComponent>;
+  let navigateMock: jest.Mock;
+  let userServiceMock: Partial<UserService>;
+  let roleServiceMock: Partial<RoleService>;
+  let toastServiceMock: Partial<ToastService>;
 
   beforeEach(async () => {
+    navigateMock = jest.fn();
+
+    userServiceMock = {
+      getUsers: jest.fn().mockReturnValue(
+        of({
+          content: [
+            {
+              id: 1,
+              firstName: 'John',
+              lastName: 'Doe',
+              email: 'john@example.com',
+              roles: [{ id: 1, name: 'Admin' }],
+              department: 'IT',
+              contact: '123456',
+              active: true,
+            },
+            {
+              id: 2,
+              firstName: 'Jane',
+              lastName: 'Smith',
+              email: 'jane@example.com',
+              roles: [{ id: 2, name: 'User' }],
+              department: 'HR',
+              contact: '654321',
+              active: false,
+            },
+          ],
+          totalPages: 1,
+          totalItems: 2,
+          message: 'Fetched successfully',
+        }),
+      ),
+      updateUser: jest.fn().mockReturnValue(of({ message: 'User updated' })),
+      createUser: jest.fn().mockReturnValue(of({ message: 'User created' })),
+      deleteUser: jest.fn().mockReturnValue(of({ message: 'User deleted' })),
+    };
+
+    roleServiceMock = {
+      getRoles: jest.fn().mockReturnValue(
+        of({
+          data: [
+            { id: 1, name: 'Admin' },
+            { id: 2, name: 'User' },
+          ],
+        }),
+      ),
+    };
+
+    toastServiceMock = {
+      show: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
-      imports: [ReactiveFormsModule, UsersTabComponent],
+      imports: [ReactiveFormsModule, UsersTabComponent, HttpClientTestingModule],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: of({
+              get: (key: string) => {
+                if (key === 'page') return '2';
+                return null;
+              },
+            }),
+          },
+        },
+        {
+          provide: Router,
+          useValue: {
+            navigate: navigateMock,
+          },
+        },
+        { provide: UserService, useValue: userServiceMock },
+        { provide: RoleService, useValue: roleServiceMock },
+        { provide: ToastService, useValue: toastServiceMock },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UsersTabComponent);
     component = fixture.componentInstance;
-    component.paginatedUsers = [
-      {
-        id: 1,
-        name: 'John Doe',
-        email: 'john@example.com',
-        role: 'Admin',
-        department: 'IT',
-        contact: '123456',
-        status: 'Active',
-      },
-    ];
-    component.filteredUsers = [...component.paginatedUsers];
-    component.currentPage = 1;
-    component.totalPages = 1;
-    component.totalItems = 1;
-
     fixture.detectChanges();
   });
 
@@ -40,77 +108,84 @@ describe('UsersTabComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render table when users exist', () => {
-    const tableRows = fixture.debugElement.queryAll(By.css('tbody tr'));
-    expect(tableRows.length).toBe(1);
-    expect(tableRows[0].nativeElement.textContent).toContain('John Doe');
-  });
-
-  it('should show "No Data Found" when no users', () => {
-    component.filteredUsers = [];
-    fixture.detectChanges();
-
-    const noDataText = fixture.debugElement.query(By.css('p.text-typo-primary'));
-    expect(noDataText.nativeElement.textContent).toContain('No Data Found');
-  });
-
-  it('should trigger toggleUserModal with correct ID', () => {
-    const user = component.paginatedUsers[0];
-    const actionButton = fixture.debugElement.query(By.css('td button'));
-    actionButton.triggerEventHandler('click', {
-      stopPropagation: () => {
-        return;
+  it('should initialize with default values', () => {
+    expect(component.allUsers()).toEqual([
+      {
+        id: 1,
+        firstName: 'John',
+        lastName: 'Doe',
+        email: 'john@example.com',
+        roles: [{ id: 1, name: 'Admin' }],
+        department: 'IT',
+        contact: '123456',
+        active: true,
       },
-    });
+      {
+        id: 2,
+        firstName: 'Jane',
+        lastName: 'Smith',
+        email: 'jane@example.com',
+        roles: [{ id: 2, name: 'User' }],
+        department: 'HR',
+        contact: '654321',
+        active: false,
+      },
+    ]);
+    expect(component.searchTerm.value).toBe('');
+    expect(component.currentSort).toBe(true);
+    expect(component.openModalUserId).toBeNull();
+    expect(component.selectedUser).toBeNull();
+    expect(component.actionsModalOpen).toBe(false);
+  });
+
+  it('should load users and roles on init', () => {
+    component.ngOnInit();
+    expect(userServiceMock.getUsers).toHaveBeenCalled();
+    expect(roleServiceMock.getRoles).toHaveBeenCalled();
 
     fixture.detectChanges();
-    expect(component.openModalUserId).toBe(user.id);
+    expect(component.allUsers().length).toBe(2);
+    expect(component.allRoles().length).toBe(2);
   });
 
-  it('should paginate: go to next page', () => {
-    component.currentPage = 1;
-    component.totalPages = 3;
+  it('should render table with users', () => {
+    component.ngOnInit();
+    fixture.detectChanges();
 
-    component.goToNextPage();
-    expect(component.currentPage).toBe(2);
+    const tableRows = fixture.debugElement.queryAll(By.css('tbody tr'));
+    expect(tableRows.length).toBe(2);
+    expect(tableRows[0].nativeElement.textContent).toContain('John Doe');
+    expect(tableRows[1].nativeElement.textContent).toContain('Jane Smith');
   });
 
-  it('should paginate: go to previous page', () => {
-    component.currentPage = 2;
-    component.goToPreviousPage();
-    expect(component.currentPage).toBe(1);
+  it('should toggle user modal', () => {
+    const userId = 1;
+    const event = { stopPropagation: jest.fn() } as unknown as Event;
+
+    component.toggleUserModal(userId, event);
+    expect(component.openModalUserId).toBe(userId);
+    expect(event.stopPropagation).toHaveBeenCalled();
+
+    component.toggleUserModal(userId, event);
+    expect(component.openModalUserId).toBeNull();
   });
 
   it('should handle search term changes', () => {
-    component.searchTerm.setValue('john');
-    expect(component.searchTerm.value).toBe('john');
+    const searchValue = 'test';
+    component.searchTerm.setValue(searchValue);
+    expect(component.searchTerm.value).toBe(searchValue);
+    expect(component.currentPage).toBe(1);
   });
-
-  it('should call editUser when edit option clicked', () => {
-    const user = component.paginatedUsers[0];
-    const spy = jest.spyOn(component, 'editUser');
-    component.openModalUserId = user.id;
-    fixture.detectChanges();
-
-    const editButton = fixture.debugElement.query(By.css('button.text-left'));
-    editButton.triggerEventHandler('click', {
-      stopPropagation: () => {
-        return;
-      },
-    });
-
-    expect(spy).toHaveBeenCalledWith(user, expect.anything());
-  });
-
-  // Additional tests
 
   it('should reset form controls', () => {
-    component.firstName.setValue('Jane');
-    component.lastName.setValue('Smith');
-    component.email.setValue('jane@smith.com');
-    component.roleControl.setValue('User');
-    component.departmentControl.setValue('HR');
+    component.firstName.setValue('Test');
+    component.lastName.setValue('User');
+    component.email.setValue('test@example.com');
+    component.roleControl.setValue('Admin');
+    component.departmentControl.setValue('IT');
+
     component.resetFormControls();
+
     expect(component.firstName.value).toBeNull();
     expect(component.lastName.value).toBeNull();
     expect(component.email.value).toBeNull();
@@ -119,7 +194,7 @@ describe('UsersTabComponent', () => {
   });
 
   it('should select user', () => {
-    const user = component.paginatedUsers[0];
+    const user = { id: 1, firstName: 'Test' } as User;
     component.selectUser(user);
     expect(component.selectedUser).toBe(user);
   });
@@ -132,217 +207,159 @@ describe('UsersTabComponent', () => {
     expect(component.actionsModalOpen).toBe(false);
   });
 
-  it('should not go to invalid page', () => {
-    component.totalPages = 2;
-    component.currentPage = 1;
-    component.goToPage(0);
-    expect(component.currentPage).toBe(1);
-    component.goToPage(3);
-    expect(component.currentPage).toBe(1);
+  it('should open edit modal with user data', () => {
+    const user = {
+      id: 1,
+      firstName: 'John',
+      lastName: 'Doe',
+      email: 'john@example.com',
+      roles: [{ id: 1, name: 'Admin' }],
+      department: 'IT',
+    } as User;
+    const event = { stopPropagation: jest.fn() } as unknown as Event;
+
+    component.editUser(user, event);
+
+    expect(component.userPendingAction).toBe(user);
+    expect(component.showEditModal).toBe(true);
+    expect(event.stopPropagation).toHaveBeenCalled();
   });
 
-  it('should close edit modal', () => {
+  it('should open toggle status confirmation modal', () => {
+    const user = { id: 1, active: true } as User;
+    const event = { stopPropagation: jest.fn() } as unknown as Event;
+
+    component.toggleUserStatus(user, event);
+
+    expect(component.userPendingAction).toBe(user);
+    expect(component.confirmationAction).toBe('toggle-status');
+    expect(component.showConfirmationModal).toBe(true);
+    expect(event.stopPropagation).toHaveBeenCalled();
+  });
+
+  it('should create new user', () => {
+    component.showAddUserModal = true;
+    component.firstName.setValue('New');
+    component.lastName.setValue('User');
+    component.email.setValue('new@example.com');
+    component.roleControl.setValue('Admin');
+    component.departmentControl.setValue('IT');
+
+    component.handleUserSave();
+
+    expect(userServiceMock.createUser).toHaveBeenCalledWith({
+      firstName: 'New',
+      lastName: 'User',
+      email: 'new@example.com',
+      roles: ['Admin'],
+      department: 'IT',
+    });
+    expect(toastServiceMock.show).toHaveBeenCalled();
+    expect(component.showAddUserModal).toBe(false);
+  });
+
+  it('should update existing user', () => {
+    const user = {
+      id: 1,
+      firstName: 'John',
+      lastName: 'Doe',
+      email: 'john@example.com',
+      roles: [{ id: 1, name: 'Admin' }],
+      department: 'IT',
+    } as User;
+
+    component.userPendingAction = user;
     component.showEditModal = true;
-    component.confirmationAction = 'delete';
-    component.userPendingAction = component.paginatedUsers[0];
-    component.closeEditModal();
+    component.firstName.setValue('Updated');
+    component.lastName.setValue('Name');
+    component.email.setValue('updated@example.com');
+    component.roleControl.setValue('User');
+    component.departmentControl.setValue('HR');
+
+    component.handleUserSave();
+
+    expect(userServiceMock.updateUser).toHaveBeenCalledWith(1, {
+      firstName: 'Updated',
+      lastName: 'Name',
+      email: 'updated@example.com',
+      roles: ['User'],
+      department: 'HR',
+    });
+    expect(toastServiceMock.show).toHaveBeenCalled();
     expect(component.showEditModal).toBe(false);
-    expect(component.confirmationAction).toBeNull();
+  });
+
+  it('should delete user', () => {
+    const user = { id: 1 } as User;
+    const event = { stopPropagation: jest.fn() } as unknown as Event;
+
+    component.deleteUser(user, event);
+
+    expect(userServiceMock.deleteUser).toHaveBeenCalledWith(1);
+    expect(toastServiceMock.show).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();
+  });
+
+  it('should confirm toggle status action', () => {
+    const user = { id: 1, active: true } as User;
+    component.userPendingAction = user;
+    component.confirmationAction = 'toggle-status';
+
+    component.confirmAction();
+
+    expect(user.active).toBe(false);
+    expect(component.showConfirmationModal).toBe(false);
+  });
+
+  it('should confirm delete action', () => {
+    const user = { id: 1 } as User;
+    component.allUsers.set([user, { id: 2 } as User]);
+    component.userPendingAction = user;
+    component.confirmationAction = 'delete';
+
+    component.confirmAction();
+
+    expect(component.allUsers().length).toBe(1);
+    expect(component.allUsers()[0].id).toBe(2);
+    expect(component.showConfirmationModal).toBe(false);
+  });
+
+  it('should close create/update modal', () => {
+    component.showEditModal = true;
+    component.userPendingAction = {} as User;
+    component.confirmationAction = 'toggle-status';
+
+    component.closeCreateUpdateModal();
+
+    expect(component.showEditModal).toBe(false);
     expect(component.userPendingAction).toBeNull();
+    expect(component.confirmationAction).toBeNull();
   });
 
   it('should close confirmation modal', () => {
     component.showConfirmationModal = true;
-    component.confirmationAction = 'delete';
-    component.userPendingAction = component.paginatedUsers[0];
+    component.userPendingAction = {} as User;
+    component.confirmationAction = 'toggle-status';
+
     component.closeConfirmationModal();
+
     expect(component.showConfirmationModal).toBe(false);
-    expect(component.confirmationAction).toBeNull();
     expect(component.userPendingAction).toBeNull();
+    expect(component.confirmationAction).toBeNull();
   });
 
-  it('should not confirm action when userPendingAction or confirmationAction is null', () => {
-    // Test with null userPendingAction
-    component.userPendingAction = null;
-    component.confirmationAction = 'delete';
-    const initialFilteredUsers = [...component.filteredUsers];
-
-    component.confirmAction();
-
-    // Verify that filteredUsers hasn't changed
-    expect(component.filteredUsers).toEqual(initialFilteredUsers);
-
-    // Test with null confirmationAction
-    component.userPendingAction = component.paginatedUsers[0];
-    component.confirmationAction = null;
-
-    component.confirmAction();
-
-    // Verify that filteredUsers still hasn't changed
-    expect(component.filteredUsers).toEqual(initialFilteredUsers);
-  });
-
-  it('should call saveChages and close modal', () => {
-    component.showEditModal = true;
-    component.openModalUserId = 1;
-    component.saveChages(1);
-    expect(component.showEditModal).toBe(false);
-    expect(component.openModalUserId).toBeNull();
-  });
-
-  it('should create user and reset form controls', () => {
-    component.firstName.setValue('Jane');
-    component.lastName.setValue('Smith');
-    component.email.setValue('jane@smith.com');
-    component.roleControl.setValue('User');
-    component.departmentControl.setValue('HR');
-    component.showAddUserModal = true;
-    const spy = jest.spyOn(component, 'resetFormControls');
-    component.createUser();
-    expect(component.showAddUserModal).toBe(false);
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should call editUser and open edit modal', () => {
-    const user = component.paginatedUsers[0];
-    const event = new Event('click');
-    jest.spyOn(event, 'stopPropagation');
-    component.editUser(user, event);
-    expect(component.userPendingAction).toBe(user);
-    expect(component.showEditModal).toBe(true);
-  });
-
-  it('should call toggleUserStatus and open confirmation modal', () => {
-    const user = component.paginatedUsers[0];
-    const event = new Event('click');
-    jest.spyOn(event, 'stopPropagation');
-    component.toggleUserStatus(user, event);
-    expect(component.userPendingAction).toBe(user);
-    expect(component.confirmationAction).toBe('toggle-status');
-    expect(component.showConfirmationModal).toBe(true);
-  });
-
-  it('should call deleteUser and open confirmation modal', () => {
-    const user = component.paginatedUsers[0];
-    const event = new Event('click');
-    jest.spyOn(event, 'stopPropagation');
-    component.deleteUser(user, event);
-    expect(component.userPendingAction).toBe(user);
-    expect(component.confirmationAction).toBe('delete');
-    expect(component.showConfirmationModal).toBe(true);
-  });
-
-  it('should return correct startItem and endItem', () => {
-    component.currentPage = 2;
-    component.itemsPerPage = 5;
-    component.totalItems = 12;
-    expect(component.startItem).toBe(6);
-    expect(component.endItem).toBe(10);
-    component.currentPage = 3;
-    expect(component.startItem).toBe(11);
-    expect(component.endItem).toBe(12);
-  });
-
-  it('should handle sort selection and reset', () => {
+  it('should handle sort selection', () => {
     const sortId = 'name';
     component.onSortSelected(sortId);
     expect(component.currentSort).toBe(sortId);
     expect(component.currentPage).toBe(1);
 
-    // Test resetting sort
     component.onSortSelected(sortId);
-    expect(component.currentSort).toBeNull();
+    expect(component.currentSort).toBe(false);
   });
 
-  it('should handle confirmation action for toggle status', () => {
-    const user = component.paginatedUsers[0];
-    component.userPendingAction = user;
-    component.confirmationAction = 'toggle-status';
-    component.showEditModal = true;
-
+  it('should not confirm action when no pending user or action', () => {
     component.confirmAction();
-
-    expect(user.status).toBe('Inactive');
-    expect(component.showEditModal).toBe(false);
-    expect(component.openModalUserId).toBeNull();
-  });
-
-  it('should handle confirmation action for delete', () => {
-    const user = component.paginatedUsers[0];
-    component.userPendingAction = user;
-    component.confirmationAction = 'delete';
-    component.showEditModal = true;
-
-    component.confirmAction();
-
-    expect(component.filteredUsers).not.toContain(user);
-    expect(component.showEditModal).toBe(false);
-    expect(component.openModalUserId).toBeNull();
-  });
-
-  it('should update visible pages correctly', () => {
-    component.totalPages = 10;
-    component.currentPage = 5;
-
-    // Test when total pages is less than max visible pages
-    component.totalPages = 3;
-    component.currentPage = 1;
-    component['updateVisiblePages']();
-    expect(component.visiblePages).toEqual([1, 2, 3]);
-
-    // Test when current page is near start
-    component.totalPages = 10;
-    component.currentPage = 2;
-    component['updateVisiblePages']();
-    expect(component.visiblePages).toEqual([1, 2, 3, 4, 5]);
-
-    // Test when current page is near end
-    component.currentPage = 9;
-    component['updateVisiblePages']();
-    expect(component.visiblePages).toEqual([6, 7, 8, 9, 10]);
-  });
-
-  it('should handle pagination edge cases', () => {
-    component.totalPages = 3;
-    component.currentPage = 1;
-
-    // Test going to previous page when on first page
-    component.goToPreviousPage();
-    expect(component.currentPage).toBe(1);
-
-    // Test going to next page when on last page
-    component.currentPage = 3;
-    component.goToNextPage();
-    expect(component.currentPage).toBe(3);
-
-    // Test going to invalid page
-    component.goToPage(0);
-    expect(component.currentPage).toBe(3);
-    component.goToPage(4);
-    expect(component.currentPage).toBe(3);
-  });
-
-  it('should handle delete action in confirmAction', () => {
-    const mockUser = {
-      id: 1,
-      name: 'Test User',
-      email: 'test@example.com',
-      status: 'Active',
-    } as User;
-    component.userPendingAction = mockUser;
-    component.confirmationAction = 'delete';
-    component['allUsers'] = [
-      mockUser,
-      { id: 2, name: 'Another User', email: 'another@example.com', status: 'Active' } as User,
-    ];
-
-    component.confirmAction();
-
-    expect(component['allUsers'].length).toBe(1);
-    expect(component['allUsers'].find((user) => user.id === mockUser.id)).toBeUndefined();
-    expect(component.showEditModal).toBeFalsy();
-    expect(component.openModalUserId).toBeNull();
-    expect(component.confirmationAction).toBeNull();
-    expect(component.userPendingAction).toBeNull();
+    expect(component.showConfirmationModal).toBe(false);
   });
 });

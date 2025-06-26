@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { PatientPageComponent } from './patient.component';
 
@@ -69,6 +69,8 @@ describe('PatientPageComponent', () => {
   beforeEach(async () => {
     mockActivatedRoute = {
       params: of({ id: 'AI6681' }),
+      queryParamMap: of(convertToParamMap({ page: '1' })),
+      queryParams: of({ page: '1' }),
     };
 
     await TestBed.configureTestingModule({

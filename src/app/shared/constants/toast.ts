@@ -20,6 +20,14 @@ export const toastNotifications = {
     success: 'Operation successful',
     mfa: 'Two Step Authentication',
   },
+  faildOperations: {
+    create: 'Failed to Create',
+    update: 'Failed to Update',
+    delete: 'Failed to Delete',
+    fetch: 'Failed to Fetch',
+    verify: 'Failed to Send Verification Code',
+    send: 'Failed to Send',
+  },
   messages: {
     emailSent: 'Check your email for further instructions',
     invalidToken: 'Invalid token',

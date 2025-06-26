@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { ApiService } from '../api/api.service';
 import { Observable } from 'rxjs';
-import { UserProfile, UserResponse } from '@shared/models';
+import { UserProfile, UserResponse, User, UserDataResponse } from '@shared/models';
 
 @Injectable({
   providedIn: 'root',
@@ -36,5 +36,21 @@ export class UserService {
       enabled,
       method,
     });
+  }
+
+  public createUser(userData: User): Observable<UserDataResponse> {
+    return this.apiService.post<UserDataResponse>(`auth/users/register`, userData);
+  }
+
+  public updateUser(id: number, userData: User): Observable<UserDataResponse> {
+    return this.apiService.put<UserDataResponse>(`auth/users/${id}`, userData);
+  }
+
+  public getUsers(): Observable<UserDataResponse> {
+    return this.apiService.get<UserDataResponse>(`auth/users`);
+  }
+
+  public deleteUser(id: number): Observable<UserDataResponse> {
+    return this.apiService.delete(`auth/users/${id}`);
   }
 }

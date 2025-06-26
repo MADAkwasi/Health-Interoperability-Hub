@@ -1,15 +1,24 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-unused-vars */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, effect } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  effect,
+  OnInit,
+  inject,
+} from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { InputComponent } from '@shared/components/input/input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
-import { Role } from '@shared/models';
-import { mockedRoles, sortOptions } from '@shared/constants/user';
+import { Permission, Role } from '@shared/models';
+import { sortOptions } from '@shared/constants/user';
 import { filterRolesBySearchTerm } from '@shared/utils/sorting/user';
 import { LucideAngularModule, Search, X } from 'lucide-angular';
 import { RoleFormModalComponent } from './role-form-modal/role-form-modal.component';
+import { RoleService } from '@core/services/roles/roles.service';
+import { ToastService } from '@core/services/toast/toast.service';
+import { toastNotifications, ToastStatus } from '@shared/constants/toast';
 
 @Component({
   selector: 'app-roles-tab',
@@ -24,13 +33,14 @@ import { RoleFormModalComponent } from './role-form-modal/role-form-modal.compon
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RolesTabComponent {
-  public allRoles: Role[] = mockedRoles;
+export class RolesTabComponent implements OnInit {
+  public allRoles: Role[] = [];
   public filteredRoles: Role[] = this.allRoles;
   public paginatedRole: Role[] = [];
   protected options = sortOptions;
   public icons = { Search, X };
-
+  public permissions: Permission[] = [];
+  private toast = inject(ToastService);
   public searchTerm: FormControl = new FormControl('');
 
   public currentSort: string | null = null;
@@ -49,7 +59,10 @@ export class RolesTabComponent {
   public totalPages = 0;
   public visiblePages: number[] = [];
 
-  constructor(private readonly cdr: ChangeDetectorRef) {
+  constructor(
+    private readonly cdr: ChangeDetectorRef,
+    private roleService: RoleService,
+  ) {
     effect(() => {
       this.applyFilters();
     });
@@ -100,10 +113,100 @@ export class RolesTabComponent {
     this.showConfirmationModal = true;
   }
 
-  public saveChanges(id?: number | void): void {
-    this.showRoleModal = false;
-    this.openModalRoleId = null;
-    this.rolePendingAction = null;
+  public modalAction(event: { id?: number; data: Role; action: 'CREATE' | 'UPDATE' }): void {
+    if (event.action === 'CREATE') {
+      this.createRole(event.data);
+    } else if (event.action === 'UPDATE' && event.id) {
+      this.updateRole(event.id, event.data);
+    }
+  }
+
+  public createRole(roleData: Role): void {
+    this.roleService.createRole(roleData).subscribe({
+      next: (response) => {
+        this.applyFilters();
+        this.showRoleModal = false;
+        this.toast.show(
+          toastNotifications.operations.create,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
+      },
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.faildOperations.create,
+          toastNotifications.status.error as ToastStatus,
+          error.message,
+        );
+      },
+    });
+    this.applyFilters();
+  }
+
+  public updateRole(id: number, roleData: Role): void {
+    this.roleService.updateRole({ id, roleData }).subscribe({
+      next: (response) => {
+        this.applyFilters();
+        this.showRoleModal = false;
+        this.toast.show(
+          toastNotifications.operations.update,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
+      },
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.faildOperations.update,
+          toastNotifications.status.error as ToastStatus,
+          error.message,
+        );
+      },
+    });
+    this.allRoles = this.allRoles.map((role) => (role.id === id ? { ...role, ...roleData } : role));
+    this.applyFilters();
+  }
+  public updateRoleStatus(id: number): void {
+    this.roleService.updateRoleStatus(id).subscribe({
+      next: (response) => {
+        this.applyFilters();
+        this.openModalRoleId = null;
+        this.toast.show(
+          toastNotifications.operations.update,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
+      },
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.faildOperations.update,
+          toastNotifications.status.error as ToastStatus,
+          error.message,
+        );
+      },
+    });
+    this.applyFilters();
+  }
+
+  private confirmDeleteRole(id: number): void {
+    this.roleService.deleteRole(id).subscribe({
+      next: (response) => {
+        this.applyFilters();
+        this.openModalRoleId = null;
+        this.toast.show(
+          toastNotifications.operations.update,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
+      },
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.faildOperations.update,
+          toastNotifications.status.error as ToastStatus,
+          error.message,
+        );
+      },
+    });
+    this.applyFilters();
   }
 
   public closeRoleModal(): void {
@@ -115,15 +218,18 @@ export class RolesTabComponent {
     if (!this.rolePendingAction || !this.confirmationAction) return;
 
     if (this.confirmationAction === 'toggle-status') {
+      this.updateRoleStatus(this.rolePendingAction.id!);
+      this.fetchRoles();
       this.rolePendingAction.status =
         this.rolePendingAction.status === 'Active' ? 'Inactive' : 'Active';
     } else if (this.confirmationAction === 'delete') {
       this.allRoles = this.allRoles.filter((role) => role.id !== this.rolePendingAction?.id);
+      this.confirmDeleteRole(this.rolePendingAction.id!);
+      this.fetchRoles();
     }
 
     this.applyFilters();
     this.closeRoleModal();
-    this.openModalRoleId = null;
   }
 
   public closeConfirmationModal(): void {
@@ -167,7 +273,7 @@ export class RolesTabComponent {
     return Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
   }
 
-  private applyFilters(): void {
+  public applyFilters(): void {
     let result = [...this.allRoles];
 
     const search = this.searchTerm.value?.trim();
@@ -216,5 +322,50 @@ export class RolesTabComponent {
     }
 
     this.visiblePages = pages;
+  }
+
+  fetchPermissions(): void {
+    this.roleService.getPermissions().subscribe({
+      next: (response) => {
+        this.permissions = response.data;
+        this.toast.show(
+          toastNotifications.operations.fetch,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
+      },
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.faildOperations.fetch,
+          toastNotifications.status.error as ToastStatus,
+          error.error.message,
+        );
+      },
+    });
+  }
+
+  fetchRoles(): void {
+    this.roleService.getRoles().subscribe({
+      next: (response) => {
+        this.allRoles = response.data;
+        this.toast.show(
+          toastNotifications.operations.fetch,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
+      },
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.faildOperations.fetch,
+          toastNotifications.status.error as ToastStatus,
+          error.error.message,
+        );
+      },
+    });
+  }
+
+  ngOnInit(): void {
+    this.fetchPermissions();
+    this.fetchRoles();
   }
 }

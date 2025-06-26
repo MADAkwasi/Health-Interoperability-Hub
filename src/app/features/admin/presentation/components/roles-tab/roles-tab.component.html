@@ -74,7 +74,7 @@
                     <td class="px-6 py-4 relative">
                       <button
                         class="p-1 hover:bg-gray-100 rounded-full transition-colors"
-                        (click)="toggleRoleModal(role.id, $event)"
+                        (click)="toggleRoleModal(role.id!, $event)"
                       >
                         <svg
                           class="h-5 w-5"
@@ -208,10 +208,11 @@
 
     @if (showRoleModal) {
       <app-role-form-modal
+        [permissions]="permissions"
         [role]="rolePendingAction"
         [isEditMode]="isEditMode"
         (closeModalEvent)="closeRoleModal()"
-        (save)="saveChanges($event)"
+        (roleData)="modalAction($event)"
       ></app-role-form-modal>
     }
     @if (showConfirmationModal && rolePendingAction) {

@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { patients } from '@shared/constants/patients';
 import { Patient } from '@shared/models/patient';
 import { getAgeFromDOB } from '@shared/utils/helpers/dates';
@@ -9,6 +9,8 @@ import { ChevronRight, LucideAngularModule } from 'lucide-angular';
 import { TabsComponent } from '@shared/components/tabs/tabs.component';
 import { TabComponent } from '@shared/components/tab/tab.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PatientVisitsComponent } from '../../components/patient-visits/patient-visits.component';
+import { PatientNotesComponent } from '../../components/patient-notes/patient-notes.component';
 
 @Component({
   selector: 'app-patient-page',
@@ -20,12 +22,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     LucideAngularModule,
     TabsComponent,
     TabComponent,
+    PatientVisitsComponent,
+    PatientNotesComponent,
   ],
   templateUrl: './patient.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientPageComponent {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly icons = { ChevronRight };
   protected readonly patientId = signal('');
@@ -36,6 +41,12 @@ export class PatientPageComponent {
     this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((param) => {
       const id = param['id'];
       this.patient.set(patients.find((p) => p.id === id) ?? null);
+
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: {},
+        replaceUrl: true,
+      });
     });
   }
 }
