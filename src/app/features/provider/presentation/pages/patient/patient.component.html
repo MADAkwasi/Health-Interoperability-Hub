@@ -1,7 +1,7 @@
 <main class="px-6 py-12 flex flex-col gap-10">
   <div class="flex items-center justify-between">
     <div class="flex flex-col gap-1">
-      <ul class="flex items-center gap-2">
+      <ul class="flex items-center gap-2 text-sm">
         <li><a routerLink="/provider/patients">Patients</a></li>
         <lucide-icon [img]="icons.ChevronRight" size="15" color="#69533F" />
         <li>
@@ -10,9 +10,9 @@
           </p>
         </li>
       </ul>
-      <h3 class="text-xl md:text-2xl font-bold text-typo-active">
+      <h2 class="text-2xl 2xl:text-3xl font-bold text-typo-active">
         {{ patient() ? patient()?.firstName + ' ' + patient()?.lastName : 'No Patient Found' }}
-      </h3>
+      </h2>
 
       <ul class="flex list-disc gap-5 text-sm">
         <li class="list-none">
@@ -45,7 +45,9 @@
   <app-tabs variant="tertiary">
     <app-tab title="Summary"></app-tab>
     <app-tab title="Records"></app-tab>
-    <app-tab title="Visits"></app-tab>
+    <app-tab title="Visits">
+      <app-patient-visits [visits]="patient()?.visits ?? []" />
+    </app-tab>
     <app-tab title="Notes"></app-tab>
     <app-tab title="Documents"></app-tab>
   </app-tabs>

@@ -13,8 +13,8 @@ export const APP_ROUTES: Routes = [
     path: 'provider',
     loadChildren: () =>
       import('./features/provider/provider.routes').then((m) => m.PROVIDER_ROUTES),
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['provider'] },
+    // canActivate: [AuthGuard, RoleGuard],
+    // data: { roles: ['provider'] },
   },
   {
     path: 'admin',
