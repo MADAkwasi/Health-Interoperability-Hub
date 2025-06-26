@@ -18,7 +18,6 @@ import { DropdownItem, Role, User } from '@shared/models';
 import { sortOptions } from '@shared/constants/user';
 import { LucideAngularModule, Search, X } from 'lucide-angular';
 import { SelectInputComponent } from '@shared/components/select-input/select-input.component';
-import { HttpClientModule } from '@angular/common/http';
 import { UserService } from '@core/services/user/user.service';
 import { ModalComponent } from '@shared/components';
 import { ToastService } from '@core/services/toast/toast.service';
@@ -34,7 +33,6 @@ import { PaginationComponent } from '@shared/components/pagination/pagination.co
     ButtonDropdownComponent,
     InputComponent,
     ButtonComponent,
-    HttpClientModule,
     LucideAngularModule,
     SelectInputComponent,
     ModalComponent,
@@ -116,7 +114,7 @@ export class UsersTabComponent implements OnInit {
       lastName: this.lastName.value,
       email: this.email.value,
       roles: this.roleControl.value ? [this.roleControl.value] : [],
-      department: this.departmentControl.value || '',
+      department: this.departmentControl.value ?? '',
     };
 
     if (this.showEditModal && this.userPendingAction) {
@@ -210,7 +208,7 @@ export class UsersTabComponent implements OnInit {
     if (!this.userPendingAction || !this.confirmationAction) return;
 
     if (this.confirmationAction === 'toggle-status') {
-      this.userPendingAction.active = this.userPendingAction.active === true ? false : true;
+      this.userPendingAction.active = !this.userPendingAction.active;
     } else if (this.confirmationAction === 'delete') {
       this.allUsers.set(this.allUsers().filter((user) => user.id !== this.userPendingAction?.id));
     }

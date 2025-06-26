@@ -74,10 +74,15 @@ export class RoleFormModalComponent implements OnInit {
 
   toCamelCase(str: string): string {
     return str
-      .toLowerCase()
-      .replace(/[^a-zA-Z0-9]+(.)/g, (_, character) => character.toUpperCase())
-      .replace(/\s+/g, '');
+      .split(/[^a-zA-Z0-9]+/)
+      .map((word, index) =>
+        index === 0
+          ? word.toLowerCase()
+          : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+      )
+      .join('');
   }
+
   formatPermissionName(name: string): string {
     return name
       .toLowerCase()

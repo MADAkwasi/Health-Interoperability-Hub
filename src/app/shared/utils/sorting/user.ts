@@ -6,8 +6,7 @@ export function filterUsersBySearchTerm(users: User[], searchTerm: string): User
   const term = searchTerm.toLowerCase();
   return users.filter(
     (user) =>
-      user.firstName.toLowerCase().includes(term) ||
-      (user.email && user.email.toLowerCase().includes(term)),
+      user.firstName.toLowerCase().includes(term) || user.email?.toLowerCase().includes(term),
   );
 }
 
@@ -40,9 +39,7 @@ export function sortUsersByCriteria(users: User[], sortId: string | boolean): Us
     return sortedUsers.sort(
       createSortFunction(targetRole as string, (user: User) => {
         const role = user.roles[0];
-        return typeof role === 'object' && role !== null && 'name' in role
-          ? (role as Role).name
-          : '';
+        return typeof role === 'object' && role !== null && 'name' in role ? role.name : '';
       }),
     );
   }
