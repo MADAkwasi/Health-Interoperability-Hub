@@ -2,11 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AuthService } from '@core/services/auth/auth.service';
 import { UserService } from '@core/services/user/user.service';
@@ -26,6 +28,7 @@ import { filter } from 'rxjs';
 })
 export class DashboardComponent {
   private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
   private readonly scrollContainerRef = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
@@ -37,15 +40,20 @@ export class DashboardComponent {
   );
 
   constructor() {
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
-      this.scrollContainerRef()?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.scrollContainerRef()?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
 
-      const url = this.router.url.replace('/', '');
-      const pathsArray = url.split('/');
-      const role = pathsArray.at(0) as UserRole;
+        const url = this.router.url.replace('/', '');
+        const pathsArray = url.split('/');
+        const role = pathsArray.at(0) as UserRole;
 
-      this.userRole.set(role);
-    });
+        this.userRole.set(role);
+      });
 
     this.userService.getUserInfo().subscribe((user) => this.userInfo.set(user.data));
   }
