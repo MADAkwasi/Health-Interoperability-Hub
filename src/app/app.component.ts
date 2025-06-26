@@ -8,11 +8,12 @@ import {
 import { ToastService } from '@core/services/toast/toast.service';
 import { ToastComponent } from '@shared/components/toast/toast.component';
 import { RouterOutlet } from '@angular/router';
+import { UserRecordsComponent } from './features/admin/presentation/components/user-records/user-records.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, ToastComponent],
+  imports: [RouterOutlet, ToastComponent, UserRecordsComponent],
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

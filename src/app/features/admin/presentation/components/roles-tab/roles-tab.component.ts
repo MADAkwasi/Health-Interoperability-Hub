@@ -6,6 +6,7 @@ import {
   Component,
   effect,
   OnInit,
+  inject,
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { InputComponent } from '@shared/components/input/input.component';
@@ -16,6 +17,8 @@ import { filterRolesBySearchTerm } from '@shared/utils/sorting/user';
 import { LucideAngularModule, Search, X } from 'lucide-angular';
 import { RoleFormModalComponent } from './role-form-modal/role-form-modal.component';
 import { RoleService } from '@core/services/roles/roles.service';
+import { ToastService } from '@core/services/toast/toast.service';
+import { toastNotifications, ToastStatus } from '@shared/constants/toast';
 
 @Component({
   selector: 'app-roles-tab',
@@ -37,7 +40,7 @@ export class RolesTabComponent implements OnInit {
   protected options = sortOptions;
   public icons = { Search, X };
   public permissions: Permission[] = [];
-
+  private toast = inject(ToastService);
   public searchTerm: FormControl = new FormControl('');
 
   public currentSort: string | null = null;
@@ -118,46 +121,90 @@ export class RolesTabComponent implements OnInit {
     }
   }
 
-  private createRole(roleData: Role): void {
+  public createRole(roleData: Role): void {
     this.roleService.createRole(roleData).subscribe({
-      next: () => {
+      next: (response) => {
         this.applyFilters();
         this.showRoleModal = false;
+        this.toast.show(
+          toastNotifications.operations.create,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
       },
-      error: (error) => console.error(error),
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.faildOperations.create,
+          toastNotifications.status.error as ToastStatus,
+          error.message,
+        );
+      },
     });
     this.applyFilters();
   }
 
-  private updateRole(id: number, roleData: Role): void {
+  public updateRole(id: number, roleData: Role): void {
     this.roleService.updateRole({ id, roleData }).subscribe({
-      next: () => {
+      next: (response) => {
         this.applyFilters();
         this.showRoleModal = false;
+        this.toast.show(
+          toastNotifications.operations.update,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
       },
-      error: (error) => console.error(error),
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.faildOperations.update,
+          toastNotifications.status.error as ToastStatus,
+          error.message,
+        );
+      },
     });
     this.allRoles = this.allRoles.map((role) => (role.id === id ? { ...role, ...roleData } : role));
     this.applyFilters();
   }
-  private updateRoleStatus(id: number): void {
+  public updateRoleStatus(id: number): void {
     this.roleService.updateRoleStatus(id).subscribe({
-      next: () => {
+      next: (response) => {
         this.applyFilters();
         this.openModalRoleId = null;
+        this.toast.show(
+          toastNotifications.operations.update,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
       },
-      error: (error) => console.error(error),
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.faildOperations.update,
+          toastNotifications.status.error as ToastStatus,
+          error.message,
+        );
+      },
     });
     this.applyFilters();
   }
 
   private confirmDeleteRole(id: number): void {
     this.roleService.deleteRole(id).subscribe({
-      next: () => {
+      next: (response) => {
         this.applyFilters();
         this.openModalRoleId = null;
+        this.toast.show(
+          toastNotifications.operations.update,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
       },
-      error: (error) => console.error(error),
+      error: (error) => {
+        this.toast.show(
+          toastNotifications.faildOperations.update,
+          toastNotifications.status.error as ToastStatus,
+          error.message,
+        );
+      },
     });
     this.applyFilters();
   }
@@ -226,7 +273,7 @@ export class RolesTabComponent implements OnInit {
     return Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
   }
 
-  private applyFilters(): void {
+  public applyFilters(): void {
     let result = [...this.allRoles];
 
     const search = this.searchTerm.value?.trim();
@@ -281,9 +328,18 @@ export class RolesTabComponent implements OnInit {
     this.roleService.getPermissions().subscribe({
       next: (response) => {
         this.permissions = response.data;
+        this.toast.show(
+          toastNotifications.operations.fetch,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
       },
       error: (error) => {
-        console.error('Error fetching permissions:', error);
+        this.toast.show(
+          toastNotifications.faildOperations.fetch,
+          toastNotifications.status.error as ToastStatus,
+          error.error.message,
+        );
       },
     });
   }
@@ -292,14 +348,24 @@ export class RolesTabComponent implements OnInit {
     this.roleService.getRoles().subscribe({
       next: (response) => {
         this.allRoles = response.data;
+        this.toast.show(
+          toastNotifications.operations.fetch,
+          toastNotifications.status.success as ToastStatus,
+          response.message,
+        );
       },
       error: (error) => {
-        console.error('Error fetching roles:', error);
+        this.toast.show(
+          toastNotifications.faildOperations.fetch,
+          toastNotifications.status.error as ToastStatus,
+          error.error.message,
+        );
       },
     });
   }
 
   ngOnInit(): void {
     this.fetchPermissions();
+    this.fetchRoles();
   }
 }

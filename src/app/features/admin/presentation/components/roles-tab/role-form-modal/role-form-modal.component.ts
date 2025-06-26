@@ -14,7 +14,6 @@ import { InputComponent } from '@shared/components/input/input.component';
 import { CheckboxComponent } from '@shared/components/custom-checkbox/custom-checkbox.component';
 import { LucideAngularModule, X } from 'lucide-angular';
 import { Role, Permission } from '@shared/models';
-import { AuthService } from '@core/services/auth/auth.service';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 
 @Component({
@@ -37,7 +36,6 @@ export class RoleFormModalComponent implements OnInit {
   closeModalEvent = output<void>();
   roleData = output<{ id?: number; data: Role; action: 'CREATE' | 'UPDATE' }>();
   protected readonly checkFieldError = checkFieldErrors;
-
   public RoleName = new FormControl('');
   public RoleDescription = new FormControl('');
   public permissions = input<Permission[]>([]);
@@ -47,10 +45,7 @@ export class RoleFormModalComponent implements OnInit {
 
   public icons = { X };
 
-  constructor(
-    private authService: AuthService,
-    private cdr: ChangeDetectorRef,
-  ) {}
+  constructor(private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.cdr.markForCheck();
@@ -109,7 +104,6 @@ export class RoleFormModalComponent implements OnInit {
 
   toggleAction(): void {
     if (this.roleForm.invalid) {
-      console.warn('Form is invalid');
       this.roleForm.markAllAsTouched();
       return;
     }
@@ -146,11 +140,5 @@ export class RoleFormModalComponent implements OnInit {
         action: 'CREATE',
       });
     }
-  }
-
-  resetFormControls(): void {
-    this.RoleName.reset('');
-    this.RoleDescription.reset('');
-    Object.values(this.permissionControls).forEach((control) => control.reset(false));
   }
 }

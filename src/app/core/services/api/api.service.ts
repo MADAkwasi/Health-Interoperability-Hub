@@ -31,6 +31,14 @@ export class ApiService {
     return this.http.put<TResponse>(`${this.baseUrl}/${endpoint}`, body, options);
   }
 
+  protected patch<TResponse, TBody = unknown>(
+    endpoint: string,
+    body: TBody,
+    options?: HttpOptions,
+  ): Observable<TResponse> {
+    return this.http.put<TResponse>(`${this.baseUrl}/${endpoint}`, body, options);
+  }
+
   public delete<T>(endpoint: string, options?: object) {
     return this.http.delete<T>(`${this.baseUrl}/${endpoint}`, options);
   }

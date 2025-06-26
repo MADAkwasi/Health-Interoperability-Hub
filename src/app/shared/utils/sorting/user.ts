@@ -5,7 +5,9 @@ export function filterUsersBySearchTerm(users: User[], searchTerm: string): User
   if (!searchTerm.trim()) return users;
   const term = searchTerm.toLowerCase();
   return users.filter(
-    (user) => user.name.toLowerCase().includes(term) || user.email.toLowerCase().includes(term),
+    (user) =>
+      user.firstName.toLowerCase().includes(term) ||
+      (user.email && user.email.toLowerCase().includes(term)),
   );
 }
 
@@ -19,7 +21,7 @@ const ROLE_OPTIONS = ['Patient', 'Doctor', 'Nurse', 'Lab Practitioner'];
 const DEPARTMENT_OPTIONS = ['Orthopedics', 'Pediatrics', 'Cardiology'];
 const STATUS_OPTIONS = ['Active', 'Inactive'];
 
-function createSortFunction(targetValue: string, getValue: (user: User) => string) {
+function createSortFunction(targetValue: string | boolean, getValue: (user: User) => string) {
   return (firstUser: User, secondUser: User) => {
     const firstUserMatches = getValue(firstUser) === targetValue;
     const secondUserMatches = getValue(secondUser) === targetValue;
@@ -30,20 +32,29 @@ function createSortFunction(targetValue: string, getValue: (user: User) => strin
   };
 }
 
-export function sortUsersByCriteria(users: User[], sortId: string): User[] {
+export function sortUsersByCriteria(users: User[], sortId: string | boolean): User[] {
   const sortedUsers = [...users];
 
-  if (ROLE_OPTIONS.includes(sortId)) {
+  if (ROLE_OPTIONS.includes(sortId as string)) {
     const targetRole = sortId === 'Patient' ? 'Patient' : sortId;
-    return sortedUsers.sort(createSortFunction(targetRole, (user: User) => user.role));
+    return sortedUsers.sort(
+      createSortFunction(targetRole as string, (user: User) => {
+        const role = user.roles[0];
+        return typeof role === 'object' && role !== null && 'name' in role
+          ? (role as Role).name
+          : '';
+      }),
+    );
   }
 
-  if (DEPARTMENT_OPTIONS.includes(sortId)) {
-    return sortedUsers.sort(createSortFunction(sortId, (user: User) => user.department));
+  if (DEPARTMENT_OPTIONS.includes(sortId as string)) {
+    return sortedUsers.sort(createSortFunction(sortId as string, (user: User) => user.department));
   }
 
-  if (STATUS_OPTIONS.includes(sortId)) {
-    return sortedUsers.sort(createSortFunction(sortId, (user: User) => user.status));
+  if (STATUS_OPTIONS.includes(sortId as string)) {
+    return sortedUsers.sort(
+      createSortFunction(sortId as string, (user: User) => String(user.active ?? false)),
+    );
   }
 
   return sortedUsers;

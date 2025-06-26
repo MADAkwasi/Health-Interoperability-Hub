@@ -1,56 +1,36 @@
-import { Injectable, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { UserRole } from 'app/shared/models/userRoles';
-import { Role, User } from '../../../shared/models/user';
+import { Role, RolesResponse } from '../../../shared/models/user';
 import { PermissionsResponse } from '@shared/models';
+import { ApiService } from '../api/api.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class RoleService {
-  private readonly currentUserRole = signal<UserRole | null>(null);
+  private readonly apiService = inject(ApiService);
 
-  // eslint-disable-next-line no-unused-vars
-  constructor(private http: HttpClient) {}
-
-  public createUser(userData: User): Observable<User> {
-    return this.http.post<User>(
-      `https://auth.degeneral.space/api/v1/auth/users/register`,
-      userData,
-    );
-  }
-
-  public getUsers(): Observable<PermissionsResponse> {
-    return this.http.get<PermissionsResponse>(`https://api.degeneral.space/api/v1/auth/users`);
-  }
-
-  public getRoles(): Observable<PermissionsResponse> {
-    return this.http.get<PermissionsResponse>(`https://api.degeneral.space/api/v1/auth/users`);
+  public getRoles(): Observable<RolesResponse> {
+    return this.apiService['get']<RolesResponse>(`auth/admin/roles`);
   }
 
   public getPermissions(): Observable<PermissionsResponse> {
-    return this.http.get<PermissionsResponse>(
-      `https://degeneral.space/api/v1/auth/admin/permissions`,
-    );
+    return this.apiService['get']<PermissionsResponse>(`auth/admin/permissions`, {});
   }
 
-  public createRole(roleData: Role): Observable<Role> {
-    return this.http.post<Role>(`https://auth.degeneral.space/api/v1/auth/admin/roles`, roleData);
+  public createRole(roleData: Role): Observable<RolesResponse> {
+    return this.apiService['post']<RolesResponse>(`auth/admin/roles`, roleData);
   }
 
-  public updateRole(data: { id: number; roleData: Role }): Observable<Role> {
-    return this.http.put<Role>(
-      `https://auth.degeneral.space/api/v1/auth/admin/roles/${data.id}`,
-      data.roleData,
-    );
+  public updateRole(data: { id: number; roleData: Role }): Observable<RolesResponse> {
+    return this.apiService['put']<RolesResponse>(`auth/admin/roles/${data.id}`, data.roleData);
   }
 
-  public updateRoleStatus(id: number): Observable<Role> {
-    return this.http.patch<Role>(`https://auth.degeneral.space/api/v1/auth/admin/roles/${id}`, {});
+  public updateRoleStatus(id: number): Observable<RolesResponse> {
+    return this.apiService['patch']<RolesResponse>(`auth/admin/roles/${id}`, {});
   }
 
-  public deleteRole(id: number): Observable<Role> {
-    return this.http.delete<Role>(`https://auth.degeneral.space/api/v1/auth/admin/roles/${id}`, {});
+  public deleteRole(id: number): Observable<RolesResponse> {
+    return this.apiService['delete']<RolesResponse>(`auth/admin/roles/${id}`);
   }
 }
