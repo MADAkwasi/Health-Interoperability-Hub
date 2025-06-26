@@ -45,15 +45,15 @@ export class AuthService {
   }
 
   public sendVerificationCode(email: string, resend: boolean): Observable<void> {
-    if (resend) return this.apiService['post'](`auth/password/reset/resend?email=${email}`);
-    else return this.apiService['post'](`auth/password/reset/initiate?email=${email}`);
+    if (resend) return this.apiService.post(`auth/password/reset/resend?email=${email}`);
+    else return this.apiService.post(`auth/password/reset/initiate?email=${email}`);
   }
 
   public verifyCode(token: string): Observable<void> {
-    return this.apiService['post'](`auth/password/reset/verify-token?token=${token}`);
+    return this.apiService.post(`auth/password/reset/verify-token?token=${token}`);
   }
 
   public setPassword(token: string, password: string): Observable<void> {
-    return this.apiService['post'](`auth/password/set`, { token, password });
+    return this.apiService.post(`auth/password/set`, { token, password });
   }
 }

@@ -3,7 +3,6 @@ export interface PermissionsResponse {
   message: string;
   data: Permission[];
 }
-
 export interface Permission {
   id: number;
   name: string;

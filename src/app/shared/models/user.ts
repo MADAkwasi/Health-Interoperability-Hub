@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 export interface User {
   id?: number;
   firstName: string;
@@ -53,4 +54,39 @@ export interface UserMedicationRecord {
 export interface AllegiesAndConditions {
   id: number;
   name: string;
+}
+
+export interface UserResponse {
+  success: boolean;
+  message: string;
+  data: UserProfile;
+  timestamp: string;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  gender: Gender;
+  phoneNumber: string;
+  profilePictureUrl: string;
+  bio: string;
+  residentialAddress: string;
+  twoFactorEnabled: boolean;
+  twoFactorMethod: string;
+  roles: UserRole[];
+}
+
+export interface UserRole {
+  id: number;
+  name: string;
+  Description: string;
+}
+
+export enum Gender {
+  Male = 'MALE',
+  Female = 'Female',
+  Null = '',
 }

@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 })
 export class ApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = environment.authUrl;
+  private readonly baseUrl = environment.baseUrl;
 
   public get<T>(endpoint: string, options?: object) {
     return this.http.get<T>(`${this.baseUrl}/${endpoint}`, options);
@@ -31,12 +31,12 @@ export class ApiService {
     return this.http.put<TResponse>(`${this.baseUrl}/${endpoint}`, body, options);
   }
 
-  protected patch<TResponse, TBody = unknown>(
+  public patch<TResponse, TBody = unknown>(
     endpoint: string,
     body: TBody,
     options?: HttpOptions,
   ): Observable<TResponse> {
-    return this.http.put<TResponse>(`${this.baseUrl}/${endpoint}`, body, options);
+    return this.http.patch<TResponse>(`${this.baseUrl}/${endpoint}`, body, options);
   }
 
   public delete<T>(endpoint: string, options?: object) {

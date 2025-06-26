@@ -51,3 +51,11 @@ body {
   font-family: 'Lato', sans-serif;
   color: #525252;
 }
+
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
