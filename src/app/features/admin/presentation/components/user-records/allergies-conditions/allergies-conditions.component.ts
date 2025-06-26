@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { Component, signal, effect, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import {
@@ -10,7 +10,6 @@ import {
 import { allergies, conditions } from '@shared/constants/user';
 import { LucideAngularModule } from 'lucide-angular';
 import { ItemType, ModalAction, AllegiesAndConditions } from '@shared/models';
-import { DOCUMENT } from '@angular/common';
 
 @Component({
   selector: 'app-allergies-conditions',
