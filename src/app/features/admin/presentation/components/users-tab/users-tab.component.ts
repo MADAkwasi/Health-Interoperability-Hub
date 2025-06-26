@@ -154,8 +154,6 @@ export class UsersTabComponent implements OnInit {
           );
         },
         error: (error) => {
-          console.error(newUser);
-
           this.toast.show(
             toastNotifications.operations.create,
             toastNotifications.status.error as ToastStatus,
@@ -199,7 +197,6 @@ export class UsersTabComponent implements OnInit {
         );
       },
       error: (error) => {
-        console.error(error);
         this.toast.show(
           toastNotifications.operations.delete,
           toastNotifications.status.error as ToastStatus,
@@ -262,7 +259,6 @@ export class UsersTabComponent implements OnInit {
     this.userService.getUsers().subscribe({
       next: (response) => {
         this.allUsers.set(response.content);
-        console.error(this.allUsers());
         this.toast.show(
           toastNotifications.operations.fetch,
           toastNotifications.status.success as ToastStatus,
@@ -275,7 +271,6 @@ export class UsersTabComponent implements OnInit {
           toastNotifications.status.error as ToastStatus,
           error.message,
         );
-        console.error(error);
       },
     });
   }
