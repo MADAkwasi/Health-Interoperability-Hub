@@ -33,7 +33,7 @@ export class DashboardComponent {
   private readonly userService = inject(UserService);
   private readonly scrollContainerRef = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
   protected readonly userInfo = signal<UserProfile | null>(null);
-  protected userRole = signal<UserRole>(UserRole.Admin);
+  protected userRole = signal<UserRole | null>(UserRole.Admin);
   protected readonly icons = { Bell, CircleUserRound, LogOut };
   protected readonly links = computed(() =>
     this.userRole() === UserRole.Admin ? adminDashboardNavigation : providerDashboardNavigation,
@@ -45,17 +45,12 @@ export class DashboardComponent {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
-        this.scrollContainerRef()?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
-
-        const url = this.router.url.replace('/', '');
-        const pathsArray = url.split('/');
-        const role = pathsArray.at(0) as UserRole;
-
-        this.userRole.set(role);
-      });
+      .subscribe(() =>
+        this.scrollContainerRef()?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' }),
+      );
 
     this.userService.getUserInfo().subscribe((user) => this.userInfo.set(user.data));
+    this.userRole.set(this.authService.getUserRole());
   }
 
   protected handleLogout(): void {
