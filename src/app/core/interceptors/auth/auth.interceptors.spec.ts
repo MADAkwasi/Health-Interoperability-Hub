@@ -1,5 +1,3 @@
-/* eslint-disable no-unused-vars */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { HttpRequest, HttpEvent } from '@angular/common/http';
 import { of } from 'rxjs';
 import { authInterceptor } from './auth.interceptor';
@@ -9,6 +7,7 @@ describe('authInterceptor', () => {
   let httpRequest: HttpRequest<unknown>;
 
   beforeEach(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
     nextMock = jest.fn((req: HttpRequest<unknown>) => of({} as HttpEvent<unknown>));
     httpRequest = new HttpRequest('GET', '/test');
 

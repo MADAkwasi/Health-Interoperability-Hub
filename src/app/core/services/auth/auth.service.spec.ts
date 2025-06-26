@@ -72,8 +72,8 @@ describe('AuthService', () => {
 
       await firstValueFrom(service.login(credentials));
 
-      expect(apiService['post']).toHaveBeenCalledTimes(1);
-      expect(apiService['post']).toHaveBeenCalledWith('auth/login', credentials);
+      expect(apiService.post).toHaveBeenCalledTimes(1);
+      expect(apiService.post).toHaveBeenCalledWith('auth/login', credentials);
       expect(localStorageMock.setItem).toHaveBeenCalledWith('accessToken', 'mock-token');
       expect(localStorageMock.setItem).toHaveBeenCalledWith(
         'user',
@@ -156,7 +156,7 @@ describe('AuthService', () => {
       it('should call initiate endpoint for first time request', () => {
         const email = 'test@example.com';
         service.sendVerificationCode(email, false).subscribe();
-        expect(apiService['post']).toHaveBeenCalledWith(
+        expect(apiService.post).toHaveBeenCalledWith(
           'auth/password/reset/initiate?email=test@example.com',
         );
       });
@@ -164,7 +164,7 @@ describe('AuthService', () => {
       it('should call resend endpoint for subsequent requests', () => {
         const email = 'test@example.com';
         service.sendVerificationCode(email, true).subscribe();
-        expect(apiService['post']).toHaveBeenCalledWith(
+        expect(apiService.post).toHaveBeenCalledWith(
           'auth/password/reset/resend?email=test@example.com',
         );
       });
@@ -174,7 +174,7 @@ describe('AuthService', () => {
       it('should call verify-token endpoint with token', () => {
         const token = '123456';
         service.verifyCode(token).subscribe();
-        expect(apiService['post']).toHaveBeenCalledWith(
+        expect(apiService.post).toHaveBeenCalledWith(
           'auth/password/reset/verify-token?token=123456',
         );
       });
@@ -185,7 +185,7 @@ describe('AuthService', () => {
         const token = '123456';
         const password = 'newPassword123!';
         service.setPassword(token, password).subscribe();
-        expect(apiService['post']).toHaveBeenCalledWith('auth/password/set', { token, password });
+        expect(apiService.post).toHaveBeenCalledWith('auth/password/set', { token, password });
       });
     });
   });
