@@ -194,8 +194,10 @@ export class SecuritySettingsComponent implements OnInit {
     const { operations, messages, status } = toastNotifications;
     const { currentPassword, newPassword, confirmPassword } = this.passwordForm.value;
 
+    if (!currentPassword || !newPassword || !confirmPassword) return;
+
     this.userService
-      .changeUserPassword(currentPassword ?? '', newPassword ?? '', confirmPassword ?? '')
+      .changeUserPassword(currentPassword, newPassword, confirmPassword)
       .pipe(finalize(() => this.isUpdatingPassword.set(false)))
       .subscribe({
         next: () =>
