@@ -39,7 +39,7 @@ describe('RolesTabComponent', () => {
     fixture.componentRef.setInput('isEditMode', false);
     component.rolePendingAction = null;
     component.openModalRoleId = null;
-    fixture.componentRef.setInput('showRoleModal', false);
+    component.showRoleModal = false;
   });
 
   it('should create', () => {
