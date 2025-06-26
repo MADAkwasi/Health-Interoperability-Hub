@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   ElementRef,
   inject,
   signal,
@@ -38,22 +37,15 @@ export class DashboardComponent {
   );
 
   constructor() {
-    effect(
-      () => {
-        const url = this.router.url.replace('/', '');
-        const pathsArray = url.split('/');
-        const role = pathsArray.at(0) as UserRole;
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+      this.scrollContainerRef()?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
 
-        this.userRole.set(role);
-      },
-      { allowSignalWrites: true },
-    );
+      const url = this.router.url.replace('/', '');
+      const pathsArray = url.split('/');
+      const role = pathsArray.at(0) as UserRole;
 
-    this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe(() =>
-        this.scrollContainerRef()?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' }),
-      );
+      this.userRole.set(role);
+    });
 
     this.userService.getUserInfo().subscribe((user) => this.userInfo.set(user.data));
   }
