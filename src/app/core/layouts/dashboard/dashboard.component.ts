@@ -10,8 +10,10 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AuthService } from '@core/services/auth/auth.service';
+import { UserService } from '@core/services/user/user.service';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { adminDashboardNavigation, providerDashboardNavigation } from '@shared/constants/dashboard';
+import { UserProfile } from '@shared/models';
 import { UserRole } from '@shared/models/userRoles';
 import { Bell, CircleUserRound, LogOut, LucideAngularModule } from 'lucide-angular';
 import { filter } from 'rxjs';
@@ -32,6 +34,8 @@ export class DashboardComponent {
   protected readonly links = computed(() =>
     this.userRole() === UserRole.Admin ? adminDashboardNavigation : providerDashboardNavigation,
   );
+  private readonly userService = inject(UserService);
+  protected readonly userInfo = signal<UserProfile | null>(null);
 
   constructor() {
     effect(
@@ -50,6 +54,8 @@ export class DashboardComponent {
       .subscribe(() =>
         this.scrollContainerRef()?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' }),
       );
+
+    this.userService.getUserInfo().subscribe((user) => this.userInfo.set(user.data));
   }
 
   protected handleLogout(): void {
