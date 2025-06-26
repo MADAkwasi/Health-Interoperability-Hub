@@ -7,7 +7,7 @@ import { HttpOptions } from '@shared/models/api';
 describe('ApiService', () => {
   let service: ApiService;
   let httpMock: HttpTestingController;
-  const baseUrl = 'https://auth.degeneral.space/api/v1';
+  const baseUrl = 'https://api.degeneral.space/api/v1';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
