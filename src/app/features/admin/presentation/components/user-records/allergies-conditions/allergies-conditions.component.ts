@@ -9,8 +9,7 @@ import {
 } from '@shared/components';
 import { allergies, conditions } from '@shared/constants/user';
 import { LucideAngularModule } from 'lucide-angular';
-import { AllegiesAndConditions } from '@shared/models';
-import { ItemType, ModalAction } from '@shared/models';
+import { ItemType, ModalAction, AllegiesAndConditions } from '@shared/models';
 import { DOCUMENT } from '@angular/common';
 
 @Component({
