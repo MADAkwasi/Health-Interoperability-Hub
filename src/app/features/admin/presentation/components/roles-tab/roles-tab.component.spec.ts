@@ -36,7 +36,7 @@ describe('RolesTabComponent', () => {
     component = fixture.componentInstance;
     cdr = fixture.componentRef.injector.get(ChangeDetectorRef);
     fixture.detectChanges();
-    fixture.componentRef.setInput('isEditMode', false);
+    component.isEditMode = false;
     component.rolePendingAction = null;
     component.openModalRoleId = null;
     component.showRoleModal = false;
