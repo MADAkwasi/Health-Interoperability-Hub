@@ -73,9 +73,6 @@ pipeline {
                 echo 'Running ESLint'
                 sh 'npm run lint'
 
-                echo 'Running Tests...'
-                sh 'npm run test'
-
                 echo 'Running Test Coverage...'
                 sh 'NODE_OPTIONS="--max-old-space-size=4096" npm run test:coverage'
             }
