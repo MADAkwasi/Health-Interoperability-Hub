@@ -10,13 +10,14 @@ pipeline {
     environment {
         ECR_REGISTRY = credentials('ecr-registry-hih')
         AWS_REGION = credentials('aws-primary-region-hih')
-        ECR_REPOSITORY = "hih-frontend"
+        ECR_REPOSITORY = credentials('ecr-repository')
         NODE_ENV = 'development'
         registryCredential = "ecr:${AWS_REGION}:awscredentials"
         appRegistry = "${ECR_REGISTRY}/${ECR_REPOSITORY}"
         frontendRegistry = "https://${ECR_REGISTRY}"
         cluster = 'Healthcare-Inter-Hub-ecs-cluster'
         service = 'Healthcare-Inter-Hub-frontend'
+        NODE_OPTIONS = "--max-old-space-size=8192"
     }
 
 
@@ -62,7 +63,7 @@ pipeline {
             }
         }
 
-        stage('Husky Checks') {
+        stage('Tests') {
             tools{
                 nodejs 'node20'
             }
