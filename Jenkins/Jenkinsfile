@@ -10,7 +10,7 @@ pipeline {
     environment {
         ECR_REGISTRY = credentials('ecr-registry-hih')
         AWS_REGION = credentials('aws-primary-region-hih')
-        ECR_REPOSITORY = "hih-frontend"
+        ECR_REPOSITORY = credentials('ecr-repository')
         NODE_ENV = 'development'
         registryCredential = "ecr:${AWS_REGION}:awscredentials"
         appRegistry = "${ECR_REGISTRY}/${ECR_REPOSITORY}"
@@ -62,7 +62,7 @@ pipeline {
             }
         }
 
-        stage('Husky Checks') {
+        stage('Tests') {
             tools{
                 nodejs 'node20'
             }
@@ -73,11 +73,8 @@ pipeline {
                 echo 'Running ESLint'
                 sh 'npm run lint'
 
-                echo 'Running Tests...'
-                sh 'npm run test'
-
                 echo 'Running Test Coverage...'
-                sh 'npm run test:coverage'
+                sh 'NODE_OPTIONS="--max-old-space-size=4096" npm run test:coverage'
             }
         }
 
