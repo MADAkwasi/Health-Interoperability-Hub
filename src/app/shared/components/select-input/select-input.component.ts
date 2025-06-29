@@ -1,4 +1,12 @@
-import { Component, computed, input, ChangeDetectionStrategy, signal, inject } from '@angular/core';
+import {
+  Component,
+  computed,
+  input,
+  ChangeDetectionStrategy,
+  signal,
+  effect,
+  inject,
+} from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { LucideAngularModule, ChevronDown } from 'lucide-angular';
@@ -25,6 +33,32 @@ export class SelectInputComponent {
     const selectedOption = this.options().find(({ id }) => id === this.controlValue());
     return selectedOption ? selectedOption.label : this.placeholder();
   });
+
+  constructor() {
+    effect(
+      (onCleanup) => {
+        const control = this.control();
+        if (control) {
+          const sub = control.valueChanges.subscribe((value) => {
+            this.controlValue.set(value);
+          });
+          this.controlValue.set(control.value);
+          onCleanup(() => sub.unsubscribe());
+        }
+      },
+      { allowSignalWrites: true },
+    );
+
+    effect((onCleanup) => {
+      const handler = (event: MouseEvent) => {
+        if (this.isOpen() && !(event.target as HTMLElement).closest('app-select-input')) {
+          this.closeDropdown();
+        }
+      };
+      this.document.addEventListener('click', handler);
+      onCleanup(() => this.document.removeEventListener('click', handler));
+    });
+  }
 
   public toggleDropdown(): void {
     if (this.disabled()) return;
