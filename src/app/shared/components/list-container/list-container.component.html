@@ -10,7 +10,7 @@
     <ng-content></ng-content>
   </ul>
 
-  <div class="flex gap-6 justify-between items-center">
+  <div class="flex gap-6 justify-between items-center" *ngIf="!paginated()">
     <ng-container *ngIf="primaryButtonText()">
       <app-button
         [title]="primaryButtonTitle() || 'primary-button'"

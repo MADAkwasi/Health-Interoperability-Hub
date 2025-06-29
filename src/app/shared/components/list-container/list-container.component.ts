@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 })
 export class ListContainerComponent {
   icon = input.required<string>();
+  paginated = input<boolean>(false);
   title = input.required<string>();
   contextButtonText = input<string>('');
   contextButtonAction = output<Event>();
