@@ -17,6 +17,7 @@
 
       <div class="flex justify-end gap-4 w-full">
         <app-button
+          [disabled]="loading()"
           variant="secondary"
           *ngIf="secondaryButtonText()"
           [title]="'modal-secondary-button'"
@@ -28,6 +29,7 @@
 
         <app-button
           variant="primary"
+          [disabled]="loading()"
           *ngIf="primaryButtonText()"
           [title]="'modal-primary-button'"
           customStyles="px-11"

@@ -12,6 +12,7 @@ import { LucideAngularModule, X } from 'lucide-angular';
 })
 export class ModalComponent {
   public title = input.required<string>();
+  public loading = input<boolean>(false);
   public subTitle = input<string>('');
   public isOpen = input<boolean>(false);
   public closeModal = output<Event>();
