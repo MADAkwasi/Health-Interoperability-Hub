@@ -18,6 +18,9 @@ const mockUserProfile: UserProfile = {
   residentialAddress: '123 Main St',
   twoFactorEnabled: false,
   twoFactorMethod: 'EMAIL',
+  title: '',
+  department: '',
+  licenseNumber: '',
   roles: [],
   bio: '',
   profilePictureUrl: '',
@@ -120,7 +123,6 @@ describe('ProfileSettingsComponent', () => {
       email: 'john.doe@example.com',
       phoneNumber: '+1234567890',
       residentialAddress: '123 Main St',
-      bio: '',
       profilePictureUrl: '',
     });
   });
@@ -180,7 +182,6 @@ describe('ProfileSettingsComponent', () => {
       email: 'john.doe@example.com',
       phoneNumber: '+9876543210',
       residentialAddress: '456 Test St',
-      bio: '',
       profilePictureUrl: '',
     });
   });
@@ -205,7 +206,6 @@ describe('ProfileSettingsComponent', () => {
       email: 'john.doe@example.com',
       phoneNumber: '',
       residentialAddress: '',
-      bio: '',
       profilePictureUrl: '',
     });
   });

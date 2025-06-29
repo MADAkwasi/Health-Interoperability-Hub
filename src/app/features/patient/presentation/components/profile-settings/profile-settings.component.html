@@ -91,10 +91,15 @@
         title="Save Changes"
         class="w-40"
         type="submit"
-        customStyles="w-full text-sm md:text-base"
+        customStyles="w-full text-sm md:text-base justify-center align-item flex"
         [disabled]="!profileForm.dirty || isUpdatingInfo()"
-        >Save Changes</app-button
       >
+        @if (isUpdatingInfo()) {
+          <app-loader />
+        } @else {
+          <p>Save Changes</p>
+        }
+      </app-button>
     </div>
   </form>
 }

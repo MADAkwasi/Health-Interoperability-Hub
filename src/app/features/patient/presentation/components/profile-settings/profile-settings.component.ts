@@ -16,10 +16,11 @@ import { SettingsHeadingComponent } from '@shared/components/settings-heading/se
 import { DatePickerComponent } from '@shared/components/datepicker/datepicker.component';
 import { UserService } from '@core/services/user/user.service';
 import { ToastService } from '@core/services/toast/toast.service';
-import { Gender, UserProfile } from '@shared/models';
+import { Gender, PatientInfo, UserProfile } from '@shared/models';
 import { formatDate } from '@shared/utils/helpers/dates';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { toastNotifications } from '@shared/constants/toast';
+import { LoaderComponent } from '../../../../../shared/components/loader/loader.component';
 
 @Component({
   selector: 'app-profile-settings',
@@ -31,6 +32,7 @@ import { toastNotifications } from '@shared/constants/toast';
     ReactiveFormsModule,
     SettingsHeadingComponent,
     DatePickerComponent,
+    LoaderComponent,
   ],
   templateUrl: './profile-settings.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -110,10 +112,7 @@ export class ProfileSettingsComponent implements OnInit {
       });
   }
 
-  private getSanitizedFormValue(): Omit<
-    UserProfile,
-    'twoFactorMethod' | 'twoFactorEnabled' | 'roles' | 'id'
-  > {
+  private getSanitizedFormValue(): PatientInfo {
     const raw = this.profileForm.getRawValue();
     const email = this.userInfo()?.email ?? '';
 
@@ -127,7 +126,6 @@ export class ProfileSettingsComponent implements OnInit {
       email,
       phoneNumber: raw.phoneNumber ?? '',
       residentialAddress: raw.residentialAddress ?? '',
-      bio: '',
       profilePictureUrl: '',
     };
   }
