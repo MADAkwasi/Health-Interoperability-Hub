@@ -1,6 +1,7 @@
-@if (!isFetchingUserData() && userInfo()) {
+<div class="relative">
   <form
     class="border border-primary rounded-md p-4 pt-6"
+    [class.opacity-0]="isFetchingUserData() && !userInfo()"
     [formGroup]="profileForm"
     (ngSubmit)="onSubmit()"
   >
@@ -102,4 +103,11 @@
       </app-button>
     </div>
   </form>
-}
+  @if (isFetchingUserData() && !userInfo()) {
+    <div
+      class="flex justify-center items-center absolute top-[30%] left-[50%] -translate-x-[50%] z-50 opacity-100"
+    >
+      <app-loader />
+    </div>
+  }
+</div>
