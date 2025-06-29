@@ -46,10 +46,18 @@ export class UserService {
     return this.apiService.put<UserDataResponse>(`auth/users/${id}`, userData);
   }
 
-  public getUsers(): Observable<UserDataResponse> {
-    return this.apiService.get<UserDataResponse>(`auth/users`);
+  public toggleStatus(id: number): Observable<UserDataResponse> {
+    return this.apiService.put<UserDataResponse>(`auth/users/${id}/set-status`, {});
   }
 
+  public getUsers(sortParams?: string[]): Observable<UserDataResponse> {
+    let url = 'auth/users';
+    if (sortParams && sortParams.length > 0) {
+      const queryString = sortParams.map((param) => `sort=${param}`).join('&');
+      url = `${url}?${queryString}`;
+    }
+    return this.apiService.get<UserDataResponse>(url);
+  }
   public deleteUser(id: number): Observable<UserDataResponse> {
     return this.apiService.delete(`auth/users/${id}`);
   }

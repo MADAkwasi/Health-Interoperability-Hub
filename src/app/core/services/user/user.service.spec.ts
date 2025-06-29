@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { UserService } from './user.service';
 import { ApiService } from '../api/api.service';
-import { Gender, UserProfile, UserResponse } from '@shared/models';
+import { Gender, UserProfile, UserResponse, User, UserDataResponse } from '@shared/models';
 
 describe('UserService', () => {
   let service: UserService;
@@ -10,7 +10,7 @@ describe('UserService', () => {
 
   const mockUserResponse: UserResponse = {
     success: true,
-    message: '',
+    message: 'User fetched',
     timestamp: '',
     data: {
       id: '1',
@@ -29,10 +29,32 @@ describe('UserService', () => {
     },
   };
 
+  const mockUser: User = {
+    id: 1,
+    firstName: 'John',
+    lastName: 'Doe',
+    email: 'john@example.com',
+    roles: [{ id: 1, name: 'Admin' }],
+    department: 'IT',
+    contact: '+1234567890',
+    active: true,
+  };
+
+  const mockUserDataResponse: UserDataResponse = {
+    message: 'Operation successful',
+    content: [mockUser],
+    pageable: {
+      pageNumber: 0,
+      pageSize: 10,
+    },
+  };
+
   beforeEach(() => {
     apiServiceMock = {
       get: jest.fn(),
       put: jest.fn(),
+      post: jest.fn(),
+      delete: jest.fn(),
     } as unknown as jest.Mocked<ApiService>;
 
     TestBed.configureTestingModule({
@@ -54,7 +76,7 @@ describe('UserService', () => {
     });
 
     it('should handle error when getting user info', () => {
-      const error = new Error('Failed');
+      const error = new Error('Failed to fetch user info');
       apiServiceMock.get.mockReturnValue(throwError(() => error));
 
       service.getUserInfo().subscribe({
@@ -62,6 +84,8 @@ describe('UserService', () => {
           expect(err).toEqual(error);
         },
       });
+
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users/me/profile');
     });
   });
 
@@ -83,13 +107,19 @@ describe('UserService', () => {
     });
 
     it('should handle error when changing password', () => {
-      const error = new Error('Failed');
+      const error = new Error('Failed to change password');
       apiServiceMock.put.mockReturnValue(throwError(() => error));
 
       service.changeUserPassword('old', 'new', 'new').subscribe({
         error: (err) => {
           expect(err).toEqual(error);
         },
+      });
+
+      expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/password', {
+        currentPassword: 'old',
+        newPassword: 'new',
+        confirmPassword: 'new',
       });
     });
   });
@@ -116,15 +146,28 @@ describe('UserService', () => {
     });
 
     it('should handle error when updating user info', () => {
-      const error = new Error('Failed');
+      const error = new Error('Failed to update user info');
       apiServiceMock.put.mockReturnValue(throwError(() => error));
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      service.updateUserInfo({} as any).subscribe({
+      const userInfo: Omit<UserProfile, 'twoFactorMethod' | 'twoFactorEnabled' | 'roles' | 'id'> = {
+        firstName: 'John',
+        lastName: 'Doe',
+        email: 'john@example.com',
+        phoneNumber: '+1234567890',
+        dateOfBirth: '11/11/1111',
+        bio: '',
+        gender: Gender.Male,
+        profilePictureUrl: '',
+        residentialAddress: 'Nowhere',
+      };
+
+      service.updateUserInfo(userInfo).subscribe({
         error: (err) => {
           expect(err).toEqual(error);
         },
       });
+
+      expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me', userInfo);
     });
   });
 
@@ -166,7 +209,7 @@ describe('UserService', () => {
     });
 
     it('should handle error when updating MFA', () => {
-      const error = new Error('Failed');
+      const error = new Error('Failed to update MFA');
       apiServiceMock.put.mockReturnValue(throwError(() => error));
 
       service.updateMfa(true, 'EMAIL').subscribe({
@@ -174,6 +217,149 @@ describe('UserService', () => {
           expect(err).toEqual(error);
         },
       });
+
+      expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/two-factor', {
+        enabled: true,
+        method: 'EMAIL',
+      });
+    });
+  });
+
+  describe('createUser', () => {
+    it('should call API with correct endpoint and payload', () => {
+      apiServiceMock.post.mockReturnValue(of(mockUserDataResponse));
+
+      service.createUser(mockUser).subscribe((response) => {
+        expect(response).toEqual(mockUserDataResponse);
+        expect(apiServiceMock.post).toHaveBeenCalledWith('auth/users/register', mockUser);
+      });
+    });
+
+    it('should handle error when creating user', () => {
+      const error = new Error('Failed to create user');
+      apiServiceMock.post.mockReturnValue(throwError(() => error));
+
+      service.createUser(mockUser).subscribe({
+        error: (err) => {
+          expect(err).toEqual(error);
+        },
+      });
+
+      expect(apiServiceMock.post).toHaveBeenCalledWith('auth/users/register', mockUser);
+    });
+  });
+
+  describe('updateUser', () => {
+    it('should call API with correct endpoint and payload', () => {
+      apiServiceMock.put.mockReturnValue(of(mockUserDataResponse));
+
+      service.updateUser(1, mockUser).subscribe((response) => {
+        expect(response).toEqual(mockUserDataResponse);
+        expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/1', mockUser);
+      });
+    });
+
+    it('should handle error when updating user', () => {
+      const error = new Error('Failed to update user');
+      apiServiceMock.put.mockReturnValue(throwError(() => error));
+
+      service.updateUser(1, mockUser).subscribe({
+        error: (err) => {
+          expect(err).toEqual(error);
+        },
+      });
+
+      expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/1', mockUser);
+    });
+  });
+
+  describe('toggleStatus', () => {
+    it('should call API with correct endpoint', () => {
+      apiServiceMock.put.mockReturnValue(of(mockUserDataResponse));
+
+      service.toggleStatus(1).subscribe((response) => {
+        expect(response).toEqual(mockUserDataResponse);
+        expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/1/set-status', {});
+      });
+    });
+
+    it('should handle error when toggling status', () => {
+      const error = new Error('Failed to toggle status');
+      apiServiceMock.put.mockReturnValue(throwError(() => error));
+
+      service.toggleStatus(1).subscribe({
+        error: (err) => {
+          expect(err).toEqual(error);
+        },
+      });
+
+      expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/1/set-status', {});
+    });
+  });
+
+  describe('getUsers', () => {
+    it('should call API with correct endpoint without sort parameters', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+
+      service.getUsers().subscribe((response) => {
+        expect(response).toEqual(mockUserDataResponse);
+        expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users');
+      });
+    });
+
+    it('should call API with correct endpoint and single sort parameter', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+
+      service.getUsers(['id']).subscribe((response) => {
+        expect(response).toEqual(mockUserDataResponse);
+        expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?sort=id');
+      });
+    });
+
+    it('should call API with correct endpoint and multiple sort parameters', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+
+      service.getUsers(['id', 'role']).subscribe((response) => {
+        expect(response).toEqual(mockUserDataResponse);
+        expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?sort=id&sort=role');
+      });
+    });
+
+    it('should handle error when fetching users', () => {
+      const error = new Error('Failed to fetch users');
+      apiServiceMock.get.mockReturnValue(throwError(() => error));
+
+      service.getUsers(['id']).subscribe({
+        error: (err) => {
+          expect(err).toEqual(error);
+        },
+      });
+
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?sort=id');
+    });
+  });
+
+  describe('deleteUser', () => {
+    it('should call API with correct endpoint', () => {
+      apiServiceMock.delete.mockReturnValue(of(mockUserDataResponse));
+
+      service.deleteUser(1).subscribe((response) => {
+        expect(response).toEqual(mockUserDataResponse);
+        expect(apiServiceMock.delete).toHaveBeenCalledWith('auth/users/1');
+      });
+    });
+
+    it('should handle error when deleting user', () => {
+      const error = new Error('Failed to delete user');
+      apiServiceMock.delete.mockReturnValue(throwError(() => error));
+
+      service.deleteUser(1).subscribe({
+        error: (err) => {
+          expect(err).toEqual(error);
+        },
+      });
+
+      expect(apiServiceMock.delete).toHaveBeenCalledWith('auth/users/1');
     });
   });
 });

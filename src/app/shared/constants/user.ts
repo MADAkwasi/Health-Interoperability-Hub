@@ -5,6 +5,8 @@ import {
   UserRecord,
   UserMedicationRecord,
   AllegiesAndConditions,
+  patientImmunization,
+  PatientVitals,
 } from '@shared/models';
 
 export const mockedUsers: User[] = [
@@ -129,7 +131,62 @@ export const mockedUsers: User[] = [
     active: true,
   },
 ];
+export const mockedUserImmunization: patientImmunization[] = [
+  {
+    id: 1,
+    title: 'Influenza (Flu)',
+    date: '2022-01-01',
+    desc: 'Annual vaccination',
+  },
+  {
+    id: 2,
+    title: 'Tetanus, Diphtheria, Pertussis (Tdap)',
+    date: '2022-01-01',
+    desc: '10-year booster',
+  },
+  {
+    id: 3,
+    title: 'Lipid Panel',
+    date: '2022-01-01',
+    desc: 'LDL: 135 mg/dL (Target: <100 mg/dL)',
+  },
+  {
+    id: 4,
+    title: 'COVID-19',
+    date: '2022-01-01',
+    desc: 'Completed primary series and 1 booster',
+  },
+];
 
+export const mockedUserVitals: PatientVitals[] = [
+  {
+    id: 1,
+    title: 'Blood Pressure',
+    dosage: {
+      amount: '128/82',
+      unit: 'mmHg',
+    },
+    state: 'Normal',
+  },
+  {
+    id: 2,
+    title: 'Heart Rate',
+    dosage: {
+      amount: '130',
+      unit: 'bpm',
+    },
+    state: 'Normal',
+  },
+  {
+    id: 3,
+    title: 'Blood Glucose',
+    dosage: {
+      amount: '130',
+      unit: 'mg/dL',
+    },
+    state: 'Normal',
+  },
+];
 export const sortOptions: SortGroup[] = [
   {
     groupLabel: 'Role',

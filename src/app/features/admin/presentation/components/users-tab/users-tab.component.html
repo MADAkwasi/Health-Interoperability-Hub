@@ -40,8 +40,8 @@
                 <span>Role</span>
                 <app-button-dropdown
                   className="top-9 w-[10.625rem]"
-                  [options]="options[0].items"
-                  (itemSelected)="onSortSelected($event)"
+                  [options]="allRoles()"
+                  (itemSelected)="onSortSelected('role', $event)"
                 />
               </div>
             </th>
@@ -51,7 +51,7 @@
                 <app-button-dropdown
                   className="top-9 w-[10.625rem]"
                   [options]="options[1].items"
-                  (itemSelected)="onSortSelected($event)"
+                  (itemSelected)="onSortSelected('department', $event)"
                 />
               </div>
             </th>
@@ -61,7 +61,7 @@
                 <app-button-dropdown
                   className="top-9 w-[9rem]"
                   [options]="options[2].items"
-                  (itemSelected)="onSortSelected($event)"
+                  (itemSelected)="onSortSelected('status', $event)"
                 />
               </div>
             </th>
@@ -70,7 +70,7 @@
         </thead>
         <tbody class="bg-white divide-y divide-tertiary-black">
           <tr
-            *ngFor="let user of allUsers()"
+            *ngFor="let user of getDisplayedUsers(); index as userIndex"
             (click)="selectUser(user)"
             (keydown.enter)="selectUser(user)"
             tabindex="0"
@@ -88,18 +88,17 @@
               </div>
             </td>
             <td class="px-6 py-4 text-sm text-gray-700">
-              {{ user.roles[0].name }}
+              {{ formatWord(user.roles[0].name) }}
             </td>
             <td class="px-6 py-4 text-sm text-gray-700">
-              {{ user.department }}
+              {{ formatWord(user.department) }}
             </td>
-
             <td class="px-6 py-4">
               <span
                 [class]="
                   'w-[3.75rem] h-[1.875rem] flex text-center justify-center items-center rounded-full text-xs font-medium ' +
                   (user.active
-                    ? 'bg-green-100 text-green-800 border  border-green-300'
+                    ? 'bg-green-100 text-green-800 border border-green-300'
                     : 'bg-red-100 text-red-800')
                 "
               >
@@ -127,7 +126,11 @@
               </button>
               @if (openModalUserId === user.id) {
                 <div
-                  class="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+                  [ngClass]="{
+                    'origin-top-right ': !isLastOrSecondToLast(userIndex),
+                    'origin-bottom-right !bottom-16': isLastOrSecondToLast(userIndex),
+                  }"
+                  class="absolute right-0 z-10 mt-2 w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
                 >
                   <button
                     class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
@@ -137,13 +140,13 @@
                   </button>
                   <button
                     class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
-                    (click)="toggleUserStatus(user, $event)"
+                    (click)="toggleUserAction(user, $event, 'toggle-status')"
                   >
                     {{ user.active ? 'Deactivate' : 'Activate' }} User
                   </button>
                   <button
                     class="block w-full px-4 py-2 text-left text-sm text-red-500 hover:bg-gray-100"
-                    (click)="deleteUser(user, $event)"
+                    (click)="toggleUserAction(user, $event, 'delete')"
                   >
                     Delete User
                   </button>
@@ -155,10 +158,9 @@
       </table>
       <app-pagination
         [dataPerPage]="itemsPerPage"
-        [amountOnDisplay]="itemsPerPage"
+        [amountOnDisplay]="allUsers().length"
         [data]="allUsers()"
-      >
-      </app-pagination>
+      />
     } @else {
       <div class="w-full flex-col flex justify-center items-center gap-4 py-8">
         <img src="./images/no-data.png" alt="no data" />
@@ -167,6 +169,7 @@
     }
 
     <app-modal
+      [loading]="loading()"
       [title]="showEditModal ? 'Edit User' : 'Add New User'"
       [subTitle]="showEditModal ? 'Change User Information' : 'Add New User'"
       [isOpen]="showEditModal || showAddUserModal"
@@ -178,22 +181,26 @@
         <div class="flex justify-between gap-4">
           <app-input
             id="firstName"
+            [errorMessage]="checkFieldErrors(userForm, 'firstName') ?? ''"
             label="First Name"
             [required]="true"
             [control]="firstName"
             placeholder="First Name"
             class="w-full"
-          /><app-input
+          />
+          <app-input
             id="lastName"
             label="Last Name"
             [required]="true"
             [control]="lastName"
             placeholder="Last Name"
             class="w-full"
+            [errorMessage]="checkFieldErrors(userForm, 'lastName') ?? ''"
           />
         </div>
         <app-input
           id="email"
+          [errorMessage]="checkFieldErrors(userForm, 'email') ?? ''"
           label="Email"
           [control]="email"
           [required]="true"
@@ -202,21 +209,22 @@
         />
         <app-select-input
           [options]="allRoles()"
-          placeholder="Select Role"
+          [placeholder]="userPendingAction?.roles?.[0]?.name || 'Select Role'"
           label="Select Role"
           [control]="roleControl"
         />
         <app-select-input
           [options]="options[1].items"
-          placeholder="Select Department"
+          [placeholder]="userPendingAction?.department || 'Select Department'"
           label="Department"
-          [control]="departmentControl"
+          [control]="department"
         />
       </div>
     </app-modal>
 
     @if (showConfirmationModal && userPendingAction) {
       <app-modal
+        [loading]="loading()"
         [title]="
           confirmationAction === 'delete'
             ? 'Delete ' + userPendingAction.firstName
@@ -226,12 +234,15 @@
         "
         [isOpen]="showConfirmationModal"
         (closeModal)="closeConfirmationModal()"
-        primaryButtonText="Cancel"
-        (primaryButtonClick)="closeConfirmationModal()"
-        secondaryButtonText="Confirm"
-        (secondaryButtonClick)="confirmAction()"
+        secondaryButtonText="Cancel"
+        (secondaryButtonClick)="closeConfirmationModal()"
+        primaryButtonText="Confirm"
+        (primaryButtonClick)="confirmAction()"
       >
-        <p class="text-sm text-gray-600 mb-4">
+        <p
+          [ngClass]="confirmationAction === 'delete' ? 'text-center' : ''"
+          class="text-sm text-gray-600 mb-4"
+        >
           Are you sure you want to
           {{ confirmationAction === 'delete' ? 'permanently delete' : 'change the status of' }}
           user <strong>{{ userPendingAction.firstName }}</strong

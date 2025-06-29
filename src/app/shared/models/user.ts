@@ -43,6 +43,25 @@ export interface UserRecord {
   desc: string;
 }
 
+interface Dosage {
+  amount: string;
+  unit: string;
+}
+
+export interface PatientVitals {
+  id: number;
+  title: string;
+  dosage: Dosage;
+  state: 'Normal' | 'Elevated';
+}
+
+export interface patientImmunization {
+  id: number;
+  title: string;
+  date: string;
+  desc: string;
+}
+
 export interface UserMedicationRecord {
   id: number;
   title: string;

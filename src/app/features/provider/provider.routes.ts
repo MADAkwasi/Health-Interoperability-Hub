@@ -28,6 +28,34 @@ export const PROVIDER_ROUTES: Routes = [
           ),
       },
       {
+        path: 'patients/:id/vitals',
+        loadComponent: () =>
+          import('./presentation/pages/vitals-record/vitals-record.component').then(
+            (child) => child.VitalsRecordComponent,
+          ),
+      },
+      {
+        path: 'patients/:id/medications',
+        loadComponent: () =>
+          import('./presentation/pages/medications/medications.component').then(
+            (child) => child.MedicationsPageComponent,
+          ),
+      },
+      {
+        path: 'patients/:id/lab-results',
+        loadComponent: () =>
+          import('./presentation/pages/lab-records/lab-records.component').then(
+            (child) => child.LabRecordsComponent,
+          ),
+      },
+      {
+        path: 'patients/:id/immunizations',
+        loadComponent: () =>
+          import('./presentation/pages/immunization-page/immunization-page.component').then(
+            (child) => child.ImmunizationPageComponent,
+          ),
+      },
+      {
         path: 'settings',
         loadComponent: () =>
           import('./presentation/pages/settings/settings.component').then(

@@ -4,13 +4,12 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  effect,
   OnInit,
   inject,
   signal,
   computed,
 } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ButtonDropdownComponent } from '../button-dropdown/button-dropdown.component';
 import { InputComponent } from '@shared/components/input/input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
@@ -24,6 +23,8 @@ import { ToastService } from '@core/services/toast/toast.service';
 import { ToastStatus, toastNotifications } from '@shared/constants/toast';
 import { RoleService } from '@core/services/roles/roles.service';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
+import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
+import { formatWord } from '@shared/utils/helpers/formatting';
 
 @Component({
   selector: 'app-users-tab',
@@ -43,9 +44,12 @@ import { PaginationComponent } from '@shared/components/pagination/pagination.co
 })
 export class UsersTabComponent implements OnInit {
   public allUsers = signal<User[]>([]);
+  public loading = signal<boolean>(false);
+  public formatWord = formatWord;
   protected options = sortOptions;
+  public checkFieldErrors = checkFieldErrors;
   private roles = signal<Role[]>([]);
-
+  public userForm!: FormGroup;
   public allRoles = computed(() => {
     return this.roles().map(
       (role) =>
@@ -59,9 +63,7 @@ export class UsersTabComponent implements OnInit {
   public icons = { Search, X };
   public toast = inject(ToastService);
   public searchTerm: FormControl = new FormControl('');
-  public firstName: FormControl = new FormControl('');
-  public lastName: FormControl = new FormControl('');
-  public email: FormControl = new FormControl('');
+  public currentPage = signal(1);
 
   public currentSort: string | boolean = true;
   public openModalUserId: number | null = null;
@@ -71,28 +73,58 @@ export class UsersTabComponent implements OnInit {
   public showConfirmationModal = false;
   public showEditModal = false;
   public roleControl = new FormControl();
-  public departmentControl = new FormControl('');
   public confirmationAction: 'toggle-status' | 'delete' | null = null;
   public userPendingAction: User | null = null;
 
-  public currentPage = 1;
-  public itemsPerPage = 8;
-  public totalItems = 0;
-  public totalPages = 0;
-  public visiblePages: number[] = [];
+  public itemsPerPage = 12;
 
   public constructor(
     private readonly cdr: ChangeDetectorRef,
     private userService: UserService,
     private roleService: RoleService,
   ) {
-    effect(() => {
-      return;
-    });
-
     this.searchTerm.valueChanges.subscribe(() => {
-      this.currentPage = 1;
+      this.currentPage.set(1);
     });
+  }
+
+  public readonly pageItems = computed(() => {
+    const start = (this.currentPage() - 1) * 12;
+    const end = this.currentPage() * 12;
+    return this.allUsers().slice(start, end);
+  });
+
+  initializeForm(user?: User): void {
+    this.userForm = new FormGroup({
+      firstName: new FormControl(user?.firstName ?? '', Validators.required),
+      lastName: new FormControl(user?.lastName ?? '', Validators.required),
+      email: new FormControl(user?.email ?? '', [Validators.required, Validators.email]),
+      role: new FormControl(user?.roles[0].id ?? ''),
+      department: new FormControl(user?.department ?? ''),
+    });
+    if (user?.roles[0]) {
+      this.roleControl.setValue(user.roles[0].id);
+    }
+  }
+
+  get firstName() {
+    return this.userForm.get('firstName') as FormControl;
+  }
+
+  get lastName() {
+    return this.userForm.get('lastName') as FormControl;
+  }
+
+  get email() {
+    return this.userForm.get('email') as FormControl;
+  }
+
+  get role() {
+    return this.userForm.get('role') as FormControl;
+  }
+
+  get department() {
+    return this.userForm.get('department') as FormControl;
   }
 
   public actionsToggle(): void {
@@ -108,83 +140,119 @@ export class UsersTabComponent implements OnInit {
     this.openModalUserId = this.openModalUserId === userId ? null : userId;
   }
 
+  public isLastOrSecondToLast(index: number): boolean {
+    const displayedUsers = this.getDisplayedUsers().length;
+    return index >= displayedUsers - 2;
+  }
+
+  public getDisplayedUsers(): User[] {
+    const start = (this.currentPage() - 1) * this.itemsPerPage;
+    const end = start + this.itemsPerPage;
+    return this.allUsers().slice(start, end);
+  }
+
   public handleUserSave(): void {
-    const newUser: User = {
-      firstName: this.firstName.value,
-      lastName: this.lastName.value,
-      email: this.email.value,
-      roles: this.roleControl.value ? [this.roleControl.value] : [],
-      department: this.departmentControl.value ?? '',
+    this.loading.set(true);
+    if (this.userForm.invalid) {
+      this.toast.show(
+        toastNotifications.faildOperations.create,
+        toastNotifications.status.error as ToastStatus,
+        'Please fill in all required fields correctly.',
+      );
+      this.loading.set(false);
+
+      return;
+    }
+
+    const formValues = this.userForm.value;
+    const newUser: Partial<User> = {
+      ...(formValues.firstName && { firstName: formValues.firstName }),
+      ...(formValues.lastName && { lastName: formValues.lastName }),
+      ...(formValues.email && { email: formValues.email }),
+      ...(this.roleControl.value && { roles: [this.roleControl.value] }),
+      ...(formValues.department && { department: formValues.department }),
     };
 
     if (this.showEditModal && this.userPendingAction) {
-      this.userService.updateUser(this.userPendingAction.id!, newUser).subscribe({
+      this.userService.updateUser(this.userPendingAction.id!, newUser as User).subscribe({
         next: (response) => {
           this.showEditModal = false;
+          this.userPendingAction = null;
           this.resetFormControls();
-
           this.getUsers();
           this.toast.show(
             toastNotifications.operations.update,
             toastNotifications.status.success as ToastStatus,
             response.message,
           );
+          this.loading.set(false);
         },
-        error: (error) => {
+        error: () => {
           this.toast.show(
-            toastNotifications.operations.update,
+            toastNotifications.faildOperations.update,
             toastNotifications.status.error as ToastStatus,
-            error.message,
+            toastNotifications.messages.retry,
           );
+          this.loading.set(false);
         },
       });
     } else {
-      this.userService.createUser(newUser).subscribe({
+      const userData: User = {
+        firstName: formValues.firstName,
+        lastName: formValues.lastName,
+        email: formValues.email,
+        roles: this.roleControl.value ? [this.roleControl.value] : [],
+        department: formValues.department ?? '',
+      };
+
+      this.userService.createUser(userData).subscribe({
         next: (response) => {
           this.showAddUserModal = false;
           this.resetFormControls();
-
           this.getUsers();
           this.toast.show(
             toastNotifications.operations.create,
             toastNotifications.status.success as ToastStatus,
             response.message,
           );
+          this.loading.set(false);
         },
-        error: (error) => {
+        error: () => {
           this.toast.show(
-            toastNotifications.operations.create,
+            toastNotifications.faildOperations.create,
             toastNotifications.status.error as ToastStatus,
-            error.message,
+            toastNotifications.messages.retry,
           );
+          this.loading.set(false);
         },
       });
     }
   }
 
   public resetFormControls(): void {
-    this.firstName.reset();
-    this.lastName.reset();
-    this.email.reset();
-    this.roleControl.reset();
-    this.departmentControl.reset();
+    if (this.userForm) {
+      this.userForm.reset();
+      this.roleControl.reset();
+    }
   }
 
   public editUser(user: User, event: Event): void {
     event.stopPropagation();
     this.userPendingAction = user;
     this.showEditModal = true;
+    this.initializeForm(user);
   }
 
-  public toggleUserStatus(user: User, event: Event): void {
+  public toggleUserAction(user: User, event: Event, action: 'toggle-status' | 'delete'): void {
     event.stopPropagation();
     this.userPendingAction = user;
-    this.confirmationAction = 'toggle-status';
+    this.confirmationAction = action;
     this.showConfirmationModal = true;
   }
 
-  public deleteUser(user: User, event: Event): void {
-    event.stopPropagation();
+  public deleteUser(user: User): void {
+    this.loading.set(true);
+
     this.userService.deleteUser(user.id as number).subscribe({
       next: (response) => {
         this.getUsers();
@@ -193,13 +261,45 @@ export class UsersTabComponent implements OnInit {
           toastNotifications.status.success as ToastStatus,
           response.message,
         );
+        this.allUsers.set(this.allUsers().filter((user) => user.id !== this.userPendingAction?.id));
+        this.closeCreateUpdateModal();
+        this.loading.set(false);
       },
-      error: (error) => {
+      error: () => {
         this.toast.show(
-          toastNotifications.operations.delete,
+          toastNotifications.faildOperations.delete,
           toastNotifications.status.error as ToastStatus,
-          error.message,
+          toastNotifications.messages.retry,
         );
+        this.loading.set(false);
+      },
+    });
+  }
+
+  public updateUserStatus(user: User): void {
+    this.loading.set(true);
+
+    this.userService.toggleStatus(user.id as number).subscribe({
+      next: () => {
+        this.getUsers();
+        this.toast.show(
+          toastNotifications.operations.update,
+          toastNotifications.status.success as ToastStatus,
+          toastNotifications.operations.update,
+        );
+        this.closeCreateUpdateModal();
+        this.loading.set(false);
+        if (this.userPendingAction) {
+          this.userPendingAction.active = !this.userPendingAction.active || false;
+        }
+      },
+      error: () => {
+        this.toast.show(
+          toastNotifications.faildOperations.update,
+          toastNotifications.status.error as ToastStatus,
+          toastNotifications.messages.retry,
+        );
+        this.loading.set(false);
       },
     });
   }
@@ -208,13 +308,11 @@ export class UsersTabComponent implements OnInit {
     if (!this.userPendingAction || !this.confirmationAction) return;
 
     if (this.confirmationAction === 'toggle-status') {
-      this.userPendingAction.active = !this.userPendingAction.active;
+      this.updateUserStatus(this.userPendingAction);
+      this.getUsers();
     } else if (this.confirmationAction === 'delete') {
-      this.allUsers.set(this.allUsers().filter((user) => user.id !== this.userPendingAction?.id));
+      this.deleteUser(this.userPendingAction);
     }
-
-    this.closeCreateUpdateModal();
-    this.openModalUserId = null;
   }
 
   public closeCreateUpdateModal(): void {
@@ -222,20 +320,48 @@ export class UsersTabComponent implements OnInit {
     this.showAddUserModal = false;
     this.confirmationAction = null;
     this.userPendingAction = null;
-    if (this.showAddUserModal) {
-      this.resetFormControls();
-    }
+    this.openModalUserId = null;
+    this.showConfirmationModal = false;
+    this.resetFormControls();
+    this.loading.set(false);
   }
 
   public closeConfirmationModal(): void {
     this.showConfirmationModal = false;
     this.confirmationAction = null;
     this.userPendingAction = null;
+    this.loading.set(false);
   }
 
-  public onSortSelected(sortId: string | boolean): void {
-    this.currentSort = this.currentSort === sortId ? false : sortId;
-    this.currentPage = 1;
+  public onSortSelected(name: string, type: string | boolean): void {
+    this.currentPage.set(1);
+    const sortParams = [];
+    if (name === 'id' || type === 'id') {
+      sortParams.push('id');
+    } else if (name === 'role') {
+      sortParams.push('role');
+    } else if (name === 'idAndRole') {
+      sortParams.push('id', 'role');
+    }
+    this.getUsers(sortParams);
+  }
+
+  getUsers(sortParams?: string[]): void {
+    this.loading.set(true);
+    this.userService.getUsers(sortParams).subscribe({
+      next: (response) => {
+        this.allUsers.set(response.content);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.toast.show(
+          toastNotifications.faildOperations.fetch,
+          toastNotifications.status.error as ToastStatus,
+          toastNotifications.messages.retry,
+        );
+        this.loading.set(false);
+      },
+    });
   }
 
   fetchRoles(): void {
@@ -244,31 +370,7 @@ export class UsersTabComponent implements OnInit {
         this.roles.set(response.data);
       },
       error: (error) => {
-        this.toast.show(
-          toastNotifications.faildOperations.fetch,
-          toastNotifications.status.error as ToastStatus,
-          error.error.message,
-        );
-      },
-    });
-  }
-
-  getUsers() {
-    this.userService.getUsers().subscribe({
-      next: (response) => {
-        this.allUsers.set(response.content);
-        this.toast.show(
-          toastNotifications.operations.fetch,
-          toastNotifications.status.success as ToastStatus,
-          response.message,
-        );
-      },
-      error: (error) => {
-        this.toast.show(
-          error.error.error,
-          toastNotifications.status.error as ToastStatus,
-          error.message,
-        );
+        return error;
       },
     });
   }
@@ -276,5 +378,6 @@ export class UsersTabComponent implements OnInit {
   ngOnInit(): void {
     this.getUsers();
     this.fetchRoles();
+    this.initializeForm();
   }
 }
