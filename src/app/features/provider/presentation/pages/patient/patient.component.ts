@@ -11,6 +11,8 @@ import { TabComponent } from '@shared/components/tab/tab.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PatientVisitsComponent } from '../../components/patient-visits/patient-visits.component';
 import { PatientNotesComponent } from '../../components/patient-notes/patient-notes.component';
+import { UserRecordsComponent } from '../../components/patient-records/user-records.component';
+import { DocumentsComponent } from '../../components/documents/documents.component';
 
 @Component({
   selector: 'app-patient-page',
@@ -24,6 +26,8 @@ import { PatientNotesComponent } from '../../components/patient-notes/patient-no
     TabComponent,
     PatientVisitsComponent,
     PatientNotesComponent,
+    UserRecordsComponent,
+    DocumentsComponent,
   ],
   templateUrl: './patient.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

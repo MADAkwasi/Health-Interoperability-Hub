@@ -44,13 +44,15 @@
 
   <app-tabs variant="tertiary">
     <app-tab title="Summary"></app-tab>
-    <app-tab title="Records"></app-tab>
+    <app-tab title="Records"><app-user-records /></app-tab>
     <app-tab title="Visits">
       <app-patient-visits [visits]="patient()?.visits ?? []" />
     </app-tab>
     <app-tab title="Notes">
       <app-patient-notes [visits]="patient()?.visits ?? []" />
     </app-tab>
-    <app-tab title="Documents"></app-tab>
+    <app-tab title="Documents">
+      <app-documents />
+    </app-tab>
   </app-tabs>
 </main>

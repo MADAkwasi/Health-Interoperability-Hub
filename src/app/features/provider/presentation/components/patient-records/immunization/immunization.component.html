@@ -1,0 +1,62 @@
+<app-list-container
+  icon="./images/syringe.svg"
+  title="Immunization"
+  subtitle="Vaccination history"
+  primaryButtonText="View all
+Immunization"
+  primaryButtonVariant="secondary"
+  secondaryButtonText="Add
+  Immunization"
+  secondaryButtonVariant="primary"
+  primaryButtonTitle="view-all-lab-results"
+  secondaryButtonTitle="add-lab-results"
+  (secondaryButtonClick)="toggleAddModal()"
+  [paginated]="paginated()"
+  (primaryButtonClick)="visitAllImmunizations()"
+>
+  @for (result of labResults; track result.id; let i = $index) {
+    <li
+      class="flex flex-col gap-4 pb-4"
+      [ngClass]="{ 'border-b border-primary': i < labResults.length - 1 }"
+    >
+      <div class="flex flex-col">
+        <div class="flex justify-between items-center">
+          <h2 class="font-bold">{{ result.title }}</h2>
+        </div>
+        <p class="text-xs">Date: {{ result.date }}</p>
+      </div>
+      <p class="text-xs">{{ result.desc }}</p>
+    </li>
+  }
+</app-list-container>
+<app-modal
+  [title]="'Add Immunization'"
+  [isOpen]="isAddMedicationModalOpen"
+  [primaryButtonText]="'Save Immunization'"
+  [secondaryButtonText]="'Cancel'"
+  (primaryButtonClick)="saveChanges()"
+  (secondaryButtonClick)="toggleAddModal()"
+  (closeModal)="cancelAddModal()"
+>
+  <div class="flex flex-col gap-4">
+    <app-input
+      id="Immunization-name"
+      label="Immunization Name"
+      [required]="true"
+      [control]="name"
+      [errorMessage]="checkFieldErrors(immunizationFrom, 'name') ?? ''"
+      placeholder="Immunization name here"
+      class="w-full"
+    />
+    <div class="flex flex-col gap-2 items-start">
+      <label for="dosage-form">Add Duration</label>
+      <textarea
+        class="p-3 border h-[5rem] block w-full rounded-lg border-primary shadow-sm outline-none"
+        name="dosage"
+        id="dosage-form"
+        placeholder="Enter Duration here"
+        [formControl]="duration"
+      ></textarea>
+    </div>
+  </div>
+</app-modal>
