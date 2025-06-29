@@ -72,6 +72,9 @@ export interface UserProfile {
   gender: Gender;
   phoneNumber: string;
   profilePictureUrl: string;
+  title: string;
+  department: string;
+  licenseNumber: string;
   bio: string;
   residentialAddress: string;
   twoFactorEnabled: boolean;
@@ -89,4 +92,26 @@ export enum Gender {
   Male = 'MALE',
   Female = 'Female',
   Null = '',
+}
+
+export interface ProivderInfo {
+  email: string;
+  fullName: string;
+  phoneNumber: string;
+  profilePictureUrl: string;
+  title: string;
+  department: string;
+  licenseNumber: string;
+  bio: string;
+}
+
+export interface PatientInfo {
+  email: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  gender: Gender;
+  phoneNumber: string;
+  profilePictureUrl: string;
+  residentialAddress: string;
 }
