@@ -9,7 +9,7 @@
         iconPosition="left"
         placeholder="Search roles"
       >
-        <lucide-icon [img]="icons.Search" [size]="18" color="#69533f" />
+        <lucide-icon [img]="icons.Search" [size]="18" class="text-primary-black" />
       </app-input>
     </div>
     <app-button title="add-role" customStyles="text-sm px-10" (clickEvent)="openAddRoleModal()">
@@ -58,10 +58,10 @@
                     <td class="px-6 py-4 whitespace-nowrap">
                       <span
                         [class]="
-                          'w-16 h-16 flex text-center justify-center items-center rounded-full text-xs font-medium ' +
+                          'w-16 h-8 flex text-center border justify-center items-center rounded-full text-xs font-medium ' +
                           (role.status === 'Active'
-                            ? 'bg-green-100 text-green-800 border  border-green-300'
-                            : 'bg-red-100 text-red-800')
+                            ? 'bg-green-100 text-green-800 border-green-300'
+                            : 'bg-red-100 text-red-800 border-red-300')
                         "
                       >
                         {{ role.status }}
