@@ -1,4 +1,4 @@
-<div class="p-[1.25rem] flex flex-col gap-6">
+<div class="p-5 flex flex-col gap-6">
   <app-context-header
     [icon]="icon()"
     [title]="title()"
@@ -6,7 +6,7 @@
     (contextButtonAction)="contextButtonAction.emit($event)"
     [contextButtonText]="contextButtonText()"
   />
-  <ul class="text-primary-black flex gap-[0.9rem] flex-col">
+  <ul class="text-primary-black flex gap-4 flex-col">
     <ng-content></ng-content>
   </ul>
 

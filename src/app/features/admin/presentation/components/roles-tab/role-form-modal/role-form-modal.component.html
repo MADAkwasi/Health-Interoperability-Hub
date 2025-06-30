@@ -1,5 +1,5 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
-  <div class="bg-white rounded-md p-6 w-[31.25rem] shadow-xl flex flex-col gap-4 text-center">
+  <div class="bg-white rounded-md p-6 w-1/3 shadow-xl flex flex-col gap-4 text-center">
     <div class="flex justify-between items-center">
       <h2>{{ isEditMode() ? 'Edit Role' : 'Create New Role' }}</h2>
       <button type="button" (click)="onCloseModal()" (keydown.enter)="onCloseModal()">
@@ -24,7 +24,7 @@
           id="role-description"
           placeholder="Add role description"
           [formControl]="descriptionControl"
-          class="text-primary-black text-sm p-3 h-[10rem] w-full rounded-lg shadow-sm outline-none border"
+          class="text-primary-black text-sm p-3 h-40 w-full rounded-lg shadow-sm outline-none border"
           [ngClass]="{
             'border-primary': !checkFieldError(roleForm, 'description'),
             'border-red-600': checkFieldError(roleForm, 'description'),

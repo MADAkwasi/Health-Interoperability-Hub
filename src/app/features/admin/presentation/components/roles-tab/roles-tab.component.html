@@ -12,11 +12,7 @@
         <lucide-icon [img]="icons.Search" [size]="18" color="#69533f" />
       </app-input>
     </div>
-    <app-button
-      title="add-role"
-      customStyles="text-sm px-[2.65rem]"
-      (clickEvent)="openAddRoleModal()"
-    >
+    <app-button title="add-role" customStyles="text-sm px-10" (clickEvent)="openAddRoleModal()">
       Add Role
     </app-button>
   </div>
@@ -62,7 +58,7 @@
                     <td class="px-6 py-4 whitespace-nowrap">
                       <span
                         [class]="
-                          'w-[3.75rem] h-[1.875rem] flex text-center justify-center items-center rounded-full text-xs font-medium ' +
+                          'w-16 h-16 flex text-center justify-center items-center rounded-full text-xs font-medium ' +
                           (role.status === 'Active'
                             ? 'bg-green-100 text-green-800 border  border-green-300'
                             : 'bg-red-100 text-red-800')
@@ -148,7 +144,7 @@
     }
     @if (showConfirmationModal && rolePendingAction) {
       <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
-        <div class="bg-white rounded-md p-6 w-[24rem] shadow-xl text-center">
+        <div class="bg-white rounded-md p-6 w-96 shadow-xl text-center">
           <h2 class="text-lg font-semibold text-gray-900 mb-2">
             {{
               confirmationAction === 'delete'
