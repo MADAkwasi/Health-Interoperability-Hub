@@ -18,7 +18,7 @@
   <label [for]="id()" class="block" [class]="isDisabled() ? 'opacity-50' : ''">
     {{ label() }}
     @if (required()) {
-      <span class="text-[#C70E0E]">*</span>
+      <span class="text-red-700">*</span>
     }
   </label>
 
@@ -32,13 +32,13 @@
     (blur)="inputBlur.emit($event)"
     class="px-3 border h-[3rem] block w-full rounded-lg border-primary shadow-sm outline-none"
     [ngClass]="{
-      'border-[#FF6565]': !!errorMessage(),
+      'border-red-400': !!errorMessage(),
       'border-primary': !errorMessage(),
       'bg-gray-100 cursor-not-allowed opacity-50': isDisabled(),
     }"
   />
 
   @if (!!errorMessage()) {
-    <span class="text-xs mt-1 text-[#C70E0E] text-left">{{ errorMessage() }}</span>
+    <span class="text-xs mt-1 text-red-700 text-left">{{ errorMessage() }}</span>
   }
 </div>
