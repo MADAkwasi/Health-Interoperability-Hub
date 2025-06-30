@@ -220,7 +220,7 @@ describe('UserService', () => {
 
   describe('updateUser', () => {
     it('should call API with correct endpoint and payload', () => {
-      const mockResponse = { success: true, message: 'User updated', data: { id: userId } };
+      const mockResponse = { ...mockUserResponse, message: 'User updated', data: { id: userId } };
       apiServiceMock.put.mockReturnValue(of(mockResponse));
 
       service.updateUser(userId, mockUserData).subscribe((response) => {
