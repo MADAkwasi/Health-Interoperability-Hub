@@ -96,7 +96,9 @@ export enum Gender {
 
 export interface ProivderInfo {
   email: string;
-  fullName: string;
+  firstName?: string;
+  lastName?: string;
+  fullName?: string;
   phoneNumber: string;
   profilePictureUrl: string;
   title: string;

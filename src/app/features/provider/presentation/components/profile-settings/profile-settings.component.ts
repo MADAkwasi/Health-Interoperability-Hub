@@ -118,8 +118,9 @@ export class ProfileSettingsComponent implements OnInit {
     const user = this.userInfo();
 
     return {
-      fullName: formData.fullName ?? '',
-      title: user?.title ?? '',
+      firstName: formData.fullName?.split(' ')[0] ?? '',
+      lastName: formData.fullName?.split(' ')[1] ?? '',
+      title: formData.title ?? '',
       email: user?.email ?? '',
       phoneNumber: formData.phoneNumber ?? '',
       department: user?.department ?? '',

@@ -200,7 +200,8 @@ describe('ProfileSettingsComponent', () => {
       tick();
 
       expect(mockUserService.updateUserInfo).toHaveBeenCalledWith({
-        fullName: providerInfo.fullName,
+        firstName: providerInfo.fullName.split(' ')[0],
+        lastName: providerInfo.fullName.split(' ')[1],
         title: providerInfo.title,
         email: providerInfo.email,
         phoneNumber: providerInfo.phoneNumber,
@@ -262,7 +263,8 @@ describe('ProfileSettingsComponent', () => {
       const result = component['getSanitizedFormValue']();
 
       expect(result).toEqual({
-        fullName: '',
+        firstName: '',
+        lastName: '',
         title: '',
         email: '',
         phoneNumber: '',
@@ -283,7 +285,8 @@ describe('ProfileSettingsComponent', () => {
       const result = component['getSanitizedFormValue']();
 
       expect(result).toEqual({
-        fullName: 'New Name',
+        firstName: 'New',
+        lastName: 'Name',
         title: providerInfo.title,
         email: providerInfo.email,
         phoneNumber: '+9876543210',
@@ -300,8 +303,9 @@ describe('ProfileSettingsComponent', () => {
       const result = component['getSanitizedFormValue']();
 
       expect(result).toEqual({
-        fullName: '',
-        title: providerInfo.title,
+        firstName: '',
+        lastName: '',
+        title: '',
         email: providerInfo.email,
         phoneNumber: '',
         department: providerInfo.department,
