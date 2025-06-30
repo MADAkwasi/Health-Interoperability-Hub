@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { ApiService } from '../api/api.service';
 import { Observable } from 'rxjs';
-import { UserProfile, UserResponse, User, UserDataResponse } from '@shared/models';
+import { UserResponse, User, UserDataResponse, ProivderInfo, PatientInfo } from '@shared/models';
 
 @Injectable({
   providedIn: 'root',
@@ -25,9 +25,7 @@ export class UserService {
     });
   }
 
-  public updateUserInfo(
-    userInfo: Omit<UserProfile, 'twoFactorMethod' | 'twoFactorEnabled' | 'roles' | 'id'>,
-  ): Observable<void> {
+  public updateUserInfo(userInfo: ProivderInfo | PatientInfo): Observable<void> {
     return this.apiService.put('auth/users/me', userInfo);
   }
 
