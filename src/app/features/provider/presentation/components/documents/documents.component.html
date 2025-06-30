@@ -1,0 +1,16 @@
+<div class="flex flex-col border border-primary rounded-xl py-6 px-5 gap-10">
+  <div class="flex justify-between">
+    <div class="flex flex-col">
+      <h2 class="text-xl">Patient Documents</h2>
+      <p class="text-sm">View and manage uploaded documents and images</p>
+    </div>
+    <app-button title="upload-file" customStyles="flex items-center justify-center gap-1">
+      <img src="./images/uploadfile.svg" alt="" /> <span>Upload File</span></app-button
+    >
+  </div>
+  <div class="flex flex-wrap w-full gap-6 justify-between">
+    @for (document of documents; track document.id) {
+      <app-documents-card [document]="document" />
+    }
+  </div>
+</div>

@@ -35,16 +35,19 @@ export class SelectInputComponent {
   });
 
   constructor() {
-    effect((onCleanup) => {
-      const control = this.control();
-      if (control) {
-        const sub = control.valueChanges.subscribe((value) => {
-          this.controlValue.set(value);
-        });
-        this.controlValue.set(control.value);
-        onCleanup(() => sub.unsubscribe());
-      }
-    });
+    effect(
+      (onCleanup) => {
+        const control = this.control();
+        if (control) {
+          const sub = control.valueChanges.subscribe((value) => {
+            this.controlValue.set(value);
+          });
+          this.controlValue.set(control.value);
+          onCleanup(() => sub.unsubscribe());
+        }
+      },
+      { allowSignalWrites: true },
+    );
 
     effect((onCleanup) => {
       const handler = (event: MouseEvent) => {
