@@ -45,6 +45,8 @@ import { formatWord } from '@shared/utils/helpers/formatting';
 export class UsersTabComponent implements OnInit {
   public allUsers = signal<User[]>([]);
   public loading = signal<boolean>(false);
+  public fetching = signal<boolean>(false);
+
   public formatWord = formatWord;
   protected options = sortOptions;
   public checkFieldErrors = checkFieldErrors;
@@ -348,10 +350,12 @@ export class UsersTabComponent implements OnInit {
 
   getUsers(sortParams?: string[]): void {
     this.loading.set(true);
+    this.fetching.set(true);
     this.userService.getUsers(sortParams).subscribe({
       next: (response) => {
         this.allUsers.set(response.content);
         this.loading.set(false);
+        this.fetching.set(false);
       },
       error: () => {
         this.toast.show(
@@ -360,6 +364,7 @@ export class UsersTabComponent implements OnInit {
           toastNotifications.messages.retry,
         );
         this.loading.set(false);
+        this.fetching.set(false);
       },
     });
   }
