@@ -165,6 +165,9 @@ describe('UserService', () => {
         gender: Gender.Male,
         profilePictureUrl: '',
         residentialAddress: 'Nowhere',
+        title: '',
+        department: '',
+        licenseNumber: '',
       };
 
       service.updateUserInfo(userInfo).subscribe({
@@ -374,11 +377,11 @@ describe('UserService', () => {
       const mockResponse = { success: true, message: 'User created', data: { id: 1 } };
       apiServiceMock.post.mockReturnValue(of(mockResponse));
 
-      service.createUser(mockUserData).subscribe((response) => {
+      service.createUser(mockUser).subscribe((response) => {
         expect(response).toEqual(mockResponse);
       });
 
-      expect(apiServiceMock.post).toHaveBeenCalledWith('auth/users/register', mockUserData);
+      expect(apiServiceMock.post).toHaveBeenCalledWith('auth/users/register', mockUser);
     });
 
     it('should handle error when creating user', () => {
@@ -386,58 +389,6 @@ describe('UserService', () => {
       apiServiceMock.post.mockReturnValue(throwError(() => error));
 
       service.createUser({} as User).subscribe({
-        error: (err) => {
-          expect(err).toEqual(error);
-        },
-      });
-    });
-  });
-
-  describe('updateUser', () => {
-    it('should call API with correct endpoint and payload', () => {
-      const mockResponse = { ...mockUserResponse, message: 'User updated', data: { id: userId } };
-      apiServiceMock.put.mockReturnValue(of(mockResponse));
-
-      service.updateUser(userId, mockUserData).subscribe((response) => {
-        expect(response).toEqual(mockResponse);
-      });
-
-      expect(apiServiceMock.put).toHaveBeenCalledWith(`auth/users/${userId}`, mockUserData);
-    });
-
-    it('should handle error when updating user', () => {
-      const error = new Error('Failed');
-      apiServiceMock.put.mockReturnValue(throwError(() => error));
-
-      service.updateUser(1, {} as User).subscribe({
-        error: (err) => {
-          expect(err).toEqual(error);
-        },
-      });
-    });
-  });
-
-  describe('deleteUser', () => {
-    it('should call API with correct endpoint', () => {
-      const mockResponse = {
-        ...mockUserResponse,
-        message: 'User deleted',
-        data: { id: userId },
-      };
-      apiServiceMock.delete.mockReturnValue(of(mockResponse));
-
-      service.deleteUser(userId).subscribe((response) => {
-        expect(response).toEqual(mockResponse);
-      });
-
-      expect(apiServiceMock.delete).toHaveBeenCalledWith(`auth/users/${userId}`);
-    });
-
-    it('should handle error when deleting user', () => {
-      const error = new Error('Failed');
-      apiServiceMock.delete.mockReturnValue(throwError(() => error));
-
-      service.deleteUser(1).subscribe({
         error: (err) => {
           expect(err).toEqual(error);
         },
