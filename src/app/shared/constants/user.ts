@@ -5,7 +5,7 @@ import {
   UserRecord,
   UserMedicationRecord,
   AllegiesAndConditions,
-  patientImmunization,
+  PatientImmunization,
   PatientVitals,
 } from '@shared/models';
 
@@ -131,7 +131,7 @@ export const mockedUsers: User[] = [
     active: true,
   },
 ];
-export const mockedUserImmunization: patientImmunization[] = [
+export const mockedUserImmunization: PatientImmunization[] = [
   {
     id: 1,
     title: 'Influenza (Flu)',

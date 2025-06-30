@@ -55,7 +55,7 @@ export interface PatientVitals {
   state: 'Normal' | 'Elevated';
 }
 
-export interface patientImmunization {
+export interface PatientImmunization {
   id: number;
   title: string;
   date: string;
