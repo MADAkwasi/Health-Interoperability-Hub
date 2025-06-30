@@ -113,19 +113,19 @@ export class ProfileSettingsComponent implements OnInit {
   }
 
   private getSanitizedFormValue(): PatientInfo {
-    const raw = this.profileForm.getRawValue();
+    const formData = this.profileForm.getRawValue();
     const email = this.userInfo()?.email ?? '';
 
-    const dateOfBirth = raw.dateOfBirth ? new Date(raw.dateOfBirth).toISOString() : '';
+    const dateOfBirth = formData.dateOfBirth ? new Date(formData.dateOfBirth).toISOString() : '';
 
     return {
-      firstName: raw.firstName ?? '',
-      lastName: raw.lastName ?? '',
+      firstName: formData.firstName ?? '',
+      lastName: formData.lastName ?? '',
       dateOfBirth,
-      gender: raw.gender as Gender,
+      gender: formData.gender as Gender,
       email,
-      phoneNumber: raw.phoneNumber ?? '',
-      residentialAddress: raw.residentialAddress ?? '',
+      phoneNumber: formData.phoneNumber ?? '',
+      residentialAddress: formData.residentialAddress ?? '',
       profilePictureUrl: '',
     };
   }

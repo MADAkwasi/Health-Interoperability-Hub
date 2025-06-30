@@ -114,17 +114,17 @@ export class ProfileSettingsComponent implements OnInit {
   }
 
   private getSanitizedFormValue(): ProivderInfo {
-    const raw = this.profileForm.getRawValue();
+    const formData = this.profileForm.getRawValue();
     const user = this.userInfo();
 
     return {
-      fullName: raw.fullName ?? '',
+      fullName: formData.fullName ?? '',
       title: user?.title ?? '',
       email: user?.email ?? '',
-      phoneNumber: raw.phoneNumber ?? '',
+      phoneNumber: formData.phoneNumber ?? '',
       department: user?.department ?? '',
       licenseNumber: user?.licenseNumber ?? '',
-      bio: raw.bio ?? '',
+      bio: formData.bio ?? '',
       profilePictureUrl: '',
     };
   }
