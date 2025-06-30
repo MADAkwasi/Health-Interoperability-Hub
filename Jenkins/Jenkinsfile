@@ -77,7 +77,7 @@ pipeline {
                 sh 'npm run test'
 
                 echo 'Running Test Coverage...'
-                sh 'npm run test:coverage'
+                sh 'NODE_OPTIONS="--max-old-space-size=8192" npm run test:coverage'
             }
         }
 
