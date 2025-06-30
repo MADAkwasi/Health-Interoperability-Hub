@@ -32,6 +32,15 @@ describe('UserService', () => {
     },
   };
 
+  const userId = 1;
+
+  const mockUserData = {
+    firstName: 'John',
+    lastName: 'Doe',
+    email: 'john@example.com',
+    password: 'password123',
+  };
+
   beforeEach(() => {
     apiServiceMock = {
       get: jest.fn(),
@@ -187,12 +196,6 @@ describe('UserService', () => {
 
   describe('createUser', () => {
     it('should call API with correct endpoint and payload', () => {
-      const mockUserData = {
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        password: 'password123',
-      };
       const mockResponse = { success: true, message: 'User created', data: { id: 1 } };
       apiServiceMock.post.mockReturnValue(of(mockResponse));
 
@@ -217,12 +220,6 @@ describe('UserService', () => {
 
   describe('updateUser', () => {
     it('should call API with correct endpoint and payload', () => {
-      const userId = 1;
-      const mockUserData = {
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-      };
       const mockResponse = { success: true, message: 'User updated', data: { id: userId } };
       apiServiceMock.put.mockReturnValue(of(mockResponse));
 
@@ -247,9 +244,8 @@ describe('UserService', () => {
 
   describe('deleteUser', () => {
     it('should call API with correct endpoint', () => {
-      const userId = 1;
       const mockResponse = {
-        success: true,
+        ...mockUserResponse,
         message: 'User deleted',
         data: { id: userId },
       };
