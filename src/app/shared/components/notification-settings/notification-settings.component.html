@@ -1,4 +1,8 @@
-<form [formGroup]="notificationForm()" class="border border-primary rounded-md p-4 pt-6 mb-3">
+<form
+  [formGroup]="notificationForm()"
+  class="border border-primary rounded-md p-4 pt-6 mb-3"
+  (ngSubmit)="onSubmit()"
+>
   <app-settings-heading
     title="Notification Settings"
     description="Choose how and when you want to be notified"
@@ -6,32 +10,30 @@
   />
 
   <div class="border border-primary rounded-lg p-4 pt-6 mb-3">
-    <app-settings-heading
-      [title]="userRole() === this.role.Provider ? 'Communication Channels' : 'Email Notifications'"
-    />
-    @for (option of settingsOptions().firstSet; track $index) {
+    <app-settings-heading title="Email Notifications" />
+    @for (setting of userPreferences()?.EMAIL; track $index) {
       <div class="flex items-center justify-between mb-4 gap-3">
         <div>
-          <h6 class="font-bold">{{ option.name }}</h6>
-          <p class="text-sm">{{ option.description }}</p>
+          <h6 class="font-bold">{{ getNotificationLabel(setting.type) }}</h6>
+          <p class="text-sm">{{ setting.description }}</p>
         </div>
-        <app-slide-toggle [formControl]="firstSet()[$index][1]" />
+        <app-slide-toggle [formControl]="returnControl(setting.type, true)" />
       </div>
     }
   </div>
 
   <div class="border border-primary rounded-lg p-4 pt-6 mb-3">
-    <app-settings-heading
-      [title]="userRole() === this.role.Provider ? 'Notification Types' : 'SMS Notifications'"
-    />
-    @for (option of settingsOptions().secondSet; track $index) {
-      <div class="flex items-center justify-between mb-4 gap-3">
-        <div>
-          <h6 class="font-bold">{{ option.name }}</h6>
-          <p class="text-sm">{{ option.description }}</p>
+    <app-settings-heading title="SMS Notifications" />
+    @for (setting of userPreferences()?.SMS; track $index) {
+      @if (setting.type !== 'PATIENT_MESSAGE') {
+        <div class="flex items-center justify-between mb-4 gap-3">
+          <div>
+            <h6 class="font-bold">{{ getNotificationLabel(setting.type) }}</h6>
+            <p class="text-sm">{{ setting.description }}</p>
+          </div>
+          <app-slide-toggle [formControl]="returnControl(setting.type, false)" />
         </div>
-        <app-slide-toggle [formControl]="secondSet()[$index][1]" />
-      </div>
+      }
     }
   </div>
 
@@ -47,10 +49,16 @@
     >
     <app-button
       title="Save Changes"
+      type="submit"
       class="w-[40%] min-w-fit md:min-w-40 md:w-fit"
-      customStyles="w-full text-sm md:text-base"
+      customStyles="w-full text-sm md:text-base flex justify-center items-center"
       [disabled]="!notificationForm().dirty"
-      >Save Preferences</app-button
     >
+      @if (isUpdating()) {
+        <app-loader />
+      } @else {
+        <p>Save Preferences</p>
+      }
+    </app-button>
   </div>
 </form>
