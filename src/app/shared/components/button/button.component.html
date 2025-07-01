@@ -10,14 +10,18 @@
       disabled() && variant() === 'secondary',
     'disabled:text-inactive': disabled() && variant() === 'tertiary',
 
-    'bg-primary text-[#342721] hover:bg-hover active:bg-active':
+    'bg-primary text-tab-secondary-active-typo hover:bg-hover active:bg-active':
       !disabled() && variant() === 'primary',
-    'bg-transparent border-2 border-primary text-[#342721] hover:bg-[#e8e5d9] hover:border-hover active:bg-hover active:border-active':
+    'bg-transparent border-2 border-primary text-tab-secondary-active-typo hover:bg-tertiary-black hover:border-hover active:bg-hover active:border-active':
       !disabled() && variant() === 'secondary',
-    'bg-transparent hover:text-[#826a4c] active:text-[#4e3e35]':
+    'bg-transparent hover:text-custom-brown active:text-typo-active':
       !disabled() && variant() === 'tertiary',
   }"
   [disabled]="disabled()"
 >
-  <ng-content></ng-content>
+  @if (loading()) {
+    <app-loader />
+  } @else {
+    <ng-content></ng-content>
+  }
 </button>
