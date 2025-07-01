@@ -29,6 +29,7 @@
 
         <app-button
           variant="primary"
+          [loading]="loading()"
           [disabled]="loading()"
           *ngIf="primaryButtonText()"
           [title]="'modal-primary-button'"
