@@ -27,7 +27,7 @@ describe('UsersTabComponent', () => {
       lastName: 'Doe',
       email: 'john@example.com',
       roles: [{ id: 1, name: 'Admin' }],
-      department: 'IT',
+      department: 'N/A',
       contact: '123456',
       active: true,
     },
