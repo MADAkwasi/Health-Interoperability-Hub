@@ -26,6 +26,11 @@
   </div>
 
   <div class="overflow-hidden">
+    @if (fetching()) {
+      <div class="flex justify-center items-center h-64">
+        <app-loader />
+      </div>
+    }
     @if (allUsers().length > 0) {
       <table class="w-full" aria-label="User Accounts" aria-describedby="users-description">
         <thead class="bg-tertiary-black">
