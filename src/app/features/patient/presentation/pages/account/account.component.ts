@@ -6,7 +6,6 @@ import { ChevronRight, LucideAngularModule } from 'lucide-angular';
 import { RouterModule } from '@angular/router';
 import { NotificationSettingsComponent } from '@shared/components/notification-settings/notification-settings.component';
 import { ProfileSettingsComponent } from '../../components/profile-settings/profile-settings.component';
-import { UserRole } from '@shared/models/userRoles';
 
 @Component({
   selector: 'app-account-page',
@@ -25,5 +24,4 @@ import { UserRole } from '@shared/models/userRoles';
 })
 export class AccountPageComponent {
   protected readonly icons = { ChevronRight };
-  protected readonly userRole = UserRole;
 }

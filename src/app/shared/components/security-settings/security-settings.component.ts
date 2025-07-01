@@ -4,7 +4,6 @@ import {
   OnInit,
   inject,
   signal,
-  input,
   DestroyRef,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -19,7 +18,6 @@ import {
   customPasswordValidator,
 } from '@shared/utils/validators/validators';
 import { mfaMethods } from '@shared/constants/mfa';
-import { UserRole } from '@shared/models/userRoles';
 import { UserProfile } from '@shared/models';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { toastNotifications } from '@shared/constants/toast';
@@ -51,8 +49,6 @@ export class SecuritySettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
-  public readonly userRole = input.required<UserRole>();
-
   protected readonly icons = { Lock, Eye, EyeClosed };
   protected readonly mfaMethods = mfaMethods;
   protected readonly checkFieldErrors = checkFieldErrors;
@@ -62,7 +58,6 @@ export class SecuritySettingsComponent implements OnInit {
   protected readonly isEnabled = signal([false, false, false]);
   protected readonly isUpdatingMfa = signal(false);
   protected readonly isUpdatingPassword = signal(false);
-  protected readonly role = UserRole;
 
   protected readonly passwordForm = this.fb.group(
     {
