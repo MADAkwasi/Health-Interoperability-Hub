@@ -14,6 +14,7 @@ import { ButtonDropdownComponent } from '../button-dropdown/button-dropdown.comp
 import { InputComponent } from '@shared/components/input/input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { DropdownItem, Role, User } from '@shared/models';
+import { UserRole } from '@shared/models/userRoles';
 import { sortOptions } from '@shared/constants/user';
 import { LucideAngularModule, Search, X } from 'lucide-angular';
 import { SelectInputComponent } from '@shared/components/select-input/select-input.component';
@@ -25,6 +26,7 @@ import { RoleService } from '@core/services/roles/roles.service';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { formatWord } from '@shared/utils/helpers/formatting';
+import { LoaderComponent } from '@shared/components/loader/loader.component';
 
 @Component({
   selector: 'app-users-tab',
@@ -38,6 +40,7 @@ import { formatWord } from '@shared/utils/helpers/formatting';
     SelectInputComponent,
     ModalComponent,
     PaginationComponent,
+    LoaderComponent,
   ],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -87,6 +90,15 @@ export class UsersTabComponent implements OnInit {
   ) {
     this.searchTerm.valueChanges.subscribe(() => {
       this.currentPage.set(1);
+    });
+
+    this.roleControl.valueChanges.subscribe((selectedRoleId) => {
+      if (selectedRoleId) {
+        const selectedRole = this.roles().find((role) => role.id === selectedRoleId);
+        if (selectedRole && selectedRole.name.toLowerCase() === UserRole.Admin) {
+          this.department.setValue('N/A');
+        }
+      }
     });
   }
 
