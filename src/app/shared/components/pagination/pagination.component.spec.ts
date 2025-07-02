@@ -36,11 +36,8 @@ describe('PaginationComponent', () => {
 
     fixture = TestBed.createComponent(PaginationComponent);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('data', []);
-    fixture.componentRef.setInput('dataPerPage', 12);
     fixture.componentRef.setInput('amountOnDisplay', 12);
-    fixture.componentRef.setInput('totalAmount', 12);
-    fixture.componentRef.setInput('currentPage', 2);
+    fixture.componentRef.setInput('totalRecords', 12);
     fixture.componentRef.setInput('numOfPages', 1);
 
     fixture.detectChanges();
