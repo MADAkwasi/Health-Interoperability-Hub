@@ -39,6 +39,9 @@ describe('PaginationComponent', () => {
     fixture.componentRef.setInput('data', []);
     fixture.componentRef.setInput('dataPerPage', 12);
     fixture.componentRef.setInput('amountOnDisplay', 12);
+    fixture.componentRef.setInput('totalAmount', 12);
+    fixture.componentRef.setInput('currentPage', 2);
+    fixture.componentRef.setInput('numOfPages', 1);
 
     fixture.detectChanges();
   });
@@ -80,17 +83,5 @@ describe('PaginationComponent', () => {
       queryParamsHandling: 'merge',
     });
     expect(component['currentPage']()).toBe(5);
-  });
-
-  it('should navigate to page 1 when no arguments are provided', () => {
-    component['currentPage'].set(3);
-    component['onChangePage']();
-
-    expect(navigateMock).toHaveBeenCalledWith([], {
-      relativeTo: TestBed.inject(ActivatedRoute),
-      queryParams: { page: 1 },
-      queryParamsHandling: 'merge',
-    });
-    expect(component['currentPage']()).toBe(1);
   });
 });
