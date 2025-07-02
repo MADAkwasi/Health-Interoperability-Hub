@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, output, HostListener, ViewChild, ElementRef, input } from '@angular/core';
 import { LucideAngularModule, ChevronDown } from 'lucide-angular';
 import { DropdownItem } from '@shared/models/dropdown';
+import { formatWord } from '@shared/utils/helpers/formatting';
 
 @Component({
   selector: 'app-button-dropdown',
@@ -14,7 +15,7 @@ export class ButtonDropdownComponent {
   public className = input<string>('');
   public itemSelected = output<string>();
   @ViewChild('dropdownContainer') dropdownContainer!: ElementRef;
-
+  public formatWord = formatWord;
   protected isOpen = false;
   public arrow = ChevronDown;
 
