@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { CommonModule } from '@angular/common';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Patient, Visit } from '@shared/models/patient';
-import { User } from '@shared/models';
 
 @Component({
   selector: 'app-pagination',
@@ -15,29 +13,23 @@ import { User } from '@shared/models';
 export class PaginationComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  public readonly dataPerPage = input.required<number>();
   public readonly amountOnDisplay = input.required<number>();
-  public readonly data = input.required<Patient[] | User[] | Visit[]>();
-  protected readonly currentPage = signal(1);
-  protected readonly numOfPages = computed(() => {
-    const count = this.data().length;
-    return Math.ceil(count / this.dataPerPage()) || 1;
-  });
-  protected readonly pages = computed(() =>
-    Array.from({ length: this.numOfPages() }, (_, i) => i + 1),
-  );
+  public readonly totalRecords = input.required<number>();
+  protected readonly currentPage = signal(0);
+  public readonly numOfPages = input.required<number>();
+  protected readonly pages = computed(() => Array.from({ length: this.numOfPages() }, (_, i) => i));
 
   constructor() {
     this.route.queryParamMap.subscribe((params) => {
       const page = Number(params.get('page'));
-      this.currentPage.set(!isNaN(page) && page > 0 ? page : 1);
+      this.currentPage.set(!isNaN(page) && page >= 0 ? page : 0);
     });
   }
 
   protected onChangePage(direction?: 'next' | 'prev', page?: number): void {
     if (direction === 'next') this.currentPage.update((p) => p + 1);
     else if (direction === 'prev') this.currentPage.update((p) => p - 1);
-    else this.currentPage.set(page ?? 1);
+    else this.currentPage.set(page ?? 0);
 
     this.router.navigate([], {
       relativeTo: this.route,
