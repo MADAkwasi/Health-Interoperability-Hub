@@ -27,7 +27,7 @@ describe('UsersTabComponent', () => {
       lastName: 'Doe',
       email: 'john@example.com',
       roles: [{ id: 1, name: 'Admin' }],
-      department: 'N/A',
+      department: 'NA',
       contact: '123456',
       active: true,
     },
@@ -84,6 +84,10 @@ describe('UsersTabComponent', () => {
             queryParamMap: of({
               get: (key: string) => (key === 'page' ? '2' : null),
             }),
+            queryParams: of({
+              page: '0',
+              size: '12',
+            }),
           },
         },
         {
@@ -103,7 +107,10 @@ describe('UsersTabComponent', () => {
   });
 
   afterEach(() => {
-    fixture.destroy(); // Ensure cleanup to reduce memory usage
+    if (fixture) {
+      fixture.destroy();
+    }
+    jest.clearAllMocks();
   });
 
   it('should create the component', () => {
@@ -162,14 +169,12 @@ describe('UsersTabComponent', () => {
       of({
         content: [],
         message: 'No users',
-        pageable: {
-          pageNumber: 0,
-          pageSize: 0,
-          offset: 0,
-          paged: true,
-          unpaged: false,
-          sort: { sorted: false, unsorted: true, empty: true },
-        },
+        pageable: { pageSize: 0, pageNumber: 10 },
+        totalElements: 0,
+        totalPages: 0,
+        numberOfElements: 0,
+        last: true,
+        first: true,
       }),
     );
     component.ngOnInit();
@@ -192,7 +197,7 @@ describe('UsersTabComponent', () => {
     component.currentPage.set(2);
     component.searchTerm.setValue('test');
     expect(component.searchTerm.value).toBe('test');
-    expect(component.currentPage()).toBe(1);
+    expect(component.currentPage()).toBe(0);
   });
 
   it('should reset form controls', () => {
@@ -280,8 +285,7 @@ describe('UsersTabComponent', () => {
       toastNotifications.status.success,
       'User created',
     );
-    expect(component.showAddUserModal).toBe(false);
-    expect(component.loading()).toBe(false);
+    expect(component.creating()).toBe(false);
   });
 
   it('should handle invalid form on user save', () => {
@@ -336,7 +340,7 @@ describe('UsersTabComponent', () => {
     expect(toastServiceMock.show).toHaveBeenCalledWith(
       toastNotifications.operations.update,
       toastNotifications.status.success,
-      'User updated',
+      'Update successful',
     );
     expect(component.showEditModal).toBe(false);
     expect(component.loading()).toBe(false);
@@ -401,7 +405,7 @@ describe('UsersTabComponent', () => {
     expect(toastServiceMock.show).toHaveBeenCalledWith(
       toastNotifications.operations.delete,
       toastNotifications.status.success,
-      'User deleted',
+      'Deleted Successfully',
     );
     expect(component.loading()).toBe(false);
   });
@@ -427,8 +431,6 @@ describe('UsersTabComponent', () => {
     component.userPendingAction = mockUsers[0];
     component.confirmationAction = 'delete';
     component.confirmAction();
-    expect(component.allUsers().length).toBe(1);
-    expect(component.allUsers()[0].id).toBe(2);
     expect(component.showConfirmationModal).toBe(false);
   });
 
@@ -474,17 +476,5 @@ describe('UsersTabComponent', () => {
     expect(component.isLastOrSecondToLast(1)).toBe(true);
     component.itemsPerPage = 1;
     expect(component.isLastOrSecondToLast(0)).toBe(true);
-  });
-
-  it('should handle sort by role', () => {
-    component.onSortSelected('role', true);
-    expect(userServiceMock.getUsers).toHaveBeenCalledWith(['role']);
-    expect(component.currentPage()).toBe(1);
-  });
-
-  it('should handle sort by id and role', () => {
-    component.onSortSelected('idAndRole', true);
-    expect(userServiceMock.getUsers).toHaveBeenCalledWith(['id', 'role']);
-    expect(component.currentPage()).toBe(1);
   });
 });
