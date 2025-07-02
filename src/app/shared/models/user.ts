@@ -14,6 +14,11 @@ export interface UserDataResponse {
   message: string;
   content: User[];
   pageable: Pageable;
+  totalElements: number;
+  totalPages: number;
+  numberOfElements: number;
+  last: boolean;
+  first: boolean;
 }
 
 interface Pageable {
@@ -40,25 +45,6 @@ export interface UserRecord {
   title: string;
   date: string;
   state: string;
-  desc: string;
-}
-
-interface Dosage {
-  amount: string;
-  unit: string;
-}
-
-export interface PatientVitals {
-  id: number;
-  title: string;
-  dosage: Dosage;
-  state: 'Normal' | 'Elevated';
-}
-
-export interface PatientImmunization {
-  id: number;
-  title: string;
-  date: string;
   desc: string;
 }
 
@@ -124,15 +110,4 @@ export interface ProivderInfo {
   department: string;
   licenseNumber: string;
   bio: string;
-}
-
-export interface PatientInfo {
-  email: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  gender: Gender;
-  phoneNumber: string;
-  profilePictureUrl: string;
-  residentialAddress: string;
 }
