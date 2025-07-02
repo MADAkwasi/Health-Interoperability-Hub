@@ -38,6 +38,7 @@ export const toastNotifications = {
     loginFailed: 'Login failed',
     logoutSuccess: 'Logout successful',
     profileUpdated: 'Profile updated successfully',
+    settingsUpdated: 'Settings updated successfully',
     credentialChange: 'Update successful',
     verificationRequired: 'Verification required, check your email',
     setPassword: 'Password has been set',

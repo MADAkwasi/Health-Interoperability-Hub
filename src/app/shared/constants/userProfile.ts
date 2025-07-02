@@ -1,5 +1,5 @@
 export const providerInfo = {
-  fullName: 'Dr. Sarah Morgan',
+  fullName: 'Sarah Morgan',
   title: 'Cardiologist',
   email: 'sarah.morgan@medconnect.com',
   department: 'Cardiology',

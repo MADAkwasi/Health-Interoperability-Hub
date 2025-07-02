@@ -1,6 +1,7 @@
-@if (!isFetchingUserData() && userInfo()) {
+<div class="relative">
   <form
     class="border border-primary rounded-md p-4 pt-6"
+    [class.opacity-0]="isFetchingUserData() && !userInfo()"
     [formGroup]="profileForm"
     (ngSubmit)="onSubmit()"
   >
@@ -91,10 +92,22 @@
         title="Save Changes"
         class="w-40"
         type="submit"
-        customStyles="w-full text-sm md:text-base"
+        customStyles="w-full text-sm md:text-base justify-center align-item flex"
         [disabled]="!profileForm.dirty || isUpdatingInfo()"
-        >Save Changes</app-button
       >
+        @if (isUpdatingInfo()) {
+          <app-loader />
+        } @else {
+          <p>Save Changes</p>
+        }
+      </app-button>
     </div>
   </form>
-}
+  @if (isFetchingUserData() && !userInfo()) {
+    <div
+      class="flex justify-center items-center absolute top-[30%] left-[50%] -translate-x-[50%] z-50 opacity-100"
+    >
+      <app-loader />
+    </div>
+  }
+</div>

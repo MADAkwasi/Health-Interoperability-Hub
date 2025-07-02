@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { UserService } from './user.service';
 import { ApiService } from '../api/api.service';
-import { Gender, UserProfile, UserResponse } from '@shared/models';
+import { Gender, User, UserProfile, UserResponse } from '@shared/models';
 
 describe('UserService', () => {
   let service: UserService;
@@ -25,14 +25,28 @@ describe('UserService', () => {
       residentialAddress: 'Nowhere',
       twoFactorEnabled: false,
       twoFactorMethod: 'EMAIL',
+      title: 'Doc',
+      department: 'Cardio',
+      licenseNumber: 'MD1234567',
       roles: [],
     },
+  };
+
+  const userId = 1;
+
+  const mockUserData = {
+    firstName: 'John',
+    lastName: 'Doe',
+    email: 'john@example.com',
+    password: 'password123',
   };
 
   beforeEach(() => {
     apiServiceMock = {
       get: jest.fn(),
+      post: jest.fn(),
       put: jest.fn(),
+      delete: jest.fn(),
     } as unknown as jest.Mocked<ApiService>;
 
     TestBed.configureTestingModule({
@@ -105,6 +119,9 @@ describe('UserService', () => {
         phoneNumber: '+1234567890',
         dateOfBirth: '11/11/1111',
         bio: '',
+        title: '',
+        department: '',
+        licenseNumber: '',
         gender: Gender.Male,
         profilePictureUrl: '',
         residentialAddress: 'Nowhere',
@@ -170,6 +187,82 @@ describe('UserService', () => {
       apiServiceMock.put.mockReturnValue(throwError(() => error));
 
       service.updateMfa(true, 'EMAIL').subscribe({
+        error: (err) => {
+          expect(err).toEqual(error);
+        },
+      });
+    });
+  });
+
+  describe('createUser', () => {
+    it('should call API with correct endpoint and payload', () => {
+      const mockResponse = { success: true, message: 'User created', data: { id: 1 } };
+      apiServiceMock.post.mockReturnValue(of(mockResponse));
+
+      service.createUser(mockUserData).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      expect(apiServiceMock.post).toHaveBeenCalledWith('auth/users/register', mockUserData);
+    });
+
+    it('should handle error when creating user', () => {
+      const error = new Error('Failed');
+      apiServiceMock.post.mockReturnValue(throwError(() => error));
+
+      service.createUser({} as User).subscribe({
+        error: (err) => {
+          expect(err).toEqual(error);
+        },
+      });
+    });
+  });
+
+  describe('updateUser', () => {
+    it('should call API with correct endpoint and payload', () => {
+      const mockResponse = { ...mockUserResponse, message: 'User updated', data: { id: userId } };
+      apiServiceMock.put.mockReturnValue(of(mockResponse));
+
+      service.updateUser(userId, mockUserData).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      expect(apiServiceMock.put).toHaveBeenCalledWith(`auth/users/${userId}`, mockUserData);
+    });
+
+    it('should handle error when updating user', () => {
+      const error = new Error('Failed');
+      apiServiceMock.put.mockReturnValue(throwError(() => error));
+
+      service.updateUser(1, {} as User).subscribe({
+        error: (err) => {
+          expect(err).toEqual(error);
+        },
+      });
+    });
+  });
+
+  describe('deleteUser', () => {
+    it('should call API with correct endpoint', () => {
+      const mockResponse = {
+        ...mockUserResponse,
+        message: 'User deleted',
+        data: { id: userId },
+      };
+      apiServiceMock.delete.mockReturnValue(of(mockResponse));
+
+      service.deleteUser(userId).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      expect(apiServiceMock.delete).toHaveBeenCalledWith(`auth/users/${userId}`);
+    });
+
+    it('should handle error when deleting user', () => {
+      const error = new Error('Failed');
+      apiServiceMock.delete.mockReturnValue(throwError(() => error));
+
+      service.deleteUser(1).subscribe({
         error: (err) => {
           expect(err).toEqual(error);
         },

@@ -5,13 +5,38 @@ import { ButtonComponent } from '../button/button.component';
 import { SlideToggleComponent } from '../slide-toggle/slide-toggle.component';
 import { SettingsHeadingComponent } from '../settings-heading/settings-heading.component';
 import { LucideAngularModule } from 'lucide-angular';
-import { UserRole } from '@shared/models/userRoles';
+import { NotificationService } from '@core/services/notification/notification.service';
+import { of, Subject } from 'rxjs';
+import { ToastService } from '@core/services/toast/toast.service';
+import { toastNotifications } from '@shared/constants/toast';
 
 describe('NotificationSettingsComponent', () => {
   let component: NotificationSettingsComponent;
   let fixture: ComponentFixture<NotificationSettingsComponent>;
+  let notificationServiceMock: jest.Mocked<NotificationService>;
+  let toastServiceMock: jest.Mocked<ToastService>;
+
+  const mockNotificationData = {
+    EMAIL: [
+      { type: 'APPOINTMENT_REMINDER', enabled: true },
+      { type: 'PRESCRIPTION_REFILL', enabled: true },
+    ],
+    SMS: [
+      { type: 'APPOINTMENT_REMINDER', enabled: false },
+      { type: 'PRESCRIPTION_REFILL', enabled: false },
+    ],
+  };
 
   beforeEach(async () => {
+    notificationServiceMock = {
+      getUserNotifications: jest.fn().mockReturnValue(of({ data: mockNotificationData })),
+      updateUserPreference: jest.fn().mockReturnValue(of(void 0)),
+    } as unknown as jest.Mocked<NotificationService>;
+
+    toastServiceMock = {
+      show: jest.fn(),
+    } as unknown as jest.Mocked<ToastService>;
+
     await TestBed.configureTestingModule({
       imports: [
         ReactiveFormsModule,
@@ -21,11 +46,14 @@ describe('NotificationSettingsComponent', () => {
         SlideToggleComponent,
         SettingsHeadingComponent,
       ],
+      providers: [
+        { provide: NotificationService, useValue: notificationServiceMock },
+        { provide: ToastService, useValue: toastServiceMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(NotificationSettingsComponent);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('userRole', UserRole.Provider);
     fixture.detectChanges();
   });
 
@@ -33,134 +61,162 @@ describe('NotificationSettingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Role-based initialization', () => {
-    it('should create correct form controls for provider', () => {
-      const controls = component['formControls']();
-      expect(controls).toEqual({
-        notifyByEmail: expect.any(FormControl),
-        notifyByInAppMessage: expect.any(FormControl),
-        notifyBySMS: expect.any(FormControl),
-        appointmentAlerts: expect.any(FormControl),
-        patientMessages: expect.any(FormControl),
-        systemUpdates: expect.any(FormControl),
+  describe('Initialization', () => {
+    it('should call getUserNotifications on init', () => {
+      expect(notificationServiceMock.getUserNotifications).toHaveBeenCalled();
+    });
+
+    it('should initialize form with data from service', () => {
+      expect(component['notificationForm']()).toBeTruthy();
+      expect(component['userPreferences']()).toEqual(mockNotificationData);
+    });
+  });
+
+  describe('Form building', () => {
+    it('should create form controls for all notification types', () => {
+      const form = component['notificationForm']();
+      expect(form.get('notifyByEmailAppointments')).toBeTruthy();
+      expect(form.get('notifyBySMSAppointments')).toBeTruthy();
+      expect(form.get('notifyByEmailRefills')).toBeTruthy();
+      expect(form.get('notifyBySMSRefills')).toBeTruthy();
+    });
+
+    it('should set correct initial values from service data', () => {
+      const form = component['notificationForm']();
+      expect(form.get('notifyByEmailAppointments')?.value).toBe(true);
+      expect(form.get('notifyBySMSAppointments')?.value).toBe(false);
+    });
+
+    it('should use false as default when control value is null', () => {
+      const testData = {
+        EMAIL: [{ type: 'APPOINTMENT_REMINDER', enabled: true }],
+        SMS: [],
+      };
+
+      component['buildForm'](testData);
+
+      const control = component['returnControl']('APPOINTMENT_REMINDER', true);
+      control.setValue(null);
+
+      expect(component['updateRequest']()).toContainEqual({
+        channel: 'EMAIL',
+        type: 'APPOINTMENT_REMINDER',
+        enabled: false,
       });
     });
+  });
 
-    it('should create correct form controls for patient when role changes', () => {
-      fixture.componentRef.setInput('userRole', UserRole.Patient);
-      const controls = component['formControls']();
-      expect(controls).toEqual({
-        notifyByEmailAppointments: expect.any(FormControl),
-        notifyEmailLabResults: expect.any(FormControl),
-        notifyByEmailRefills: expect.any(FormControl),
-        notifyByEmailPrescriptionReady: expect.any(FormControl),
-        notifyByEmailAccountActivities: expect.any(FormControl),
-        notifyBySMSAppointments: expect.any(FormControl),
-        notifyBySMSRefills: expect.any(FormControl),
-        notifyBySMSPrescriptionReady: expect.any(FormControl),
-      });
+  describe('Control access', () => {
+    it('should return correct form control for type and channel', () => {
+      const control = component['returnControl']('APPOINTMENT_REMINDER', true);
+      expect(control).toBeInstanceOf(FormControl);
+      expect(control.value).toBe(true);
+    });
+
+    it('should return null for unknown notification types', () => {
+      const control = component['returnControl']('UNKNOWN_TYPE', true);
+      expect(control).toBeNull();
     });
   });
 
-  describe('Form grouping', () => {
-    it('should create a form group with provider controls', () => {
-      const form = component['notificationForm']();
-      expect(form.contains('notifyByEmail')).toBeTruthy();
-      expect(form.contains('notifyByInAppMessage')).toBeTruthy();
-      expect(form.contains('systemUpdates')).toBeTruthy();
+  describe('Form submission', () => {
+    let updateSubject: Subject<void>;
+
+    beforeEach(() => {
+      updateSubject = new Subject<void>();
+      notificationServiceMock.updateUserPreference.mockReturnValue(updateSubject.asObservable());
     });
 
-    it('should update form group when role changes', () => {
-      fixture.componentRef.setInput('userRole', UserRole.Patient);
+    it('should handle error during submission', () => {
+      component['onSubmit']();
+
+      updateSubject.error(new Error('Update failed'));
+
+      expect(component['isUpdating']()).toBe(false);
+      expect(toastServiceMock.show).toHaveBeenCalledWith(
+        toastNotifications.operations.fail,
+        toastNotifications.status.error,
+        toastNotifications.operations.fail,
+      );
+    });
+
+    it('should reset isUpdating flag on error', () => {
+      expect(component['isUpdating']()).toBe(false);
+      component['onSubmit']();
+      expect(component['isUpdating']()).toBe(true);
+
+      updateSubject.error(new Error('Update failed'));
+
+      expect(component['isUpdating']()).toBe(false);
+    });
+
+    it('should call updateUserPreference with changes when form is submitted', () => {
       const form = component['notificationForm']();
-      expect(form.contains('notifyByEmailAppointments')).toBeTruthy();
-      expect(form.contains('notifyBySMSPrescriptionReady')).toBeTruthy();
-      expect(form.contains('notifyByEmail')).toBeFalsy();
+      form.get('notifyByEmailAppointments')?.setValue(false);
+
+      component['onSubmit']();
+
+      expect(notificationServiceMock.updateUserPreference).toHaveBeenCalledWith([
+        { channel: 'EMAIL', type: 'APPOINTMENT_REMINDER', enabled: false },
+      ]);
+    });
+
+    it('should show success toast on successful update', () => {
+      component['onSubmit']();
+
+      updateSubject.next();
+
+      expect(toastServiceMock.show).toHaveBeenCalledWith(
+        toastNotifications.operations.update,
+        toastNotifications.status.success,
+        toastNotifications.messages.settingsUpdated,
+      );
+    });
+
+    it('should set isUpdating flag during submission', () => {
+      notificationServiceMock.updateUserPreference.mockReturnValue(updateSubject.asObservable());
+
+      expect(component['isUpdating']()).toBe(false);
+      component['onSubmit']();
+
+      expect(component['isUpdating']()).toBe(true);
+
+      updateSubject.complete();
+
+      expect(component['isUpdating']()).toBe(false);
     });
   });
 
-  describe('Form entries splitting', () => {
-    it('should split provider controls correctly', () => {
-      const firstSet = component['firstSet']();
-      const secondSet = component['secondSet']();
-
-      expect(firstSet.length).toBe(3);
-      expect(secondSet.length).toBe(3);
-
-      expect(firstSet[0][0]).toBe('notifyByEmail');
-      expect(secondSet[0][0]).toBe('appointmentAlerts');
-    });
-
-    it('should split patient controls correctly', () => {
-      fixture.componentRef.setInput('userRole', UserRole.Patient);
-      const firstSet = component['firstSet']();
-      const secondSet = component['secondSet']();
-
-      expect(firstSet.length).toBe(5);
-      expect(secondSet.length).toBe(3);
-
-      expect(firstSet[0][0]).toBe('notifyByEmailAppointments');
-      expect(secondSet[0][0]).toBe('notifyBySMSAppointments');
-    });
-  });
-
-  describe('Cancel functionality', () => {
-    it('should reset form to provider defaults', () => {
+  describe('Form cancellation', () => {
+    it('should reset form to initial values on cancel', () => {
       const form = component['notificationForm']();
-      form.patchValue({ notifyByEmail: false });
-      form.markAsDirty();
-      expect(form.dirty).toBeTruthy();
+      form.get('notifyByEmailAppointments')?.setValue(false);
+      expect(form.get('notifyByEmailAppointments')?.value).toBe(false);
 
       component['handleCancel']();
-      form.markAsPristine();
-      expect(form.dirty).toBeFalsy();
-      expect(form.value.notifyByEmail).toBe(true);
+
+      expect(form.get('notifyByEmailAppointments')?.value).toBe(true);
     });
 
-    it('should reset form to patient defaults when role is patient', () => {
-      fixture.componentRef.setInput('userRole', UserRole.Patient);
+    it('should mark form as pristine after cancel', () => {
       const form = component['notificationForm']();
-      form.patchValue({ notifyByEmailAppointments: false });
+      form.get('notifyByEmailAppointments')?.setValue(false);
       form.markAsDirty();
-      expect(form.dirty).toBeTruthy();
+      expect(form.dirty).toBe(true);
 
       component['handleCancel']();
-      form.markAsPristine();
-      expect(form.dirty).toBeFalsy();
-      expect(form.value.notifyByEmailAppointments).toBe(true);
+
+      expect(form.pristine).toBe(true);
     });
   });
 
   describe('Template binding', () => {
-    it('should display correct section titles for provider', () => {
-      const compiled = fixture.nativeElement;
-      const headings = compiled.querySelectorAll('app-settings-heading');
-      expect(headings[1].getAttribute('ng-reflect-title')).toBe('Communication Channels');
-      expect(headings[2].getAttribute('ng-reflect-title')).toBe('Notification Types');
-    });
-
-    it('should display correct section titles for patient', () => {
-      fixture.componentRef.setInput('userRole', UserRole.Patient);
-      fixture.detectChanges();
-      const compiled = fixture.nativeElement;
-      const headings = compiled.querySelectorAll('app-settings-heading');
-      expect(headings[1].getAttribute('ng-reflect-title')).toBe('Email Notifications');
-      expect(headings[2].getAttribute('ng-reflect-title')).toBe('SMS Notifications');
-    });
-
     it('should render correct number of toggle switches', () => {
       const compiled = fixture.nativeElement;
-      let toggles = compiled.querySelectorAll('app-slide-toggle');
-      expect(toggles.length).toBe(6);
-
-      fixture.componentRef.setInput('userRole', UserRole.Patient);
-      fixture.detectChanges();
-      toggles = compiled.querySelectorAll('app-slide-toggle');
-      expect(toggles.length).toBe(8);
+      const toggles = compiled.querySelectorAll('app-slide-toggle');
+      expect(toggles.length).toBeGreaterThan(0);
     });
-  });
 
-  describe('Form interaction', () => {
     it('should disable save button when form is pristine', () => {
       const compiled = fixture.nativeElement;
       const saveButton = compiled.querySelector('app-button[title="Save Changes"]');
@@ -169,24 +225,13 @@ describe('NotificationSettingsComponent', () => {
 
     it('should enable save button when form is dirty', () => {
       const form = component['notificationForm']();
-      form.patchValue({ notifyByEmail: false });
+      form.get('notifyByEmailAppointments')?.setValue(false);
       form.markAsDirty();
       fixture.detectChanges();
 
       const compiled = fixture.nativeElement;
       const saveButton = compiled.querySelector('app-button[title="Save Changes"]');
       expect(saveButton.getAttribute('ng-reflect-disabled')).toBe('false');
-    });
-
-    it('should enable cancel button when form is dirty', () => {
-      const form = component['notificationForm']();
-      form.patchValue({ notifyByEmail: false });
-      form.markAsDirty();
-      fixture.detectChanges();
-
-      const compiled = fixture.nativeElement;
-      const cancelButton = compiled.querySelector('app-button[title="Cancel"]');
-      expect(cancelButton.getAttribute('ng-reflect-disabled')).toBe('false');
     });
   });
 });
