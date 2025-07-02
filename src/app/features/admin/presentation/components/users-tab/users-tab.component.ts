@@ -13,7 +13,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ButtonDropdownComponent } from '../button-dropdown/button-dropdown.component';
 import { InputComponent } from '@shared/components/input/input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
-import { DropdownItem, Role, User } from '@shared/models';
+import { DropdownItem, Role, User, UserDataResponse } from '@shared/models';
 import { UserRole } from '@shared/models/userRoles';
 import { sortOptions } from '@shared/constants/user';
 import { LucideAngularModule, Search, X } from 'lucide-angular';
@@ -98,6 +98,11 @@ export class UsersTabComponent implements OnInit {
     this.openModalUserId = null;
   }
 
+  private parseSortParam(sortParam: string): string[] {
+    if (!sortParam) return [];
+    return Array.isArray(sortParam) ? sortParam : [sortParam];
+  }
+
   public constructor() {
     this.searchTerm.valueChanges.subscribe(() => {
       this.currentPage.set(0);
@@ -106,11 +111,8 @@ export class UsersTabComponent implements OnInit {
     this.route.queryParams.subscribe((params) => {
       const page = parseInt(params['page'] ?? '0', 10);
       const size = parseInt(params['size'] ?? this.itemsPerPage.toString(), 10);
-      const sort = params['sort']
-        ? Array.isArray(params['sort'])
-          ? params['sort']
-          : [params['sort']]
-        : [];
+      const sort = this.parseSortParam(params['sort']);
+
       if (page > 0) {
         this.currentPage.set(page - 1);
       } else {
@@ -187,7 +189,6 @@ export class UsersTabComponent implements OnInit {
     this.changeDetectionRef.markForCheck();
   }
 
-  // User actions
   public actionsToggle(): void {
     this.actionsModalOpen = !this.actionsModalOpen;
   }
@@ -209,20 +210,37 @@ export class UsersTabComponent implements OnInit {
   public handleUserSave(): void {
     this.creating.set(true);
     if (this.userForm.invalid) {
-      this.toast.show(
-        toastNotifications.faildOperations.create,
-        toastNotifications.status.error as ToastStatus,
-        'Please fill in all required fields correctly.',
-      );
-      this.creating.set(false);
+      this.showFormErrorToast();
       return;
     }
 
     const formValues = this.userForm.value;
-    const selectedRole = this.roles().find((role) => role.id === this.roleControl.value);
-    const isAdmin = selectedRole?.name.toLowerCase() === UserRole.Admin.toLowerCase();
+    const isAdmin = this.checkIfAdmin();
+    const newUser = this.createUserObject(formValues, isAdmin);
 
-    const newUser: Partial<User> = {
+    if (this.showEditModal && this.userPendingAction) {
+      this.updateExistingUser(newUser);
+    } else {
+      this.createNewUser(formValues, isAdmin);
+    }
+  }
+
+  private showFormErrorToast(): void {
+    this.toast.show(
+      toastNotifications.faildOperations.create,
+      toastNotifications.status.error as ToastStatus,
+      'Please fill in all required fields correctly.',
+    );
+    this.creating.set(false);
+  }
+
+  private checkIfAdmin(): boolean {
+    const selectedRole = this.roles().find((role) => role.id === this.roleControl.value);
+    return selectedRole?.name.toLowerCase() === UserRole.Admin.toLowerCase();
+  }
+
+  private createUserObject(formValues: User, isAdmin: boolean): Partial<User> {
+    return {
       ...(formValues.firstName && { firstName: formValues.firstName }),
       ...(formValues.lastName && { lastName: formValues.lastName }),
       ...(formValues.email && { email: formValues.email }),
@@ -231,60 +249,70 @@ export class UsersTabComponent implements OnInit {
         department: isAdmin ? 'NA' : (formValues.department ?? ''),
       }),
     };
+  }
 
-    if (this.showEditModal && this.userPendingAction) {
-      this.userService.updateUser(this.userPendingAction.id!, newUser as User).subscribe({
-        next: () => {
-          this.showEditModal = false;
-          this.userPendingAction = null;
-          this.resetFormControls();
-          this.getUsers();
-          this.toast.show(
-            toastNotifications.operations.update,
-            toastNotifications.status.success as ToastStatus,
-            toastNotifications.messages.credentialChange,
-          );
-          this.creating.set(false);
-        },
-        error: () => {
-          this.toast.show(
-            toastNotifications.faildOperations.update,
-            toastNotifications.status.error as ToastStatus,
-            toastNotifications.messages.retry,
-          );
-          this.creating.set(false);
-        },
-      });
-    } else {
-      const userData: User = {
-        firstName: formValues.firstName,
-        lastName: formValues.lastName,
-        email: formValues.email,
-        roles: this.roleControl.value ? [this.roleControl.value] : [],
-        department: isAdmin ? 'NA' : (formValues.department ?? ''),
-      };
+  private updateExistingUser(userData: Partial<User>): void {
+    this.userService.updateUser(this.userPendingAction!.id!, userData as User).subscribe({
+      next: () => this.handleUpdateSuccess(),
+      error: () => this.handleUpdateError(),
+    });
+  }
 
-      this.userService.createUser(userData).subscribe({
-        next: (response) => {
-          this.resetFormControls();
-          this.getUsers();
-          this.toast.show(
-            toastNotifications.operations.create,
-            toastNotifications.status.success as ToastStatus,
-            response.message,
-          );
-          this.creating.set(false);
-        },
-        error: () => {
-          this.toast.show(
-            toastNotifications.faildOperations.create,
-            toastNotifications.status.error as ToastStatus,
-            toastNotifications.messages.retry,
-          );
-          this.creating.set(false);
-        },
-      });
-    }
+  private handleUpdateSuccess(): void {
+    this.showEditModal = false;
+    this.userPendingAction = null;
+    this.resetFormControls();
+    this.getUsers();
+    this.toast.show(
+      toastNotifications.operations.update,
+      toastNotifications.status.success as ToastStatus,
+      toastNotifications.messages.credentialChange,
+    );
+    this.creating.set(false);
+  }
+
+  private handleUpdateError(): void {
+    this.toast.show(
+      toastNotifications.faildOperations.update,
+      toastNotifications.status.error as ToastStatus,
+      toastNotifications.messages.retry,
+    );
+    this.creating.set(false);
+  }
+
+  private createNewUser(formValues: User, isAdmin: boolean): void {
+    const userData: User = {
+      firstName: formValues.firstName,
+      lastName: formValues.lastName,
+      email: formValues.email,
+      roles: this.roleControl.value ? [this.roleControl.value] : [],
+      department: isAdmin ? 'NA' : (formValues.department ?? ''),
+    };
+
+    this.userService.createUser(userData).subscribe({
+      next: (response) => this.handleCreateSuccess(response),
+      error: () => this.handleCreateError(),
+    });
+  }
+
+  private handleCreateSuccess(response: UserDataResponse): void {
+    this.resetFormControls();
+    this.getUsers();
+    this.toast.show(
+      toastNotifications.operations.create,
+      toastNotifications.status.success as ToastStatus,
+      response.message,
+    );
+    this.creating.set(false);
+  }
+
+  private handleCreateError(): void {
+    this.toast.show(
+      toastNotifications.faildOperations.create,
+      toastNotifications.status.error as ToastStatus,
+      toastNotifications.messages.retry,
+    );
+    this.creating.set(false);
   }
 
   public resetFormControls(): void {
