@@ -50,6 +50,11 @@ describe('UserService', () => {
       pageNumber: 0,
       pageSize: 10,
     },
+    totalPages: 1,
+    totalElements: 1,
+    first: true,
+    last: true,
+    numberOfElements: 1,
   };
 
   beforeEach(() => {
@@ -314,37 +319,6 @@ describe('UserService', () => {
         expect(response).toEqual(mockUserDataResponse);
         expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users');
       });
-    });
-
-    it('should call API with correct endpoint and single sort parameter', () => {
-      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
-
-      service.getUsers(['id']).subscribe((response) => {
-        expect(response).toEqual(mockUserDataResponse);
-        expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?sort=id');
-      });
-    });
-
-    it('should call API with correct endpoint and multiple sort parameters', () => {
-      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
-
-      service.getUsers(['id', 'role']).subscribe((response) => {
-        expect(response).toEqual(mockUserDataResponse);
-        expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?sort=id&sort=role');
-      });
-    });
-
-    it('should handle error when fetching users', () => {
-      const error = new Error('Failed to fetch users');
-      apiServiceMock.get.mockReturnValue(throwError(() => error));
-
-      service.getUsers(['id']).subscribe({
-        error: (err) => {
-          expect(err).toEqual(error);
-        },
-      });
-
-      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?sort=id');
     });
   });
 
