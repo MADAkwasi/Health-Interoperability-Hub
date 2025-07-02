@@ -21,6 +21,8 @@
         id="patient-search-field"
         placeholder="Search patients..."
         [hasIcon]="true"
+        [control]="searchKeyword()"
+        (keyEvent)="handlePatientSearch()"
         iconPosition="left"
         class="w-[80%] 2xl:w-[85%]"
       >
@@ -35,5 +37,12 @@
     <img src="/images/people.svg" alt="people icon" />
     <p class="text-lg font-bold">Patients</p>
   </div>
-  <app-table [headCols]="headColumns" [data]="patients" (action)="handleViewRecords($event)" />
+
+  @if (isFetchingPatients()) {
+    <div class="flex justify-center items-center pt-5">
+      <app-loader />
+    </div>
+  } @else {
+    <app-table [headCols]="headColumns" [data]="patients()" (action)="handleViewRecords($event)" />
+  }
 </main>

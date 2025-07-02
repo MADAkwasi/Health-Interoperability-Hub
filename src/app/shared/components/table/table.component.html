@@ -35,10 +35,10 @@
             {{ patient.id }}
           </td>
           <td class="p-4 text-gray-600 text-sm w-[15%] 2xl:w-[20%]">
-            {{ patient.dateOfBirth }}
+            {{ patient.dateOfBirth || 'N/A' }}
           </td>
           <td class="p-4 text-gray-600 text-sm w-[20%] 2xl:w-[20%]">
-            {{ patient.phoneNumber }}
+            {{ patient.phoneNumber || 'N/A' }}
           </td>
           <td class="py-4 px-2">
             <app-button
@@ -46,7 +46,7 @@
               title="View Records"
               customStyles="!py-2 text-sm"
               (clickEvent)="handleButtonAction(patient.id)"
-              >View Records</app-button
+              >{{ patient.hasConsent ? 'View Records' : 'Request Access' }}</app-button
             >
           </td>
         </tr>
@@ -54,9 +54,9 @@
     }
   </tbody>
 </table>
-<app-pagination
+<!-- <app-pagination
   [dataPerPage]="12"
   [data]="data()"
   class="px-6 inline-block w-full mt-4"
   [amountOnDisplay]="pageItems().length"
-/>
+/> -->

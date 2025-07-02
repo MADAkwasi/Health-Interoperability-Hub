@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { ButtonComponent } from '../button/button.component';
-import { Patient } from '@shared/models/patient';
+import { PatientResponse } from '@shared/models/patient';
 import { PaginationComponent } from '../pagination/pagination.component';
 import { ActivatedRoute } from '@angular/router';
 
@@ -22,7 +22,7 @@ import { ActivatedRoute } from '@angular/router';
 export class TableComponent {
   private readonly route = inject(ActivatedRoute);
   public readonly headCols = input.required<string[]>();
-  public readonly data = input.required<Patient[]>();
+  public readonly data = input.required<PatientResponse[]>();
   protected readonly currentPage = signal(1);
   public readonly action = output<string>();
   protected readonly pageItems = computed(() => {
@@ -34,8 +34,7 @@ export class TableComponent {
   constructor() {
     this.route.queryParams.subscribe((params) => {
       const page = parseInt(params['page'] ?? '1', 10);
-
-      this.currentPage.set(isNaN(page) ? 1 : page);
+      this.currentPage.set(isNaN(page) || page < 1 ? 1 : page);
     });
   }
 
