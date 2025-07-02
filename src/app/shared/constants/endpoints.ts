@@ -13,7 +13,8 @@ export const endpoints = {
     updateTwoFactor: 'auth/users/me/two-factor',
     registerUser: 'auth/users/register',
     handleUser: (id: number) => `auth/users/${id}`,
-    getUsers: 'auth/users',
+    handleStatus: (id: number) => `auth/users/${id}/set-status`,
+    getUsers: (query: string) => `auth/users/${query}`,
   },
   roles: {
     handleRoles: 'auth/admin/roles',
