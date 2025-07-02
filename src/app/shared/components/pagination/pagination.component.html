@@ -1,13 +1,13 @@
 @if (numOfPages() !== 1) {
   <div class="flex items-center justify-between">
-    <p class="text-sm">Showing {{ amountOnDisplay() }} of {{ data().length }} results</p>
+    <p class="text-sm">Showing {{ amountOnDisplay() }} of {{ totalRecords() }} results</p>
 
     <div class="flex gap-2 items-center">
       <app-button
         variant="secondary"
         title="Previous Page"
         (clickEvent)="onChangePage('prev')"
-        [disabled]="currentPage() === 1"
+        [disabled]="currentPage() === 0"
       >
         Prev
       </app-button>
@@ -17,9 +17,9 @@
           <app-button
             [variant]="currentPage() === page ? 'primary' : 'secondary'"
             customStyles="!py-2 !px-4"
-            title="Move to Page {{ page }}"
+            title="Move to Page {{ page + 1 }}"
             (clickEvent)="onChangePage(undefined, page)"
-            >{{ page }}</app-button
+            >{{ page + 1 }}</app-button
           >
         }
       </ul>
@@ -28,7 +28,7 @@
         variant="secondary"
         title="Next Page"
         (clickEvent)="onChangePage('next')"
-        [disabled]="currentPage() === numOfPages()"
+        [disabled]="currentPage() === numOfPages() - 1"
       >
         Next
       </app-button>
