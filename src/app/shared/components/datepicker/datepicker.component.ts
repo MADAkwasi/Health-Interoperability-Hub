@@ -11,7 +11,7 @@ import { CalendarRange, LucideAngularModule } from 'lucide-angular';
 })
 export class DatePickerComponent {
   protected readonly icons = { CalendarRange };
-  public required = input<boolean>(false);
+  public readonly required = input<boolean>(false);
   public readonly disabled = input<boolean>(false);
   public readonly label = input.required<string>();
   public readonly id = input.required<string>();
