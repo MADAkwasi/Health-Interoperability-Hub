@@ -19,6 +19,8 @@ export const toastNotifications = {
     fail: 'Operation Failed',
     success: 'Operation successful',
     mfa: 'Two Step Authentication',
+    request: 'Request Sent',
+    actionFail: 'Action Failed',
   },
   faildOperations: {
     create: 'Failed to Create',
