@@ -7,7 +7,7 @@
         variant="secondary"
         title="Previous Page"
         (clickEvent)="onChangePage('prev')"
-        [disabled]="currentPage() === 0"
+        [disabled]="currentPage() === 1"
       >
         Prev
       </app-button>
@@ -17,9 +17,9 @@
           <app-button
             [variant]="currentPage() === page ? 'primary' : 'secondary'"
             customStyles="!py-2 !px-4"
-            title="Move to Page {{ page + 1 }}"
+            title="Move to Page {{ page }}"
             (clickEvent)="onChangePage(undefined, page)"
-            >{{ page + 1 }}</app-button
+            >{{ page }}</app-button
           >
         }
       </ul>
@@ -28,7 +28,7 @@
         variant="secondary"
         title="Next Page"
         (clickEvent)="onChangePage('next')"
-        [disabled]="currentPage() === numOfPages() - 1"
+        [disabled]="currentPage() === numOfPages()"
       >
         Next
       </app-button>
