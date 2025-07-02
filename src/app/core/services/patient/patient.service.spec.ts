@@ -98,7 +98,7 @@ describe('PatientService', () => {
         expect(response).toEqual(mockPatientResponse);
       });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith(`auth/patients/${testId}/summary`);
+      expect(apiServiceMock.get).toHaveBeenCalledWith(`patients/${testId}/summary`);
     });
   });
 

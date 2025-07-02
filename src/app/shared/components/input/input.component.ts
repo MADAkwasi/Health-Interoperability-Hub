@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, input, Output, EventEmitter } from '@angular/core';
+import { Component, input, Output, EventEmitter, output } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
@@ -9,17 +9,22 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
   templateUrl: './input.component.html',
 })
 export class InputComponent {
-  id = input.required<string>();
-  label = input<string>();
-  type = input<string>('text');
-  className = input<string>('');
-  placeholder = input<string>('');
-  hasIcon = input<boolean>(false);
-  iconPosition = input<'left' | 'right'>('left');
-  control = input<FormControl>(new FormControl());
-  errorMessage = input<string>('');
-  required = input<boolean>(false);
-  isDisabled = input<boolean>(false);
+  public readonly label = input<string>();
+  public readonly type = input<string>('text');
+  public readonly className = input<string>('');
+  public readonly placeholder = input<string>('');
+  public readonly hasIcon = input<boolean>(false);
+  public readonly iconPosition = input<'left' | 'right'>('left');
+  public readonly control = input<FormControl>(new FormControl());
+  public readonly errorMessage = input<string>('');
+  public readonly required = input<boolean>(false);
+  public readonly isDisabled = input<boolean>(false);
+  public readonly id = input.required<string>();
+  public readonly keyEvent = output();
 
   @Output() inputBlur = new EventEmitter<FocusEvent>();
+
+  protected handleyKeyEvent(event: KeyboardEvent): void {
+    if (event.key === 'Enter') this.keyEvent.emit();
+  }
 }

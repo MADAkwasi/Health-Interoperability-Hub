@@ -136,4 +136,30 @@ describe('InputComponent', () => {
     const labelElement = fixture.debugElement.query(By.css('label'));
     expect(labelElement.nativeElement.textContent.trim()).toBe('Test Label');
   });
+
+  describe('handleKeyEvent', () => {
+    it('should emit keyEvent when Enter key is pressed', () => {
+      fixture.componentRef.setInput('id', 'test-input');
+      fixture.detectChanges();
+
+      const inputElement = fixture.debugElement.query(By.css('input'));
+      const emitSpy = jest.spyOn(component.keyEvent, 'emit');
+      const mockEvent = new KeyboardEvent('keydown', { key: 'Enter' });
+
+      inputElement.nativeElement.dispatchEvent(mockEvent);
+      expect(emitSpy).toHaveBeenCalled();
+    });
+
+    it('should not emit keyEvent when other keys are pressed', () => {
+      fixture.componentRef.setInput('id', 'test-input');
+      fixture.detectChanges();
+
+      const inputElement = fixture.debugElement.query(By.css('input'));
+      const emitSpy = jest.spyOn(component.keyEvent, 'emit');
+      const mockEvent = new KeyboardEvent('keydown', { key: 'Space' });
+
+      inputElement.nativeElement.dispatchEvent(mockEvent);
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+  });
 });
