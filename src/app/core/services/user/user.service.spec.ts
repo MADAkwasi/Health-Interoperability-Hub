@@ -105,24 +105,32 @@ describe('UserService', () => {
       const newPassword = 'newPass123';
       const confirmPassword = 'newPass123';
 
-      service.changeUserPassword(currentPassword, newPassword, confirmPassword).subscribe(() => {
-        expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/password', {
-          currentPassword,
-          newPassword,
-          confirmPassword,
+      service
+        .changeUserPassword({ currentPassword, newPassword, confirmPassword })
+        .subscribe(() => {
+          expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/password', {
+            currentPassword,
+            newPassword,
+            confirmPassword,
+          });
         });
-      });
     });
 
     it('should handle error when changing password', () => {
       const error = new Error('Failed to change password');
       apiServiceMock.put.mockReturnValue(throwError(() => error));
 
-      service.changeUserPassword('old', 'new', 'new').subscribe({
-        error: (err) => {
-          expect(err).toEqual(error);
-        },
-      });
+      service
+        .changeUserPassword({
+          currentPassword: 'old',
+          newPassword: 'new',
+          confirmPassword: 'new',
+        })
+        .subscribe({
+          error: (err) => {
+            expect(err).toEqual(error);
+          },
+        });
 
       expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/password', {
         currentPassword: 'old',
