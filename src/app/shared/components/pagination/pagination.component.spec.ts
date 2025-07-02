@@ -84,4 +84,16 @@ describe('PaginationComponent', () => {
     });
     expect(component['currentPage']()).toBe(5);
   });
+
+  it('should navigate to page 1 when no arguments are provided', () => {
+    component['currentPage'].set(3);
+    component['onChangePage']();
+
+    expect(navigateMock).toHaveBeenCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute),
+      queryParams: { page: 1 },
+      queryParamsHandling: 'merge',
+    });
+    expect(component['currentPage']()).toBe(1);
+  });
 });
