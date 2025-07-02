@@ -24,4 +24,11 @@ export const endpoints = {
     getUserPreferences: 'notifications/preferences/me',
     updateUserPreferences: 'notifications/preferences',
   },
+  patients: {
+    getAll: 'auth/patients',
+    querySearch: (query: string) => `auth/patients/search?q=${query}`,
+    getById: (id: string) => `patients/${id}/summary`,
+    requestAccess: 'patients/consents',
+    getConsent: (id: number) => `patients/consents/${id}`,
+  },
 };
