@@ -237,7 +237,7 @@
         [title]="
           confirmationAction === 'delete'
             ? 'Delete ' + userPendingAction.firstName
-            : userPendingAction.active
+            : !userPendingAction.active
               ? 'Activate ' + userPendingAction.firstName
               : 'Deactivate ' + userPendingAction.firstName
         "
