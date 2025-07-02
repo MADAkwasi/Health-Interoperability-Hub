@@ -15,21 +15,23 @@ export class PaginationComponent {
   private readonly route = inject(ActivatedRoute);
   public readonly amountOnDisplay = input.required<number>();
   public readonly totalRecords = input.required<number>();
-  protected readonly currentPage = signal(0);
+  protected readonly currentPage = signal(1);
   public readonly numOfPages = input.required<number>();
-  protected readonly pages = computed(() => Array.from({ length: this.numOfPages() }, (_, i) => i));
+  protected readonly pages = computed(() =>
+    Array.from({ length: this.numOfPages() }, (_, i) => i + 1),
+  );
 
   constructor() {
     this.route.queryParamMap.subscribe((params) => {
       const page = Number(params.get('page'));
-      this.currentPage.set(!isNaN(page) && page >= 0 ? page : 0);
+      this.currentPage.set(!isNaN(page) && page >= 1 ? page : 1);
     });
   }
 
   protected onChangePage(direction?: 'next' | 'prev', page?: number): void {
     if (direction === 'next') this.currentPage.update((p) => p + 1);
     else if (direction === 'prev') this.currentPage.update((p) => p - 1);
-    else this.currentPage.set(page ?? 0);
+    else this.currentPage.set(page ?? 1);
 
     this.router.navigate([], {
       relativeTo: this.route,
