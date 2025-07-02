@@ -11,13 +11,13 @@ import { formatWord } from '@shared/utils/helpers/formatting';
   templateUrl: './button-dropdown.component.html',
 })
 export class ButtonDropdownComponent {
-  public options = input<DropdownItem[]>([]);
-  public className = input<string>('');
-  public itemSelected = output<string>();
+  public readonly options = input<DropdownItem[]>([]);
+  public readonly className = input<string>('');
+  public readonly itemSelected = output<string>();
   @ViewChild('dropdownContainer') dropdownContainer!: ElementRef;
-  public formatWord = formatWord;
+  protected readonly formatWord = formatWord;
   protected isOpen = false;
-  public arrow = ChevronDown;
+  protected readonly arrow = ChevronDown;
 
   protected toggleDropdown(): void {
     this.isOpen = !this.isOpen;
