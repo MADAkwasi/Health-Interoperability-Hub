@@ -48,14 +48,30 @@ export class UserService {
     return this.apiService.put<UserDataResponse>(`auth/users/${id}/set-status`, {});
   }
 
-  public getUsers(sortParams?: string[]): Observable<UserDataResponse> {
-    let url = 'auth/users';
-    if (sortParams && sortParams.length > 0) {
-      const queryString = sortParams.map((param) => `sort=${param}`).join('&');
-      url = `${url}?${queryString}`;
+  public getUsers(params?: {
+    sort?: string[];
+    page?: number;
+    size?: number;
+  }): Observable<UserDataResponse> {
+    const queryParts: string[] = [];
+
+    if (params?.sort?.length) {
+      queryParts.push(...params.sort.map((param) => `sort=${param}`));
     }
+
+    if (params?.page !== undefined) {
+      queryParts.push(`page=${params.page}`);
+    }
+
+    if (params?.size !== undefined) {
+      queryParts.push(`size=${params.size}`);
+    }
+
+    const queryString = queryParts.length ? `?${queryParts.join('&')}` : '';
+    const url = `auth/users${queryString}`;
     return this.apiService.get<UserDataResponse>(url);
   }
+
   public deleteUser(id: number): Observable<UserDataResponse> {
     return this.apiService.delete(`auth/users/${id}`);
   }
