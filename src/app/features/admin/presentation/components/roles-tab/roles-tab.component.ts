@@ -1,5 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { InputComponent } from '@shared/components/input/input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
@@ -38,6 +45,7 @@ export class RolesTabComponent implements OnInit {
   public showRoleModal = signal(false);
   public readonly updating = signal(false);
   public readonly loading = signal(false);
+  public readonly fetchingPermissions = signal(false);
   protected readonly formatDate = formatDate;
   public readonly currentSort: string | null = null;
   public openModalRoleId: number | null = null;
@@ -48,8 +56,17 @@ export class RolesTabComponent implements OnInit {
   public isEditMode = false;
   public rolePendingAction: Role | null = null;
 
+  @HostListener('document:click', ['$event'])
+  public onDocumentClick(): void {
+    this.openModalRoleId = null;
+  }
   public actionsToggle(): void {
     this.actionsModalOpen = !this.actionsModalOpen;
+  }
+
+  public isLastOrSecondToLast(index: number): boolean {
+    const displayedUsers = this.allRoles().length;
+    return index >= displayedUsers - 2;
   }
 
   public selectRole(role: Role): void {
@@ -99,13 +116,15 @@ export class RolesTabComponent implements OnInit {
   public createRole(roleData: Role): void {
     this.updating.set(true);
     this.roleService.createRole(roleData).subscribe({
-      next: (response) => {
+      next: () => {
         this.showRoleModal.set(false);
         this.toast.show(
           toastNotifications.operations.create,
           toastNotifications.status.success as ToastStatus,
-          response.message,
+          toastNotifications.operations.create,
         );
+        this.fetchRoles();
+
         this.updating.set(false);
       },
       error: () => {
@@ -130,6 +149,8 @@ export class RolesTabComponent implements OnInit {
           toastNotifications.status.success as ToastStatus,
           response.message,
         );
+        this.fetchRoles();
+
         this.updating.set(false);
       },
       error: () => {
@@ -143,14 +164,13 @@ export class RolesTabComponent implements OnInit {
     });
   }
   public updateRoleStatus(id: number): void {
-    this.updating.set(false);
-
+    this.updating.set(true);
     this.roleService.updateRoleStatus(id).subscribe({
-      next: (response) => {
+      next: () => {
         this.toast.show(
           toastNotifications.operations.update,
           toastNotifications.status.success as ToastStatus,
-          response.message,
+          toastNotifications.operations.update,
         );
         if (!this.rolePendingAction) return;
         this.rolePendingAction.active = !this.rolePendingAction.active;
@@ -172,22 +192,23 @@ export class RolesTabComponent implements OnInit {
 
   private confirmDeleteRole(id: number): void {
     this.updating.set(true);
-
     this.roleService.deleteRole(id).subscribe({
-      next: (response) => {
+      next: () => {
         this.openModalRoleId = null;
         this.toast.show(
-          toastNotifications.operations.update,
+          toastNotifications.operations.delete,
           toastNotifications.status.success as ToastStatus,
-          response.message,
+          toastNotifications.operations.delete,
         );
         this.updating.set(false);
+        this.closeConfirmationModal();
+        this.fetchRoles();
       },
-      error: (error) => {
+      error: () => {
         this.toast.show(
           toastNotifications.faildOperations.update,
           toastNotifications.status.error as ToastStatus,
-          error.message,
+          toastNotifications.messages.retry,
         );
         this.updating.set(false);
       },
@@ -207,7 +228,6 @@ export class RolesTabComponent implements OnInit {
       this.updateRoleStatus(this.rolePendingAction.id!);
     } else if (this.confirmationAction === 'delete') {
       this.confirmDeleteRole(this.rolePendingAction.id!);
-      this.fetchRoles();
     }
   }
 
@@ -215,15 +235,25 @@ export class RolesTabComponent implements OnInit {
     this.showConfirmationModal = false;
     this.confirmationAction = null;
     this.rolePendingAction = null;
+    this.loading.set(false);
+    this.updating.set(false);
   }
 
   public fetchPermissions(): void {
+    this.fetchingPermissions.set(true);
     this.roleService.getPermissions().subscribe({
       next: (response) => {
+        console.warn(response);
         this.permissions = response.data;
+        this.fetchingPermissions.set(false);
       },
-      error: (error) => {
-        return error;
+      error: () => {
+        this.fetchingPermissions.set(false);
+        this.toast.show(
+          toastNotifications.faildOperations.fetch,
+          toastNotifications.status.error as ToastStatus,
+          toastNotifications.messages.retry,
+        );
       },
     });
   }
@@ -232,7 +262,6 @@ export class RolesTabComponent implements OnInit {
     this.loading.set(true);
     this.roleService.getRoles().subscribe({
       next: (response) => {
-        console.warn(response.data);
         this.allRoles.set(response.data);
         this.loading.set(false);
       },
