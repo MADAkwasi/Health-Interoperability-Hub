@@ -1,7 +1,6 @@
 import {
   SortGroup,
   User,
-  Role,
   UserRecord,
   UserMedicationRecord,
   AllegiesAndConditions,
@@ -233,27 +232,6 @@ export const sortOptions: SortGroup[] = [
       { id: 'Active', label: 'Active' },
       { id: 'Inactive', label: 'Inactive' },
     ],
-  },
-];
-
-export const mockedRoles: Role[] = [
-  {
-    id: 1,
-    name: 'Patient',
-    createdAt: '2022-01-01',
-    status: 'Active',
-  },
-  {
-    id: 2,
-    name: 'Doctor',
-    createdAt: '2022-01-01',
-    status: 'Active',
-  },
-  {
-    id: 3,
-    name: 'Nurse',
-    createdAt: '2022-01-01',
-    status: 'Active',
   },
 ];
 
