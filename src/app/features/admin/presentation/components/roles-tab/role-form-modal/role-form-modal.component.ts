@@ -9,12 +9,15 @@ import {
   output,
 } from '@angular/core';
 import { FormGroup, ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
-import { InputComponent } from '@shared/components/input/input.component';
-import { CheckboxComponent } from '@shared/components/custom-checkbox/custom-checkbox.component';
 import { LucideAngularModule, X } from 'lucide-angular';
 import { Role, Permission } from '@shared/models';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
-import { ModalComponent } from '@shared/components';
+import {
+  ModalComponent,
+  InputComponent,
+  CheckboxComponent,
+  LoaderComponent,
+} from '@shared/components';
 
 @Component({
   selector: 'app-role-form-modal',
@@ -26,6 +29,7 @@ import { ModalComponent } from '@shared/components';
     CheckboxComponent,
     LucideAngularModule,
     ModalComponent,
+    LoaderComponent,
   ],
   templateUrl: './role-form-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,12 +38,15 @@ export class RoleFormModalComponent implements OnInit {
   public readonly role = input<Role | null>(null);
   public readonly isEditMode = input<boolean>(false);
   public readonly updating = input<boolean>(false);
+  public readonly gettingPermissions = input<boolean>(false);
 
   public readonly isOpen = input<boolean>(false);
   public readonly closeModalEvent = output<void>();
   public readonly roleData = output<{ id?: number; data: Role; action: 'CREATE' | 'UPDATE' }>();
   protected readonly checkFieldError = checkFieldErrors;
   public readonly RoleName = new FormControl('');
+  public readonly dummy = new FormControl('');
+
   public readonly RoleDescription = new FormControl('');
   public readonly permissions = input<Permission[]>([]);
   private readonly changeDetectionRef = inject(ChangeDetectorRef);
@@ -102,7 +109,15 @@ export class RoleFormModalComponent implements OnInit {
   }
 
   public getPermissionControl(name: string): FormControl {
-    return this.roleForm.get('permissions')?.get(this.toCamelCase(name)) as FormControl;
+    const controlName = this.toCamelCase(name);
+    const permissionsGroup = this.roleForm.get('permissions') as FormGroup;
+
+    if (!permissionsGroup.get(controlName)) {
+      permissionsGroup.addControl(controlName, new FormControl(false));
+      this.permissionControls[controlName] = permissionsGroup.get(controlName) as FormControl;
+    }
+
+    return permissionsGroup.get(controlName) as FormControl;
   }
 
   public onCloseModal(): void {
