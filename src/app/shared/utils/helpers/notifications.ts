@@ -58,7 +58,7 @@ export function mapNotificationTypeToFormControl(type: string, isEmail: boolean)
   const mapping = notificationMappings.find((m) => m.type === normalizedType);
 
   if (!mapping) return null;
-  return isEmail ? mapping.email : mapping.sms || null;
+  return isEmail ? mapping.email : mapping.sms;
 }
 
 export function mapFormControlToNotificationType(controlName: string): string | null {

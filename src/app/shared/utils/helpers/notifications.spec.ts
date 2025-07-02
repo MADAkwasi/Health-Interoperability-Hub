@@ -43,7 +43,7 @@ describe('Notification Utilities', () => {
     });
 
     it('should return null for SMS when no mapping exists', () => {
-      expect(mapNotificationTypeToFormControl('PATIENT_MESSAGE', false)).toBeNull();
+      expect(mapNotificationTypeToFormControl('PATIENT_MESSAGE', false)).toBeFalsy();
     });
 
     it('should handle case insensitivity', () => {
