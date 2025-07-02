@@ -30,7 +30,7 @@ export class RolesTabComponent implements OnInit {
   public icons = { Search, X };
   public permissions: Permission[] = [];
   private toast = inject(ToastService);
-  private roleService = inject(RoleService);
+  private readonly roleService = inject(RoleService);
   public searchTerm: FormControl = new FormControl('');
 
   public currentSort: string | null = null;
