@@ -14,6 +14,7 @@ import { NotificationService } from '@core/services/notification/notification.se
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications } from '@shared/constants/toast';
 import {
+  NotificationChannel,
   NotificationSettingsData,
   NotificationSettingsRequest,
   NotificationType,
@@ -74,7 +75,7 @@ export class NotificationSettingsComponent implements OnInit {
 
       control.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
         const change: NotificationSettingsRequest = {
-          channel: isEmail ? 'EMAIL' : 'SMS',
+          channel: isEmail ? NotificationChannel.EMAIL : NotificationChannel.SMS,
           type,
           enabled: value ?? false,
         };

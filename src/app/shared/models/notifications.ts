@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 export type NotificationType =
   | 'APPOINTMENT_REMINDER'
   | 'PRESCRIPTION_READY'
@@ -27,9 +28,14 @@ export interface NotificationSettingsResponse {
 }
 
 export interface NotificationSettingsRequest {
-  channel: 'EMAIL' | 'SMS';
+  channel: NotificationChannel;
   type: NotificationSetting['type'];
   enabled: boolean;
+}
+
+export enum NotificationChannel {
+  EMAIL = 'EMAIL',
+  SMS = 'SMS',
 }
 
 export interface NotificationFormConfig {
