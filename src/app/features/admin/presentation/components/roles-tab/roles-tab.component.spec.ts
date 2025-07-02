@@ -52,7 +52,7 @@ describe('RolesTabComponent', () => {
         { provide: RoleService, useValue: roleServiceMock },
         { provide: ToastService, useValue: toastServiceMock },
       ],
-      schemas: [NO_ERRORS_SCHEMA], // Avoid rendering child components
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RolesTabComponent);
@@ -61,7 +61,7 @@ describe('RolesTabComponent', () => {
   });
 
   afterEach(() => {
-    fixture.destroy(); // Clean up to prevent memory leaks
+    fixture.destroy();
   });
 
   it('should create the component', () => {
@@ -110,7 +110,7 @@ describe('RolesTabComponent', () => {
     component.fetchPermissions();
     expect(roleServiceMock.getPermissions).toHaveBeenCalled();
     expect(component.permissions).toEqual([]);
-    expect(toastServiceMock.show).not.toHaveBeenCalled();
+    expect(toastServiceMock.show).toHaveBeenCalled();
   });
 
   it('should toggle actions modal', () => {
@@ -194,7 +194,7 @@ describe('RolesTabComponent', () => {
     expect(toastServiceMock.show).toHaveBeenCalledWith(
       toastNotifications.operations.create,
       toastNotifications.status.success,
-      'Role created',
+      toastNotifications.operations.create,
     );
     expect(component.showRoleModal()).toBe(false);
   });
@@ -251,7 +251,7 @@ describe('RolesTabComponent', () => {
     expect(toastServiceMock.show).toHaveBeenCalledWith(
       toastNotifications.operations.update,
       toastNotifications.status.success,
-      'Status updated',
+      toastNotifications.operations.update,
     );
     expect(role.active).toBe(false);
     expect(roleServiceMock.getRoles).toHaveBeenCalled();
@@ -278,9 +278,9 @@ describe('RolesTabComponent', () => {
     component['confirmDeleteRole'](1);
     expect(roleServiceMock.deleteRole).toHaveBeenCalledWith(1);
     expect(toastServiceMock.show).toHaveBeenCalledWith(
-      toastNotifications.operations.update,
+      toastNotifications.operations.delete,
       toastNotifications.status.success,
-      'Role deleted',
+      toastNotifications.operations.delete,
     );
     expect(component.openModalRoleId).toBeNull();
   });
