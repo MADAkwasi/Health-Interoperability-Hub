@@ -3,13 +3,15 @@ import { Observable, tap } from 'rxjs';
 import { ApiService } from '../api/api.service';
 import { LoginRequest, LoginResponse, Role } from '@shared/models/auth';
 import { UserRole } from '@shared/models/userRoles';
+import { endpoints } from '@shared/constants/endpoints';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly apiService = inject(ApiService);
+  private readonly endpoints = endpoints.auth;
 
   public login(credentials: LoginRequest): Observable<LoginResponse> {
-    return this.apiService.post<LoginResponse>('auth/login', credentials).pipe(
+    return this.apiService.post<LoginResponse>(this.endpoints.login, credentials).pipe(
       tap((res) => {
         localStorage.setItem('accessToken', res.accessToken);
         localStorage.setItem('user', JSON.stringify(res.roles));
@@ -45,15 +47,15 @@ export class AuthService {
   }
 
   public sendVerificationCode(email: string, resend: boolean): Observable<void> {
-    if (resend) return this.apiService.post(`auth/password/reset/resend?email=${email}`);
-    else return this.apiService.post(`auth/password/reset/initiate?email=${email}`);
+    if (resend) return this.apiService.post(this.endpoints.verificationCodeResend(email));
+    else return this.apiService.post(this.endpoints.initaitePasswordReset(email));
   }
 
   public verifyCode(token: string): Observable<void> {
-    return this.apiService.post(`auth/password/reset/verify-token?token=${token}`);
+    return this.apiService.post(this.endpoints.verifyCode(token));
   }
 
   public setPassword(token: string, password: string): Observable<void> {
-    return this.apiService.post(`auth/password/set`, { token, password });
+    return this.apiService.post(this.endpoints.setPassword, { token, password });
   }
 }

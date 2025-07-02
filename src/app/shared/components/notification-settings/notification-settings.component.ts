@@ -1,82 +1,114 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { LucideAngularModule, Bell } from 'lucide-angular';
-
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
+import { NotificationService } from '@core/services/notification/notification.service';
+import { ToastService } from '@core/services/toast/toast.service';
+import { toastNotifications } from '@shared/constants/toast';
+import {
+  NotificationChannel,
+  NotificationSettingsData,
+  NotificationSettingsRequest,
+  NotificationType,
+} from '@shared/models/notifications';
+import {
+  getNotificationLabel,
+  mapNotificationTypeToFormControl,
+} from '@shared/utils/helpers/notifications';
 import { SlideToggleComponent } from '../slide-toggle/slide-toggle.component';
 import { ButtonComponent } from '../button/button.component';
 import { SettingsHeadingComponent } from '../settings-heading/settings-heading.component';
-import {
-  providerSettings,
-  patientSettings,
-  providersDefault,
-  patientDefault,
-} from '@shared/constants/notifications';
-import { UserRole } from '@shared/models/userRoles';
+import { LoaderComponent } from '../loader/loader.component';
 
 @Component({
   selector: 'app-notification-settings',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './notification-settings.component.html',
   imports: [
     LucideAngularModule,
     SlideToggleComponent,
     ButtonComponent,
     ReactiveFormsModule,
     SettingsHeadingComponent,
-    ReactiveFormsModule,
+    LoaderComponent,
   ],
-  templateUrl: './notification-settings.component.html',
 })
-export class NotificationSettingsComponent {
+export class NotificationSettingsComponent implements OnInit {
+  private readonly notificationService = inject(NotificationService);
+  private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly icons = { Bell };
-  public readonly userRole = input.required<UserRole>();
-  protected readonly role = UserRole;
+  protected readonly getNotificationLabel = getNotificationLabel;
+  protected readonly isUpdating = signal(false);
+  protected readonly userPreferences = signal<NotificationSettingsData | null>(null);
+  protected readonly notificationForm = signal(this.fb.group({}));
+  protected readonly userDefaults = signal<Record<string, boolean>>({});
+  protected readonly updateRequest = signal<NotificationSettingsRequest[]>([]);
 
-  protected readonly formControls = computed(() => {
-    return this.userRole() === this.role.Provider
-      ? {
-          notifyByEmail: new FormControl(true),
-          notifyByInAppMessage: new FormControl(false),
-          notifyBySMS: new FormControl(false),
-          appointmentAlerts: new FormControl(true),
-          patientMessages: new FormControl(true),
-          systemUpdates: new FormControl(false),
-        }
-      : {
-          notifyByEmailAppointments: new FormControl(true),
-          notifyEmailLabResults: new FormControl(true),
-          notifyByEmailRefills: new FormControl(true),
-          notifyByEmailPrescriptionReady: new FormControl(true),
-          notifyByEmailAccountActivities: new FormControl(true),
-          notifyBySMSAppointments: new FormControl(false),
-          notifyBySMSRefills: new FormControl(false),
-          notifyBySMSPrescriptionReady: new FormControl(false),
+  ngOnInit(): void {
+    this.notificationService.getUserNotifications().subscribe(({ data }) => {
+      this.userPreferences.set(data);
+      this.buildForm(data);
+      this.userDefaults.set(this.notificationForm().value);
+    });
+  }
+
+  private buildForm(preferences: NotificationSettingsData): void {
+    const controls: Record<string, FormControl<boolean>> = {};
+
+    const createControl = (type: NotificationType, isEmail: boolean, enabled: boolean): void => {
+      const key = mapNotificationTypeToFormControl(type, isEmail);
+      if (!key) return;
+
+      const control = new FormControl(enabled) as FormControl<boolean>;
+      controls[key] = control;
+
+      control.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
+        const change: NotificationSettingsRequest = {
+          channel: isEmail ? NotificationChannel.EMAIL : NotificationChannel.SMS,
+          type,
+          enabled: value ?? false,
         };
-  });
 
-  protected readonly settingsOptions = computed(() =>
-    this.userRole() === this.role.Provider ? providerSettings : patientSettings,
-  );
+        this.updateRequest.update((prev) => [...prev, change]);
+      });
+    };
 
-  protected readonly notificationForm = computed(() => this.fb.group(this.formControls()));
+    preferences.EMAIL?.forEach(({ type, enabled }) => createControl(type, true, enabled));
+    preferences.SMS?.forEach(({ type, enabled }) => createControl(type, false, enabled));
 
-  protected readonly formEntries = computed(() => Object.entries(this.formControls()));
+    this.notificationForm.set(this.fb.group(controls));
+  }
 
-  protected readonly firstSet = computed(() =>
-    this.userRole() === this.role.Provider
-      ? this.formEntries().slice(0, 3)
-      : this.formEntries().slice(0, 5),
-  );
+  protected returnControl(type: NotificationType, isEmail: boolean): FormControl {
+    const controlName = mapNotificationTypeToFormControl(type, isEmail) ?? '';
+    return this.notificationForm().get(controlName) as FormControl;
+  }
 
-  protected readonly secondSet = computed(() =>
-    this.userRole() === this.role.Provider
-      ? this.formEntries().slice(3)
-      : this.formEntries().slice(5),
-  );
+  protected onSubmit(): void {
+    this.isUpdating.set(true);
+    const { operations, messages, status } = toastNotifications;
+
+    this.notificationService
+      .updateUserPreference(this.updateRequest())
+      .pipe(finalize(() => this.isUpdating.set(false)))
+      .subscribe({
+        next: () => this.toast.show(operations.update, status.success, messages.settingsUpdated),
+        error: () => this.toast.show(operations.fail, status.error, operations.fail),
+      });
+  }
 
   protected handleCancel(): void {
-    if (this.userRole() === this.role.Provider) this.notificationForm().reset(providersDefault);
-    else this.notificationForm().reset(patientDefault);
+    this.notificationForm().reset(this.userDefaults());
   }
 }
