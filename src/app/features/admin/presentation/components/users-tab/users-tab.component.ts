@@ -47,7 +47,6 @@ import { ActivatedRoute } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersTabComponent implements OnInit {
-  // Signals
   public readonly allUsers = signal<User[]>([]);
   public readonly loading = signal<boolean>(false);
   public readonly fetching = signal<boolean>(false);
@@ -56,7 +55,6 @@ export class UsersTabComponent implements OnInit {
   public readonly totalRecords = signal<number>(0);
   public readonly numOfPages = signal<number>(0);
 
-  // Constants and utilities
   public readonly formatWord = formatWord;
   protected readonly options = sortOptions;
   public readonly checkFieldErrors = checkFieldErrors;
@@ -71,19 +69,16 @@ export class UsersTabComponent implements OnInit {
     );
   });
 
-  // Services
   private readonly toast = inject(ToastService);
   private readonly changeDetectionRef = inject(ChangeDetectorRef);
   private readonly userService = inject(UserService);
   private readonly roleService = inject(RoleService);
   private readonly route = inject(ActivatedRoute);
 
-  // Form controls
   public readonly searchTerm = new FormControl('');
   public readonly roleControl = new FormControl();
   public userForm!: FormGroup;
 
-  // State variables
   public currentSort: string | boolean = true;
   public openModalUserId: number | null = null;
   public selectedUser: User | null = null;
@@ -96,7 +91,6 @@ export class UsersTabComponent implements OnInit {
   public currentPage = signal(0);
   public itemsPerPage = 12;
 
-  // Icons
   public readonly icons = { Search, X };
 
   @HostListener('document:click', ['$event'])
@@ -117,8 +111,12 @@ export class UsersTabComponent implements OnInit {
           ? params['sort']
           : [params['sort']]
         : [];
+      if (page > 0) {
+        this.currentPage.set(page - 1);
+      } else {
+        this.currentPage.set(page);
+      }
 
-      this.currentPage.set(page);
       if (size > 0) this.itemsPerPage = size;
       this.getUsers(sort);
     });
