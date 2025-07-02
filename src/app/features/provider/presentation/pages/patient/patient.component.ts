@@ -33,7 +33,6 @@ export class PatientPageComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly icons = { ChevronRight };
-  protected readonly patientId = signal('');
   protected readonly getAgeFromDOB = getAgeFromDOB;
   protected readonly patient = signal<Patient | null>(null);
 
