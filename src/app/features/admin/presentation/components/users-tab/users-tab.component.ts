@@ -126,9 +126,11 @@ export class UsersTabComponent implements OnInit {
     this.roleControl.valueChanges.subscribe((selectedRoleId) => {
       if (selectedRoleId) {
         const selectedRole = this.roles().find((role) => role.id === selectedRoleId);
-        const isAdmin = selectedRole?.name.toLowerCase() === UserRole.Admin.toLowerCase();
+        const shouldhaveDepartment =
+          selectedRole?.name.toLowerCase() === UserRole.Admin.toLowerCase() ||
+          selectedRole?.name.toLowerCase() === UserRole.Patient.toLowerCase();
 
-        if (isAdmin) {
+        if (shouldhaveDepartment) {
           this.department.setValue('NA', { emitEvent: false });
           this.department.disable({ emitEvent: false });
         } else {
@@ -140,7 +142,6 @@ export class UsersTabComponent implements OnInit {
     });
   }
 
-  // Form getters
   public get firstName(): FormControl {
     return this.userForm.get('firstName') as FormControl;
   }
@@ -172,12 +173,14 @@ export class UsersTabComponent implements OnInit {
 
     if (user?.roles?.[0]) {
       const roleId = user.roles[0].id;
-      const isAdmin = user.roles[0].name.toLowerCase() === UserRole.Admin.toLowerCase();
+      const shouldhaveDepartment =
+        user.roles[0].name.toLowerCase() === UserRole.Admin.toLowerCase() ||
+        user.roles[0].name.toLowerCase() === UserRole.Patient.toLowerCase();
 
       this.roleControl.setValue(roleId, { emitEvent: false });
       this.userForm.get('role')?.setValue(roleId, { emitEvent: false });
 
-      if (isAdmin) {
+      if (shouldhaveDepartment) {
         this.department.setValue('NA', { emitEvent: false });
         this.department.disable({ emitEvent: false });
       } else {
@@ -215,13 +218,13 @@ export class UsersTabComponent implements OnInit {
     }
 
     const formValues = this.userForm.value;
-    const isAdmin = this.checkIfAdmin();
-    const newUser = this.createUserObject(formValues, isAdmin);
+    const shouldhaveDepartment = this.checkIfShouldHaveDepartment();
+    const newUser = this.createUserObject(formValues, shouldhaveDepartment);
 
     if (this.showEditModal && this.userPendingAction) {
       this.updateExistingUser(newUser);
     } else {
-      this.createNewUser(formValues, isAdmin);
+      this.createNewUser(formValues, shouldhaveDepartment);
     }
   }
 
@@ -234,19 +237,22 @@ export class UsersTabComponent implements OnInit {
     this.creating.set(false);
   }
 
-  private checkIfAdmin(): boolean {
+  private checkIfShouldHaveDepartment(): boolean {
     const selectedRole = this.roles().find((role) => role.id === this.roleControl.value);
-    return selectedRole?.name.toLowerCase() === UserRole.Admin.toLowerCase();
+    return (
+      selectedRole?.name.toLowerCase() === UserRole.Admin.toLowerCase() ||
+      selectedRole?.name.toLowerCase() === UserRole.Patient.toLowerCase()
+    );
   }
 
-  private createUserObject(formValues: User, isAdmin: boolean): Partial<User> {
+  private createUserObject(formValues: User, shouldhaveDepartment: boolean): Partial<User> {
     return {
       ...(formValues.firstName && { firstName: formValues.firstName }),
       ...(formValues.lastName && { lastName: formValues.lastName }),
       ...(formValues.email && { email: formValues.email }),
       ...(this.roleControl.value && { roles: [this.roleControl.value] }),
       ...(formValues && {
-        department: isAdmin ? 'NA' : (formValues.department ?? ''),
+        department: shouldhaveDepartment ? 'NA' : (formValues.department ?? ''),
       }),
     };
   }
@@ -280,13 +286,13 @@ export class UsersTabComponent implements OnInit {
     this.creating.set(false);
   }
 
-  private createNewUser(formValues: User, isAdmin: boolean): void {
+  private createNewUser(formValues: User, shouldhaveDepartment: boolean): void {
     const userData: User = {
       firstName: formValues.firstName,
       lastName: formValues.lastName,
       email: formValues.email,
       roles: this.roleControl.value ? [this.roleControl.value] : [],
-      department: isAdmin ? 'NA' : (formValues.department ?? ''),
+      department: shouldhaveDepartment ? 'NA' : (formValues.department ?? ''),
     };
 
     this.userService.createUser(userData).subscribe({
