@@ -36,7 +36,7 @@ export interface Role {
   name: string;
   createdAt?: string;
   permissions?: number[];
-  status?: 'Active' | 'Inactive';
+  active?: boolean;
   description?: string;
 }
 
