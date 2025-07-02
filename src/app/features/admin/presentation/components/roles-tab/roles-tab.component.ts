@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl } from '@angular/forms';
@@ -31,6 +30,7 @@ export class RolesTabComponent implements OnInit {
   public icons = { Search, X };
   public permissions: Permission[] = [];
   private toast = inject(ToastService);
+  private roleService = inject(RoleService);
   public searchTerm: FormControl = new FormControl('');
 
   public currentSort: string | null = null;
@@ -42,8 +42,6 @@ export class RolesTabComponent implements OnInit {
   public confirmationAction: 'toggle-status' | 'delete' | null = null;
   public isEditMode = false;
   public rolePendingAction: Role | null = null;
-
-  constructor(private roleService: RoleService) {}
 
   public actionsToggle(): void {
     this.actionsModalOpen = !this.actionsModalOpen;
