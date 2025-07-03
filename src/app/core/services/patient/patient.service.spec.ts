@@ -72,20 +72,7 @@ describe('PatientService', () => {
         expect(response).toEqual(mockPaginatedResponse);
       });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/patients');
-    });
-  });
-
-  describe('getSearchPatient', () => {
-    it('should call ApiService.get with correct endpoint and query', () => {
-      const testQuery = 'John';
-      apiServiceMock.get.mockReturnValue(of(mockPatientResponse));
-
-      service.getPatientBySearch(testQuery).subscribe((response) => {
-        expect(response).toEqual(mockPatientResponse);
-      });
-
-      expect(apiServiceMock.get).toHaveBeenCalledWith(`auth/patients/search?q=${testQuery}`);
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/patients?');
     });
   });
 

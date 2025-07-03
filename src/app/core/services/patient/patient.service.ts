@@ -9,12 +9,17 @@ export class PatientService {
   private readonly apiService = inject(ApiService);
   private readonly endpoitns = endpoints.patients;
 
-  public getAllPatients(): Observable<PaginatedPatientResponse> {
-    return this.apiService.get<PaginatedPatientResponse>(this.endpoitns.getAll);
-  }
-
-  public getPatientBySearch(query: string): Observable<PaginatedPatientResponse> {
-    return this.apiService.get<PaginatedPatientResponse>(this.endpoitns.querySearch(query));
+  public getAllPatients(
+    query?: string,
+    page?: number,
+    size?: number,
+    ageRange?: string,
+    gender?: string,
+    lastUpdatedAfter?: string,
+  ): Observable<PaginatedPatientResponse> {
+    return this.apiService.get<PaginatedPatientResponse>(
+      this.endpoitns.getAll(query, page, size, ageRange, gender, lastUpdatedAfter),
+    );
   }
 
   public getPatientById(id: string): Observable<PatientResponse> {
