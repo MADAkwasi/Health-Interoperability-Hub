@@ -26,8 +26,8 @@ export class PatientService {
     return this.apiService.get<PatientResponse>(this.endpoitns.getById(id));
   }
 
-  public requestAccess(id: string): Observable<void> {
-    return this.apiService.post(this.endpoitns.requestAccess, { id });
+  public requestAccess(patientId: string): Observable<void> {
+    return this.apiService.post(this.endpoitns.requestAccess, { patientId });
   }
 
   public getPatientConsent(id: number): Observable<ConsentResponse> {
