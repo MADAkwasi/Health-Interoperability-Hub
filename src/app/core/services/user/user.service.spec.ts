@@ -320,13 +320,60 @@ describe('UserService', () => {
   });
 
   describe('getUsers', () => {
-    it('should call API with correct endpoint without sort parameters', () => {
+    it('should call API with correct endpoint without params', () => {
       apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
-
       service.getUsers().subscribe((response) => {
         expect(response).toEqual(mockUserDataResponse);
         expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users');
       });
+    });
+
+    it('should call API with department param', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+      service.getUsers({ department: 'ENDOCRINOLOGY' }).subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?department=ENDOCRINOLOGY');
+    });
+
+    it('should call API with role param', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+      service.getUsers({ role: 'admin' }).subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?roles=admin');
+    });
+
+    it('should call API with active param', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+      service.getUsers({ active: true }).subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?active=true');
+    });
+
+    it('should call API with search param', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+      service.getUsers({ search: 'john' }).subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?searchTerm=john');
+    });
+
+    it('should call API with page and size params', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+      service.getUsers({ page: 2, size: 20 }).subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?page=2&size=20');
+    });
+
+    it('should call API with all params combined', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+      service
+        .getUsers({
+          department: 'ENDOCRINOLOGY',
+          role: 'admin',
+          active: false,
+          search: 'john',
+          page: 1,
+          size: 10,
+          sort: ['firstName,asc', 'lastName,desc'],
+        })
+        .subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        'auth/users?sort=firstName,asc&sort=lastName,desc&department=ENDOCRINOLOGY&roles=admin&active=false&searchTerm=john&page=1&size=10',
+      );
     });
   });
 
