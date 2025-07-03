@@ -60,8 +60,25 @@ export class UserService {
 
   public getUsers(params?: FetchParams): Observable<UserDataResponse> {
     const queryParts: string[] = [];
+
     if (params?.sort?.length) {
       queryParts.push(...params.sort.map((param) => `sort=${param}`));
+    }
+
+    if (params?.department && params.department !== 'all') {
+      queryParts.push(`department=${params.department}`);
+    }
+
+    if (params?.role && params.role !== 'all') {
+      queryParts.push(`roles=${params.role}`);
+    }
+
+    if (typeof params?.active === 'boolean') {
+      queryParts.push(`active=${params.active}`);
+    }
+
+    if (params?.search !== undefined) {
+      queryParts.push(`searchTerm=${params.search}`);
     }
 
     if (params?.page !== undefined) {
