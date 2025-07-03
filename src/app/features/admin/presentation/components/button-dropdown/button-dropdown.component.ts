@@ -13,7 +13,10 @@ import { formatWord } from '@shared/utils/helpers/formatting';
 export class ButtonDropdownComponent {
   public readonly options = input<DropdownItem[]>([]);
   public readonly className = input<string>('');
-  public readonly itemSelected = output<string>();
+  public readonly clearId = input<string | boolean>('');
+
+  public readonly itemSelected = output<string | boolean>();
+
   @ViewChild('dropdownContainer') dropdownContainer!: ElementRef;
   protected readonly formatWord = formatWord;
   protected isOpen = false;
