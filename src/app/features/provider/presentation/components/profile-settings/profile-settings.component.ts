@@ -19,6 +19,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { ProivderInfo, UserProfile } from '@shared/models';
 import { LoaderComponent } from '@shared/components/loader/loader.component';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 
 @Component({
   selector: 'app-profile-settings',
@@ -30,6 +31,7 @@ import { LoaderComponent } from '@shared/components/loader/loader.component';
     ReactiveFormsModule,
     SettingsHeadingComponent,
     LoaderComponent,
+    ThemedLoaderComponent,
   ],
   templateUrl: './profile-settings.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

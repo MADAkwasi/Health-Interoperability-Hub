@@ -44,10 +44,17 @@
             <app-button
               variant="secondary"
               title="View Records"
-              customStyles="!py-2 text-sm"
+              customStyles="!py-2 text-sm w-full justify-center align-item flex"
               (clickEvent)="handleButtonAction(patient.id)"
-              >{{ patient.hasConsent ? 'View Records' : 'Request Access' }}</app-button
             >
+              @if (isRequestingAction() && processingState() === patient.id) {
+                <app-loader />
+              } @else {
+                <p>
+                  {{ patient.hasConsent ? 'View Records' : 'Request Access' }}
+                </p>
+              }
+            </app-button>
           </td>
         </tr>
       }
