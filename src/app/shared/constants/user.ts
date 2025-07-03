@@ -229,8 +229,8 @@ export const sortOptions: SortGroup[] = [
   {
     groupLabel: 'Status',
     items: [
-      { id: 'Active', label: 'Active' },
-      { id: 'Inactive', label: 'Inactive' },
+      { id: true, label: 'Active' },
+      { id: false, label: 'Inactive' },
     ],
   },
 ];
