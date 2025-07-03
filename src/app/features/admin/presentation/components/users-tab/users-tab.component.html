@@ -7,7 +7,7 @@
       className="w-96"
       [hasIcon]="true"
       iconPosition="left"
-      placeholder="Search by username or email..."
+      placeholder="Search by mail..."
     >
       <lucide-icon [img]="icons.Search" [size]="18" class="text-primary-black" />
     </app-input>
@@ -26,55 +26,71 @@
     </p>
   </div>
 
-  <div class="overflow-hidden flex flex-col justify-between h-full">
-    @if (fetching()) {
-      <div class="flex justify-center items-center h-64">
-        <app-loader />
-      </div>
-    } @else {
-      @if (allUsers().length > 0) {
-        <table class="w-full" aria-label="User Accounts" aria-describedby="users-description">
-          <thead class="bg-tertiary-black">
-            <tr>
-              <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
-                <div class="flex items-center">
-                  <span>Name</span>
-                </div>
-              </th>
-              <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
-                <div class="flex items-center justify-between">
-                  <span>Role</span>
-                  <app-button-dropdown
-                    className="top-9 w-44"
-                    [options]="allRoles()"
-                    (itemSelected)="onSortSelected('role', $event)"
-                  />
-                </div>
-              </th>
-              <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
-                <div class="flex items-center justify-between">
-                  <span>Department</span>
-                  <app-button-dropdown
-                    className="top-9 w-44"
-                    [options]="options[1].items"
-                    (itemSelected)="onSortSelected('department', $event)"
-                  />
-                </div>
-              </th>
-              <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
-                <div class="flex items-center justify-between">
-                  <span>Status</span>
-                  <app-button-dropdown
-                    className="top-9 w-36"
-                    [options]="options[2].items"
-                    (itemSelected)="onSortSelected('status', $event)"
-                  />
-                </div>
-              </th>
-              <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">Action</th>
-            </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-tertiary-black">
+  <div class="flex flex-col justify-between h-full relative">
+    <table class="w-full" aria-label="User Accounts" aria-describedby="users-description">
+      <thead class="bg-tertiary-black">
+        <tr>
+          <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
+            <div class="flex items-center">
+              <span>Name</span>
+            </div>
+          </th>
+          <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
+            <div class="flex items-center justify-between">
+              <span>Role</span>
+              @if (allRoles()) {
+                <app-button-dropdown
+                  className="top-9 w-44"
+                  [options]="allRoles()"
+                  (itemSelected)="onSortSelected('role', $event)"
+                  clearId="All Roles"
+                />
+              }
+            </div>
+          </th>
+          <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
+            <div class="flex items-center justify-between">
+              <span>Department</span>
+              @if (options[1].items) {
+                <app-button-dropdown
+                  className="top-9 w-44"
+                  [options]="options[1].items"
+                  (itemSelected)="onSortSelected('department', $event)"
+                  clearId="All Departments"
+                />
+              }
+            </div>
+          </th>
+          <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">
+            <div class="flex items-center justify-between">
+              <span>Status</span>
+              @if (options[2].items) {
+                <app-button-dropdown
+                  className="top-9 w-36"
+                  [options]="options[2].items"
+                  (itemSelected)="onSortSelected('active', $event)"
+                  clearId="All Status"
+                />
+              }
+            </div>
+          </th>
+          <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">Action</th>
+        </tr>
+      </thead>
+
+      @if (fetching()) {
+        <tbody>
+          <tr>
+            <td colspan="5" class="text-center">
+              <div class="flex justify-center items-center h-64 w-full">
+                <app-loader />
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      } @else {
+        @if (allUsers().length > 0) {
+          <tbody class="bg-white divide-y mb-44 divide-tertiary-black relative">
             @for (user of allUsers(); track user.id; let userIndex = $index) {
               <tr
                 (click)="selectUser(user)"
@@ -85,7 +101,7 @@
                   (selectedUser?.id === user.id ? 'bg-blue-50' : '')
                 "
               >
-                <td class="px-6 py-4">
+                <td class="px-6 py-4 max-h-12">
                   <div class="flex flex-col">
                     <span class="font-medium text-gray-900"
                       >{{ user.firstName }} {{ user.lastName }}</span
@@ -111,7 +127,7 @@
                     {{ user.active ? 'Active' : 'Inactive' }}
                   </span>
                 </td>
-                <td class="px-6 py-4 relative">
+                <td class="px-6 py-4">
                   <button
                     class="p-1 hover:bg-gray-100 rounded-full transition-colors"
                     (click)="toggleUserModal(user.id!, $event)"
@@ -132,11 +148,14 @@
                   </button>
                   @if (openModalUserId === user.id) {
                     <div
-                      [ngClass]="{
-                        'origin-top-right ': !isLastOrSecondToLast(userIndex),
-                        'origin-bottom-right !bottom-16': isLastOrSecondToLast(userIndex),
-                      }"
-                      class="absolute right-0 z-10 mt-2 w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+                      [ngClass]="
+                        allUsers().length < 2
+                          ? 'origin-top-right top-0'
+                          : isLastOrSecondToLast(userIndex)
+                            ? 'origin-bottom-right !bottom-16'
+                            : 'origin-top-right'
+                      "
+                      class="absolute right-0 z-20 mt-2 w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
                     >
                       <button
                         class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
@@ -162,18 +181,26 @@
               </tr>
             }
           </tbody>
-        </table>
-        <app-pagination
-          [totalRecords]="totalRecords()"
-          [numOfPages]="numOfPages()"
-          [amountOnDisplay]="allUsers().length"
-        />
-      } @else {
-        <div class="w-full flex-col flex justify-center items-center gap-4 py-8">
-          <img src="./images/no-data.png" alt="no data" />
-          <p class="text-typo-primary nodata">No Data Found</p>
-        </div>
+        } @else {
+          <tbody>
+            <tr>
+              <td colspan="5" class="text-center">
+                <div class="w-full flex-col flex justify-center items-center gap-4 py-8">
+                  <img src="./images/no-data.png" alt="no data" />
+                  <p class="text-typo-primary nodata">No Data Found</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        }
       }
+    </table>
+    @if (numOfPages() > 1) {
+      <app-pagination
+        [totalRecords]="totalRecords()"
+        [numOfPages]="numOfPages()"
+        [amountOnDisplay]="allUsers().length"
+      />
     }
 
     <app-modal
@@ -231,33 +258,13 @@
       </div>
     </app-modal>
 
-    @if (showConfirmationModal && userPendingAction) {
-      <app-modal
-        [loading]="updating()"
-        [title]="
-          confirmationAction === 'delete'
-            ? 'Delete ' + userPendingAction.firstName
-            : !userPendingAction.active
-              ? 'Activate ' + userPendingAction.firstName
-              : 'Deactivate ' + userPendingAction.firstName
-        "
-        [isOpen]="showConfirmationModal"
-        (closeModal)="closeConfirmationModal()"
-        secondaryButtonText="Cancel"
-        (secondaryButtonClick)="closeConfirmationModal()"
-        primaryButtonText="Confirm"
-        (primaryButtonClick)="confirmAction()"
-      >
-        <p
-          [ngClass]="confirmationAction === 'delete' ? 'text-center' : ''"
-          class="text-sm text-gray-600 mb-4"
-        >
-          Are you sure you want to
-          {{ confirmationAction === 'delete' ? 'permanently delete' : 'change the status of' }}
-          user <strong>{{ userPendingAction.firstName }}</strong
-          >?
-        </p>
-      </app-modal>
-    }
+    <app-confirm-modal
+      [loading]="updating()"
+      [isOpen]="showConfirmationModal"
+      [pendingAction]="userPendingAction"
+      (closeConfirmationModal)="closeConfirmationModal()"
+      (confirmAction)="confirmAction()"
+      [confirmationAction]="confirmationAction"
+    />
   </div>
 </div>
