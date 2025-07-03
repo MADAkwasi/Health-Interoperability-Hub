@@ -9,7 +9,6 @@ import { SettingsHeadingComponent } from '@shared/components/settings-heading/se
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { InputComponent } from '@shared/components/input/input.component';
 import { TableComponent } from '@shared/components/table/table.component';
-import { LoaderComponent } from '@shared/components/loader/loader.component';
 import { FilterInputComponent } from '@shared/components/filter/filter.component';
 
 import { patientTableHeadColumns } from '@shared/constants/table';
@@ -20,6 +19,7 @@ import { PatientService } from '@core/services/patient/patient.service';
 import { ToastService } from '@core/services/toast/toast.service';
 
 import { PatientResponse } from '@shared/models/patient';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 
 @Component({
   selector: 'app-patients-page',
@@ -30,8 +30,8 @@ import { PatientResponse } from '@shared/models/patient';
     LucideAngularModule,
     InputComponent,
     TableComponent,
-    LoaderComponent,
     FilterInputComponent,
+    ThemedLoaderComponent,
   ],
   templateUrl: './patients.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +47,7 @@ export class PatientsPageComponent {
   protected readonly headColumns = patientTableHeadColumns;
   protected readonly searchKeyword = signal(new FormControl(''));
   protected readonly filters = signal(patientFilterOptions.slice());
+  protected readonly isActionPending = signal(false);
 
   constructor() {
     this.fetchPatients();
@@ -83,13 +84,18 @@ export class PatientsPageComponent {
 
   protected handleViewRecords(id: string): void {
     const patient = this.patients().find((p) => p.id === id);
+
     if (patient?.hasConsent) this.router.navigate(['/provider/patients', id]);
     else {
+      this.isActionPending.set(true);
       const { status, operations } = toastNotifications;
-      this.patientService.requestAccess(id).subscribe({
-        next: () => this.toast.show(operations.request, status.error),
-        error: () => this.toast.show(operations.actionFail, status.error),
-      });
+      this.patientService
+        .requestAccess(id)
+        .pipe(finalize(() => this.isActionPending.set(false)))
+        .subscribe({
+          next: () => this.toast.show(operations.request, status.success),
+          error: () => this.toast.show(operations.actionFail, status.error),
+        });
     }
   }
 

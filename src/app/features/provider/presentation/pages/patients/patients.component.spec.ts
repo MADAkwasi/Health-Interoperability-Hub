@@ -145,7 +145,7 @@ describe('PatientsPageComponent', () => {
       expect(requestSpy).toHaveBeenCalledWith('2');
       expect(toastSpy).toHaveBeenCalledWith(
         toastNotifications.operations.request,
-        toastNotifications.status.error,
+        toastNotifications.status.success,
       );
     }));
 

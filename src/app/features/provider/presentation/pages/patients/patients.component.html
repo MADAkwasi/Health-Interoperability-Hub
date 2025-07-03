@@ -43,10 +43,15 @@
   </div>
 
   @if (isFetchingPatients()) {
-    <div class="flex justify-center items-center pt-5">
-      <app-loader />
+    <div class="flex justify-center items-center mt-20">
+      <app-themed-loader />
     </div>
   } @else {
-    <app-table [headCols]="headColumns" [data]="patients()" (action)="handleViewRecords($event)" />
+    <app-table
+      [headCols]="headColumns"
+      [data]="patients()"
+      (action)="handleViewRecords($event)"
+      [isRequestingAction]="isActionPending()"
+    />
   }
 </main>
