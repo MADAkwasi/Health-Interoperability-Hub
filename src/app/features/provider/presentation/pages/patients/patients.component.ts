@@ -1,19 +1,25 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormControl } from '@angular/forms';
+import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
+
+import { ArrowRight, LucideAngularModule, Search } from 'lucide-angular';
+
 import { SettingsHeadingComponent } from '@shared/components/settings-heading/settings-heading.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
-import { ArrowRight, LucideAngularModule, Search } from 'lucide-angular';
 import { InputComponent } from '@shared/components/input/input.component';
-import { SelectInputComponent } from '@shared/components/select-input/select-input.component';
 import { TableComponent } from '@shared/components/table/table.component';
-import { patientTableHeadColumns } from '@shared/constants/table';
-import { Router } from '@angular/router';
-import { PatientResponse } from '@shared/models/patient';
-import { PatientService } from '@core/services/patient/patient.service';
-import { finalize } from 'rxjs';
-import { ToastService } from '@core/services/toast/toast.service';
-import { toastNotifications } from '@shared/constants/toast';
 import { LoaderComponent } from '@shared/components/loader/loader.component';
-import { FormControl } from '@angular/forms';
+import { FilterInputComponent } from '@shared/components/filter/filter.component';
+
+import { patientTableHeadColumns } from '@shared/constants/table';
+import { patientFilterOptions } from '@shared/constants/filters';
+import { toastNotifications } from '@shared/constants/toast';
+
+import { PatientService } from '@core/services/patient/patient.service';
+import { ToastService } from '@core/services/toast/toast.service';
+
+import { PatientResponse } from '@shared/models/patient';
 
 @Component({
   selector: 'app-patients-page',
@@ -23,9 +29,9 @@ import { FormControl } from '@angular/forms';
     ButtonComponent,
     LucideAngularModule,
     InputComponent,
-    SelectInputComponent,
     TableComponent,
     LoaderComponent,
+    FilterInputComponent,
   ],
   templateUrl: './patients.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,51 +40,75 @@ export class PatientsPageComponent {
   private readonly router = inject(Router);
   private readonly patientService = inject(PatientService);
   private readonly toast = inject(ToastService);
+
   protected readonly patients = signal<PatientResponse[]>([]);
   protected readonly isFetchingPatients = signal(false);
   protected readonly icons = { ArrowRight, Search };
   protected readonly headColumns = patientTableHeadColumns;
   protected readonly searchKeyword = signal(new FormControl(''));
+  protected readonly filters = signal(patientFilterOptions.slice());
 
   constructor() {
+    this.fetchPatients();
+  }
+
+  private fetchPatients(
+    query?: string,
+    ageRange?: string,
+    gender?: string,
+    lastUpdatedAfter?: string,
+  ): void {
     const { status, messages, operations } = toastNotifications;
     this.isFetchingPatients.set(true);
+
     this.patientService
-      .getAllPatients()
+      .getAllPatients(query, undefined, undefined, ageRange, gender, lastUpdatedAfter)
       .pipe(finalize(() => this.isFetchingPatients.set(false)))
       .subscribe({
         next: (response) => this.patients.set(response.content),
-        error: () => this.toast.show(operations.fail, status.error, messages.loadFailure),
+        error: () => {
+          this.toast.show(operations.fail, status.error, messages.loadFailure);
+          this.patients.set([]);
+        },
       });
   }
 
-  protected handlePatientSearch() {
+  protected handlePatientSearch(): void {
     const { value } = this.searchKeyword();
 
-    if (!value) return;
+    const keyword = !value || value === '' ? undefined : value;
 
-    this.isFetchingPatients.set(true);
-
-    this.patientService
-      .getPatientBySearch(value)
-      .pipe(finalize(() => this.isFetchingPatients.set(false)))
-      .subscribe({
-        next: (response) => this.patients.set(response.content),
-        error: () => this.patients.set([]),
-      });
+    this.fetchPatients(keyword);
   }
 
   protected handleViewRecords(id: string): void {
-    const patient = this.patients().find((patient) => patient.id === id);
-
+    const patient = this.patients().find((p) => p.id === id);
     if (patient?.hasConsent) this.router.navigate(['/provider/patients', id]);
     else {
       const { status, operations } = toastNotifications;
-
       this.patientService.requestAccess(id).subscribe({
         next: () => this.toast.show(operations.request, status.error),
         error: () => this.toast.show(operations.actionFail, status.error),
       });
     }
+  }
+
+  protected onFilterChange(filterBy: Record<string, string | null>): void {
+    const { label, value } = filterBy;
+    const searchTerm =
+      !this.searchKeyword().value || this.searchKeyword().value === ''
+        ? undefined
+        : (this.searchKeyword().value ?? undefined);
+
+    if (!value) {
+      this.fetchPatients(searchTerm);
+      return;
+    }
+
+    const ageRange = label === 'Age Range' ? value : undefined;
+    const gender = label === 'Gender' ? value : undefined;
+    const lastUpdatedAfter = label === 'Last Visit' ? value : undefined;
+
+    this.fetchPatients(searchTerm, ageRange, gender, lastUpdatedAfter);
   }
 }

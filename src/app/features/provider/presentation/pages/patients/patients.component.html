@@ -29,7 +29,11 @@
         <lucide-icon [img]="icons.Search" [size]="18" color="#7c7c7c" />
       </app-input>
 
-      <app-select-input />
+      <app-filter-input
+        class="w-[12%]"
+        [filterOptions]="filters()"
+        (selectedValue)="onFilterChange($event)"
+      />
     </div>
   </div>
 
