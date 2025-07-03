@@ -14,7 +14,7 @@ export const endpoints = {
     registerUser: 'auth/users/register',
     handleUser: (id: number) => `auth/users/${id}`,
     handleStatus: (id: number) => `auth/users/${id}/set-status`,
-    getUsers: (query: string) => `auth/users/${query}`,
+    getUsers: (query: string) => `auth/users${query}`,
   },
   roles: {
     handleRoles: 'auth/admin/roles',
