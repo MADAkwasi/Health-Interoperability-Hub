@@ -1,16 +1,26 @@
 <div class="p-1 bg-white rounded-xl mt-6 flex flex-col gap-8">
   <div class="flex justify-between items-center mb-6">
     <div class="relative w-96">
-      <app-input
-        id="search-input"
-        [control]="searchTerm"
-        className="w-full"
-        [hasIcon]="true"
-        iconPosition="left"
-        placeholder="Search roles"
-      >
-        <lucide-icon [img]="icons.Search" [size]="18" class="text-primary-black" />
-      </app-input>
+      <div class="relative w-96">
+        <app-input
+          id="search-input"
+          [control]="searchTerm"
+          className="w-full"
+          [hasIcon]="true"
+          iconPosition="left"
+          placeholder="Search roles"
+        >
+          <lucide-icon [img]="icons.Search" [size]="18" class="text-primary-black" />
+        </app-input>
+        @if (searchTerm.value) {
+          <button
+            (click)="clearSearch()"
+            class="absolute inset-y-0 right-0 top-1 flex items-center pr-3 text-gray-400 hover:text-gray-600"
+          >
+            <lucide-icon [img]="icons.X" [size]="18" />
+          </button>
+        }
+      </div>
     </div>
     <app-button title="add-role" customStyles="text-sm px-10" (clickEvent)="openAddRoleModal()">
       Add Role
@@ -30,7 +40,7 @@
           <app-loader />
         </div>
       } @else {
-        @if (allRoles().length > 0) {
+        @if (filteredRoles().length > 0) {
           <div class="bg-white rounded-lg">
             <div class="overflow-x-auto">
               <table
@@ -47,7 +57,7 @@
                   </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                  @for (role of allRoles(); track role.id; let roleIndex = $index) {
+                  @for (role of filteredRoles(); track role.id; let roleIndex = $index) {
                     <tr
                       class="hover:bg-gray-50 cursor-pointer"
                       (click)="selectRole(role)"
@@ -138,8 +148,12 @@
           </div>
         } @else {
           <div class="w-full flex-col flex justify-center items-center gap-4 py-8">
-            <img src="./images/no-data.png" alt="no data" />
-            <p class="text-typo-primary">No Data Found</p>
+            @if (searchTerm.value) {
+              <p class="text-typo-primary">No roles found matching "{{ searchTerm.value }}"</p>
+            } @else {
+              <img src="./images/no-data.png" alt="no data" />
+              <p class="text-typo-primary">No roles available</p>
+            }
           </div>
         }
       }
@@ -156,48 +170,13 @@
       (roleData)="modalAction($event)"
     />
 
-    @if (showConfirmationModal && rolePendingAction) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
-        <div class="bg-white rounded-md p-6 w-96 shadow-xl text-center">
-          <h2 class="text-lg font-semibold text-gray-900 mb-2">
-            {{
-              confirmationAction === 'delete'
-                ? 'Delete'
-                : rolePendingAction.active
-                  ? 'Activate'
-                  : 'Deactivate'
-            }}
-
-            {{ rolePendingAction.name }}
-          </h2>
-          <p class="text-sm text-gray-600 mb-4">
-            Are you sure you want to
-            {{ confirmationAction === 'delete' ? 'permanently delete' : 'change the status of' }}
-            user <strong>{{ rolePendingAction.name }}</strong
-            >?
-          </p>
-          <div class="flex justify-between gap-4">
-            <app-button
-              class="w-full"
-              customStyles="!w-full"
-              variant="secondary"
-              (clickEvent)="closeConfirmationModal()"
-              title="cancel-confirmation"
-            >
-              Cancel
-            </app-button>
-            <app-button
-              [disabled]="updating()"
-              class="w-full"
-              customStyles="!w-full"
-              (clickEvent)="confirmAction()"
-              title="cancel-confirmation"
-            >
-              Confirm
-            </app-button>
-          </div>
-        </div>
-      </div>
-    }
+    <app-confirm-modal
+      [loading]="updating()"
+      [isOpen]="showConfirmationModal"
+      [pendingAction]="rolePendingAction"
+      (closeConfirmationModal)="closeConfirmationModal()"
+      (confirmAction)="confirmAction()"
+      [confirmationAction]="confirmationAction"
+    />
   </div>
 </div>
