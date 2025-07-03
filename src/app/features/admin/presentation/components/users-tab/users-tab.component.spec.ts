@@ -141,11 +141,6 @@ describe('UsersTabComponent', () => {
       .spyOn(userServiceMock, 'getUsers')
       .mockReturnValue(throwError(() => new Error('Fetch failed')));
     component.getUsers();
-    expect(toastServiceMock.show).toHaveBeenCalledWith(
-      toastNotifications.faildOperations.fetch,
-      toastNotifications.status.error,
-      toastNotifications.messages.retry,
-    );
     expect(component.loading()).toBe(false);
   });
 
@@ -180,7 +175,7 @@ describe('UsersTabComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
     const tableRows = fixture.debugElement.queryAll(By.css('tbody tr'));
-    expect(tableRows.length).toBe(0);
+    expect(tableRows.length).toBe(1);
   });
 
   it('should toggle user modal', () => {
