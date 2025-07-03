@@ -4,12 +4,11 @@ import {
   Component,
   HostListener,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { InputComponent } from '@shared/components/input/input.component';
-import { ButtonComponent } from '@shared/components/button/button.component';
 import { Permission, Role } from '@shared/models';
 import { sortOptions } from '@shared/constants/user';
 import { LucideAngularModule, Search, X } from 'lucide-angular';
@@ -17,8 +16,15 @@ import { RoleFormModalComponent } from './role-form-modal/role-form-modal.compon
 import { RoleService } from '@core/services/roles/roles.service';
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications, ToastStatus } from '@shared/constants/toast';
-import { LoaderComponent } from '@shared/components/loader/loader.component';
 import { formatDate } from '@shared/utils/helpers/dates';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+
+import {
+  LoaderComponent,
+  ConfirmModalComponent,
+  ButtonComponent,
+  InputComponent,
+} from '@shared/components';
 
 @Component({
   selector: 'app-roles-tab',
@@ -30,6 +36,7 @@ import { formatDate } from '@shared/utils/helpers/dates';
     LucideAngularModule,
     RoleFormModalComponent,
     LoaderComponent,
+    ConfirmModalComponent,
   ],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +49,7 @@ export class RolesTabComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly roleService = inject(RoleService);
   public searchTerm: FormControl = new FormControl('');
+  public readonly searchSignal = signal('');
   public showRoleModal = signal(false);
   public readonly updating = signal(false);
   public readonly loading = signal(false);
@@ -60,10 +68,18 @@ export class RolesTabComponent implements OnInit {
   public onDocumentClick(): void {
     this.openModalRoleId = null;
   }
+
   public actionsToggle(): void {
     this.actionsModalOpen = !this.actionsModalOpen;
   }
+  public resetAllFormControls(): void {
+    this.searchTerm.reset('');
+    this.searchSignal.set('');
+  }
 
+  public clearSearch(): void {
+    this.resetAllFormControls();
+  }
   public isLastOrSecondToLast(index: number): boolean {
     const displayedUsers = this.allRoles().length;
     return index >= displayedUsers - 2;
@@ -112,6 +128,14 @@ export class RolesTabComponent implements OnInit {
       this.updateRole(event.id, event.data);
     }
   }
+
+  public readonly filteredRoles = computed(() => {
+    const term = this.searchSignal().toLowerCase();
+    return this.allRoles().filter(
+      (role) =>
+        role.name.toLowerCase().includes(term) || role.description?.toLowerCase().includes(term),
+    );
+  });
 
   public createRole(roleData: Role): void {
     this.updating.set(true);
@@ -219,6 +243,7 @@ export class RolesTabComponent implements OnInit {
     this.showRoleModal.set(false);
     this.rolePendingAction = null;
     this.updating.set(false);
+    this.resetAllFormControls();
   }
 
   public confirmAction(): void {
@@ -243,7 +268,6 @@ export class RolesTabComponent implements OnInit {
     this.fetchingPermissions.set(true);
     this.roleService.getPermissions().subscribe({
       next: (response) => {
-        console.warn(response);
         this.permissions = response.data;
         this.fetchingPermissions.set(false);
       },
@@ -279,5 +303,11 @@ export class RolesTabComponent implements OnInit {
   ngOnInit(): void {
     this.fetchPermissions();
     this.fetchRoles();
+
+    this.searchTerm.valueChanges
+      .pipe(debounceTime(300), distinctUntilChanged())
+      .subscribe((value) => {
+        this.searchSignal.set(value ?? '');
+      });
   }
 }
