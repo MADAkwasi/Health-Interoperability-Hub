@@ -11,22 +11,25 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ButtonDropdownComponent } from '../button-dropdown/button-dropdown.component';
-import { InputComponent } from '@shared/components/input/input.component';
-import { ButtonComponent } from '@shared/components/button/button.component';
 import { DropdownItem, Role, User, UserDataResponse } from '@shared/models';
 import { UserRole } from '@shared/models/userRoles';
 import { sortOptions } from '@shared/constants/user';
 import { LucideAngularModule, Search, X } from 'lucide-angular';
-import { SelectInputComponent } from '@shared/components/select-input/select-input.component';
 import { UserService } from '@core/services/user/user.service';
-import { ModalComponent } from '@shared/components';
+import {
+  ConfirmModalComponent,
+  ModalComponent,
+  InputComponent,
+  ButtonComponent,
+  SelectInputComponent,
+  PaginationComponent,
+  LoaderComponent,
+} from '@shared/components';
 import { ToastService } from '@core/services/toast/toast.service';
 import { ToastStatus, toastNotifications } from '@shared/constants/toast';
 import { RoleService } from '@core/services/roles/roles.service';
-import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { formatWord } from '@shared/utils/helpers/formatting';
-import { LoaderComponent } from '@shared/components/loader/loader.component';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -42,6 +45,7 @@ import { ActivatedRoute } from '@angular/router';
     ModalComponent,
     PaginationComponent,
     LoaderComponent,
+    ConfirmModalComponent,
   ],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +58,9 @@ export class UsersTabComponent implements OnInit {
   public readonly creating = signal<boolean>(false);
   public readonly totalRecords = signal<number>(0);
   public readonly numOfPages = signal<number>(0);
+  public selectedRole: string | null = null;
+  public selectedDepartment: string | null = null;
+  public selectedActive: string | boolean | null = null;
 
   public readonly formatWord = formatWord;
   protected readonly options = sortOptions;
@@ -63,7 +70,7 @@ export class UsersTabComponent implements OnInit {
     return this.roles().map(
       (role) =>
         ({
-          id: role.id,
+          id: role.name,
           label: role.name,
         }) as unknown as DropdownItem,
     );
@@ -78,6 +85,8 @@ export class UsersTabComponent implements OnInit {
   public readonly searchTerm = new FormControl('');
   public readonly roleControl = new FormControl();
   public userForm!: FormGroup;
+  public readonly departmentControl = new FormControl('');
+  public readonly activeControl = new FormControl('');
 
   public currentSort: string | boolean = true;
   public openModalUserId: number | null = null;
@@ -98,11 +107,6 @@ export class UsersTabComponent implements OnInit {
     this.openModalUserId = null;
   }
 
-  private parseSortParam(sortParam: string): string[] {
-    if (!sortParam) return [];
-    return Array.isArray(sortParam) ? sortParam : [sortParam];
-  }
-
   public constructor() {
     this.searchTerm.valueChanges.subscribe(() => {
       this.currentPage.set(0);
@@ -111,7 +115,6 @@ export class UsersTabComponent implements OnInit {
     this.route.queryParams.subscribe((params) => {
       const page = parseInt(params['page'] ?? '0', 10);
       const size = parseInt(params['size'] ?? this.itemsPerPage.toString(), 10);
-      const sort = this.parseSortParam(params['sort']);
 
       if (page > 0) {
         this.currentPage.set(page - 1);
@@ -120,7 +123,7 @@ export class UsersTabComponent implements OnInit {
       }
 
       if (size > 0) this.itemsPerPage = size;
-      this.getUsers(sort);
+      this.getUsers();
     });
 
     this.roleControl.valueChanges.subscribe((selectedRoleId) => {
@@ -129,7 +132,6 @@ export class UsersTabComponent implements OnInit {
         const shouldhaveDepartment =
           selectedRole?.name.toLowerCase() === UserRole.Admin.toLowerCase() ||
           selectedRole?.name.toLowerCase() === UserRole.Patient.toLowerCase();
-
         if (shouldhaveDepartment) {
           this.department.setValue('NA', { emitEvent: false });
           this.department.disable({ emitEvent: false });
@@ -158,7 +160,7 @@ export class UsersTabComponent implements OnInit {
     return this.userForm.get('role') as FormControl;
   }
 
-  public get department(): FormControl {
+  get department(): FormControl {
     return this.userForm.get('department') as FormControl;
   }
 
@@ -424,49 +426,55 @@ export class UsersTabComponent implements OnInit {
     this.updating.set(false);
   }
 
-  public onSortSelected(name: string, type: string | boolean): void {
-    this.currentPage.set(1);
-    const sortParams = [];
-
-    if (name === 'id' || type === 'id') {
-      sortParams.push('id');
-    } else if (name === 'role') {
-      sortParams.push('role');
-    } else if (name === 'idAndRole') {
-      sortParams.push('id', 'role');
+  public onSortSelected(name: string, value: string | boolean): void {
+    this.currentPage.set(0);
+    if (name === 'role') {
+      this.selectedRole = typeof value === 'string' ? value : null;
+    } else if (name === 'department') {
+      this.selectedDepartment = typeof value === 'string' ? value : null;
+    } else if (name === 'active') {
+      this.selectedActive = value;
     }
-
-    this.getUsers(sortParams);
+    this.getUsers();
   }
 
-  public getUsers(sortParams?: string[]): void {
-    this.loading.set(true);
+  public getUsers(): void {
     this.fetching.set(true);
+    this.allUsers.set([]);
+    this.totalRecords.set(0);
+    this.numOfPages.set(1);
+    const queryParams: Record<string, string | number | boolean> = {
+      page: this.currentPage(),
+      size: this.itemsPerPage,
+    };
+    if (this.selectedRole) {
+      queryParams['role'] = this.selectedRole;
+    }
+    if (this.selectedDepartment) {
+      queryParams['department'] = this.selectedDepartment;
+    }
+    if (
+      this.selectedActive !== undefined &&
+      this.selectedActive !== 'all' &&
+      this.selectedActive !== null
+    ) {
+      queryParams['active'] = this.selectedActive;
+    }
 
-    this.userService
-      .getUsers({
-        sort: sortParams,
-        page: this.currentPage(),
-        size: this.itemsPerPage,
-      })
-      .subscribe({
-        next: (response) => {
-          this.totalRecords.set(response.totalElements);
-          this.numOfPages.set(response.totalPages);
-          this.allUsers.set(response.content);
-          this.loading.set(false);
-          this.fetching.set(false);
-        },
-        error: () => {
-          this.toast.show(
-            toastNotifications.faildOperations.fetch,
-            toastNotifications.status.error as ToastStatus,
-            toastNotifications.messages.retry,
-          );
-          this.loading.set(false);
-          this.fetching.set(false);
-        },
-      });
+    if (this.searchTerm.value) {
+      queryParams['search'] = this.searchTerm.value;
+    }
+    this.userService.getUsers(queryParams).subscribe({
+      next: (response) => {
+        this.allUsers.set(response.content);
+        this.totalRecords.set(response.totalElements);
+        this.numOfPages.set(response.totalPages);
+        this.fetching.set(false);
+      },
+      error: () => {
+        this.fetching.set(false);
+      },
+    });
   }
 
   public fetchRoles(): void {
@@ -481,8 +489,13 @@ export class UsersTabComponent implements OnInit {
   }
 
   public ngOnInit(): void {
-    this.getUsers();
-    this.fetchRoles();
     this.initializeForm();
+    this.fetchRoles();
+    this.getUsers();
+
+    this.searchTerm.valueChanges.subscribe(() => {
+      this.currentPage.set(0);
+      this.getUsers();
+    });
   }
 }
