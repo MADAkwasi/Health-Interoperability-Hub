@@ -120,7 +120,19 @@ export class RoleFormModalComponent implements OnInit {
     return permissionsGroup.get(controlName) as FormControl;
   }
 
+  public resetFormControls(): void {
+    this.nameControl.reset('');
+    this.descriptionControl.reset('');
+
+    Object.values(this.permissionControls).forEach((control) => {
+      control.reset(false);
+    });
+    this.roleForm.markAsUntouched();
+    this.roleForm.markAsPristine();
+  }
+
   public onCloseModal(): void {
+    this.resetFormControls();
     this.closeModalEvent.emit();
   }
 
@@ -161,5 +173,6 @@ export class RoleFormModalComponent implements OnInit {
         action: 'CREATE',
       });
     }
+    this.resetFormControls();
   }
 }
