@@ -41,7 +41,7 @@
               @if (allRoles()) {
                 <app-button-dropdown
                   className="top-9 w-44"
-                  [options]="allRoles()"
+                  [options]="sortRoles()"
                   (itemSelected)="onSortSelected('role', $event)"
                   clearId="All Roles"
                 />

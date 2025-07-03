@@ -66,11 +66,20 @@ export class UsersTabComponent implements OnInit {
   protected readonly options = sortOptions;
   public readonly checkFieldErrors = checkFieldErrors;
   public readonly roles = signal<Role[]>([]);
-  public readonly allRoles = computed(() => {
+  public readonly sortRoles = computed(() => {
     return this.roles().map(
       (role) =>
         ({
           id: role.name,
+          label: role.name,
+        }) as unknown as DropdownItem,
+    );
+  });
+  public readonly allRoles = computed(() => {
+    return this.roles().map(
+      (role) =>
+        ({
+          id: role.id,
           label: role.name,
         }) as unknown as DropdownItem,
     );
