@@ -8,4 +8,8 @@ export interface FetchParams {
   sort?: string[];
   page?: number;
   size?: number;
+  department?: string;
+  role?: string;
+  active?: boolean;
+  search?: string;
 }
