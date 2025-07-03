@@ -1,7 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { ApiService } from '../api/api.service';
 import { Observable } from 'rxjs';
-import { UserResponse, User, UserDataResponse, ProivderInfo, PatientInfo } from '@shared/models';
+import {
+  UserResponse,
+  User,
+  UserDataResponse,
+  ProivderInfo,
+  PatientInfo,
+  FetchParams,
+  ChangeUserPassword,
+} from '@shared/models';
 import { endpoints } from '@shared/constants/endpoints';
 
 @Injectable({
@@ -15,11 +23,11 @@ export class UserService {
     return this.apiService.get<UserResponse>(this.endpoints.getInfo);
   }
 
-  public changeUserPassword(
-    currentPassword: string,
-    newPassword: string,
-    confirmPassword: string,
-  ): Observable<void> {
+  public changeUserPassword({
+    currentPassword,
+    newPassword,
+    confirmPassword,
+  }: ChangeUserPassword): Observable<void> {
     return this.apiService.put(this.endpoints.updatePassword, {
       currentPassword,
       newPassword,
@@ -46,8 +54,43 @@ export class UserService {
     return this.apiService.put<UserDataResponse>(this.endpoints.handleUser(id), userData);
   }
 
-  public getUsers(): Observable<UserDataResponse> {
-    return this.apiService.get<UserDataResponse>(this.endpoints.getUsers);
+  public toggleStatus(id: number): Observable<UserDataResponse> {
+    return this.apiService.put<UserDataResponse>(this.endpoints.handleStatus(id), {});
+  }
+
+  public getUsers(params?: FetchParams): Observable<UserDataResponse> {
+    const queryParts: string[] = [];
+
+    if (params?.sort?.length) {
+      queryParts.push(...params.sort.map((param) => `sort=${param}`));
+    }
+
+    if (params?.department && params.department !== 'all') {
+      queryParts.push(`department=${params.department}`);
+    }
+
+    if (params?.role && params.role !== 'all') {
+      queryParts.push(`roles=${params.role}`);
+    }
+
+    if (typeof params?.active === 'boolean') {
+      queryParts.push(`active=${params.active}`);
+    }
+
+    if (params?.search !== undefined) {
+      queryParts.push(`searchTerm=${params.search}`);
+    }
+
+    if (params?.page !== undefined) {
+      queryParts.push(`page=${params.page}`);
+    }
+
+    if (params?.size !== undefined) {
+      queryParts.push(`size=${params.size}`);
+    }
+
+    const queryString = queryParts.length ? `?${queryParts.join('&')}` : '';
+    return this.apiService.get<UserDataResponse>(this.endpoints.getUsers(queryString));
   }
 
   public deleteUser(id: number): Observable<UserDataResponse> {

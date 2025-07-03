@@ -23,14 +23,23 @@
       tabindex="-1"
     >
       <button
-        *ngFor="let item of options()"
-        class="block w-full px-4 py-2 text-base text-left text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+        class="block w-full px-4 py-2 text-base text-left border-b border-primary bg-gray-100 text-gray-900"
         role="menuitem"
         tabindex="-1"
-        (click)="selectItem(item)"
+        (click)="selectItem({ id: 'all', label: 'All' })"
       >
-        {{ item.label }}
+        {{ clearId() }}
       </button>
+      @for (item of options(); track item.id) {
+        <button
+          class="block w-full px-4 py-2 text-base text-left text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+          role="menuitem"
+          tabindex="-1"
+          (click)="selectItem(item)"
+        >
+          {{ formatWord(item.label) }}
+        </button>
+      }
     </button>
   }
 </div>

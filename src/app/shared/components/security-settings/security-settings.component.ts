@@ -192,7 +192,7 @@ export class SecuritySettingsComponent implements OnInit {
     if (!currentPassword || !newPassword || !confirmPassword) return;
 
     this.userService
-      .changeUserPassword(currentPassword, newPassword, confirmPassword)
+      .changeUserPassword({ currentPassword, newPassword, confirmPassword })
       .pipe(finalize(() => this.isUpdatingPassword.set(false)))
       .subscribe({
         next: () =>
