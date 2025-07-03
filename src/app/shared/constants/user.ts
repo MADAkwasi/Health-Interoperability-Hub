@@ -1,11 +1,10 @@
 import {
   SortGroup,
   User,
-  Role,
   UserRecord,
   UserMedicationRecord,
   AllegiesAndConditions,
-  patientImmunization,
+  PatientImmunization,
   PatientVitals,
 } from '@shared/models';
 
@@ -131,7 +130,7 @@ export const mockedUsers: User[] = [
     active: true,
   },
 ];
-export const mockedUserImmunization: patientImmunization[] = [
+export const mockedUserImmunization: PatientImmunization[] = [
   {
     id: 1,
     title: 'Influenza (Flu)',
@@ -230,30 +229,9 @@ export const sortOptions: SortGroup[] = [
   {
     groupLabel: 'Status',
     items: [
-      { id: 'Active', label: 'Active' },
-      { id: 'Inactive', label: 'Inactive' },
+      { id: true, label: 'Active' },
+      { id: false, label: 'Inactive' },
     ],
-  },
-];
-
-export const mockedRoles: Role[] = [
-  {
-    id: 1,
-    name: 'Patient',
-    createdAt: '2022-01-01',
-    status: 'Active',
-  },
-  {
-    id: 2,
-    name: 'Doctor',
-    createdAt: '2022-01-01',
-    status: 'Active',
-  },
-  {
-    id: 3,
-    name: 'Nurse',
-    createdAt: '2022-01-01',
-    status: 'Active',
   },
 ];
 

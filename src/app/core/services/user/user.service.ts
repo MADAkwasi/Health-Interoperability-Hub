@@ -1,64 +1,99 @@
 import { inject, Injectable } from '@angular/core';
 import { ApiService } from '../api/api.service';
 import { Observable } from 'rxjs';
-import { UserProfile, UserResponse, User, UserDataResponse } from '@shared/models';
+import {
+  UserResponse,
+  User,
+  UserDataResponse,
+  ProivderInfo,
+  PatientInfo,
+  FetchParams,
+  ChangeUserPassword,
+} from '@shared/models';
+import { endpoints } from '@shared/constants/endpoints';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserService {
   private readonly apiService = inject(ApiService);
+  private readonly endpoints = endpoints.user;
 
   public getUserInfo(): Observable<UserResponse> {
-    return this.apiService.get<UserResponse>('auth/users/me/profile');
+    return this.apiService.get<UserResponse>(this.endpoints.getInfo);
   }
 
-  public changeUserPassword(
-    currentPassword: string,
-    newPassword: string,
-    confirmPassword: string,
-  ): Observable<void> {
-    return this.apiService.put('auth/users/me/password', {
+  public changeUserPassword({
+    currentPassword,
+    newPassword,
+    confirmPassword,
+  }: ChangeUserPassword): Observable<void> {
+    return this.apiService.put(this.endpoints.updatePassword, {
       currentPassword,
       newPassword,
       confirmPassword,
     });
   }
 
-  public updateUserInfo(
-    userInfo: Omit<UserProfile, 'twoFactorMethod' | 'twoFactorEnabled' | 'roles' | 'id'>,
-  ): Observable<void> {
-    return this.apiService.put('auth/users/me', userInfo);
+  public updateUserInfo(userInfo: ProivderInfo | PatientInfo): Observable<void> {
+    return this.apiService.put(this.endpoints.updateUserInfo, userInfo);
   }
 
   public updateMfa(enabled: boolean, method: string | null): Observable<UserResponse> {
-    return this.apiService.put('auth/users/me/two-factor', {
+    return this.apiService.put(this.endpoints.updateTwoFactor, {
       enabled,
       method,
     });
   }
 
   public createUser(userData: User): Observable<UserDataResponse> {
-    return this.apiService.post<UserDataResponse>(`auth/users/register`, userData);
+    return this.apiService.post<UserDataResponse>(this.endpoints.registerUser, userData);
   }
 
   public updateUser(id: number, userData: User): Observable<UserDataResponse> {
-    return this.apiService.put<UserDataResponse>(`auth/users/${id}`, userData);
+    return this.apiService.put<UserDataResponse>(this.endpoints.handleUser(id), userData);
   }
 
   public toggleStatus(id: number): Observable<UserDataResponse> {
-    return this.apiService.put<UserDataResponse>(`auth/users/${id}/set-status`, {});
+    return this.apiService.put<UserDataResponse>(this.endpoints.handleStatus(id), {});
   }
 
-  public getUsers(sortParams?: string[]): Observable<UserDataResponse> {
-    let url = 'auth/users';
-    if (sortParams && sortParams.length > 0) {
-      const queryString = sortParams.map((param) => `sort=${param}`).join('&');
-      url = `${url}?${queryString}`;
+  public getUsers(params?: FetchParams): Observable<UserDataResponse> {
+    const queryParts: string[] = [];
+
+    if (params?.sort?.length) {
+      queryParts.push(...params.sort.map((param) => `sort=${param}`));
     }
-    return this.apiService.get<UserDataResponse>(url);
+
+    if (params?.department && params.department !== 'all') {
+      queryParts.push(`department=${params.department}`);
+    }
+
+    if (params?.role && params.role !== 'all') {
+      queryParts.push(`roles=${params.role}`);
+    }
+
+    if (typeof params?.active === 'boolean') {
+      queryParts.push(`active=${params.active}`);
+    }
+
+    if (params?.search !== undefined) {
+      queryParts.push(`searchTerm=${params.search}`);
+    }
+
+    if (params?.page !== undefined) {
+      queryParts.push(`page=${params.page}`);
+    }
+
+    if (params?.size !== undefined) {
+      queryParts.push(`size=${params.size}`);
+    }
+
+    const queryString = queryParts.length ? `?${queryParts.join('&')}` : '';
+    return this.apiService.get<UserDataResponse>(this.endpoints.getUsers(queryString));
   }
+
   public deleteUser(id: number): Observable<UserDataResponse> {
-    return this.apiService.delete(`auth/users/${id}`);
+    return this.apiService.delete(this.endpoints.handleUser(id));
   }
 }

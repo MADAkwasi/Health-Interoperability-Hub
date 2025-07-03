@@ -14,6 +14,11 @@ export interface UserDataResponse {
   message: string;
   content: User[];
   pageable: Pageable;
+  totalElements: number;
+  totalPages: number;
+  numberOfElements: number;
+  last: boolean;
+  first: boolean;
 }
 
 interface Pageable {
@@ -31,7 +36,7 @@ export interface Role {
   name: string;
   createdAt?: string;
   permissions?: number[];
-  status?: 'Active' | 'Inactive';
+  active?: boolean;
   description?: string;
 }
 
@@ -40,25 +45,6 @@ export interface UserRecord {
   title: string;
   date: string;
   state: string;
-  desc: string;
-}
-
-interface Dosage {
-  amount: string;
-  unit: string;
-}
-
-export interface PatientVitals {
-  id: number;
-  title: string;
-  dosage: Dosage;
-  state: 'Normal' | 'Elevated';
-}
-
-export interface patientImmunization {
-  id: number;
-  title: string;
-  date: string;
   desc: string;
 }
 
@@ -91,6 +77,9 @@ export interface UserProfile {
   gender: Gender;
   phoneNumber: string;
   profilePictureUrl: string;
+  title: string;
+  department: string;
+  licenseNumber: string;
   bio: string;
   residentialAddress: string;
   twoFactorEnabled: boolean;
@@ -108,4 +97,17 @@ export enum Gender {
   Male = 'MALE',
   Female = 'Female',
   Null = '',
+}
+
+export interface ProivderInfo {
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  fullName?: string;
+  phoneNumber: string;
+  profilePictureUrl: string;
+  title: string;
+  department: string;
+  licenseNumber: string;
+  bio: string;
 }

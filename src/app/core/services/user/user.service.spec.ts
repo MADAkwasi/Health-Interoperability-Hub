@@ -25,6 +25,9 @@ describe('UserService', () => {
       residentialAddress: 'Nowhere',
       twoFactorEnabled: false,
       twoFactorMethod: 'EMAIL',
+      title: 'Doc',
+      department: 'Cardio',
+      licenseNumber: 'MD1234567',
       roles: [],
     },
   };
@@ -47,13 +50,18 @@ describe('UserService', () => {
       pageNumber: 0,
       pageSize: 10,
     },
+    totalPages: 1,
+    totalElements: 1,
+    first: true,
+    last: true,
+    numberOfElements: 1,
   };
 
   beforeEach(() => {
     apiServiceMock = {
       get: jest.fn(),
-      put: jest.fn(),
       post: jest.fn(),
+      put: jest.fn(),
       delete: jest.fn(),
     } as unknown as jest.Mocked<ApiService>;
 
@@ -97,24 +105,32 @@ describe('UserService', () => {
       const newPassword = 'newPass123';
       const confirmPassword = 'newPass123';
 
-      service.changeUserPassword(currentPassword, newPassword, confirmPassword).subscribe(() => {
-        expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/password', {
-          currentPassword,
-          newPassword,
-          confirmPassword,
+      service
+        .changeUserPassword({ currentPassword, newPassword, confirmPassword })
+        .subscribe(() => {
+          expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/password', {
+            currentPassword,
+            newPassword,
+            confirmPassword,
+          });
         });
-      });
     });
 
     it('should handle error when changing password', () => {
       const error = new Error('Failed to change password');
       apiServiceMock.put.mockReturnValue(throwError(() => error));
 
-      service.changeUserPassword('old', 'new', 'new').subscribe({
-        error: (err) => {
-          expect(err).toEqual(error);
-        },
-      });
+      service
+        .changeUserPassword({
+          currentPassword: 'old',
+          newPassword: 'new',
+          confirmPassword: 'new',
+        })
+        .subscribe({
+          error: (err) => {
+            expect(err).toEqual(error);
+          },
+        });
 
       expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/password', {
         currentPassword: 'old',
@@ -135,6 +151,9 @@ describe('UserService', () => {
         phoneNumber: '+1234567890',
         dateOfBirth: '11/11/1111',
         bio: '',
+        title: '',
+        department: '',
+        licenseNumber: '',
         gender: Gender.Male,
         profilePictureUrl: '',
         residentialAddress: 'Nowhere',
@@ -159,6 +178,9 @@ describe('UserService', () => {
         gender: Gender.Male,
         profilePictureUrl: '',
         residentialAddress: 'Nowhere',
+        title: '',
+        department: '',
+        licenseNumber: '',
       };
 
       service.updateUserInfo(userInfo).subscribe({
@@ -298,44 +320,60 @@ describe('UserService', () => {
   });
 
   describe('getUsers', () => {
-    it('should call API with correct endpoint without sort parameters', () => {
+    it('should call API with correct endpoint without params', () => {
       apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
-
       service.getUsers().subscribe((response) => {
         expect(response).toEqual(mockUserDataResponse);
         expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users');
       });
     });
 
-    it('should call API with correct endpoint and single sort parameter', () => {
+    it('should call API with department param', () => {
       apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
-
-      service.getUsers(['id']).subscribe((response) => {
-        expect(response).toEqual(mockUserDataResponse);
-        expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?sort=id');
-      });
+      service.getUsers({ department: 'ENDOCRINOLOGY' }).subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?department=ENDOCRINOLOGY');
     });
 
-    it('should call API with correct endpoint and multiple sort parameters', () => {
+    it('should call API with role param', () => {
       apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
-
-      service.getUsers(['id', 'role']).subscribe((response) => {
-        expect(response).toEqual(mockUserDataResponse);
-        expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?sort=id&sort=role');
-      });
+      service.getUsers({ role: 'admin' }).subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?roles=admin');
     });
 
-    it('should handle error when fetching users', () => {
-      const error = new Error('Failed to fetch users');
-      apiServiceMock.get.mockReturnValue(throwError(() => error));
+    it('should call API with active param', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+      service.getUsers({ active: true }).subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?active=true');
+    });
 
-      service.getUsers(['id']).subscribe({
-        error: (err) => {
-          expect(err).toEqual(error);
-        },
-      });
+    it('should call API with search param', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+      service.getUsers({ search: 'john' }).subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?searchTerm=john');
+    });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?sort=id');
+    it('should call API with page and size params', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+      service.getUsers({ page: 2, size: 20 }).subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?page=2&size=20');
+    });
+
+    it('should call API with all params combined', () => {
+      apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
+      service
+        .getUsers({
+          department: 'ENDOCRINOLOGY',
+          role: 'admin',
+          active: false,
+          search: 'john',
+          page: 1,
+          size: 10,
+          sort: ['firstName,asc', 'lastName,desc'],
+        })
+        .subscribe();
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        'auth/users?sort=firstName,asc&sort=lastName,desc&department=ENDOCRINOLOGY&roles=admin&active=false&searchTerm=john&page=1&size=10',
+      );
     });
   });
 
@@ -360,6 +398,30 @@ describe('UserService', () => {
       });
 
       expect(apiServiceMock.delete).toHaveBeenCalledWith('auth/users/1');
+    });
+  });
+
+  describe('createUser', () => {
+    it('should call API with correct endpoint and payload', () => {
+      const mockResponse = { success: true, message: 'User created', data: { id: 1 } };
+      apiServiceMock.post.mockReturnValue(of(mockResponse));
+
+      service.createUser(mockUser).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      expect(apiServiceMock.post).toHaveBeenCalledWith('auth/users/register', mockUser);
+    });
+
+    it('should handle error when creating user', () => {
+      const error = new Error('Failed');
+      apiServiceMock.post.mockReturnValue(throwError(() => error));
+
+      service.createUser({} as User).subscribe({
+        error: (err) => {
+          expect(err).toEqual(error);
+        },
+      });
     });
   });
 });

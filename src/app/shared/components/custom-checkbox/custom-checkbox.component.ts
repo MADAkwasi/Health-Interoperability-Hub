@@ -1,12 +1,7 @@
+/* eslint-disable no-unused-vars */
 import { CommonModule } from '@angular/common';
 import { Component, forwardRef, input, model } from '@angular/core';
-import {
-  ControlValueAccessor,
-  FormsModule,
-  NG_VALUE_ACCESSOR,
-  ReactiveFormsModule,
-  FormControl,
-} from '@angular/forms';
+import { FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule, FormControl } from '@angular/forms';
 
 @Component({
   selector: 'app-custom-checkbox',
@@ -21,17 +16,23 @@ import {
     },
   ],
 })
-export class CheckboxComponent implements ControlValueAccessor {
+export class CheckboxComponent {
   control = input<FormControl | null>(null);
   disabled = model(false);
 
   protected value = false;
-  private _onChange = (value: boolean) => {
+
+  private onChange = (value: boolean) => {
     if (this.control()) {
       this.control()?.setValue(value);
     }
   };
-  private _onTouched = () => {
+
+  registerOnChange(fn: (value: boolean) => void): void {
+    this.onChange = fn;
+  }
+
+  private onTouched = () => {
     if (this.control()) {
       this.control()?.markAsTouched();
     }
@@ -44,12 +45,8 @@ export class CheckboxComponent implements ControlValueAccessor {
     }
   }
 
-  registerOnChange(fn: () => void): void {
-    this._onChange = fn;
-  }
-
   registerOnTouched(fn: () => void): void {
-    this._onTouched = fn;
+    this.onTouched = fn;
   }
 
   setDisabledState(isDisabled: boolean): void {
@@ -67,7 +64,7 @@ export class CheckboxComponent implements ControlValueAccessor {
     if (this.disabled()) return;
 
     this.value = !this.value;
-    this._onChange(this.value);
-    this._onTouched();
+    this.onChange(this.value);
+    this.onTouched();
   }
 }

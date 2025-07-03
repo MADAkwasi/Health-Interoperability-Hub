@@ -65,7 +65,7 @@ export class SelectInputComponent {
     this.isOpen.update((v) => !v);
   }
 
-  public selectOption(value: string): void {
+  public selectOption(value: string | boolean): void {
     const control = this.control();
     control?.setValue(value);
     this.closeDropdown();

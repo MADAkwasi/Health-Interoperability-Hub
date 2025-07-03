@@ -3,13 +3,12 @@ import { Visit } from '@shared/models/patient';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { DatePipe } from '@angular/common';
 import { Calendar, FileText, LucideAngularModule, User } from 'lucide-angular';
-import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-patient-visits',
   standalone: true,
-  imports: [ButtonComponent, DatePipe, LucideAngularModule, PaginationComponent],
+  imports: [ButtonComponent, DatePipe, LucideAngularModule],
   templateUrl: './patient-visits.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
