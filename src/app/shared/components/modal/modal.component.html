@@ -18,28 +18,29 @@
       </div>
 
       <div class="flex justify-end gap-4 w-full">
-        <app-button
-          [disabled]="loading()"
-          variant="secondary"
-          *ngIf="secondaryButtonText()"
-          [title]="'modal-secondary-button'"
-          customStyles="px-11"
-          (clickEvent)="secondaryButtonClick.emit($event)"
-        >
-          {{ secondaryButtonText() }}
-        </app-button>
-
-        <app-button
-          variant="primary"
-          [loading]="loading()"
-          [disabled]="loading()"
-          *ngIf="primaryButtonText()"
-          [title]="'modal-primary-button'"
-          customStyles="px-11"
-          (clickEvent)="primaryButtonClick.emit($event)"
-        >
-          {{ primaryButtonText() }}
-        </app-button>
+        @if (secondaryButtonText()) {
+          <app-button
+            [disabled]="loading()"
+            variant="secondary"
+            [title]="'modal-secondary-button'"
+            customStyles="px-11"
+            (clickEvent)="secondaryButtonClick.emit($event)"
+          >
+            {{ secondaryButtonText() }}
+          </app-button>
+        }
+        @if (primaryButtonText()) {
+          <app-button
+            variant="primary"
+            [loading]="loading()"
+            [disabled]="loading()"
+            [title]="'modal-primary-button'"
+            customStyles="px-11"
+            (clickEvent)="primaryButtonClick.emit($event)"
+          >
+            {{ primaryButtonText() }}
+          </app-button>
+        }
       </div>
     </div>
   </div>
