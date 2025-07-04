@@ -1,3 +1,5 @@
+/* eslint-disable no-unused-vars */
+
 import { Gender } from './user';
 export interface Patient {
   id: string;
@@ -68,4 +70,46 @@ export interface Visit {
   type: 'Check-up' | 'Follow-up' | 'Acute Visit';
   doctor: string;
   visitNotes: string;
+}
+
+export interface PatientResponse {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  dateOfBirth: string;
+  hasConsent: boolean;
+}
+
+export interface PaginatedPatientResponse {
+  content: PatientResponse[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  last: boolean;
+}
+
+export interface ConsentResponse {
+  success: boolean;
+  message: string;
+  data: ConsentData;
+  timestamp: string;
+}
+
+export interface ConsentData {
+  id: number;
+  patientId: string;
+  providerId: string;
+  consentGiven: boolean;
+  consentedOn: string;
+  status: ConsentStatus;
+  updatedBy: string;
+}
+
+export enum ConsentStatus {
+  GRANTED = 'GRANTED',
+  REVOKED = 'REVOKED',
+  PENDING = 'PENDING',
 }

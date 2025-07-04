@@ -25,4 +25,29 @@ export const endpoints = {
     getUserPreferences: 'notifications/preferences/me',
     updateUserPreferences: 'notifications/preferences',
   },
+  patients: {
+    getAll: (
+      query?: string,
+      page?: number,
+      size?: number,
+      ageRange?: string,
+      gender?: string,
+      lastUpdatedAfter?: string,
+    ): string => {
+      const params = new URLSearchParams();
+
+      if (query) params.append('query', query);
+      if (page !== undefined) params.append('page', page.toString());
+      if (size !== undefined) params.append('size', size.toString());
+      if (ageRange) params.append('ageRange', ageRange);
+      if (gender) params.append('gender', gender);
+      if (lastUpdatedAfter) params.append('lastUpdatedAfter', lastUpdatedAfter);
+
+      return `auth/patients?${params.toString()}`;
+    },
+    querySearch: (query: string) => `auth/patients/search?q=${query}`,
+    getById: (id: string) => `patients/${id}/summary`,
+    requestAccess: 'patients/consents',
+    getConsent: (id: number) => `patients/consents/${id}`,
+  },
 };

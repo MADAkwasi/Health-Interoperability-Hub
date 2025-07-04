@@ -46,8 +46,15 @@
               title="View Records"
               customStyles="!py-2 text-sm"
               (clickEvent)="handleButtonAction(patient.id)"
-              >View Records</app-button
             >
+              @if (isRequestingAction() && processingState() === patient.id) {
+                <app-loader />
+              } @else {
+                <p>
+                  {{ patient.hasConsent ? 'View Records' : 'Request Access' }}
+                </p>
+              }
+            </app-button>
           </td>
         </tr>
       }
