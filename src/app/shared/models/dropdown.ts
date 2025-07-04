@@ -1,5 +1,5 @@
 export interface DropdownItem {
-  id: string;
+  id: string | boolean;
   label: string;
 }
 

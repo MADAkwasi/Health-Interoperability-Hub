@@ -1,20 +1,23 @@
-/* eslint-disable no-unused-vars */
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  inject,
   input,
   OnInit,
   output,
 } from '@angular/core';
 import { FormGroup, ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { InputComponent } from '@shared/components/input/input.component';
-import { CheckboxComponent } from '@shared/components/custom-checkbox/custom-checkbox.component';
 import { LucideAngularModule, X } from 'lucide-angular';
 import { Role, Permission } from '@shared/models';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
+import {
+  ModalComponent,
+  InputComponent,
+  CheckboxComponent,
+  LoaderComponent,
+} from '@shared/components';
 
 @Component({
   selector: 'app-role-form-modal',
@@ -22,37 +25,43 @@ import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    ButtonComponent,
     InputComponent,
     CheckboxComponent,
     LucideAngularModule,
+    ModalComponent,
+    LoaderComponent,
   ],
   templateUrl: './role-form-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RoleFormModalComponent implements OnInit {
-  role = input<Role | null>(null);
-  isEditMode = input<boolean>(false);
-  closeModalEvent = output<void>();
-  roleData = output<{ id?: number; data: Role; action: 'CREATE' | 'UPDATE' }>();
+  public readonly role = input<Role | null>(null);
+  public readonly isEditMode = input<boolean>(false);
+  public readonly updating = input<boolean>(false);
+  public readonly gettingPermissions = input<boolean>(false);
+
+  public readonly isOpen = input<boolean>(false);
+  public readonly closeModalEvent = output<void>();
+  public readonly roleData = output<{ id?: number; data: Role; action: 'CREATE' | 'UPDATE' }>();
   protected readonly checkFieldError = checkFieldErrors;
-  public RoleName = new FormControl('');
-  public RoleDescription = new FormControl('');
-  public permissions = input<Permission[]>([]);
+  public readonly RoleName = new FormControl('');
+  public readonly dummy = new FormControl('');
+
+  public readonly RoleDescription = new FormControl('');
+  public readonly permissions = input<Permission[]>([]);
+  private readonly changeDetectionRef = inject(ChangeDetectorRef);
   public roleForm!: FormGroup;
 
   public permissionControls: Record<string, FormControl> = {};
 
   public icons = { X };
 
-  constructor(private cdr: ChangeDetectorRef) {}
-
   ngOnInit(): void {
-    this.cdr.markForCheck();
+    this.changeDetectionRef.markForCheck();
     this.initializeForm();
   }
 
-  initializeForm(): void {
+  public initializeForm(): void {
     const name = this.role()?.name ?? '';
     const description = this.role()?.description ?? '';
 
@@ -72,7 +81,7 @@ export class RoleFormModalComponent implements OnInit {
     });
   }
 
-  toCamelCase(str: string): string {
+  public toCamelCase(str: string): string {
     return str
       .split(/[^a-zA-Z0-9]+/)
       .map((word, index) =>
@@ -83,7 +92,7 @@ export class RoleFormModalComponent implements OnInit {
       .join('');
   }
 
-  formatPermissionName(name: string): string {
+  public formatPermissionName(name: string): string {
     return name
       .toLowerCase()
       .split('_')
@@ -91,28 +100,47 @@ export class RoleFormModalComponent implements OnInit {
       .join(' ');
   }
 
-  get nameControl(): FormControl {
+  public get nameControl(): FormControl {
     return this.roleForm.get('name') as FormControl;
   }
 
-  get descriptionControl(): FormControl {
+  public get descriptionControl(): FormControl {
     return this.roleForm.get('description') as FormControl;
   }
 
-  getPermissionControl(name: string): FormControl {
-    return this.roleForm.get('permissions')?.get(this.toCamelCase(name)) as FormControl;
+  public getPermissionControl(name: string): FormControl {
+    const controlName = this.toCamelCase(name);
+    const permissionsGroup = this.roleForm.get('permissions') as FormGroup;
+
+    if (!permissionsGroup.get(controlName)) {
+      permissionsGroup.addControl(controlName, new FormControl(false));
+      this.permissionControls[controlName] = permissionsGroup.get(controlName) as FormControl;
+    }
+
+    return permissionsGroup.get(controlName) as FormControl;
   }
 
-  onCloseModal(): void {
+  public resetFormControls(): void {
+    this.nameControl.reset('');
+    this.descriptionControl.reset('');
+
+    Object.values(this.permissionControls).forEach((control) => {
+      control.reset(false);
+    });
+    this.roleForm.markAsUntouched();
+    this.roleForm.markAsPristine();
+  }
+
+  public onCloseModal(): void {
+    this.resetFormControls();
     this.closeModalEvent.emit();
   }
 
-  toggleAction(): void {
+  public toggleAction(): void {
     if (this.roleForm.invalid) {
       this.roleForm.markAllAsTouched();
       return;
     }
-
     const selectedPermissions = this.permissions().filter((permission) => {
       const controlName = this.toCamelCase(permission.name);
       return this.permissionControls[controlName]?.value === true;
@@ -127,7 +155,7 @@ export class RoleFormModalComponent implements OnInit {
       permissions: selectedPermissions.map((permission) => permission.id),
       ...(this.isEditMode() && this.role()
         ? {
-            status: this.role()?.status,
+            active: this.role()?.active,
             createdAt: this.role()?.createdAt,
           }
         : {}),
@@ -145,5 +173,6 @@ export class RoleFormModalComponent implements OnInit {
         action: 'CREATE',
       });
     }
+    this.resetFormControls();
   }
 }

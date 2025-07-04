@@ -103,13 +103,10 @@ describe('CheckboxComponent', () => {
         get: () => () => formControl,
       });
 
-      const onChangeSpy = jest.spyOn(
-        component as unknown as { _onChange: () => void },
-        '_onChange',
-      );
+      const onChangeSpy = jest.spyOn(component as unknown as { onChange: () => void }, 'onChange');
       const onTouchedSpy = jest.spyOn(
-        component as unknown as { _onTouched: () => void },
-        '_onTouched',
+        component as unknown as { onTouched: () => void },
+        'onTouched',
       );
 
       component.toggle();
@@ -199,11 +196,15 @@ describe('CheckboxComponent', () => {
     it('should register custom onChange and onTouched handlers', () => {
       const onChangeFn = jest.fn();
       const onTouchedFn = jest.fn();
-
+      const formControl = new FormControl(false);
+      Object.defineProperty(component, 'control', {
+        get: () => () => formControl,
+      });
       component.registerOnChange(onChangeFn);
       component.registerOnTouched(onTouchedFn);
 
       component.toggle();
+
       expect(onChangeFn).toHaveBeenCalledWith(true);
       expect(onTouchedFn).toHaveBeenCalled();
     });
