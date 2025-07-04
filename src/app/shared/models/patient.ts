@@ -1,37 +1,6 @@
+import { Gender } from './user';
+
 /* eslint-disable no-unused-vars */
-export interface Patient {
-  id: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  phoneNumber: string;
-  gender: string;
-  email: string;
-  address: string;
-  emergencyContact: EmergencyContact;
-  insurance: Insurance;
-  medicalInfo: MedicalInfo;
-  allergies: string[];
-  conditions: string[];
-  visits?: Visit[];
-}
-
-export interface EmergencyContact {
-  name: string;
-  phoneNumber: string;
-}
-
-export interface Insurance {
-  provider: string;
-  number: string;
-}
-
-export interface MedicalInfo {
-  physician: string;
-  bloodType: string;
-  height: number;
-  weight: number;
-}
 
 export interface Visit {
   date: string;
@@ -80,4 +49,107 @@ export enum ConsentStatus {
   GRANTED = 'GRANTED',
   REVOKED = 'REVOKED',
   PENDING = 'PENDING',
+}
+
+export interface PatientDetails {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  address: string;
+  gender: Gender;
+  phoneNumber: string;
+  dateOfBirth: string;
+  emergencyContact: string;
+  allergies: Allergy[];
+  medications: Medication[];
+  immunizations: Immunization[];
+  consents: Consent[];
+  labResults: LabResult[];
+  medInformations: MedicalInformation;
+  vitals: Vital[];
+  conditions: Condition[];
+  visits: Visit[];
+  insurance: Insurance;
+}
+
+export interface Allergy {
+  id: number;
+  substance: string;
+  reaction: string;
+  severity: string;
+}
+
+export interface Medication {
+  id: number;
+  prescribedBy: string;
+  medicationName: string;
+  dosage: string;
+  frequency: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface Immunization {
+  id: number;
+  vaccineName: string;
+  dateAdministered: string;
+  doseNumber: string;
+}
+
+export interface Consent {
+  id: number;
+  providerId: string;
+  consentGiven: boolean;
+  consentedOn: string;
+}
+
+export interface LabResult {
+  id: number;
+  labTest: string;
+  value: string;
+  unit: string;
+  resultDate: string;
+  referenceRange: string;
+  status: string;
+  notes: string;
+}
+
+export interface MedicalInformation {
+  id: number;
+  primaryPhysician: string;
+  bloodType: string;
+  rhFactor: string;
+  medicalHistory: string;
+  familyMedicalHistory: string;
+  geneticDisorders: string;
+  sexAtBirth: Gender;
+}
+
+export interface Vital {
+  id: number;
+  height: number;
+  weight: number;
+  age: number;
+  bloodPressure: string;
+  heartRate: string;
+  temperature: number;
+  recordedAt: string;
+}
+
+export interface Condition {
+  id: number;
+  conditionName: string;
+  description: string;
+  severity: string;
+  treatmentPlan: string;
+  diagnosisDate: string;
+  notes: string;
+}
+
+export interface Insurance {
+  id: number;
+  provider: string;
+  insuranceId: string;
+  patientId: string;
 }
