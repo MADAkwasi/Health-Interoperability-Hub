@@ -1,4 +1,4 @@
-<div class="border border-primary rounded-md mt-6 w-full h-fit">
+<div class="border border-primary rounded-md mt-6 w-full h-full">
   <app-list-container icon="/images/lab-results-icon.svg" title="Recent Lab Results">
     @for (result of labResults().slice(0, 3); track $index) {
       <div class="flex justify-between items-center border-primary pt-7" [class.border-t]="!$first">
