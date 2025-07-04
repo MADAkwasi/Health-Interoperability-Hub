@@ -1,4 +1,4 @@
-<div class="p-[1.25rem] flex flex-col gap-6">
+<div class="p-5 flex flex-col gap-6">
   <app-context-header
     [icon]="icon()"
     [title]="title()"
@@ -6,33 +6,38 @@
     (contextButtonAction)="contextButtonAction.emit($event)"
     [contextButtonText]="contextButtonText()"
   />
-  <ul class="text-primary-black flex gap-[0.9rem] flex-col">
+  <ul class="text-primary-black flex gap-4 flex-col">
     <ng-content></ng-content>
   </ul>
+  @if (!paginated()) {
+    <div class="flex gap-6 justify-between items-center">
+      @if (primaryButtonText()) {
+        <ng-container>
+          <app-button
+            [title]="primaryButtonTitle() || 'primary-button'"
+            [variant]="primaryButtonVariant()"
+            class="w-full"
+            customStyles="w-full"
+            (clickEvent)="primaryButtonClick.emit($event)"
+          >
+            {{ primaryButtonText() }}
+          </app-button>
+        </ng-container>
+      }
 
-  <div class="flex gap-6 justify-between items-center">
-    <ng-container *ngIf="primaryButtonText()">
-      <app-button
-        [title]="primaryButtonTitle() || 'primary-button'"
-        [variant]="primaryButtonVariant()"
-        class="w-full"
-        customStyles="w-full"
-        (clickEvent)="primaryButtonClick.emit($event)"
-      >
-        {{ primaryButtonText() }}
-      </app-button>
-    </ng-container>
-
-    <ng-container *ngIf="secondaryButtonText()">
-      <app-button
-        [title]="secondaryButtonTitle() || 'secondary-button'"
-        [variant]="secondaryButtonVariant()"
-        class="w-full"
-        customStyles="w-full"
-        (clickEvent)="secondaryButtonClick.emit($event)"
-      >
-        {{ secondaryButtonText() }}
-      </app-button>
-    </ng-container>
-  </div>
+      @if (secondaryButtonText()) {
+        <ng-container>
+          <app-button
+            [title]="secondaryButtonTitle() || 'secondary-button'"
+            [variant]="secondaryButtonVariant()"
+            class="w-full"
+            customStyles="w-full"
+            (clickEvent)="secondaryButtonClick.emit($event)"
+          >
+            {{ secondaryButtonText() }}
+          </app-button>
+        </ng-container>
+      }
+    </div>
+  }
 </div>

@@ -14,6 +14,11 @@ export interface UserDataResponse {
   message: string;
   content: User[];
   pageable: Pageable;
+  totalElements: number;
+  totalPages: number;
+  numberOfElements: number;
+  last: boolean;
+  first: boolean;
 }
 
 interface Pageable {
@@ -31,7 +36,7 @@ export interface Role {
   name: string;
   createdAt?: string;
   permissions?: number[];
-  status?: 'Active' | 'Inactive';
+  active?: boolean;
   description?: string;
 }
 
@@ -105,15 +110,4 @@ export interface ProivderInfo {
   department: string;
   licenseNumber: string;
   bio: string;
-}
-
-export interface PatientInfo {
-  email: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  gender: Gender;
-  phoneNumber: string;
-  profilePictureUrl: string;
-  residentialAddress: string;
 }

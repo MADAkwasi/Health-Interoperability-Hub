@@ -43,36 +43,31 @@ describe('ButtonDropdownComponent', () => {
 
   it('should toggle dropdown when button is clicked', () => {
     const button = fixture.debugElement.query(By.css('button'));
-
-    // Initial state
     expect(component['isOpen']).toBeFalsy();
 
-    // Click to open
     button.triggerEventHandler('click', {});
     fixture.detectChanges();
     expect(component['isOpen']).toBeTruthy();
 
-    // Click to close
     button.triggerEventHandler('click', {});
     fixture.detectChanges();
     expect(component['isOpen']).toBeFalsy();
   });
 
   it('should render all options when dropdown is open', () => {
-    // Open dropdown
     component['isOpen'] = true;
     fixture.detectChanges();
+    fixture.componentRef.setInput('clearId', 'Clear Option');
 
-    // Force a change detection cycle to ensure the template is updated
     fixture.detectChanges();
 
     const optionButtons = fixture.debugElement.queryAll(By.css('button[role="menuitem"]'));
-    expect(optionButtons.length).toBe(mockOptions.length);
+    expect(optionButtons.length).toBe(mockOptions.length + 1);
 
-    // Verify option labels
-    optionButtons.forEach((button, index) => {
-      expect(button.nativeElement.textContent.trim()).toBe(mockOptions[index].label);
-    });
+    expect(optionButtons[0].nativeElement.textContent.trim()).toBe('Clear Option');
+    expect(optionButtons[1].nativeElement.textContent.trim()).toBe(mockOptions[0].label);
+    expect(optionButtons[2].nativeElement.textContent.trim()).toBe(mockOptions[1].label);
+    expect(optionButtons[3].nativeElement.textContent.trim()).toBe(mockOptions[2].label);
   });
 
   it('should emit selected item id and close dropdown when item is selected', () => {
@@ -80,7 +75,6 @@ describe('ButtonDropdownComponent', () => {
     component['isOpen'] = true;
     fixture.detectChanges();
 
-    // Call selectItem directly
     component['selectItem'](mockOptions[0]);
 
     expect(itemSelectedSpy).toHaveBeenCalledWith(mockOptions[0].id);
@@ -88,7 +82,6 @@ describe('ButtonDropdownComponent', () => {
   });
 
   it('should close dropdown when clicking outside', () => {
-    // Open dropdown
     component['isOpen'] = true;
     fixture.detectChanges();
     expect(component['isOpen']).toBeTruthy();
@@ -147,10 +140,9 @@ describe('ButtonDropdownComponent', () => {
     emptyComponent['isOpen'] = true;
     emptyFixture.detectChanges();
 
-    // Force a change detection cycle to ensure the template is updated
     emptyFixture.detectChanges();
 
     const optionButtons = emptyFixture.debugElement.queryAll(By.css('button[role="menuitem"]'));
-    expect(optionButtons.length).toBe(0);
+    expect(optionButtons.length).toBe(1);
   });
 });

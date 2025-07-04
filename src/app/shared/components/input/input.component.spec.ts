@@ -55,7 +55,7 @@ describe('InputComponent', () => {
       mockIsDisabled,
     );
     expect(inputElement.nativeElement.classList.contains('opacity-50')).toBe(mockIsDisabled);
-    expect(fixture.debugElement.query(By.css('span.text-\\[\\#C70E0E\\]'))).toBeTruthy();
+    expect(fixture.debugElement.query(By.css('span.text-red-700'))).toBeTruthy();
   });
 
   it('should handle icon positioning', () => {
@@ -89,7 +89,7 @@ describe('InputComponent', () => {
     fixture.componentRef.setInput('id', 'test-input');
     fixture.detectChanges();
 
-    const errorElement = fixture.debugElement.query(By.css('span.text-\\[\\#C70E0E\\]'));
+    const errorElement = fixture.debugElement.query(By.css('span.text-red-700'));
     expect(errorElement.nativeElement.textContent.trim()).toBe(mockErrorMessage);
   });
 

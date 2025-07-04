@@ -11,18 +11,19 @@ import { CommonModule } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListContainerComponent {
-  icon = input.required<string>();
-  title = input.required<string>();
-  contextButtonText = input<string>('');
-  contextButtonAction = output<Event>();
-  subtitle = input<string>('');
-  primaryButtonText = input<string>();
-  primaryButtonTitle = input<string>();
-  primaryButtonVariant = input<'primary' | 'secondary'>('primary');
-  secondaryButtonText = input<string>();
-  secondaryButtonTitle = input<string>();
-  secondaryButtonVariant = input<'primary' | 'secondary'>('secondary');
+  public readonly icon = input.required<string>();
+  public readonly paginated = input<boolean>(false);
+  public readonly title = input.required<string>();
+  public readonly contextButtonText = input<string>('');
+  public readonly contextButtonAction = output<Event>();
+  public readonly subtitle = input<string>('');
+  public readonly primaryButtonText = input<string>();
+  public readonly primaryButtonTitle = input<string>();
+  public readonly primaryButtonVariant = input<'primary' | 'secondary'>('primary');
+  public readonly secondaryButtonText = input<string>();
+  public readonly secondaryButtonTitle = input<string>();
+  public readonly secondaryButtonVariant = input<'primary' | 'secondary'>('secondary');
 
-  primaryButtonClick = output<Event>();
-  secondaryButtonClick = output<Event>();
+  public readonly primaryButtonClick = output<Event>();
+  public readonly secondaryButtonClick = output<Event>();
 }

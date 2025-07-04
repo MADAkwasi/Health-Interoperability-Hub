@@ -11,14 +11,15 @@ import { LucideAngularModule, X } from 'lucide-angular';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalComponent {
-  public title = input.required<string>();
-  public subTitle = input<string>('');
-  public isOpen = input<boolean>(false);
-  public closeModal = output<Event>();
-  protected closeIcon = X;
-  public primaryButtonText = input<string>('');
-  public secondaryButtonText = input<string>('');
+  public readonly title = input.required<string>();
+  public readonly loading = input<boolean>(false);
+  public readonly subTitle = input<string>('');
+  public readonly isOpen = input<boolean>(false);
+  public readonly closeModal = output<Event>();
+  protected readonly closeIcon = X;
+  public readonly primaryButtonText = input<string>('');
+  public readonly secondaryButtonText = input<string>('');
 
-  public primaryButtonClick = output<Event>();
-  public secondaryButtonClick = output<Event>();
+  public readonly primaryButtonClick = output<Event>();
+  public readonly secondaryButtonClick = output<Event>();
 }

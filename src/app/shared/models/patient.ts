@@ -1,4 +1,5 @@
 /* eslint-disable no-unused-vars */
+import { Gender } from './user';
 export interface Patient {
   id: string;
   firstName: string;
@@ -14,6 +15,36 @@ export interface Patient {
   allergies: string[];
   conditions: string[];
   visits?: Visit[];
+}
+
+export interface PatientInfo {
+  email: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  gender: Gender;
+  phoneNumber: string;
+  profilePictureUrl: string;
+  residentialAddress: string;
+}
+
+interface Dosage {
+  amount: string;
+  unit: string;
+}
+
+export interface PatientVitals {
+  id: number;
+  title: string;
+  dosage: Dosage;
+  state: 'Normal' | 'Elevated';
+}
+
+export interface PatientImmunization {
+  id: number;
+  title: string;
+  date: string;
+  desc: string;
 }
 
 export interface EmergencyContact {

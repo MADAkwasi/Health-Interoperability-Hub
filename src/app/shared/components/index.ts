@@ -4,3 +4,8 @@ export * from './input/input.component';
 export * from './list-container/list-container.component';
 export * from './modal/modal.component';
 export * from './badge-list/badge-list.component';
+export * from './custom-checkbox/custom-checkbox.component';
+export * from './loader/loader.component';
+export * from './confirm-modal/confirm-modal.component';
+export * from './select-input/select-input.component';
+export * from './pagination/pagination.component';
