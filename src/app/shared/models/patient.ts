@@ -2,6 +2,20 @@ import { Gender } from './user';
 
 /* eslint-disable no-unused-vars */
 
+export interface PatientNote {
+  id: string;
+  title: string;
+  content: string;
+  visitId: string;
+  providerId: string;
+  createdAt: string;
+  updatedAt: string;
+  visitTitle: string;
+  visitDate: string;
+  patientId: PatientDetails;
+  private: boolean;
+}
+
 export interface Visit {
   date: string;
   type: 'Check-up' | 'Follow-up' | 'Acute Visit';
