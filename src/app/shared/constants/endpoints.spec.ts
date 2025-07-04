@@ -59,7 +59,8 @@ describe('endpoints', () => {
     });
 
     it('should return correct users list endpoint', () => {
-      expect(endpoints.user.getUsers).toBe('auth/users');
+      const query = 'keyword';
+      expect(endpoints.user.getUsers(query)).toBe('auth/users' + query);
     });
   });
 
