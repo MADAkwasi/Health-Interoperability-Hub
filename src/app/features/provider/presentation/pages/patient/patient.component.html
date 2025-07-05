@@ -22,8 +22,8 @@
         </h2>
 
         <ul class="flex list-disc gap-5 text-sm">
-          <li class="list-none">
-            <p>{{ patient()?.gender ?? 'N/A' }}</p>
+          <li class="list-none capitalize">
+            <p>{{ patient()?.gender?.toLowerCase() ?? 'N/A' }}</p>
           </li>
           <li>
             <p>
@@ -45,9 +45,11 @@
           [disabled]="!patient()"
           >Message Patient</app-button
         >
-        <app-button title="Add new note" customStyles="text-sm" [disabled]="!patient()"
-          >Add New Note</app-button
-        >
+        @if (activeTab() !== 3) {
+          <app-button title="Add new note" customStyles="text-sm" [disabled]="!patient()"
+            >Add New Note</app-button
+          >
+        }
       </div>
     </div>
 
@@ -69,7 +71,7 @@
       </app-tab>
       <app-tab title="Notes">
         @if (patient()) {
-          <app-patient-notes [visits]="patient()?.visits ?? []" />
+          <app-patient-notes />
         } @else {
           <app-empty-inventory title="No Notes Available" />
         }

@@ -15,6 +15,7 @@ import { PatientService } from '@core/services/patient/patient.service';
 import { finalize } from 'rxjs';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { EmptyInventoryComponent } from '@shared/components/empty-inventory/empty-inventory.component';
+import { TabsService } from '@core/services/tab/tab.service';
 
 @Component({
   selector: 'app-patient-page',
@@ -37,6 +38,8 @@ import { EmptyInventoryComponent } from '@shared/components/empty-inventory/empt
 })
 export class PatientPageComponent {
   private readonly patientService = inject(PatientService);
+  private readonly tabsService = inject(TabsService);
+  protected readonly activeTab = this.tabsService.getActiveTab();
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -56,7 +59,12 @@ export class PatientPageComponent {
       this.patientService
         .getPatientById(this.patientId())
         .pipe(finalize(() => this.isFetchingPatient.set(false)))
-        .subscribe((res) => this.patient.set(res));
+        .subscribe({
+          next: (res) => this.patient.set(res),
+          error: (err) => {
+            if (err.status === 401) this.router.navigate(['/unauthorized']);
+          },
+        });
 
       this.router.navigate([], {
         relativeTo: this.route,
