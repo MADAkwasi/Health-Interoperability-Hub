@@ -2,6 +2,42 @@ import { Gender } from './user';
 
 /* eslint-disable no-unused-vars */
 
+export interface PaginatedPatientNoteResponse {
+  success: boolean;
+  message: string;
+  data: PaginatedData<PatientNote>;
+  timestamp: string;
+}
+
+export interface PaginatedData<T> {
+  totalElements: number;
+  totalPages: number;
+  pageable: Pageable;
+  first: boolean;
+  last: boolean;
+  size: number;
+  content: T[];
+  number: number;
+  sort: Sort;
+  numberOfElements: number;
+  empty: boolean;
+}
+
+export interface Pageable {
+  paged: boolean;
+  pageNumber: number;
+  pageSize: number;
+  offset: number;
+  sort: Sort;
+  unpaged: boolean;
+}
+
+export interface Sort {
+  sorted: boolean;
+  empty: boolean;
+  unsorted: boolean;
+}
+
 export interface PatientNote {
   id: string;
   title: string;
@@ -31,6 +67,7 @@ export interface PatientResponse {
   phoneNumber: string;
   dateOfBirth: string;
   hasConsent: boolean;
+  status: string | null;
 }
 
 export interface PaginatedPatientResponse {

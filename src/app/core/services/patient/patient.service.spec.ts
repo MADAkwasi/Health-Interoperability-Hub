@@ -7,6 +7,9 @@ import {
   ConsentStatus,
   PaginatedPatientResponse,
   PatientResponse,
+  PaginatedPatientNoteResponse,
+  PaginatedData,
+  PatientNote,
 } from '@shared/models/patient';
 
 describe('PatientService', () => {
@@ -30,6 +33,7 @@ describe('PatientService', () => {
     phoneNumber: '123456789',
     dateOfBirth: '11/22/33',
     hasConsent: true,
+    status: 'PENDING',
   };
 
   const mockConsentResponse: ConsentResponse = {
@@ -45,6 +49,42 @@ describe('PatientService', () => {
       updatedBy: '',
     },
     timestamp: '2025-07-02T15:26:21.206Z',
+  };
+
+  const mockPaginatedData: PaginatedData<PatientNote> = {
+    totalElements: 10,
+    totalPages: 1,
+    pageable: {
+      paged: true,
+      pageNumber: 1,
+      pageSize: 10,
+      offset: 12,
+      sort: {
+        sorted: false,
+        empty: false,
+        unsorted: true,
+      },
+      unpaged: false,
+    },
+    first: true,
+    last: false,
+    size: 1,
+    content: [],
+    number: 1,
+    sort: {
+      sorted: false,
+      empty: false,
+      unsorted: true,
+    },
+    numberOfElements: 1,
+    empty: false,
+  };
+
+  const mockPaginatedNotesResponse: PaginatedPatientNoteResponse = {
+    success: true,
+    message: 'success',
+    data: mockPaginatedData,
+    timestamp: '',
   };
 
   beforeEach(() => {
@@ -110,6 +150,33 @@ describe('PatientService', () => {
       });
 
       expect(apiServiceMock.get).toHaveBeenCalledWith(`patients/consents/${testId}`);
+    });
+  });
+
+  describe('getPatientNotes', () => {
+    it('should call ApiService.get with correct endpoint', () => {
+      apiServiceMock.get.mockReturnValue(of(mockPaginatedNotesResponse));
+
+      service.getPatientNotes().subscribe((response) => {
+        expect(response).toEqual(mockPaginatedNotesResponse);
+      });
+
+      expect(apiServiceMock.get).toHaveBeenCalledWith('patients/notes');
+    });
+  });
+
+  describe('postPatientNotes', () => {
+    it('should call ApiService.post with correct endpoint and payload', () => {
+      const testTitle = 'Test Note';
+      const testContent = 'This is a test note content';
+      apiServiceMock.post.mockReturnValue(of(undefined));
+
+      service.postPatientNotes(testTitle, testContent).subscribe(() => {
+        expect(apiServiceMock.post).toHaveBeenCalledWith('patients/notes', {
+          title: testTitle,
+          content: testContent,
+        });
+      });
     });
   });
 });
