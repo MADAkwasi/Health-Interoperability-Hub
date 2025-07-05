@@ -13,6 +13,6 @@ export class DocumentsCardComponent {
   public document = input<Document>();
   public formattedDate = computed(() => {
     const doc = this.document();
-    return doc?.created_at ? formatDate(doc.created_at) : '';
+    return doc?.uploadDate ? formatDate(Date.now().toString()) : '';
   });
 }
