@@ -50,4 +50,8 @@ export const endpoints = {
     requestAccess: 'patients/consents',
     getConsent: (id: number) => `patients/consents/${id}`,
   },
+  pastientDocuments: {
+    getPatientDocuments: (id: string) => `patients/${id}/documents`,
+    uploadPatientDocuments: (id: string) => `patients/${id}/documents`,
+  },
 };
