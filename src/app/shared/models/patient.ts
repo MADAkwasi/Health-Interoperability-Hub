@@ -1,5 +1,4 @@
 /* eslint-disable no-unused-vars */
-
 import { Gender } from './user';
 export interface Patient {
   id: string;

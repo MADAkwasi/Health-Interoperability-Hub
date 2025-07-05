@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable no-unused-vars */
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { PatientsPageComponent } from './patients.component';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -53,6 +55,12 @@ describe('PatientsPageComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             queryParams: of({}),
+            queryParamMap: of({
+              get: (key: string) => null,
+              has: (key: string) => false,
+              getAll: (key: string) => [],
+              keys: [],
+            }),
           },
         },
         {
