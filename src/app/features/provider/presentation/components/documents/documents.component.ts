@@ -143,7 +143,7 @@ export class DocumentsComponent implements OnInit {
           this.toast.show(
             toastNotifications.operations.fail,
             toastNotifications.status.error,
-            toastNotifications.messages.docLoad,
+            toastNotifications.messages.docFailLoad,
           );
         },
       });
