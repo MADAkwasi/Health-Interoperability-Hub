@@ -45,13 +45,20 @@
               variant="secondary"
               title="View Records"
               customStyles="!py-2 text-sm w-full justify-center align-item flex"
+              [disabled]="isRequestingAction()"
               (clickEvent)="handleButtonAction(patient.id)"
             >
               @if (isRequestingAction() && processingState() === patient.id) {
                 <app-loader />
               } @else {
                 <p>
-                  {{ patient.hasConsent ? 'View Records' : 'Request Access' }}
+                  {{
+                    patient.status === 'PENDING'
+                      ? 'Pending'
+                      : patient.hasConsent
+                        ? 'View Records'
+                        : 'Request Access'
+                  }}
                 </p>
               }
             </app-button>
