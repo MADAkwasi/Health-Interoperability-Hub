@@ -184,7 +184,7 @@ describe('DocumentsComponent', () => {
       expect(toastService.show).toHaveBeenCalledWith(
         toastNotifications.operations.fail,
         toastNotifications.status.error,
-        toastNotifications.messages.docLoad,
+        toastNotifications.messages.docFailLoad,
       );
     }));
   });
