@@ -47,6 +47,10 @@ export const toastNotifications = {
     disabled: '2FA has been disabled',
     sms: 'SMS verification has been enabled',
     loadFailure: 'Failed to load profile data',
+    invalidPateint: 'Pateint with this id does not exist, please try again',
+    docLoad: 'Document loaded successfully',
+    docFailLoad: 'Failed to load document',
+    invalidExtention: 'Unable to determine file extension',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;
