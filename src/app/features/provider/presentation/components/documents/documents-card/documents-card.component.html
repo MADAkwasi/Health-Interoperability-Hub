@@ -4,15 +4,16 @@
   </div>
   <div class="flex justify-between items-center">
     <div class="flex flex-col gap-2">
-      <h2 class="text-sm font-bold">{{ document()?.name }}</h2>
+      <h2 class="text-sm font-bold">{{ document()?.originalFileName }}</h2>
       <p class="text-sm">{{ formattedDate() }}</p>
     </div>
-
-    <app-button
-      [title]="'view ' + document()?.name"
-      variant="secondary"
-      customStyles="!py-[0.2rem] px-[1rem] !font-normal !text-sm"
-      >View</app-button
-    >
+    <a [href]="document()?.downloadUrl" target="_blank">
+      <app-button
+        [title]="'view ' + document()?.fileName"
+        variant="secondary"
+        customStyles="!py-[0.2rem] px-[1rem] !font-normal !text-sm"
+        >Download</app-button
+      >
+    </a>
   </div>
 </div>
