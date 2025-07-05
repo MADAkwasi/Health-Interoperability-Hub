@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { PatientPageComponent } from './patient.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 jest.mock('@shared/constants/patients', () => ({
   patients: [
@@ -74,7 +75,7 @@ describe('PatientPageComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [PatientPageComponent],
+      imports: [PatientPageComponent, HttpClientTestingModule],
       providers: [{ provide: ActivatedRoute, useValue: mockActivatedRoute }],
     }).compileComponents();
 
