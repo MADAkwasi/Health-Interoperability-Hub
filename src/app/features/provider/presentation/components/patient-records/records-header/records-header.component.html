@@ -3,14 +3,10 @@
     <a routerLink="/provider/patients">Patient Search</a>
   </li>
   <lucide-icon [img]="icons.ChevronRight" size="15" color="#69533F" />
-  <li>
-    <a [routerLink]="['/provider/patients', patient()?.id]">
-      {{ patient() ? patient()?.firstName + ' ' + patient()?.lastName : 'No Patient Found' }}
-    </a>
-  </li>
+
   <lucide-icon [img]="icons.ChevronRight" size="15" color="#69533F" />
   <li>
-    <a [routerLink]="['/provider/patients', patient()?.id]"> Records </a>
+    <a [routerLink]="['/provider/patients', patientId()]"> Records </a>
   </li>
   <lucide-icon [img]="icons.ChevronRight" size="15" color="#69533F" />
   <li>
