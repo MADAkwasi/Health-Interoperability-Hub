@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { VitalsHistoryComponent } from '../../components/patient-records/vitals-history/vitals-history.component';
 import { RecordsHeaderComponent } from '../../components/patient-records/records-header/records-header.component';
 
@@ -9,4 +9,7 @@ import { RecordsHeaderComponent } from '../../components/patient-records/records
   imports: [VitalsHistoryComponent, RouterModule, RecordsHeaderComponent],
   templateUrl: './vitals-record.component.html',
 })
-export class VitalsRecordComponent {}
+export class VitalsRecordComponent {
+  protected readonly route = inject(ActivatedRoute);
+  protected readonly patientId = this.route.snapshot.paramMap.get('id') ?? '';
+}
