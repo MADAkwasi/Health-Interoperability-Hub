@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { UserRecordsComponent } from './user-records.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('UserRecordsComponent', () => {
   let component: UserRecordsComponent;
@@ -8,7 +9,7 @@ describe('UserRecordsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UserRecordsComponent],
+      imports: [UserRecordsComponent, HttpClientTestingModule],
       providers: [provideRouter([])],
     }).compileComponents();
 
