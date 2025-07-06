@@ -54,4 +54,31 @@ export const endpoints = {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,
     uploadPatientDocuments: (id: string) => `patients/${id}/documents`,
   },
+  labResults: {
+    getLabResults: (id: string) => `patients/lab-results/patient/${id}`,
+  },
+  medications: {
+    getMedications: (id: string) => `patients/medications/patient/${id}`,
+    createMedication: 'patients/medications',
+  },
+  allergies: {
+    getAllergies: (id: string) => `patients/allergies/patient/${id}`,
+    addAllergy: 'patients/allergies',
+    editAllergy: (id: string) => `patients/allergies/${id}`,
+    deleteAllergy: (id: string) => `patients/allergies/${id}`,
+  },
+  conditions: {
+    getConditions: (id: string) => `patients/conditions/patient/${id}`,
+    addCondition: 'patients/conditions',
+    editCondition: (id: string) => `patients/conditions/${id}`,
+    deleteCondition: (id: string) => `patients/conditions/${id}`,
+  },
+  vitals: {
+    getVitals: (id: string) => `patients/vitals/patient/${id}`,
+    recordVitals: 'patients/vitals',
+  },
+  immunizations: {
+    getImmunizations: (id: string) => `patients/immunizations/patient/${id}`,
+    addImmunization: 'patients/immunizations',
+  },
 };
