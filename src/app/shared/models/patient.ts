@@ -9,6 +9,13 @@ export interface PaginatedPatientNoteResponse {
   timestamp: string;
 }
 
+export interface PaginatedPatientVisitResponse {
+  success: boolean;
+  message: string;
+  data: PaginatedData<PatientVisit>;
+  timestamp: string;
+}
+
 export interface PaginatedData<T> {
   totalElements: number;
   totalPages: number;
@@ -50,6 +57,19 @@ export interface PatientNote {
   visitDate: string;
   patientId: PatientDetails;
   private: boolean;
+}
+
+export interface PatientVisit {
+  id: string;
+  title: string;
+  visitDate: string;
+  patientId: string;
+  providerId: string;
+  notes: string;
+  status: 'SCHEDULED' | 'COMPLETED';
+  createdAt: string;
+  updatedAt: string;
+  patientUserId: string;
 }
 
 export interface Visit {
