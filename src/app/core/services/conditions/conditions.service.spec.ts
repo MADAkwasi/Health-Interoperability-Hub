@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 
 import { ConditionsService } from './conditions.service';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('ConditionsService', () => {
   let service: ConditionsService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+    });
     service = TestBed.inject(ConditionsService);
   });
 
