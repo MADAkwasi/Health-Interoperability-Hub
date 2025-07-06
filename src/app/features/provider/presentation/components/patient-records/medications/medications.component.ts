@@ -29,7 +29,7 @@ import { formatDate } from '@shared/utils/helpers/dates';
   templateUrl: './medications.component.html',
 })
 export class MedicationsComponent implements OnInit {
-  protected medications = signal<MedicationsData[] | []>([]);
+  public medications = signal<MedicationsData[] | []>([]);
   public paginated = input<boolean>(false);
   public checkFieldErrors = checkFieldErrors;
   private router = inject(Router);
