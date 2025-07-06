@@ -16,15 +16,15 @@ import { formatDate } from '@shared/utils/helpers/dates';
   templateUrl: './lab-results.component.html',
 })
 export class LabResultsComponent implements OnInit {
-  protected labResults = signal<LabResultsData[] | []>([]);
-  public paginated = input<boolean>(false);
-  public patientId = input<string>('');
-  public loading = signal<boolean>(false);
+  public readonly labResults = signal<LabResultsData[] | []>([]);
+  public readonly paginated = input<boolean>(false);
+  public readonly patientId = input<string>('');
+  public readonly loading = signal<boolean>(false);
   private readonly router = inject(Router);
   private readonly labResultsService = inject(LabResultsService);
   private readonly toast = inject(ToastService);
-  protected formatDate = formatDate;
-  protected readonly filteredResults = computed(() =>
+  protected readonly formatDate = formatDate;
+  public readonly filteredResults = computed(() =>
     this.paginated() ? this.labResults() : this.labResults().slice(0, 3),
   );
 
