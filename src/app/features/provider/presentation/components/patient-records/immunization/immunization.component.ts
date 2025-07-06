@@ -27,7 +27,7 @@ import { formatDate } from '@shared/utils/helpers/dates';
   templateUrl: './immunization.component.html',
 })
 export class ImmunizationComponent implements OnInit {
-  protected immunizations = signal<Immunization[] | []>([]);
+  public immunizations = signal<Immunization[] | []>([]);
   public immunizationFrom!: FormGroup;
   public checkFieldErrors = checkFieldErrors;
   public isAddMedicationModalOpen = false;
