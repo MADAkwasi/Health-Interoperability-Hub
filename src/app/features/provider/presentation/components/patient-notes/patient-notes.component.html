@@ -25,6 +25,7 @@
     <div class="flex justify-end">
       <app-button
         title="Save note"
+        class="w-40"
         [disabled]="!noteForm.value.title || !noteForm.value.note || isPostingNotes()"
         customStyles="w-full flex justify-center"
         type="submit"
