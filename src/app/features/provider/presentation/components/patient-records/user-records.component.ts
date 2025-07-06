@@ -4,10 +4,8 @@ import { LabResultsComponent } from './lab-results/lab-results.component';
 import { MedicationsComponent } from './medications/medications.component';
 import { ImmunizationComponent } from './immunization/immunization.component';
 import { VitalsHistoryComponent } from './vitals-history/vitals-history.component';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Patient } from '@shared/models/patient';
+import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { patients } from '@shared/constants/patients';
 
 @Component({
   selector: 'app-user-records',
@@ -23,19 +21,12 @@ import { patients } from '@shared/constants/patients';
 })
 export class UserRecordsComponent {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly patient = signal<Patient | null>(null);
+  protected readonly patientId = signal<string>('');
   constructor() {
     this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((param) => {
       const id = param['id'];
-      this.patient.set(patients.find((patient) => patient.id === id) ?? null);
-
-      this.router.navigate([], {
-        relativeTo: this.route,
-        queryParams: {},
-        replaceUrl: true,
-      });
+      this.patientId.set(id);
     });
   }
 }
