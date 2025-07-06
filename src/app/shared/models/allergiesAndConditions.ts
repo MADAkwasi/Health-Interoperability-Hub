@@ -1,13 +1,6 @@
 export type ModalAction = 'EDIT' | 'DELETE' | 'ADD';
 export type ItemType = 'ALLERGY' | 'CONDITION';
 export type AllergyOrCondition = Allergy | Condition;
-export function isAllergy(item: AllergyOrCondition): item is Allergy {
-  return 'substance' in item;
-}
-
-export function isCondition(item: AllergyOrCondition): item is Condition {
-  return 'conditionName' in item;
-}
 
 export interface DisplayBadge {
   id: string;
