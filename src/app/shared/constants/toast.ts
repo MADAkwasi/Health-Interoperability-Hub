@@ -51,6 +51,12 @@ export const toastNotifications = {
     docLoad: 'Document loaded successfully',
     docFailLoad: 'Failed to load document',
     invalidExtention: 'Unable to determine file extension',
+    failsToload: 'Failed to load this resource, try again',
+    recordCreated: 'Record created successfully',
+    recordUpdated: 'Record updated successfully',
+    failedRecord: 'Failed to create record',
+    failedUpdate: 'Failed to update record',
+    recordDeleted: 'Record deleted successfully',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;
