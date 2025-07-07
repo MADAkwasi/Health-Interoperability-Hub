@@ -46,7 +46,7 @@ describe('PatientPageComponent', () => {
     emergencyContact: 'Jane Doe - +233501234567',
     allergies: [
       {
-        id: 1,
+        id: '1',
         substance: 'Peanuts',
         reaction: 'Anaphylaxis',
         severity: 'Severe',
@@ -115,7 +115,7 @@ describe('PatientPageComponent', () => {
     ],
     conditions: [
       {
-        id: 1,
+        id: '1',
         conditionName: 'Hypertension',
         description: 'High blood pressure',
         severity: 'Moderate',
