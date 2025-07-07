@@ -172,9 +172,7 @@ describe('RoleFormModalComponent', () => {
         data: {
           name: 'Updated Role',
           description: 'Updated Description',
-          permissions: mockRole.permissions,
-          active: true,
-          createdAt: mockRole.createdAt,
+          permissionIds: mockRole.permissions,
         },
         action: 'UPDATE',
       });
@@ -254,13 +252,12 @@ describe('RoleFormModalComponent', () => {
       component.nameControl.setValue('Test Role');
       component.descriptionControl.setValue('Test Description');
 
-      const resetSpy = jest.spyOn(component, 'resetFormControls');
       const emitSpy = jest.spyOn(component.roleData, 'emit');
 
       component.toggleAction();
 
       expect(emitSpy).toHaveBeenCalled();
-      expect(resetSpy).toHaveBeenCalled();
+      // No longer expect resetSpy to have been called, since form is only reset on modal close
     });
   });
 });
