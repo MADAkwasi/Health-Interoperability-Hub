@@ -1,4 +1,5 @@
 import { Gender } from './user';
+import { Allergy, Condition } from './allergiesAndConditions';
 
 /* eslint-disable no-unused-vars */
 
@@ -144,13 +145,6 @@ export interface PatientDetails {
   insurance: Insurance;
 }
 
-export interface Allergy {
-  id: number;
-  substance: string;
-  reaction: string;
-  severity: string;
-}
-
 export interface Medication {
   id: number;
   prescribedBy: string;
@@ -236,16 +230,6 @@ export interface Vital {
   heartRate: string;
   temperature: number;
   recordedAt: string;
-}
-
-export interface Condition {
-  id: number;
-  conditionName: string;
-  description: string;
-  severity: string;
-  treatmentPlan: string;
-  diagnosisDate: string;
-  notes: string;
 }
 
 export interface Insurance {
