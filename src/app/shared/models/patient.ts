@@ -1,67 +1,75 @@
-/* eslint-disable no-unused-vars */
 import { Gender } from './user';
-export interface Patient {
+
+/* eslint-disable no-unused-vars */
+
+export interface PaginatedPatientNoteResponse {
+  success: boolean;
+  message: string;
+  data: PaginatedData<PatientNote>;
+  timestamp: string;
+}
+
+export interface PaginatedPatientVisitResponse {
+  success: boolean;
+  message: string;
+  data: PaginatedData<PatientVisit>;
+  timestamp: string;
+}
+
+export interface PaginatedData<T> {
+  totalElements: number;
+  totalPages: number;
+  pageable: Pageable;
+  first: boolean;
+  last: boolean;
+  size: number;
+  content: T[];
+  number: number;
+  sort: Sort;
+  numberOfElements: number;
+  empty: boolean;
+}
+
+export interface Pageable {
+  paged: boolean;
+  pageNumber: number;
+  pageSize: number;
+  offset: number;
+  sort: Sort;
+  unpaged: boolean;
+}
+
+export interface Sort {
+  sorted: boolean;
+  empty: boolean;
+  unsorted: boolean;
+}
+
+export interface PatientNote {
   id: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  phoneNumber: string;
-  gender: string;
-  email: string;
-  address: string;
-  emergencyContact: EmergencyContact;
-  insurance: Insurance;
-  medicalInfo: MedicalInfo;
-  allergies: string[];
-  conditions: string[];
-  visits?: Visit[];
-}
-
-export interface PatientInfo {
-  email: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  gender: Gender;
-  phoneNumber: string;
-  profilePictureUrl: string;
-  residentialAddress: string;
-}
-
-interface Dosage {
-  amount: string;
-  unit: string;
-}
-
-export interface PatientVitals {
-  id: number;
   title: string;
-  dosage: Dosage;
-  state: 'Normal' | 'Elevated';
+  content: string;
+  visitId: string;
+  providerId: string;
+  createdAt: string;
+  updatedAt: string;
+  visitTitle: string;
+  visitDate: string;
+  patientId: PatientDetails;
+  private: boolean;
 }
 
-export interface PatientImmunization {
-  id: number;
+export interface PatientVisit {
+  id: string;
   title: string;
-  date: string;
-  desc: string;
-}
-
-export interface EmergencyContact {
-  name: string;
-  phoneNumber: string;
-}
-
-export interface Insurance {
-  provider: string;
-  number: string;
-}
-
-export interface MedicalInfo {
-  physician: string;
-  bloodType: string;
-  height: number;
-  weight: number;
+  visitDate: string;
+  patientId: string;
+  providerId: string;
+  notes: string;
+  status: 'SCHEDULED' | 'COMPLETED';
+  createdAt: string;
+  updatedAt: string;
+  patientUserId: string;
 }
 
 export interface Visit {
@@ -79,6 +87,7 @@ export interface PatientResponse {
   phoneNumber: string;
   dateOfBirth: string;
   hasConsent: boolean;
+  status: string | null;
 }
 
 export interface PaginatedPatientResponse {
@@ -111,4 +120,137 @@ export enum ConsentStatus {
   GRANTED = 'GRANTED',
   REVOKED = 'REVOKED',
   PENDING = 'PENDING',
+}
+
+export interface PatientDetails {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  address: string;
+  gender: Gender;
+  phoneNumber: string;
+  dateOfBirth: string;
+  emergencyContact: string;
+  allergies: Allergy[];
+  medications: Medication[];
+  immunizations: Immunization[];
+  consents: Consent[];
+  labResults: LabResult[];
+  medInformations: MedicalInformation;
+  vitals: Vital[];
+  conditions: Condition[];
+  visits: Visit[];
+  insurance: Insurance;
+}
+
+export interface Allergy {
+  id: number;
+  substance: string;
+  reaction: string;
+  severity: string;
+}
+
+export interface Medication {
+  id: number;
+  prescribedBy: string;
+  medicationName: string;
+  dosage: string;
+  frequency: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface PatientInfo {
+  email: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  gender: Gender;
+  phoneNumber: string;
+  profilePictureUrl: string;
+  residentialAddress: string;
+}
+
+interface Dosage {
+  amount: string;
+  unit: string;
+}
+
+export interface PatientVitals {
+  id: number;
+  title: string;
+  dosage: Dosage;
+  state: 'Normal' | 'Elevated';
+}
+
+export interface PatientImmunization {
+  id: number;
+  title: string;
+  date: string;
+  desc: string;
+}
+
+export interface Immunization {
+  id: number;
+  vaccineName: string;
+  dateAdministered: string;
+  doseNumber: string;
+}
+
+export interface Consent {
+  id: number;
+  providerId: string;
+  consentGiven: boolean;
+  consentedOn: string;
+}
+
+export interface LabResult {
+  id: number;
+  labTest: string;
+  value: string;
+  unit: string;
+  resultDate: string;
+  referenceRange: string;
+  status: string;
+  notes: string;
+}
+
+export interface MedicalInformation {
+  id: number;
+  primaryPhysician: string;
+  bloodType: string;
+  rhFactor: string;
+  medicalHistory: string;
+  familyMedicalHistory: string;
+  geneticDisorders: string;
+  sexAtBirth: Gender;
+}
+
+export interface Vital {
+  id: number;
+  height: number;
+  weight: number;
+  age: number;
+  bloodPressure: string;
+  heartRate: string;
+  temperature: number;
+  recordedAt: string;
+}
+
+export interface Condition {
+  id: number;
+  conditionName: string;
+  description: string;
+  severity: string;
+  treatmentPlan: string;
+  diagnosisDate: string;
+  notes: string;
+}
+
+export interface Insurance {
+  id: number;
+  provider: string;
+  insuranceId: string;
+  patientId: string;
 }

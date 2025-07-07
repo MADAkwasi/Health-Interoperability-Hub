@@ -57,6 +57,8 @@ export const toastNotifications = {
     failedRecord: 'Failed to create record',
     failedUpdate: 'Failed to update record',
     recordDeleted: 'Record deleted successfully',
+    noteSuccess: 'Notes sent to patient',
+    visitSuccess: 'Visit scheduled',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;
