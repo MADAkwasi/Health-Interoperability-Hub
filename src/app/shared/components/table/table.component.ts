@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -20,7 +21,7 @@ import { LoaderComponent } from '../loader/loader.component';
   templateUrl: './table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TableComponent {
+export class TableComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   public readonly headCols = input.required<string[]>();
   public readonly data = input.required<PatientResponse[]>();
@@ -34,7 +35,7 @@ export class TableComponent {
     return this.data().slice(start, end);
   });
 
-  constructor() {
+  ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
       const page = parseInt(params['page'] ?? '1', 10);
       this.currentPage.set(isNaN(page) || page < 1 ? 1 : page);

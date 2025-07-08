@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,7 +18,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   templateUrl: './pagination.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PaginationComponent {
+export class PaginationComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   public readonly amountOnDisplay = input.required<number>();
@@ -21,7 +29,7 @@ export class PaginationComponent {
     Array.from({ length: this.numOfPages() }, (_, i) => i + 1),
   );
 
-  constructor() {
+  ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
       const page = Number(params.get('page'));
       this.currentPage.set(!isNaN(page) && page >= 1 ? page : 1);

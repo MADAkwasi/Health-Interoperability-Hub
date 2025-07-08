@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   customPasswordValidator,
@@ -29,7 +36,7 @@ import { finalize } from 'rxjs';
   templateUrl: './set-password.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SetPasswordComponent {
+export class SetPasswordComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
@@ -50,7 +57,7 @@ export class SetPasswordComponent {
     { validators: passwordsMatchValidator },
   );
 
-  constructor() {
+  ngOnInit(): void {
     this.route.queryParams
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((param) => this.inviteToken.set(param['token']));

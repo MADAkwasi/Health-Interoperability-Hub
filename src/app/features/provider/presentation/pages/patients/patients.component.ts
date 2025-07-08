@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -36,7 +36,7 @@ import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-l
   templateUrl: './patients.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PatientsPageComponent {
+export class PatientsPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly patientService = inject(PatientService);
   private readonly toast = inject(ToastService);
@@ -49,7 +49,7 @@ export class PatientsPageComponent {
   protected readonly filters = signal(patientFilterOptions.slice());
   protected readonly isActionPending = signal(false);
 
-  constructor() {
+  ngOnInit(): void {
     this.fetchPatients();
   }
 

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { Visit } from '@shared/models/patient';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { DatePipe } from '@angular/common';
@@ -12,7 +20,7 @@ import { ActivatedRoute } from '@angular/router';
   templateUrl: './patient-visits.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PatientVisitsComponent {
+export class PatientVisitsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   protected readonly icons = { Calendar, User, FileText };
   public readonly visits = input.required<Visit[]>();
@@ -23,7 +31,7 @@ export class PatientVisitsComponent {
     return this.visits().slice(start, end);
   });
 
-  constructor() {
+  ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
       const page = parseInt(params['page'] ?? '1', 10);
 
