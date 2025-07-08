@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   OnInit,
@@ -12,6 +13,7 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { DatePipe } from '@angular/common';
 import { Calendar, FileText, LucideAngularModule, User } from 'lucide-angular';
 import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-patient-visits',
@@ -22,6 +24,7 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class PatientVisitsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly icons = { Calendar, User, FileText };
   public readonly visits = input.required<Visit[]>();
   protected readonly currentPage = signal(1);
@@ -32,7 +35,7 @@ export class PatientVisitsComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const page = parseInt(params['page'] ?? '1', 10);
 
       this.currentPage.set(isNaN(page) || page < 1 ? 1 : page);

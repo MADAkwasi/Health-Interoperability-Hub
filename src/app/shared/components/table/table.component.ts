@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   OnInit,
@@ -13,6 +14,7 @@ import { PatientResponse } from '@shared/models/patient';
 import { PaginationComponent } from '../pagination/pagination.component';
 import { ActivatedRoute } from '@angular/router';
 import { LoaderComponent } from '../loader/loader.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-table',
@@ -23,6 +25,7 @@ import { LoaderComponent } from '../loader/loader.component';
 })
 export class TableComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   public readonly headCols = input.required<string[]>();
   public readonly data = input.required<PatientResponse[]>();
   public readonly isRequestingAction = input(false);
@@ -36,7 +39,7 @@ export class TableComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const page = parseInt(params['page'] ?? '1', 10);
       this.currentPage.set(isNaN(page) || page < 1 ? 1 : page);
     });

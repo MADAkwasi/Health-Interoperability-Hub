@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   OnInit,
@@ -10,6 +11,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-pagination',
@@ -20,6 +22,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 })
 export class PaginationComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   public readonly amountOnDisplay = input.required<number>();
   public readonly totalRecords = input.required<number>();
@@ -30,7 +33,7 @@ export class PaginationComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.route.queryParamMap.subscribe((params) => {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const page = Number(params.get('page'));
       this.currentPage.set(!isNaN(page) && page >= 1 ? page : 1);
     });
