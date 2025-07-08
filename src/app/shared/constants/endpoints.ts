@@ -50,4 +50,8 @@ export const endpoints = {
     requestAccess: 'patients/consents',
     getConsent: (id: number) => `patients/consents/${id}`,
   },
+  pages: {
+    viewAllPatients: '/provider/patients',
+    login: '/login',
+  },
 };

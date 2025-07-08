@@ -20,6 +20,7 @@ import { ToastService } from '@core/services/toast/toast.service';
 
 import { PatientResponse } from '@shared/models/patient';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
+import { endpoints } from '@shared/constants/endpoints';
 
 @Component({
   selector: 'app-patients-page',
@@ -40,7 +41,7 @@ export class PatientsPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly patientService = inject(PatientService);
   private readonly toast = inject(ToastService);
-
+  private readonly endpoints = endpoints.pages;
   protected readonly patients = signal<PatientResponse[]>([]);
   protected readonly isFetchingPatients = signal(false);
   protected readonly icons = { ArrowRight, Search };
@@ -85,7 +86,7 @@ export class PatientsPageComponent implements OnInit {
   protected handleViewRecords(id: string): void {
     const patient = this.patients().find((p) => p.id === id);
 
-    if (patient?.hasConsent) this.router.navigate(['/provider/patients', id]);
+    if (patient?.hasConsent) this.router.navigate([this.endpoints.viewAllPatients, id]);
     else {
       this.isActionPending.set(true);
       const { status, operations } = toastNotifications;
