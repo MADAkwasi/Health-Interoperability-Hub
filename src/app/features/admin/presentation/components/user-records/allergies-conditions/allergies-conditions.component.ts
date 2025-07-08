@@ -20,7 +20,7 @@ import { ItemType, ModalAction, AllegiesAndConditions } from '@shared/models';
   templateUrl: './allergies-conditions.component.html',
 })
 export class AllergiesConditionsComponent {
-  private document = inject(DOCUMENT);
+  private readonly document = inject(DOCUMENT);
 
   public allergies = allergies;
   public conditions = conditions;
@@ -69,11 +69,11 @@ export class AllergiesConditionsComponent {
     return item.id;
   }
 
-  private handleOutsideClick = (event: MouseEvent) => {
+  protected handleOutsideClick(event: MouseEvent) {
     const clickedElement = event.target as HTMLElement;
     const isInsideMenu = clickedElement.closest('.relative') !== null;
     if (!isInsideMenu) {
       this.selectedBadge.set(null);
     }
-  };
+  }
 }
