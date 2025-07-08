@@ -1,12 +1,7 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { Component, signal, effect, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import {
-  ListContainerComponent,
-  ModalComponent,
-  BadgeListComponent,
-  InputComponent,
-} from '@shared/components';
+import { ListContainerComponent, ModalComponent, BadgeListComponent } from '@shared/components';
 import { allergies, conditions } from '@shared/constants/user';
 import { LucideAngularModule } from 'lucide-angular';
 import { ItemType, ModalAction, AllegiesAndConditions } from '@shared/models';
@@ -21,7 +16,6 @@ import { ItemType, ModalAction, AllegiesAndConditions } from '@shared/models';
     ListContainerComponent,
     BadgeListComponent,
     ModalComponent,
-    InputComponent,
   ],
   templateUrl: './allergies-conditions.component.html',
 })
