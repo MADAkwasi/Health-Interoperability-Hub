@@ -47,7 +47,8 @@ export class AuthService {
   }
 
   public sendVerificationCode(email: string, resend: boolean): Observable<void> {
-    if (resend) return this.apiService.post(this.endpoints.verificationCodeResend(email));
+    if (resend)
+      return this.apiService.post(this.endpoints.verificationCodeResend(email)); //NOSONAR
     else return this.apiService.post(this.endpoints.initaitePasswordReset(email));
   }
 
