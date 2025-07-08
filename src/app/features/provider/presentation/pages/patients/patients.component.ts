@@ -21,6 +21,7 @@ import { ToastService } from '@core/services/toast/toast.service';
 import { PatientResponse } from '@shared/models/patient';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { endpoints } from '@shared/constants/endpoints';
+import { FilterField } from '@shared/models/filters';
 
 @Component({
   selector: 'app-patients-page',
@@ -100,7 +101,7 @@ export class PatientsPageComponent implements OnInit {
     }
   }
 
-  protected onFilterChange(filterBy: Record<string, string | null>): void {
+  protected onFilterChange(filterBy: FilterField): void {
     const { label, value } = filterBy;
     const searchTerm =
       !this.searchKeyword().value || this.searchKeyword().value === ''
