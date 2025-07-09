@@ -21,16 +21,4 @@ export const patientFilterOptions = [
       { id: 'over65', label: 'Over 65' },
     ],
   },
-  //   {
-  //     id: 'visit',
-  //     label: 'Last Visit',
-  //     expanded: false,
-  //     children: [
-  //       { id: '', label: 'Clear' },
-  //       { id: '<7', label: 'Last 7 days' },
-  //       { id: '<30', label: 'Last 30 days' },
-  //       { id: '<6mon', label: 'Last 6 months' },
-  //       { id: '<1yr', label: 'Last year' },
-  //     ],
-  //   },
 ];

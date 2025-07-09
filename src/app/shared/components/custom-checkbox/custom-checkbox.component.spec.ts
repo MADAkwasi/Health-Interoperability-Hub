@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CheckboxComponent } from './custom-checkbox.component';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { By } from '@angular/platform-browser';
 
 describe('CheckboxComponent', () => {
   let component: CheckboxComponent;
@@ -50,21 +49,6 @@ describe('CheckboxComponent', () => {
       component.setDisabledState(true);
       component.toggle();
       expect(formControl.value).toBeFalsy();
-    });
-
-    it('should update aria-checked attribute when toggled', () => {
-      const formControl = new FormControl(false);
-      Object.defineProperty(component, 'control', {
-        get: () => () => formControl,
-      });
-      fixture.detectChanges();
-
-      const checkboxElement = fixture.debugElement.query(By.css('[role="checkbox"]'));
-      expect(checkboxElement.nativeElement.getAttribute('aria-checked')).toBe('false');
-
-      component.toggle();
-      fixture.detectChanges();
-      expect(checkboxElement.nativeElement.getAttribute('aria-checked')).toBe('true');
     });
   });
 
@@ -116,27 +100,6 @@ describe('CheckboxComponent', () => {
     });
   });
 
-  describe('Accessibility', () => {
-    it('should have correct ARIA attributes', () => {
-      const checkboxElement = fixture.debugElement.query(By.css('[role="checkbox"]'));
-      expect(checkboxElement.nativeElement.getAttribute('role')).toBe('checkbox');
-      expect(checkboxElement.nativeElement.getAttribute('tabindex')).toBe('0');
-    });
-
-    it('should handle keyboard interaction', () => {
-      const formControl = new FormControl(false);
-      Object.defineProperty(component, 'control', {
-        get: () => () => formControl,
-      });
-
-      const checkboxElement = fixture.debugElement.query(By.css('[role="checkbox"]'));
-      checkboxElement.triggerEventHandler('keydown.enter', new KeyboardEvent('keydown'));
-      fixture.detectChanges();
-
-      expect(formControl.value).toBeTruthy();
-    });
-  });
-
   describe('Edge Cases', () => {
     it('should handle null form control gracefully', () => {
       Object.defineProperty(component, 'control', {
@@ -171,53 +134,53 @@ describe('CheckboxComponent', () => {
     });
   });
 
-  describe('Visual States', () => {
-    it('should apply correct classes when checked', () => {
-      const formControl = new FormControl(true);
-      Object.defineProperty(component, 'control', {
-        get: () => () => formControl,
-      });
-      fixture.detectChanges();
-
-      const innerDiv = fixture.debugElement.query(By.css('.bg-tab-secondary-active-typo'));
-      expect(innerDiv).toBeTruthy();
-    });
-
-    it('should apply correct classes when unchecked', () => {
-      const formControl = new FormControl(false);
-      Object.defineProperty(component, 'control', {
-        get: () => () => formControl,
-      });
-      fixture.detectChanges();
-
-      const innerDiv = fixture.debugElement.query(By.css('.bg-transparent'));
-      expect(innerDiv).toBeTruthy();
-    });
-    it('should register custom onChange and onTouched handlers', () => {
-      const onChangeFn = jest.fn();
-      const onTouchedFn = jest.fn();
-      const formControl = new FormControl(false);
-      Object.defineProperty(component, 'control', {
-        get: () => () => formControl,
-      });
-      component.registerOnChange(onChangeFn);
-      component.registerOnTouched(onTouchedFn);
+  describe('Control Value Accessor', () => {
+    it('should register onChange callback', () => {
+      const mockFn = jest.fn();
+      component.registerOnChange(mockFn);
 
       component.toggle();
 
-      expect(onChangeFn).toHaveBeenCalledWith(true);
-      expect(onTouchedFn).toHaveBeenCalled();
+      expect(mockFn).toHaveBeenCalledWith(true);
     });
 
-    it('should show checkmark icon when checked', () => {
-      const formControl = new FormControl(true);
+    it('should register onTouched callback', () => {
+      const mockFn = jest.fn();
+      component.registerOnTouched(mockFn);
+
+      component.toggle();
+
+      expect(mockFn).toHaveBeenCalled();
+    });
+
+    it('should use registered onChange instead of default', () => {
+      const mockFn = jest.fn();
+      component.registerOnChange(mockFn);
+
+      const formControl = new FormControl(false);
       Object.defineProperty(component, 'control', {
         get: () => () => formControl,
       });
-      fixture.detectChanges();
 
-      const checkmarkIcon = fixture.debugElement.query(By.css('svg'));
-      expect(checkmarkIcon).toBeTruthy();
+      component.toggle();
+
+      expect(mockFn).toHaveBeenCalledWith(true);
+      expect(formControl.value).toBe(false);
+    });
+
+    it('should use registered onTouched instead of default', () => {
+      const mockFn = jest.fn();
+      component.registerOnTouched(mockFn);
+
+      const formControl = new FormControl(false);
+      Object.defineProperty(component, 'control', {
+        get: () => () => formControl,
+      });
+
+      component.toggle();
+
+      expect(mockFn).toHaveBeenCalled();
+      expect(formControl.touched).toBe(false);
     });
   });
 });

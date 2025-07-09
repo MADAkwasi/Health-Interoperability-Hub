@@ -13,6 +13,8 @@ describe('InputComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(InputComponent);
+    fixture.componentRef.setInput('control', new FormControl());
+
     component = fixture.componentInstance;
   });
 

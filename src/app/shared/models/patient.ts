@@ -1,6 +1,5 @@
-import { Gender } from './user';
-
 /* eslint-disable no-unused-vars */
+import { Gender } from './user';
 
 export interface PaginatedPatientNoteResponse {
   success: boolean;
