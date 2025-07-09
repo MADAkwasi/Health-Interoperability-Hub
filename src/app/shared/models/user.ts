@@ -111,3 +111,9 @@ export interface ProivderInfo {
   licenseNumber: string;
   bio: string;
 }
+
+export interface UserState {
+  data: UserProfile | null;
+  loading: boolean;
+  error: string | null;
+}
