@@ -2,28 +2,35 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
+  OnInit,
   output,
   signal,
 } from '@angular/core';
 import { ButtonComponent } from '../button/button.component';
-import { Patient } from '@shared/models/patient';
+import { PatientResponse } from '@shared/models/patient';
 import { PaginationComponent } from '../pagination/pagination.component';
 import { ActivatedRoute } from '@angular/router';
+import { LoaderComponent } from '../loader/loader.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-table',
   standalone: true,
-  imports: [ButtonComponent, PaginationComponent],
+  imports: [ButtonComponent, PaginationComponent, LoaderComponent],
   templateUrl: './table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TableComponent {
+export class TableComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   public readonly headCols = input.required<string[]>();
-  public readonly data = input.required<Patient[]>();
+  public readonly data = input.required<PatientResponse[]>();
+  public readonly isRequestingAction = input(false);
   protected readonly currentPage = signal(1);
+  protected readonly processingState = signal<string>('');
   public readonly action = output<string>();
   protected readonly pageItems = computed(() => {
     const start = (this.currentPage() - 1) * 12;
@@ -31,11 +38,10 @@ export class TableComponent {
     return this.data().slice(start, end);
   });
 
-  constructor() {
-    this.route.queryParams.subscribe((params) => {
+  ngOnInit(): void {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const page = parseInt(params['page'] ?? '1', 10);
-
-      this.currentPage.set(isNaN(page) ? 1 : page);
+      this.currentPage.set(isNaN(page) || page < 1 ? 1 : page);
     });
   }
 
@@ -44,6 +50,7 @@ export class TableComponent {
   }
 
   handleButtonAction(id: string) {
+    this.processingState.set(id);
     this.action.emit(id);
   }
 }

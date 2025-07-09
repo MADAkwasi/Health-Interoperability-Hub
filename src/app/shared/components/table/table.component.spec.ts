@@ -218,4 +218,78 @@ describe('TableComponent', () => {
       expect(component['currentPage']()).toBe(2);
     }));
   });
+
+  describe('queryParams handling in constructor', () => {
+    let component: TableComponent;
+    let fixture: ComponentFixture<TableComponent>;
+    let mockActivatedRoute: any;
+    const mockPatients = [
+      {
+        id: 'QR1805',
+        firstName: 'Collen',
+        lastName: 'Lowde',
+        dateOfBirth: '6/27/2024',
+        phoneNumber: '+86-800-993-7513',
+      },
+    ];
+
+    function setupTest(pageParam: any) {
+      mockActivatedRoute = {
+        queryParams: of({ page: pageParam }),
+        queryParamMap: of(convertToParamMap({ page: pageParam })),
+      };
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [TableComponent, ButtonComponent],
+        providers: [
+          {
+            provide: ActivatedRoute,
+            useValue: mockActivatedRoute,
+          },
+        ],
+      }).compileComponents();
+
+      fixture = TestBed.createComponent(TableComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('headCols', [
+        'Name',
+        'Date of Birth',
+        'Phone Number',
+        'Actions',
+      ]);
+      fixture.componentRef.setInput('data', mockPatients);
+      fixture.detectChanges();
+    }
+
+    it('should set currentPage to 1 when page param is null', fakeAsync(() => {
+      setupTest(null);
+      tick();
+      expect(component['currentPage']()).toBe(1);
+    }));
+
+    it('should set currentPage to 1 when page param is undefined', fakeAsync(() => {
+      setupTest(undefined);
+      tick();
+      expect(component['currentPage']()).toBe(1);
+    }));
+
+    it('should handle negative page numbers by defaulting to 1', fakeAsync(() => {
+      setupTest('-5');
+      tick();
+      expect(component['currentPage']()).toBe(1);
+    }));
+
+    it('should handle zero page number by defaulting to 1', fakeAsync(() => {
+      setupTest('0');
+      tick();
+      expect(component['currentPage']()).toBe(1);
+    }));
+
+    it('should handle very large page numbers correctly', fakeAsync(() => {
+      setupTest('9999999999');
+      tick();
+      expect(component['currentPage']()).toBe(9999999999);
+    }));
+  });
 });

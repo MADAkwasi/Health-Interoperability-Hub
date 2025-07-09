@@ -109,7 +109,6 @@ describe('PatientPageComponent', () => {
       fixture.detectChanges();
 
       expect(component['patient']()).toBeNull();
-      expect(component['patientId']()).toBe('');
     });
 
     it('should handle undefined route params', () => {
@@ -119,7 +118,6 @@ describe('PatientPageComponent', () => {
       fixture.detectChanges();
 
       expect(component['patient']()).toBeNull();
-      expect(component['patientId']()).toBe('');
     });
   });
 });

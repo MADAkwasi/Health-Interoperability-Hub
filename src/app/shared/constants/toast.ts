@@ -19,6 +19,8 @@ export const toastNotifications = {
     fail: 'Operation Failed',
     success: 'Operation successful',
     mfa: 'Two Step Authentication',
+    request: 'Request Sent',
+    actionFail: 'Action Failed',
   },
   faildOperations: {
     create: 'Failed to Create',
@@ -39,7 +41,7 @@ export const toastNotifications = {
     settingsUpdated: 'Settings updated successfully',
     credentialChange: 'Update successful',
     verificationRequired: 'Verification required, check your email',
-    setPassword: 'Password has been set',
+    setPassword: 'Password has been set', // NOSONAR
     retry: 'Try again',
     email: 'Email verificaton has been enabled',
     disabled: '2FA has been disabled',

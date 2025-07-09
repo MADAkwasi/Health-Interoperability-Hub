@@ -106,16 +106,17 @@ export class ForgotPasswordComponent {
     const { status, messages, operations } = toastNotifications;
     const { email } = this.resetForm.value;
 
-    this.authService
-      .sendVerificationCode(email ?? '', resend)
-      .pipe(finalize(() => this.isSendingVerificationCode.set(false)))
-      .subscribe({
-        next: () => {
-          this.toast.show(operations.verify, status.success, messages.emailSent);
-          this.step.set(2);
-        },
-        error: (err) => this.toast.show(operations.fail, status.error, err.error.message),
-      });
+    const action = resend
+      ? this.authService.resendVerificationCode(email ?? '')
+      : this.authService.sendVerificationCode(email ?? '');
+
+    action.pipe(finalize(() => this.isSendingVerificationCode.set(false))).subscribe({
+      next: () => {
+        this.toast.show(operations.verify, status.success, messages.emailSent);
+        this.step.set(2);
+      },
+      error: (err) => this.toast.show(operations.fail, status.error, err.error.message),
+    });
   }
 
   protected verifyCode(): void {

@@ -35,19 +35,26 @@
             {{ patient.id }}
           </td>
           <td class="p-4 text-gray-600 text-sm w-[15%] 2xl:w-[20%]">
-            {{ patient.dateOfBirth }}
+            {{ patient.dateOfBirth || 'N/A' }}
           </td>
           <td class="p-4 text-gray-600 text-sm w-[20%] 2xl:w-[20%]">
-            {{ patient.phoneNumber }}
+            {{ patient.phoneNumber || 'N/A' }}
           </td>
           <td class="py-4 px-2">
             <app-button
               variant="secondary"
               title="View Records"
-              customStyles="!py-2 text-sm"
+              customStyles="!py-2 text-sm w-full justify-center align-item flex"
               (clickEvent)="handleButtonAction(patient.id)"
-              >View Records</app-button
             >
+              @if (isRequestingAction() && processingState() === patient.id) {
+                <app-loader />
+              } @else {
+                <p>
+                  {{ patient.hasConsent ? 'View Records' : 'Request Access' }}
+                </p>
+              }
+            </app-button>
           </td>
         </tr>
       }

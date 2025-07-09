@@ -20,7 +20,8 @@ import { Gender, PatientInfo, UserProfile } from '@shared/models';
 import { formatDate } from '@shared/utils/helpers/dates';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { toastNotifications } from '@shared/constants/toast';
-import { LoaderComponent } from '../../../../../shared/components/loader/loader.component';
+import { LoaderComponent } from '@shared/components/loader/loader.component';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 
 @Component({
   selector: 'app-profile-settings',
@@ -33,6 +34,7 @@ import { LoaderComponent } from '../../../../../shared/components/loader/loader.
     SettingsHeadingComponent,
     DatePickerComponent,
     LoaderComponent,
+    ThemedLoaderComponent,
   ],
   templateUrl: './profile-settings.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

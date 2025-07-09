@@ -60,7 +60,6 @@ describe('SecuritySettingsComponent', () => {
     userService = TestBed.inject(UserService) as jest.Mocked<UserService>;
     toastService = TestBed.inject(ToastService) as jest.Mocked<ToastService>;
 
-    fixture.componentRef.setInput('userRole', UserRole.Admin);
     fixture.detectChanges();
   });
 
