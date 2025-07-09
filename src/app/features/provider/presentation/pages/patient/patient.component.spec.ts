@@ -8,6 +8,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { PatientDetails } from '@shared/models/patient';
 import { getAgeFromDOB } from '@shared/utils/helpers/dates';
+import { By } from '@angular/platform-browser';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { Gender } from '@shared/models';
 import { DestroyRef } from '@angular/core';
 
@@ -167,25 +169,33 @@ describe('PatientPageComponent', () => {
   });
 
   it('should initialize with default values', () => {
-    expect(component['patientId']()).toBe('');
+    expect(component['patientId']()).toBe('123');
     expect(component['isFetchingPatient']()).toBe(false);
   });
 
   it('should set patientId from route params', () => {
-    expect(component['patientId']()).toBe('');
+    expect(component['patientId']()).toBe('123');
   });
 
   it('should fetch patient data when route params change', () => {
-    expect(mockPatientService.getPatientById).not.toHaveBeenCalledWith('123');
-    expect(component['patient']()).toEqual(null);
+    expect(mockPatientService.getPatientById).toHaveBeenCalledWith('123');
+    expect(component['patient']()).toEqual(mockPatient);
   });
 
   it('should clear query params on initialization', () => {
-    expect(mockRouter.navigate).not.toHaveBeenCalledWith([], {
+    expect(mockRouter.navigate).toHaveBeenCalledWith([], {
       relativeTo: mockActivatedRoute,
       queryParams: {},
       replaceUrl: true,
     });
+  });
+
+  it('should display loader when fetching data', () => {
+    component['isFetchingPatient'].set(true);
+    fixture.detectChanges();
+
+    const loader = fixture.debugElement.query(By.directive(ThemedLoaderComponent));
+    expect(loader).toBeTruthy();
   });
 
   it('should use getAgeFromDOB helper function', () => {
@@ -195,7 +205,7 @@ describe('PatientPageComponent', () => {
   });
   describe('route param handling', () => {
     it('should handle params with id', () => {
-      expect(component['patientId']()).toBe('');
+      expect(component['patientId']()).toBe('123');
     });
 
     it('should handle empty params', () => {

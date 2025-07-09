@@ -1,12 +1,5 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PatientDetails } from '@shared/models/patient';
 import { getAgeFromDOB } from '@shared/utils/helpers/dates';
@@ -42,7 +35,7 @@ import { EmptyInventoryComponent } from '@shared/components/empty-inventory/empt
   templateUrl: './patient.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PatientPageComponent implements OnInit {
+export class PatientPageComponent {
   private readonly patientService = inject(PatientService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
@@ -53,7 +46,7 @@ export class PatientPageComponent implements OnInit {
   protected readonly patientId = signal('');
   protected readonly isFetchingPatient = signal(false);
 
-  ngOnInit(): void {
+  constructor() {
     this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((param) => {
       const id = param?.['id'] ?? '';
       this.patientId.set(id);
