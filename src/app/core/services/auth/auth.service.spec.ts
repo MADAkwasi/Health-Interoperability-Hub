@@ -155,7 +155,7 @@ describe('AuthService', () => {
     describe('sendVerificationCode', () => {
       it('should call initiate endpoint for first time request', () => {
         const email = 'test@example.com';
-        service.sendVerificationCode(email, false).subscribe();
+        service.sendVerificationCode(email).subscribe();
         expect(apiService.post).toHaveBeenCalledWith(
           'auth/password/reset/initiate?email=test@example.com',
         );
@@ -163,7 +163,7 @@ describe('AuthService', () => {
 
       it('should call resend endpoint for subsequent requests', () => {
         const email = 'test@example.com';
-        service.sendVerificationCode(email, true).subscribe();
+        service.resendVerificationCode(email).subscribe();
         expect(apiService.post).toHaveBeenCalledWith(
           'auth/password/reset/resend?email=test@example.com',
         );

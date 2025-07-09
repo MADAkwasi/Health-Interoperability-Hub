@@ -7,7 +7,7 @@ import { endpoints } from '@shared/constants/endpoints';
 @Injectable({ providedIn: 'root' })
 export class PatientService {
   private readonly apiService = inject(ApiService);
-  private readonly endpoitns = endpoints.patients;
+  private readonly endpoints = endpoints.patients;
 
   public getAllPatients(
     query?: string,
@@ -18,19 +18,19 @@ export class PatientService {
     lastUpdatedAfter?: string,
   ): Observable<PaginatedPatientResponse> {
     return this.apiService.get<PaginatedPatientResponse>(
-      this.endpoitns.getAll(query, page, size, ageRange, gender, lastUpdatedAfter),
+      this.endpoints.getAll(query, page, size, ageRange, gender, lastUpdatedAfter),
     );
   }
 
   public getPatientById(id: string): Observable<PatientDetails> {
-    return this.apiService.get<PatientDetails>(this.endpoitns.getById(id));
+    return this.apiService.get<PatientDetails>(this.endpoints.getById(id));
   }
 
   public requestAccess(patientId: string): Observable<void> {
-    return this.apiService.post(this.endpoitns.requestAccess, { patientId });
+    return this.apiService.post(this.endpoints.requestAccess, { patientId });
   }
 
   public getPatientConsent(id: number): Observable<ConsentResponse> {
-    return this.apiService.get<ConsentResponse>(this.endpoitns.getConsent(id));
+    return this.apiService.get<ConsentResponse>(this.endpoints.getConsent(id));
   }
 }
