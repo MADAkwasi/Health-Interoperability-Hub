@@ -72,13 +72,6 @@ export interface PatientVisit {
   patientUserId: string;
 }
 
-export interface Visit {
-  date: string;
-  type: 'Check-up' | 'Follow-up' | 'Acute Visit';
-  doctor: string;
-  visitNotes: string;
-}
-
 export interface PatientResponse {
   id: string;
   firstName: string;
@@ -140,8 +133,20 @@ export interface PatientDetails {
   medInformations: MedicalInformation;
   vitals: Vital[];
   conditions: Condition[];
-  visits: Visit[];
+  visits: VisitSummary[];
   insurance: Insurance;
+}
+
+export interface VisitSummary {
+  id: string;
+  providerId: string;
+  providerName: string;
+  visitDate: string;
+  purpose: string;
+  notes: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Allergy {
