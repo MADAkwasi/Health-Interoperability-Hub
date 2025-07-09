@@ -46,10 +46,12 @@ export class AuthService {
     }
   }
 
-  public sendVerificationCode(email: string, resend: boolean): Observable<void> {
-    if (resend)
-      return this.apiService.post(this.endpoints.verificationCodeResend(email)); //NOSONAR
-    else return this.apiService.post(this.endpoints.initaitePasswordReset(email));
+  public sendVerificationCode(email: string): Observable<void> {
+    return this.apiService.post(this.endpoints.initaitePasswordReset(email));
+  }
+
+  public resendVerificationCode(email: string): Observable<void> {
+    return this.apiService.post(this.endpoints.verificationCodeResend(email));
   }
 
   public verifyCode(token: string): Observable<void> {
