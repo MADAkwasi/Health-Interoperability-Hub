@@ -59,19 +59,6 @@ export interface PatientNote {
   private: boolean;
 }
 
-export interface PatientVisit {
-  id: string;
-  title: string;
-  visitDate: string;
-  patientId: string;
-  providerId: string;
-  notes: string;
-  status: 'SCHEDULED' | 'COMPLETED';
-  createdAt: string;
-  updatedAt: string;
-  patientUserId: string;
-}
-
 export interface PatientResponse {
   id: string;
   firstName: string;
@@ -133,11 +120,11 @@ export interface PatientDetails {
   medInformations: MedicalInformation;
   vitals: Vital[];
   conditions: Condition[];
-  visits: VisitSummary[];
+  visits: PatientVisit[];
   insurance: Insurance;
 }
 
-export interface VisitSummary {
+export interface PatientVisit {
   id: string;
   providerId: string;
   providerName: string;

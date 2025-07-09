@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TabsService } from '@core/services/tab/tab.service';
 import { ListContainerComponent } from '@shared/components/list-container/list-container.component';
-import { VisitSummary } from '@shared/models/patient';
+import { PatientVisit } from '@shared/models/patient';
 
 @Component({
   selector: 'app-patient-recent-visits',
@@ -13,5 +13,5 @@ import { VisitSummary } from '@shared/models/patient';
 })
 export class PatientRecentVisitsComponent {
   protected readonly tabsService = inject(TabsService);
-  public readonly visits = input.required<VisitSummary[]>();
+  public readonly visits = input.required<PatientVisit[]>();
 }

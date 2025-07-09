@@ -50,6 +50,7 @@ export const endpoints = {
     requestAccess: 'patients/consents',
     getConsent: (id: number) => `patients/consents/${id}`,
     handleNotes: 'patients/notes',
-    handleVisits: 'patients/visits',
+    postVisits: 'patients/visits',
+    getVisits: 'patients/visits?size=20&sortDir=desc',
   },
 };

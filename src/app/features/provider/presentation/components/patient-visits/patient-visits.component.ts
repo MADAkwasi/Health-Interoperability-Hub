@@ -60,6 +60,7 @@ export class PatientVisitsComponent {
   protected readonly visits = signal<PaginatedData<PatientVisit> | null>(null);
   protected readonly patientId = signal('');
   protected readonly checkFieldErrors = checkFieldErrors;
+  protected readonly pageCount = signal(0);
 
   protected readonly pageItems = computed(() => {
     const page = this.currentPage();
@@ -102,7 +103,10 @@ export class PatientVisitsComponent {
       .getPatientVisits()
       .pipe(finalize(() => this.isFetchingVisits.set(false)))
       .subscribe({
-        next: (res) => this.visits.set(res.data),
+        next: (res) => {
+          this.visits.set(res.data);
+          this.pageCount.set(Math.ceil(res.data.numberOfElements / 4));
+        },
         error: () => this.toast.show(faildOperations.fetch, status.error),
       });
   }
