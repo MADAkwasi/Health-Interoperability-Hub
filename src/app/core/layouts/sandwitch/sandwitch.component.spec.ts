@@ -69,6 +69,13 @@ describe('SandwitchLayoutComponent', () => {
     expect(breadcrumb.textContent).toContain('Appointments');
   });
 
+  it('should NOT show breadcrumbs when currentUrl is "patient"', () => {
+    component.currentUrl.set('patient');
+    fixture.detectChanges();
+    const breadcrumb = fixture.debugElement.nativeElement.querySelector('ul');
+    expect(breadcrumb).toBeNull();
+  });
+
   it('should update currentUrl on NavigationEnd event', () => {
     router.url = '/patient/medical-records';
     router.events.next(
@@ -78,5 +85,13 @@ describe('SandwitchLayoutComponent', () => {
     expect(component.currentUrl()).toBe('medical-records');
     const breadcrumb = fixture.debugElement.nativeElement.querySelector('ul');
     expect(breadcrumb.textContent).toContain('Medical-records');
+  });
+
+  it('should set currentUrl to "patient" if there is no third segment in the initial url', () => {
+    router.url = '/patient';
+    fixture = TestBed.createComponent(SandwitchLayoutComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component.currentUrl()).toBe('patient');
   });
 });
