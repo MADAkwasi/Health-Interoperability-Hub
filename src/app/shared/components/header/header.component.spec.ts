@@ -1,41 +1,51 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HeaderComponent } from './header.component';
-import { UserService } from '@core/services/user/user.service';
-import { Gender, UserProfile } from '@shared/models';
-import { of } from 'rxjs';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { loadUserProfile } from '@core/store';
 import { LucideAngularModule } from 'lucide-angular';
+import { UserProfile, Gender } from '@shared/models';
+
+const mockUserProfile: UserProfile = {
+  id: '1',
+  firstName: 'John',
+  lastName: 'Doe',
+  email: 'john@example.com',
+  phoneNumber: '+1234567890',
+  dateOfBirth: '11/11/1111',
+  bio: '',
+  gender: Gender.Male,
+  profilePictureUrl: '',
+  residentialAddress: 'Nowhere',
+  twoFactorEnabled: false,
+  twoFactorMethod: 'EMAIL',
+  roles: [],
+  title: 'Mr.',
+  department: 'General',
+  licenseNumber: '12345',
+};
 
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
   let fixture: ComponentFixture<HeaderComponent>;
-  let userService: jest.Mocked<UserService>;
-
-  const mockUserProfile: UserProfile = {
-    id: '1',
-    firstName: 'John',
-    lastName: 'Doe',
-    email: 'john@example.com',
-    phoneNumber: '+1234567890',
-    dateOfBirth: '11/11/1111',
-    bio: '',
-    gender: Gender.Male,
-    profilePictureUrl: '',
-    residentialAddress: 'Nowhere',
-    twoFactorEnabled: false,
-    twoFactorMethod: 'EMAIL',
-    roles: [],
-  };
+  let store: MockStore;
 
   beforeEach(async () => {
-    userService = {
-      getUserInfo: jest.fn(() => of({ data: mockUserProfile })),
-    } as unknown as jest.Mocked<UserService>;
-
     await TestBed.configureTestingModule({
       imports: [HeaderComponent, LucideAngularModule],
-      providers: [{ provide: UserService, useValue: userService }],
+      providers: [
+        provideMockStore({
+          initialState: {
+            user: {
+              data: mockUserProfile,
+              loading: false,
+              error: null,
+            },
+          },
+        }),
+      ],
     }).compileComponents();
 
+    store = TestBed.inject(MockStore);
     fixture = TestBed.createComponent(HeaderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -45,17 +55,29 @@ describe('HeaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should fetch user info on initialization', () => {
-    expect(userService.getUserInfo).toHaveBeenCalled();
-    expect(component['userInfo']()).toEqual(mockUserProfile);
+  it('should dispatch loadUserProfile on init', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    component.ngOnInit();
+    expect(dispatchSpy).toHaveBeenCalledWith(loadUserProfile());
   });
 
-  it('should handle null user info', () => {
-    userService.getUserInfo.mockReturnValueOnce(of({ data: null }));
-    fixture = TestBed.createComponent(HeaderComponent);
-    component = fixture.componentInstance;
+  it('should render user name from store', () => {
     fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('John Doe');
+  });
 
-    expect(component['userInfo']()).toBeNull();
+  it('should handle null user data gracefully', () => {
+    store.setState({
+      user: {
+        data: null,
+        loading: false,
+        error: null,
+      },
+    });
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    // Should not throw, and should not render a name
+    expect(compiled.textContent).not.toContain('John Doe');
   });
 });
