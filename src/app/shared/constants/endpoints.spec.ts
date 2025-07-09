@@ -60,6 +60,7 @@ describe('endpoints', () => {
 
     it('should return correct users list endpoint', () => {
       const query = 'keyword';
+
       expect(endpoints.user.getUsers(query)).toBe('auth/users' + query);
     });
   });

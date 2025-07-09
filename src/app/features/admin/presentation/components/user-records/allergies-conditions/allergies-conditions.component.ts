@@ -1,12 +1,7 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { Component, signal, effect, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import {
-  ListContainerComponent,
-  ModalComponent,
-  BadgeListComponent,
-  InputComponent,
-} from '@shared/components';
+import { ListContainerComponent, ModalComponent, BadgeListComponent } from '@shared/components';
 import { allergies, conditions } from '@shared/constants/user';
 import { LucideAngularModule } from 'lucide-angular';
 import { ItemType, ModalAction, AllegiesAndConditions } from '@shared/models';
@@ -21,12 +16,11 @@ import { ItemType, ModalAction, AllegiesAndConditions } from '@shared/models';
     ListContainerComponent,
     BadgeListComponent,
     ModalComponent,
-    InputComponent,
   ],
   templateUrl: './allergies-conditions.component.html',
 })
 export class AllergiesConditionsComponent {
-  private document = inject(DOCUMENT);
+  private readonly document = inject(DOCUMENT);
 
   public allergies = allergies;
   public conditions = conditions;
@@ -75,11 +69,11 @@ export class AllergiesConditionsComponent {
     return item.id;
   }
 
-  private handleOutsideClick = (event: MouseEvent) => {
+  protected handleOutsideClick(event: MouseEvent) {
     const clickedElement = event.target as HTMLElement;
     const isInsideMenu = clickedElement.closest('.relative') !== null;
     if (!isInsideMenu) {
       this.selectedBadge.set(null);
     }
-  };
+  }
 }
