@@ -15,6 +15,7 @@ import { PaginationComponent } from '../pagination/pagination.component';
 import { ActivatedRoute } from '@angular/router';
 import { LoaderComponent } from '../loader/loader.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { getInitials } from '@shared/utils/helpers/formatting';
 
 @Component({
   selector: 'app-table',
@@ -30,6 +31,7 @@ export class TableComponent implements OnInit {
   public readonly data = input.required<PatientResponse[]>();
   public readonly isRequestingAction = input(false);
   protected readonly currentPage = signal(1);
+  protected readonly getPatientInitials = getInitials;
   protected readonly processingState = signal<string>('');
   public readonly action = output<string>();
   protected readonly pageItems = computed(() => {
@@ -43,10 +45,6 @@ export class TableComponent implements OnInit {
       const page = parseInt(params['page'] ?? '1', 10);
       this.currentPage.set(isNaN(page) || page < 1 ? 1 : page);
     });
-  }
-
-  protected getPatientInitials(firstName: string, lastName: string): string {
-    return firstName[0].toUpperCase() + lastName[0].toUpperCase();
   }
 
   handleButtonAction(id: string) {
