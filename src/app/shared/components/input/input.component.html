@@ -29,9 +29,10 @@
     [formControl]="control()"
     [class.pl-10]="hasIcon() && iconPosition() === 'left'"
     [class.pr-10]="hasIcon() && iconPosition() === 'right'"
+    [class.rounded-r-none]="isForChatBox()"
     (blur)="inputBlur.emit($event)"
     (keydown)="handleyKeyEvent($event)"
-    class="px-3 border h-[3rem] block w-full rounded-lg border-primary shadow-sm outline-none"
+    class="px-3 border block h-12 w-full rounded-lg border-primary shadow-sm outline-none"
     [ngClass]="{
       'border-red-400': !!errorMessage(),
       'border-primary': !errorMessage(),

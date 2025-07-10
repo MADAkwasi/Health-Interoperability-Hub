@@ -21,6 +21,7 @@ export class InputComponent {
   public readonly isDisabled = input<boolean>(false);
   public readonly id = input.required<string>();
   public readonly keyEvent = output();
+  public readonly isForChatBox = input<boolean>(false);
 
   @Output() inputBlur = new EventEmitter<FocusEvent>();
 
