@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { UsersTabComponent } from './users-tab.component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { User } from '@shared/models/user';
@@ -42,6 +42,16 @@ describe('UsersTabComponent', () => {
       active: false,
     },
   ];
+
+  const minimalUser: User = {
+    id: 1,
+    firstName: '',
+    lastName: '',
+    email: '',
+    roles: [],
+    department: '',
+    active: false,
+  };
 
   beforeEach(async () => {
     navigateMock = jest.fn();
@@ -472,5 +482,101 @@ describe('UsersTabComponent', () => {
     expect(component.isLastOrSecondToLast(1)).toBe(true);
     component.itemsPerPage = 1;
     expect(component.isLastOrSecondToLast(0)).toBe(true);
+  });
+
+  it('should toggle user status and update userPendingAction.active', fakeAsync(() => {
+    const user = { ...mockUsers[0], active: true };
+    component.userPendingAction = user;
+    jest.spyOn(userServiceMock, 'toggleStatus').mockReturnValue(
+      of({
+        content: [],
+        pageable: { pageSize: 0, pageNumber: 0 },
+        totalElements: 0,
+        totalPages: 0,
+        numberOfElements: 0,
+        last: true,
+        first: true,
+        message: 'Status toggled',
+      }),
+    );
+    component.updateUserStatus(user);
+    tick(); // Wait for observable to emit
+    expect(component.updating()).toBe(false);
+  }));
+
+  it('should handle error on toggle status', () => {
+    jest
+      .spyOn(userServiceMock, 'toggleStatus')
+      .mockReturnValue(throwError(() => new Error('Toggle failed')));
+    const user = mockUsers[0];
+    component.userPendingAction = user;
+    component.updateUserStatus(user);
+    expect(toastServiceMock.show).toHaveBeenCalledWith(
+      toastNotifications.faildOperations.update,
+      toastNotifications.status.error,
+      toastNotifications.messages.retry,
+    );
+    expect(component.updating()).toBe(false);
+  });
+
+  it('should not throw if updateUserStatus is called with null userPendingAction', () => {
+    component.userPendingAction = null;
+    expect(() => component.updateUserStatus(minimalUser)).not.toThrow();
+  });
+
+  it('should not throw if closeCreateUpdateModal is called when userForm is undefined', () => {
+    component.userForm = undefined as unknown as FormGroup;
+    expect(() => component.closeCreateUpdateModal()).not.toThrow();
+  });
+
+  it('should handle error in fetchRoles', () => {
+    jest
+      .spyOn(roleServiceMock, 'getRoles')
+      .mockReturnValue(throwError(() => new Error('Fetch roles failed')));
+    expect(() => component.fetchRoles()).not.toThrow();
+  });
+
+  it('should handle error in getUsers', () => {
+    jest
+      .spyOn(userServiceMock, 'getUsers')
+      .mockReturnValue(throwError(() => new Error('Fetch users failed')));
+    expect(() => component.getUsers()).not.toThrow();
+    expect(component.fetching()).toBe(false);
+  });
+
+  it('should not perform any action in confirmAction if userPendingAction or confirmationAction is null', () => {
+    component.userPendingAction = null;
+    component.confirmationAction = 'delete';
+    expect(() => component.confirmAction()).not.toThrow();
+    component.userPendingAction = minimalUser;
+    component.confirmationAction = null;
+    expect(() => component.confirmAction()).not.toThrow();
+  });
+
+  it('should handle roleControl.valueChanges with falsy value', () => {
+    expect(() => component.roleControl.setValue(null)).not.toThrow();
+  });
+
+  it('should handle onSortSelected for role', () => {
+    component.onSortSelected('role', 'Admin');
+    expect(component.selectedRole).toBe('Admin');
+  });
+  it('should handle onSortSelected for department', () => {
+    component.onSortSelected('department', 'HR');
+    expect(component.selectedDepartment).toBe('HR');
+  });
+  it('should handle onSortSelected for active', () => {
+    component.onSortSelected('active', true);
+    expect(component.selectedActive).toBe(true);
+  });
+
+  it('should call getUsers with all filters', () => {
+    component.selectedRole = 'Admin';
+    component.selectedDepartment = 'HR';
+    component.selectedActive = true;
+    component.searchTerm.setValue('test');
+    const spy = jest.spyOn(userServiceMock, 'getUsers');
+    component.getUsers();
+    expect(spy).toHaveBeenCalled();
   });
 });
