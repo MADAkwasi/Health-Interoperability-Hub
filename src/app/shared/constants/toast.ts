@@ -47,6 +47,11 @@ export const toastNotifications = {
     disabled: '2FA has been disabled',
     sms: 'SMS verification has been enabled',
     loadFailure: 'Failed to load profile data',
+    deleteFailed: 'Failed to delete item',
+    deleteSuccess: 'Item deleted successfully',
+    fetchFailed: 'Failed to fetch data',
+    updateFailed: 'Failed to update item',
+    use404: 'This patient does not have this previlege',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;

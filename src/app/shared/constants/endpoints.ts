@@ -1,3 +1,5 @@
+import { AppointmentStatus } from '@shared/models/appointments';
+
 export const endpoints = {
   auth: {
     login: 'auth/login',
@@ -6,6 +8,13 @@ export const endpoints = {
     verifyCode: (token: string) => `auth/password/reset/verify-token?token=${token}`,
     setPassword: 'auth/password/set', // NOSONAR
   },
+  appointments: {
+    getAppointments: (query: string) => `patients/visits/patient${query}`,
+    deleteAppointment: (id: string) => `patients/visits/${id}`,
+    updateAppointment: (id: string, status: AppointmentStatus) =>
+      `patients/visits/${id}/status?status=${status}`,
+  },
+
   user: {
     getInfo: 'auth/users/me/profile',
     updatePassword: 'auth/users/me/password', // NOSONAR
