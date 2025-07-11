@@ -265,14 +265,15 @@ describe('UsersTabComponent', () => {
     component.firstName.setValue('New');
     component.lastName.setValue('User');
     component.email.setValue('new@example.com');
-    component.roleControl.setValue({ id: 2, name: 'User' });
+    component.role.setValue(2);
+    component.roleControl.setValue(2);
     component.department.setValue('HR');
     component.handleUserSave();
     expect(userServiceMock.createUser).toHaveBeenCalledWith({
       firstName: 'New',
       lastName: 'User',
       email: 'new@example.com',
-      roles: [{ id: 2, name: 'User' }],
+      roles: [2],
       department: 'HR',
     });
     expect(toastServiceMock.show).toHaveBeenCalledWith(
@@ -309,7 +310,7 @@ describe('UsersTabComponent', () => {
     expect(toastServiceMock.show).toHaveBeenCalledWith(
       toastNotifications.faildOperations.create,
       toastNotifications.status.error,
-      toastNotifications.messages.retry,
+      'Please fill in all required fields correctly.',
     );
     expect(component.loading()).toBe(false);
   });
