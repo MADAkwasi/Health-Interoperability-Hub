@@ -29,9 +29,8 @@ export class SandwitchLayoutComponent {
   constructor() {
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
       const segments = this.router.url.split('/');
-      this.currentUrl.set(segments[2] || 'patient');
+      const pageName = segments[2]?.split('?')[0];
+      this.currentUrl.set(pageName || 'patient');
     });
-    const initSegments = this.router.url.split('/');
-    this.currentUrl.set(initSegments[2] || 'patient');
   }
 }
