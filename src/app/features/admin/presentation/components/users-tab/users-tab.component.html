@@ -247,6 +247,7 @@
           [placeholder]="userPendingAction?.roles?.[0]?.name || 'Select Role'"
           label="Select Role"
           [control]="roleControl"
+          [required]="true"
         />
         <app-select-input
           [options]="options[1].items"
@@ -254,6 +255,9 @@
           [placeholder]="department.value || 'Select Department'"
           label="Department"
           [control]="department"
+          [required]="
+            !!(department.validator && department.validator.toString().includes('required'))
+          "
         />
       </div>
     </app-modal>

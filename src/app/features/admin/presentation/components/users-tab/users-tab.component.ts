@@ -31,6 +31,7 @@ import { RoleService } from '@core/services/roles/roles.service';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { formatWord } from '@shared/utils/helpers/formatting';
 import { ActivatedRoute } from '@angular/router';
+import { customEmailValidator } from '@shared/utils/validators/validators';
 
 @Component({
   selector: 'app-users-tab',
@@ -141,6 +142,7 @@ export class UsersTabComponent implements OnInit {
         const shouldhaveDepartment =
           selectedRole?.name.toLowerCase() === UserRole.Admin.toLowerCase() ||
           selectedRole?.name.toLowerCase() === UserRole.Patient.toLowerCase();
+        const isProvider = selectedRole?.name.toLowerCase() === UserRole.Provider.toLowerCase();
         if (shouldhaveDepartment) {
           this.department.setValue('NA', { emitEvent: false });
           this.department.disable({ emitEvent: false });
@@ -148,6 +150,13 @@ export class UsersTabComponent implements OnInit {
           this.department.setValue('', { emitEvent: false });
           this.department.enable({ emitEvent: false });
         }
+        // Set department required validator if Provider
+        if (isProvider) {
+          this.department.setValidators(Validators.required);
+        } else {
+          this.department.clearValidators();
+        }
+        this.department.updateValueAndValidity();
         this.changeDetectionRef.markForCheck();
       }
     });
@@ -174,12 +183,14 @@ export class UsersTabComponent implements OnInit {
   }
 
   public initializeForm(user?: User): void {
+    // Determine if department should be required
+    const isProvider = user?.roles?.[0]?.name?.toLowerCase() === UserRole.Provider.toLowerCase();
     this.userForm = new FormGroup({
       firstName: new FormControl(user?.firstName ?? '', Validators.required),
       lastName: new FormControl(user?.lastName ?? '', Validators.required),
-      email: new FormControl(user?.email ?? '', [Validators.required, Validators.email]),
-      role: new FormControl(user?.roles[0].id ?? ''),
-      department: new FormControl(''),
+      email: new FormControl(user?.email ?? '', [Validators.required, customEmailValidator]),
+      role: new FormControl(user?.roles[0].id ?? '', Validators.required),
+      department: new FormControl('', isProvider ? Validators.required : undefined),
     });
 
     if (user?.roles?.[0]) {
