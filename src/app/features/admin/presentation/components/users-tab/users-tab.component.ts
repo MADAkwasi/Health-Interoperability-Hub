@@ -55,6 +55,7 @@ export class UsersTabComponent implements OnInit {
   public readonly allUsers = signal<User[]>([]);
   public readonly loading = signal<boolean>(false);
   public readonly fetching = signal<boolean>(false);
+  public readonly isDepartmentRequired = signal<boolean>(false);
   public readonly updating = signal<boolean>(false);
   public readonly creating = signal<boolean>(false);
   public readonly totalRecords = signal<number>(0);
@@ -150,13 +151,15 @@ export class UsersTabComponent implements OnInit {
           this.department.setValue('', { emitEvent: false });
           this.department.enable({ emitEvent: false });
         }
-        // Set department required validator if Provider
         if (isProvider) {
           this.department.setValidators(Validators.required);
         } else {
           this.department.clearValidators();
         }
         this.department.updateValueAndValidity();
+        this.isDepartmentRequired.set(
+          !!this.department.validator && this.department.validator.toString().includes('required'),
+        );
         this.changeDetectionRef.markForCheck();
       }
     });
