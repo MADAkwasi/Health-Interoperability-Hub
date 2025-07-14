@@ -444,7 +444,7 @@ describe('AllergiesConditionsComponent', () => {
       expect(mockToastService.show).toHaveBeenCalledWith(
         toastNotifications.faildOperations.update,
         toastNotifications.status.error,
-        'Unable to update: missing allergy ID.',
+        'Unable to update: missing condition ID.',
       );
     });
   });
