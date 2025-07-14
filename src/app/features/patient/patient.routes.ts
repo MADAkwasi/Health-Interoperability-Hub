@@ -42,7 +42,7 @@ export const PATIENT_ROUTES: Routes = [
           ),
       },
       {
-        path: 'appointments/message/:doctorId',
+        path: 'appointments/message/:roomId',
         loadComponent: () =>
           import('./presentation/pages/message/message.component').then(
             (Default) => Default.MessagePageComponent,
