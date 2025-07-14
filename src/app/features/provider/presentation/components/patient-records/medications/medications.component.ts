@@ -27,7 +27,7 @@ export class MedicationsComponent {
   protected labResults = mockedUserMedications;
   public paginated = input<boolean>(false);
   public checkFieldErrors = checkFieldErrors;
-  private router = inject(Router);
+  private readonly router = inject(Router);
   public patient = input<Patient | null>(null);
 
   public medicationFrom!: FormGroup;
