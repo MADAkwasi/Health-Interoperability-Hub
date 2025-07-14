@@ -62,15 +62,14 @@ export interface PatientNote {
 
 export interface PatientVisit {
   id: string;
-  title: string;
-  visitDate: string;
-  patientId: string;
   providerId: string;
+  providerName: string;
+  visitDate: string;
+  purpose: string;
   notes: string;
-  status: 'SCHEDULED' | 'COMPLETED';
+  status: string;
   createdAt: string;
   updatedAt: string;
-  patientUserId: string;
 }
 
 export interface Visit {
