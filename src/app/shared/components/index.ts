@@ -9,3 +9,4 @@ export * from './loader/loader.component';
 export * from './confirm-modal/confirm-modal.component';
 export * from './select-input/select-input.component';
 export * from './pagination/pagination.component';
+export * from './datepicker/datepicker.component';

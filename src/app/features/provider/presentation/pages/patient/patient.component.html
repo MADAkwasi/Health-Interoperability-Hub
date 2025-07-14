@@ -64,7 +64,7 @@
       <app-tab title="Records"></app-tab>
       <app-tab title="Visits">
         @if (patient()) {
-          <app-patient-visits [visits]="patient()?.visits ?? []" />
+          <app-patient-visits />
         } @else {
           <app-empty-inventory title="No Visits History Available" />
         }

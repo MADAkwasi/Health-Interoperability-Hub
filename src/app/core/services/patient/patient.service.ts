@@ -5,6 +5,7 @@ import {
   ConsentResponse,
   PaginatedPatientNoteResponse,
   PaginatedPatientResponse,
+  PaginatedPatientVisitResponse,
   PatientDetails,
 } from '@shared/models/patient';
 import { endpoints } from '@shared/constants/endpoints';
@@ -45,5 +46,23 @@ export class PatientService {
 
   public postPatientNotes(title: string, content: string): Observable<void> {
     return this.apiService.post(this.endpoints.handleNotes, { title, content });
+  }
+
+  public getPatientVisits(): Observable<PaginatedPatientVisitResponse> {
+    return this.apiService.get<PaginatedPatientVisitResponse>(this.endpoints.getVisits);
+  }
+
+  public postPatientVisits(
+    purpose: string,
+    visitDate: string,
+    notes: string,
+    patientId: string,
+  ): Observable<void> {
+    return this.apiService.post(this.endpoints.postVisits, {
+      purpose,
+      visitDate,
+      notes,
+      patientId,
+    });
   }
 }

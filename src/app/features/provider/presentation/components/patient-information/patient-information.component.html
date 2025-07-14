@@ -36,8 +36,8 @@
     <div class="py-1 rounded-md">
       @let insurance = patient().insurance;
       <h4 class="font-semibold text-lg mb-2">Insurance</h4>
-      <p class="text-sm">Provider: {{ insurance.provider }}</p>
-      <p class="text-sm">Policy Number: {{ insurance.insuranceId }}</p>
+      <p class="text-sm">Provider: {{ insurance ? insurance.provider : 'N/A' }}</p>
+      <p class="text-sm">Policy Number: {{ insurance ? insurance.insuranceId : 'N/A' }}</p>
     </div>
 
     <div class="py-1 rounded-md">

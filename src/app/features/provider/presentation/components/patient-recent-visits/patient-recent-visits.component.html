@@ -10,17 +10,19 @@
         <h4 class="text-lg">No Visits History</h4>
       </div>
     } @else {
-      @for (visit of visits().slice(0, 3); track $index) {
+      @for (visit of visits().slice(0, 2); track $index) {
         <div
           class="flex justify-between items-center border-primary pt-7"
           [class.border-t]="!$first"
         >
-          <div>
-            <p>{{ visit.type }}</p>
-            <p>Provider: {{ visit.doctor }}</p>
-            <p class="self-start text-sm">{{ visit.visitNotes }}</p>
+          <div class="flex flex-col gap-1 w-[85%]">
+            <p>{{ visit.purpose }}</p>
+            <p>Provider: {{ visit.providerName }}</p>
+            <p class="self-start text-sm whitespace-nowrap overflow-hidden text-ellipsis w-full">
+              {{ visit.notes }}
+            </p>
           </div>
-          <p>{{ visit.date | date: 'MMM d, y' }}</p>
+          <p>{{ visit.visitDate | date: 'MMM d, y' }}</p>
         </div>
       }
     }

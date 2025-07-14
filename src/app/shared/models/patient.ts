@@ -40,6 +40,13 @@ export interface PaginatedPatientNoteResponse {
   timestamp: string;
 }
 
+export interface PaginatedPatientVisitResponse {
+  success: boolean;
+  message: string;
+  data: PaginatedData<PatientVisit>;
+  timestamp: string;
+}
+
 export interface PaginatedData<T> {
   totalElements: number;
   totalPages: number;
@@ -158,13 +165,25 @@ export interface PatientDetails {
   medInformations: MedicalInformation;
   vitals: Vital[];
   conditions: Condition[];
-  visits: Visit[];
+  visits: PatientVisit[];
   insurance: Insurance;
 }
 
 export interface EmergencyContact {
   name: string;
   phoneNumber: string;
+}
+
+export interface PatientVisit {
+  id: string;
+  providerId: string;
+  providerName: string;
+  visitDate: string;
+  purpose: string;
+  notes: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Allergy {

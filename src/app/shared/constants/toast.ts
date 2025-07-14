@@ -48,6 +48,7 @@ export const toastNotifications = {
     sms: 'SMS verification has been enabled',
     loadFailure: 'Failed to load profile data',
     noteSuccess: 'Notes sent to patient',
+    visitSuccess: 'Visit scheduled',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;

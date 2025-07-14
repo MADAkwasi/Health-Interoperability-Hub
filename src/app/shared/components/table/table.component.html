@@ -45,7 +45,7 @@
               variant="secondary"
               title="View Records"
               customStyles="!py-2 text-sm w-full justify-center align-item flex"
-              [disabled]="isRequestingAction()"
+              [disabled]="isRequestingAction() || patient.status === 'PENDING'"
               (clickEvent)="handleButtonAction(patient.id)"
             >
               @if (isRequestingAction() && processingState() === patient.id) {
