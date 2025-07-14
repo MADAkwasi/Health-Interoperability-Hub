@@ -7,7 +7,6 @@ import { VitalsHistoryComponent } from './vitals-history/vitals-history.componen
 import { ActivatedRoute, Router } from '@angular/router';
 import { Patient } from '@shared/models/patient';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { patients } from '@shared/constants/patients';
 
 @Component({
   selector: 'app-user-records',
@@ -27,10 +26,7 @@ export class UserRecordsComponent {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly patient = signal<Patient | null>(null);
   constructor() {
-    this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((param) => {
-      const id = param['id'];
-      this.patient.set(patients.find((patient) => patient.id === id) ?? null);
-
+    this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: {},
