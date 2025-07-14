@@ -66,4 +66,8 @@ export const endpoints = {
     getRoomMessages: (roomId: string): string => `notifications/messages/room/${roomId}`,
     markMessageAsRead: (messageId: string): string => `notifications/messages/${messageId}/read`,
   },
+  pastientDocuments: {
+    getPatientDocuments: (id: string) => `patients/${id}/documents`,
+    uploadPatientDocuments: (id: string) => `patients/${id}/documents`,
+  },
 };

@@ -1,5 +1,18 @@
 export interface Document {
-  id: number;
-  name: string;
-  created_at: string;
+  id: string;
+  fileName: string;
+  originalFileName: string;
+  fileType: string;
+  fileSize: number;
+  documentType: string;
+  description: string;
+  uploadedBy: string;
+  uploadDate: Date;
+  downloadUrl: string;
+}
+
+export interface UploadData {
+  file: File;
+  documentType: string;
+  patientId: string;
 }
