@@ -10,6 +10,12 @@ export interface User {
   active?: boolean;
 }
 
+export interface UserState {
+  data: UserProfile | null;
+  loading: boolean;
+  error: string | null;
+}
+
 export interface UserDataResponse {
   message: string;
   content: User[];

@@ -162,6 +162,7 @@ export class UsersTabComponent implements OnInit {
         );
         this.changeDetectionRef.markForCheck();
       }
+      this.userForm?.get('role')?.setValue(selectedRoleId, { emitEvent: false });
     });
   }
 
@@ -186,7 +187,6 @@ export class UsersTabComponent implements OnInit {
   }
 
   public initializeForm(user?: User): void {
-    // Determine if department should be required
     const isProvider = user?.roles?.[0]?.name?.toLowerCase() === UserRole.Provider.toLowerCase();
     this.userForm = new FormGroup({
       firstName: new FormControl(user?.firstName ?? '', Validators.required),
@@ -300,6 +300,7 @@ export class UsersTabComponent implements OnInit {
       toastNotifications.messages.credentialChange,
     );
     this.creating.set(false);
+    this.isDepartmentRequired.set(false);
   }
 
   private handleUpdateError(): void {
@@ -335,6 +336,7 @@ export class UsersTabComponent implements OnInit {
       response.message,
     );
     this.creating.set(false);
+    this.isDepartmentRequired.set(false);
   }
 
   private handleCreateError(): void {
