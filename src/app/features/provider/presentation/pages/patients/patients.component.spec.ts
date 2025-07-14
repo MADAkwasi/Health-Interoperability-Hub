@@ -26,6 +26,7 @@ describe('PatientsPageComponent', () => {
       dateOfBirth: '11/12/2321',
       phoneNumber: '1234567890',
       hasConsent: true,
+      status: 'PENDING',
     },
     {
       id: '2',
@@ -35,6 +36,7 @@ describe('PatientsPageComponent', () => {
       dateOfBirth: '11/12/2321',
       phoneNumber: '1234567890',
       hasConsent: false,
+      status: 'PENDING',
     },
   ];
 

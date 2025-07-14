@@ -3,6 +3,7 @@
     icon="/images/visits-icon.svg"
     title="Recent Visits"
     contextButtonText="All Visits"
+    (contextButtonAction)="tabsService.setActiveTab(2)"
   >
     @if (visits().length === 0) {
       <div class="flex justify-center items-center mt-2">

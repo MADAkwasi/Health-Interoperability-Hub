@@ -47,6 +47,7 @@ export const toastNotifications = {
     disabled: '2FA has been disabled',
     sms: 'SMS verification has been enabled',
     loadFailure: 'Failed to load profile data',
+    noteSuccess: 'Notes sent to patient',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;

@@ -4,7 +4,7 @@
     <p>Add a new note or view existing documentation</p>
   </div>
 
-  <form class="flex flex-col gap-2 mt-5" [formGroup]="noteForm">
+  <form class="flex flex-col gap-2 mt-5" [formGroup]="noteForm" (ngSubmit)="onSubmit()">
     <app-input
       id="note-title-field"
       label="Enter Note Title"
@@ -23,7 +23,18 @@
     </div>
 
     <div class="flex justify-end">
-      <app-button title="Save note" [disabled]="noteForm.invalid">Save Note</app-button>
+      <app-button
+        title="Save note"
+        [disabled]="!noteForm.value.title || !noteForm.value.note || isPostingNotes()"
+        customStyles="w-full flex justify-center"
+        type="submit"
+      >
+        @if (isPostingNotes()) {
+          <app-loader />
+        } @else {
+          <p>Save Note</p>
+        }
+      </app-button>
     </div>
   </form>
 
@@ -33,21 +44,27 @@
     @let iconColor = '#69533F';
     @defer {
       <div class="flex flex-col gap-3 max-h-[20rem] overflow-y-auto">
-        @for (visit of visits(); track $index) {
-          <details class="group px-3 py-4 border border-primary rounded-md cursor-pointer mr-4">
-            <summary class="font-bold relative">
-              {{ visit.type }} - {{ visit.date | date: 'MMM d, y' }}
-              <span
-                class="absolute right-0 top-1/2 -translate-y-1/2 w-[18px] h-[18px] origin-center transition-transform duration-300 group-open:rotate-180"
-              >
-                <lucide-icon [img]="icons.ChevronDown" [size]="18" [color]="iconColor" />
-              </span>
-            </summary>
-            <div class="mt-3 flex flex-col gap-1">
-              <p>By: {{ visit.doctor }}</p>
-              <p class="text-sm">{{ visit.visitNotes }}</p>
-            </div>
-          </details>
+        @if (isFetchingNotes()) {
+          <div class="h-[20rem] w-full flex justify-center items-center">
+            <app-loader />
+          </div>
+        } @else {
+          @for (note of patientNotes(); track $index) {
+            <details class="group px-3 py-4 border border-primary rounded-md cursor-pointer mr-4">
+              <summary class="font-bold relative">
+                {{ note.title }} - {{ note.createdAt | date: 'MMM d, y' }}
+                <span
+                  class="absolute right-0 top-1/2 -translate-y-1/2 w-[18px] h-[18px] origin-center transition-transform duration-300 group-open:rotate-180"
+                >
+                  <lucide-icon [img]="icons.ChevronDown" [size]="18" [color]="iconColor" />
+                </span>
+              </summary>
+              <div class="mt-3 flex flex-col gap-1">
+                <p>By: {{ note.providerId }}</p>
+                <p class="text-sm">{{ note.content }}</p>
+              </div>
+            </details>
+          }
         }
       </div>
     } @placeholder {

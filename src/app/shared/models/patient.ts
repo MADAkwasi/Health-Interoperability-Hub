@@ -33,23 +33,54 @@ interface Dosage {
   unit: string;
 }
 
-export interface PatientVitals {
-  id: number;
-  title: string;
-  dosage: Dosage;
-  state: 'Normal' | 'Elevated';
+export interface PaginatedPatientNoteResponse {
+  success: boolean;
+  message: string;
+  data: PaginatedData<PatientNote>;
+  timestamp: string;
 }
 
-export interface PatientImmunization {
-  id: number;
-  title: string;
-  date: string;
-  desc: string;
+export interface PaginatedData<T> {
+  totalElements: number;
+  totalPages: number;
+  pageable: Pageable;
+  first: boolean;
+  last: boolean;
+  size: number;
+  content: T[];
+  number: number;
+  sort: Sort;
+  numberOfElements: number;
+  empty: boolean;
 }
 
-export interface EmergencyContact {
-  name: string;
-  phoneNumber: string;
+export interface Pageable {
+  paged: boolean;
+  pageNumber: number;
+  pageSize: number;
+  offset: number;
+  sort: Sort;
+  unpaged: boolean;
+}
+
+export interface Sort {
+  sorted: boolean;
+  empty: boolean;
+  unsorted: boolean;
+}
+
+export interface PatientNote {
+  id: string;
+  title: string;
+  content: string;
+  visitId: string;
+  providerId: string;
+  createdAt: string;
+  updatedAt: string;
+  visitTitle: string;
+  visitDate: string;
+  patientId: PatientDetails;
+  private: boolean;
 }
 
 export interface MedicalInfo {
@@ -74,6 +105,7 @@ export interface PatientResponse {
   phoneNumber: string;
   dateOfBirth: string;
   hasConsent: boolean;
+  status: string | null;
 }
 
 export interface PaginatedPatientResponse {
@@ -128,6 +160,11 @@ export interface PatientDetails {
   conditions: Condition[];
   visits: Visit[];
   insurance: Insurance;
+}
+
+export interface EmergencyContact {
+  name: string;
+  phoneNumber: string;
 }
 
 export interface Allergy {

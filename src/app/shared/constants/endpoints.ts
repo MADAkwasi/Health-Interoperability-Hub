@@ -49,6 +49,7 @@ export const endpoints = {
     getById: (id: string) => `patients/${id}/summary`,
     requestAccess: 'patients/consents',
     getConsent: (id: number) => `patients/consents/${id}`,
+    handleNotes: 'patients/notes',
   },
   pages: {
     viewAllPatients: '/provider/patients',

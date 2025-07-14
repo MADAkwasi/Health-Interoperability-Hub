@@ -37,6 +37,13 @@ export const APP_ROUTES: Routes = [
       ),
   },
   {
+    path: 'unauthorized',
+    loadComponent: () =>
+      import('@shared/components/unauthorized/unauthorized.component').then(
+        (Default) => Default.UnauthorizedPageComponent,
+      ),
+  },
+  {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full',
