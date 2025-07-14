@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { AllergiesConditionsComponent } from './allergies-conditions.component';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import {
   ListContainerComponent,
   BadgeListComponent,
@@ -563,6 +563,53 @@ describe('AllergiesConditionsComponent', () => {
       component.selectedBadge.set(null);
       component.initializeFrom();
       expect(Object.keys(component.formData.controls).length).toBe(0);
+    });
+  });
+
+  describe('handleModalSubmit (branch coverage)', () => {
+    beforeEach(() => {
+      component.isModalOpen.set(true);
+    });
+
+    it('should call handleAllergySubmit if type is ALLERGY and form is valid', () => {
+      component.modalAction.set('ADD');
+      component.selectedType.set('ALLERGY');
+      component.formData = new FormGroup({
+        substance: new FormControl('Eggs', Validators.required),
+        reaction: new FormControl(''),
+        severity: new FormControl(''),
+      });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const spy = jest.spyOn(component as any, 'handleAllergySubmit');
+      component.handleModalSubmit();
+      expect(spy).toHaveBeenCalledWith({ substance: 'Eggs', reaction: '', severity: '' }, 'ADD');
+    });
+
+    it('should call handleConditionSubmit if type is CONDITION and form is valid', () => {
+      component.modalAction.set('ADD');
+      component.selectedType.set('CONDITION');
+      component.formData = new FormGroup({
+        conditionName: new FormControl('Flu', Validators.required),
+        description: new FormControl(''),
+        severity: new FormControl(''),
+        treatmentPlan: new FormControl(''),
+        diagnosisDate: new FormControl(''),
+        notes: new FormControl(''),
+      });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const spy = jest.spyOn(component as any, 'handleConditionSubmit');
+      component.handleModalSubmit();
+      expect(spy).toHaveBeenCalledWith(
+        {
+          conditionName: 'Flu',
+          description: '',
+          severity: '',
+          treatmentPlan: '',
+          diagnosisDate: '',
+          notes: '',
+        },
+        'ADD',
+      );
     });
   });
 });
