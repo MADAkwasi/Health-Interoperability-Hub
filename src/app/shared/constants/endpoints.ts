@@ -54,4 +54,13 @@ export const endpoints = {
     viewAllPatients: '/provider/patients',
     login: '/login',
   },
+  chatRoom: {
+    getOrCreateRoom: 'notifications/rooms/direct',
+    getUserRooms: 'notifications/rooms/my-rooms',
+    getRoomDetails: (roomId: string) => `notifications/rooms/${roomId}`,
+  },
+  messages: {
+    getRoomMessages: (roomId: string): string => `notifications/messages/room/${roomId}`,
+    markMessageAsRead: (messageId: string): string => `notifications/messages/${messageId}/read`,
+  },
 };
