@@ -140,7 +140,7 @@ export interface PatientDetails {
   medInformations: MedicalInformation;
   vitals: Vital[];
   conditions: Condition[];
-  visits: Visit[];
+  visits: PatientVisit[];
   insurance: Insurance;
 }
 
