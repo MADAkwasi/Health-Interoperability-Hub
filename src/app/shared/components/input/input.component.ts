@@ -15,7 +15,7 @@ export class InputComponent {
   public readonly placeholder = input<string>('');
   public readonly hasIcon = input<boolean>(false);
   public readonly iconPosition = input<'left' | 'right'>('left');
-  public readonly control = input<FormControl>(new FormControl());
+  public readonly control = input.required<FormControl>();
   public readonly errorMessage = input<string>('');
   public readonly required = input<boolean>(false);
   public readonly isDisabled = input<boolean>(false);

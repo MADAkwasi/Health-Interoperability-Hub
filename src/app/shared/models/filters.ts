@@ -4,3 +4,8 @@ export interface FilterOption {
   expanded?: boolean;
   children?: FilterOption[];
 }
+
+export interface FilterField {
+  label: string;
+  value: string | null;
+}

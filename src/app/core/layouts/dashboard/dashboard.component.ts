@@ -5,6 +5,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  OnInit,
   signal,
   viewChild,
 } from '@angular/core';
@@ -14,6 +15,7 @@ import { AuthService } from '@core/services/auth/auth.service';
 import { UserService } from '@core/services/user/user.service';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { adminDashboardNavigation, providerDashboardNavigation } from '@shared/constants/dashboard';
+import { endpoints } from '@shared/constants/endpoints';
 import { UserProfile } from '@shared/models';
 import { UserRole } from '@shared/models/userRoles';
 import { Bell, CircleUserRound, LogOut, LucideAngularModule } from 'lucide-angular';
@@ -26,11 +28,12 @@ import { filter } from 'rxjs';
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
+  private readonly endpoints = endpoints.pages;
   private readonly scrollContainerRef = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
   protected readonly userInfo = signal<UserProfile | null>(null);
   protected userRole = signal<UserRole | null>(UserRole.Admin);
@@ -39,7 +42,7 @@ export class DashboardComponent {
     this.userRole() === UserRole.Admin ? adminDashboardNavigation : providerDashboardNavigation,
   );
 
-  constructor() {
+  ngOnInit(): void {
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -55,6 +58,6 @@ export class DashboardComponent {
 
   protected handleLogout(): void {
     this.authService.logout();
-    this.router.navigate(['/login']);
+    this.router.navigate([this.endpoints.login]);
   }
 }

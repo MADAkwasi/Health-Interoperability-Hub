@@ -100,7 +100,7 @@ describe('TabsComponent (unit - getCombinedClass)', () => {
       setActive: jest.fn(),
     } as unknown as TabComponent);
     component['tabs'].set(mockTabs);
-    component['activeIndex'].set(1);
+    component['tabsService'].setActiveTab(1);
   });
 
   it('should call getCombinedClass without error', () => {
@@ -115,7 +115,7 @@ describe('TabsComponent (unit - getCombinedClass)', () => {
         setActive: jest.fn(),
       } as unknown as TabComponent),
     );
-    component['activeIndex'].set(1);
+    component['tabsService'].setActiveTab(1);
     fixture.componentRef.setInput('variant', 'primary');
 
     const result = component['getCombinedClass'](1);
@@ -164,7 +164,7 @@ describe('TabsComponent (unit - getCombinedClass)', () => {
         setActive: jest.fn(),
       } as unknown as TabComponent),
     );
-    component['activeIndex'].set(2);
+    component['tabsService'].setActiveTab(2);
     const result = component['getCombinedClass'](0);
     expect(result['bg-active-tab-bg text-active-tab-text']).toBeFalsy();
   });
@@ -185,7 +185,7 @@ describe('TabsComponent (edge cases)', () => {
 
   it('should handle empty tabs gracefully', () => {
     component['tabs'].set([]);
-    component['activeIndex'].set(0);
+    component['tabsService'].setActiveTab(0);
     fixture.componentRef.setInput('variant', 'primary');
 
     const classes = component['getCombinedClass'](0);
@@ -215,71 +215,6 @@ describe('TabsComponent (edge cases)', () => {
   });
 });
 
-describe('TabsComponent (ngOnInit)', () => {
-  let component: TabsComponent;
-  let fixture: ComponentFixture<TabsComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TabsComponent, TabComponent],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(TabsComponent);
-    component = fixture.componentInstance;
-  });
-
-  afterEach(() => {
-    sessionStorage.clear();
-  });
-
-  it('should initialize with activeIndex 0 when no value in sessionStorage', () => {
-    sessionStorage.removeItem('activeTabIndex');
-
-    component.ngOnInit();
-
-    expect(component['activeIndex']()).toBe(0);
-  });
-
-  it('should set activeIndex from sessionStorage when available', () => {
-    sessionStorage.setItem('activeTabIndex', '2');
-
-    component.ngOnInit();
-
-    expect(component['activeIndex']()).toBe(2);
-  });
-
-  it('should handle invalid sessionStorage value by defaulting to 0', () => {
-    sessionStorage.setItem('activeTabIndex', 'invalid');
-
-    component.ngOnInit();
-
-    expect(component['activeIndex']()).toBe(0);
-  });
-
-  it('should handle negative sessionStorage value by defaulting to 0', () => {
-    sessionStorage.setItem('activeTabIndex', '-1');
-
-    component.ngOnInit();
-
-    expect(component['activeIndex']()).toBe(0);
-  });
-
-  it('should handle out-of-bounds sessionStorage value by defaulting to 0', () => {
-    sessionStorage.setItem('activeTabIndex', '10');
-    component['tabs'].set(
-      Array(5).fill({
-        title: () => 'Mock Tab',
-        setActive: jest.fn(),
-      } as unknown as TabComponent),
-    );
-
-    component.ngOnInit();
-    component.ngAfterViewInit();
-
-    expect(component['activeIndex']()).toBe(0);
-  });
-});
-
 describe('TabsComponent (updateActiveStates)', () => {
   let component: TabsComponent;
   let fixture: ComponentFixture<TabsComponent>;
@@ -301,7 +236,7 @@ describe('TabsComponent (updateActiveStates)', () => {
     ] as unknown as TabComponent[];
 
     component['tabs'].set(mockTabs);
-    component['activeIndex'].set(1);
+    component['tabsService'].setActiveTab(1);
 
     component['updateActiveStates']();
 

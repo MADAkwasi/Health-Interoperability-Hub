@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -20,6 +20,8 @@ import { ToastService } from '@core/services/toast/toast.service';
 
 import { PatientResponse } from '@shared/models/patient';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
+import { endpoints } from '@shared/constants/endpoints';
+import { FilterField } from '@shared/models/filters';
 
 @Component({
   selector: 'app-patients-page',
@@ -36,11 +38,11 @@ import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-l
   templateUrl: './patients.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PatientsPageComponent {
+export class PatientsPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly patientService = inject(PatientService);
   private readonly toast = inject(ToastService);
-
+  private readonly endpoints = endpoints.pages;
   protected readonly patients = signal<PatientResponse[]>([]);
   protected readonly isFetchingPatients = signal(false);
   protected readonly icons = { ArrowRight, Search };
@@ -49,7 +51,7 @@ export class PatientsPageComponent {
   protected readonly filters = signal(patientFilterOptions.slice());
   protected readonly isActionPending = signal(false);
 
-  constructor() {
+  ngOnInit(): void {
     this.fetchPatients();
   }
 
@@ -85,7 +87,7 @@ export class PatientsPageComponent {
   protected handleViewRecords(id: string): void {
     const patient = this.patients().find((p) => p.id === id);
 
-    if (patient?.hasConsent) this.router.navigate(['/provider/patients', id]);
+    if (patient?.hasConsent) this.router.navigate([this.endpoints.viewAllPatients, id]);
     else {
       this.isActionPending.set(true);
       const { status, operations } = toastNotifications;
@@ -99,7 +101,7 @@ export class PatientsPageComponent {
     }
   }
 
-  protected onFilterChange(filterBy: Record<string, string | null>): void {
+  protected onFilterChange(filterBy: FilterField): void {
     const { label, value } = filterBy;
     const searchTerm =
       !this.searchKeyword().value || this.searchKeyword().value === ''

@@ -43,19 +43,5 @@
     (secondaryButtonClick)="closeModal()"
     (primaryButtonClick)="closeModal()"
   >
-    <div class="text-sm text-left">
-      @if (modalAction() === 'DELETE') {
-        Are you sure you want to delete <strong>{{ selectedBadge()?.name }}</strong
-        >?
-      } @else {
-        <app-input
-          [errorMessage]="checkFieldError(nameForm, 'name') ?? ''"
-          [label]="'Name'"
-          id="modal-control"
-          [control]="nameControl"
-          [required]="true"
-        ></app-input>
-      }
-    </div>
   </app-modal>
 </app-list-container>
