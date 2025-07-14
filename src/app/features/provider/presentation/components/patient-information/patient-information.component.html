@@ -12,7 +12,9 @@
     <div class="py-1 rounded-md">
       @let medicalInfo = patient().medInformations;
       <h4 class="font-semibold text-lg mb-2">Medical Information</h4>
-      <p class="text-sm">Primary Physician: {{ medicalInfo.primaryPhysician }}</p>
+      <p class="text-sm">
+        Primary Physician: {{ medicalInfo ? medicalInfo.primaryPhysician : 'N/A' }}
+      </p>
       <p class="text-sm">Blood Type: {{ medicalInfo.bloodType }}</p>
     </div>
 

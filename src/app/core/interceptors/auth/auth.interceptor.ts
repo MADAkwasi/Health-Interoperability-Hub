@@ -7,6 +7,10 @@ export const authInterceptor: HttpInterceptorFn = (
 ): Observable<HttpEvent<unknown>> => {
   const token = localStorage.getItem('accessToken');
 
+  if (req.url.includes('amazonaws.com')) {
+    return next(req);
+  }
+
   if (token) {
     req = req.clone({
       setHeaders: {

@@ -41,6 +41,13 @@ export const PATIENT_ROUTES: Routes = [
             (Default) => Default.AccountPageComponent,
           ),
       },
+      {
+        path: 'appointments/message/:roomId',
+        loadComponent: () =>
+          import('./presentation/pages/message/message.component').then(
+            (Default) => Default.MessagePageComponent,
+          ),
+      },
     ],
   },
 ];
