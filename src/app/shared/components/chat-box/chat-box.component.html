@@ -1,0 +1,118 @@
+@let iconColor = '#69533F';
+
+<main class="rounded-md px-4 md:px-10 lg:px-16 my-6 w-full">
+  <div class="flex flex-col border border-primary rounded-md p-4">
+    <div class="border-b border-primary py-4 mb-4 flex items-center gap-4">
+      <div
+        class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-secondary-black text-sm font-bold"
+      >
+        {{ getProviderInitials('Sarah', 'Johnson') }}
+      </div>
+      <div>
+        <h3 class="font-semibold tracking-wide">Dr. Sarah Johnson</h3>
+        <p class="text-sm" [ngClass]="isConnected() ? 'text-green-600' : 'text-gray-500'">
+          {{ isConnected() ? 'Online' : 'Offline' }}
+        </p>
+      </div>
+
+      <div class="flex items-center gap-8 ml-auto px-4">
+        <app-button
+          title="Video Call"
+          variant="tertiary"
+          customStyles="!p-0"
+          (click)="startVideoCall()"
+          [disabled]="!isConnected()"
+          (keydown)="noop($event)"
+        >
+          <lucide-icon [img]="icons.Video" [size]="20" [color]="iconColor" />
+        </app-button>
+
+        <app-button
+          title="Voice Call"
+          variant="tertiary"
+          customStyles="!p-0"
+          (click)="startVoiceCall()"
+          [disabled]="!isConnected()"
+          (keydown)="noop($event)"
+        >
+          <lucide-icon [img]="icons.Phone" [size]="20" [color]="iconColor" />
+        </app-button>
+      </div>
+    </div>
+
+    <div #messagesContainer class="flex flex-col gap-4 h-[70vh] overflow-y-auto px-4">
+      @for (message of sortedMessages(); track message.id) {
+        <app-chat-bubble [message]="message" [isOwn]="isOwnMessage(message)" />
+      }
+    </div>
+
+    <app-typing-indicator [typingUsers]="typingUsers()" />
+
+    <form
+      class="flex items-center justify-between"
+      (submit)="$event.preventDefault(); sendMessage()"
+    >
+      <input
+        #fileInput
+        type="file"
+        style="display: none"
+        (change)="onFileSelected($event)"
+        accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.webp"
+      />
+
+      <app-button
+        title="Attach File"
+        variant="tertiary"
+        customStyles="!p-0"
+        (click)="selectFile()"
+        [disabled]="isUploadingFile()"
+        (keydown)="noop($event)"
+      >
+        <lucide-icon [img]="icons.Paperclip" [size]="20" [color]="iconColor" />
+      </app-button>
+
+      @if (isUploadingFile()) {
+        <div class="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 bg-gray-100 rounded-md">
+          <span class="animate-pulse">Uploading...</span>
+        </div>
+      }
+
+      <div class="flex items-center w-[97%]">
+        <app-input
+          id="message"
+          placeholder="Type your message here..."
+          [control]="messageContent()"
+          [hasIcon]="true"
+          iconPosition="right"
+          class="w-[95%]"
+          [isForChatBox]="true"
+          (input)="onMessageInput()"
+        >
+          <app-button title="Add Emoji" variant="tertiary" customStyles="!p-0">
+            <lucide-icon [img]="icons.Smile" [size]="18" [color]="iconColor" />
+          </app-button>
+        </app-input>
+
+        <app-button
+          title="Send Message"
+          customStyles="mt-3 w-full !rounded-none !p-3 !h-12"
+          class="self-start"
+          [disabled]="messageContent().invalid || isSendingMessage() || !isConnected()"
+          (click)="sendMessage()"
+          (keydown)="noop($event)"
+        >
+          <lucide-icon [img]="icons.SendHorizontal" [size]="20" [color]="iconColor" />
+        </app-button>
+      </div>
+    </form>
+  </div>
+</main>
+
+@if (showCallModal()) {
+  <app-video-call-modal
+    [roomId]="roomId()"
+    [recipientName]="'Dr. Sarah Johnson'"
+    [isVideoCall]="isVideoCallMode()"
+    (closeModal)="closeCallModal()"
+  />
+}

@@ -61,4 +61,64 @@ describe('authInterceptor', () => {
       done();
     });
   });
+
+  describe('AWS URL handling', () => {
+    it('should skip Authorization header for AWS URLs when token exists', (done) => {
+      const token = 'fake-token';
+      const awsUrl = 'https://s3.amazonaws.com/bucket/file';
+
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(token);
+      const awsRequest = new HttpRequest('GET', awsUrl);
+
+      authInterceptor(awsRequest, nextMock).subscribe(() => {
+        expect(localStorage.getItem).toHaveBeenCalledWith('accessToken');
+        expect(nextMock).toHaveBeenCalledTimes(1);
+
+        const passedRequest = nextMock.mock.calls[0][0];
+        expect(passedRequest.headers.has('Authorization')).toBe(false);
+        expect(passedRequest.url).toBe(awsUrl);
+
+        done();
+      });
+    });
+
+    it('should skip Authorization header for AWS URLs when token is null', (done) => {
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
+      const awsRequest = new HttpRequest('GET', 'https://dynamodb.amazonaws.com/table');
+
+      authInterceptor(awsRequest, nextMock).subscribe(() => {
+        expect(localStorage.getItem).toHaveBeenCalledWith('accessToken');
+        expect(nextMock).toHaveBeenCalledTimes(1);
+
+        const passedRequest = nextMock.mock.calls[0][0];
+        expect(passedRequest.headers.has('Authorization')).toBe(false);
+        expect(passedRequest.url).toContain('amazonaws.com');
+
+        done();
+      });
+    });
+
+    it('should handle AWS URLs with different subdomains', (done) => {
+      const token = 'fake-token';
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(token);
+
+      const awsUrls = [
+        'https://s3.amazonaws.com/bucket/file',
+        'https://ec2.amazonaws.com/api',
+        'https://custom.bucket.s3.amazonaws.com/file',
+      ];
+
+      awsUrls.forEach((url, index) => {
+        const awsRequest = new HttpRequest('GET', url);
+        authInterceptor(awsRequest, nextMock).subscribe(() => {
+          const passedRequest = nextMock.mock.calls[index][0];
+          expect(passedRequest.headers.has('Authorization')).toBe(false);
+
+          if (index === awsUrls.length - 1) {
+            done();
+          }
+        });
+      });
+    });
+  });
 });

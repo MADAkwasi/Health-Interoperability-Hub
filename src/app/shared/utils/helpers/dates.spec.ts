@@ -1,4 +1,4 @@
-import { formatDate, getAgeFromDOB } from './dates';
+import { formatDate, getAgeFromDOB, formatTime } from './dates';
 import { DatePipe } from '@angular/common';
 
 const mockTransform = jest.fn();
@@ -102,5 +102,51 @@ describe('getAgeFromDOB', () => {
     const dob = 'invalid-date';
     const age = getAgeFromDOB(dob);
     expect(age).toBeNaN();
+  });
+});
+
+describe('formatTime', () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date('2023-06-15T14:30:00'));
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('should format valid date string to time correctly', () => {
+    const dateString = '2023-06-15T14:30:00';
+    const result = formatTime(dateString);
+    expect(result).toBe('2:30 PM');
+  });
+
+  it('should format time with single-digit hour correctly', () => {
+    const dateString = '2023-06-15T09:05:00';
+    const result = formatTime(dateString);
+    expect(result).toBe('9:05 AM');
+  });
+
+  it('should format time at midnight correctly', () => {
+    const dateString = '2023-06-15T00:00:00';
+    const result = formatTime(dateString);
+    expect(result).toBe('12:00 AM');
+  });
+
+  it('should format time at noon correctly', () => {
+    const dateString = '2023-06-15T12:00:00';
+    const result = formatTime(dateString);
+    expect(result).toBe('12:00 PM');
+  });
+
+  it('should handle invalid date string by returning invalid time', () => {
+    const dateString = 'invalid-date';
+    const result = formatTime(dateString);
+    expect(result).toBe('Invalid Date');
+  });
+
+  it('should handle empty date string by returning invalid time', () => {
+    const dateString = '';
+    const result = formatTime(dateString);
+    expect(result).toBe('Invalid Date');
   });
 });

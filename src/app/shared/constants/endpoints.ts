@@ -88,4 +88,13 @@ export const endpoints = {
     getImmunizations: (id: string) => `patients/immunizations/patient/${id}`,
     addImmunization: 'patients/immunizations',
   },
+  chatRoom: {
+    getOrCreateRoom: 'notifications/rooms/direct',
+    getUserRooms: 'notifications/rooms/my-rooms',
+    getRoomDetails: (roomId: string) => `notifications/rooms/${roomId}`,
+  },
+  messages: {
+    getRoomMessages: (roomId: string): string => `notifications/messages/room/${roomId}`,
+    markMessageAsRead: (messageId: string): string => `notifications/messages/${messageId}/read`,
+  },
 };
