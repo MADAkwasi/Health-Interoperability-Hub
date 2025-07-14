@@ -53,7 +53,7 @@ export class FileUploadService {
 
   private uploadToS3(presignedUrl: string, file: File, contentType?: string): Observable<string> {
     const headers = new HttpHeaders({
-      'Content-Type': contentType || file.type,
+      'Content-Type': contentType ?? file.type,
     });
 
     return this.http.put(presignedUrl, file, { headers, observe: 'response' }).pipe(

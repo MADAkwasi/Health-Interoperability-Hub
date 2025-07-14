@@ -61,7 +61,7 @@ export class WebSocketService implements OnDestroy {
         }),
       );
     } catch (err) {
-      return throwError(() => err || new Error('Failed to connect to WebSocket'));
+      return throwError(() => err ?? new Error('Failed to connect to WebSocket'));
     }
   }
 
