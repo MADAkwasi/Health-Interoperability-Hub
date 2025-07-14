@@ -182,8 +182,8 @@ export interface PatientVisit {
   purpose: string;
   notes: string;
   status: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Allergy {
