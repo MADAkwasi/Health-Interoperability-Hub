@@ -1,123 +1,229 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { of } from 'rxjs';
 import { PatientPageComponent } from './patient.component';
+import { PatientService } from '@core/services/patient/patient.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, of } from 'rxjs';
+import { PatientDetails } from '@shared/models/patient';
+import { getAgeFromDOB } from '@shared/utils/helpers/dates';
+import { By } from '@angular/platform-browser';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
+import { Gender } from '@shared/models';
+import { DestroyRef } from '@angular/core';
 
-jest.mock('@shared/constants/patients', () => ({
-  patients: [
-    {
-      id: 'AI6681',
-      firstName: 'Dominga',
-      lastName: 'Castiello',
-      dateOfBirth: '5/16/1979',
-      gender: 'Female',
-      email: 'dcastiello0@cloudflare.com',
-      phoneNumber: '+52 (515) 555-6738',
-      address: '358 Jenna Street',
-      insurance: {
-        provider: 'Crooks, Purdy and Stroman',
-        number: '4305741407',
-      },
-      emergencyContact: {
-        name: 'Dominga Castiello',
-        phoneNumber: '+380 (703) 985-5086',
-      },
-      medicalInfo: {
-        bloodType: 'O-',
-        height: 1.34,
-        weight: 979.96,
-        physician: 'Dominga Castiello',
-      },
-      conditions: ['Arthritis', 'Diabetes', 'Stroke', 'Depression'],
-      allergies: ['Peanuts'],
+class MockActivatedRoute {
+  params: Observable<any> = of({ id: '123' });
+  emptyParams: Observable<any> = of({});
+  undefinedRoute: Observable<any> = of(undefined);
+  snapshot = {
+    paramMap: {
+      get: (key: string) => '123',
+      has: (key: string) => true,
+      getAll: (key: string) => ['123'],
+      keys: ['id'],
     },
-    {
-      id: 'AV1794',
-      firstName: 'Fidel',
-      lastName: 'Pautot',
-      dateOfBirth: '12/30/1992',
-      gender: 'Male',
-      email: 'fpautot1@1688.com',
-      phoneNumber: '+355 (220) 356-2736',
-      address: '77 Kennedy Drive',
-      insurance: {
-        provider: 'Hilpert-Orn',
-        number: '8699127936',
-      },
-      emergencyContact: {
-        name: 'Fidel Pautot',
-        phoneNumber: '+62 (775) 691-6002',
-      },
-      medicalInfo: {
-        bloodType: 'B-',
-        height: 2.81,
-        weight: 105.1,
-        physician: 'Fidel Pautot',
-      },
-      conditions: ['Hypertension', 'Diabetes', 'Stroke', 'Depression'],
-      allergies: ['Peanuts', 'Eggs'],
-    },
-  ],
-}));
+  };
+}
 
 describe('PatientPageComponent', () => {
   let component: PatientPageComponent;
   let fixture: ComponentFixture<PatientPageComponent>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let mockActivatedRoute: any;
+  let mockPatientService: jest.Mocked<PatientService>;
+  let mockRouter: jest.Mocked<Router>;
+  let mockActivatedRoute: MockActivatedRoute;
+
+  const mockPatient: PatientDetails = {
+    id: 'p12345',
+    firstName: 'John',
+    lastName: 'Doe',
+    email: 'john.doe@example.com',
+    address: '123 Health Street, Wellness City, GH',
+    gender: Gender.Male,
+    phoneNumber: '+233201234567',
+    dateOfBirth: '1990-03-15',
+    emergencyContact: 'Jane Doe - +233501234567',
+    allergies: [
+      {
+        id: 1,
+        substance: 'Peanuts',
+        reaction: 'Anaphylaxis',
+        severity: 'Severe',
+      },
+    ],
+    medications: [
+      {
+        id: 1,
+        prescribedBy: 'Dr. Smith',
+        medicationName: 'Atorvastatin',
+        dosage: '10mg',
+        frequency: 'Once daily',
+        startDate: '2025-01-10T08:00:00.000Z',
+        endDate: '2025-12-10T08:00:00.000Z',
+      },
+    ],
+    immunizations: [
+      {
+        id: 1,
+        vaccineName: 'COVID-19 Vaccine',
+        dateAdministered: '2023-04-05T10:00:00.000Z',
+        doseNumber: '2',
+      },
+    ],
+    consents: [
+      {
+        id: 1,
+        providerId: 'prov987',
+        consentGiven: true,
+        consentedOn: '2025-06-20T14:30:00.000Z',
+      },
+    ],
+    labResults: [
+      {
+        id: 1,
+        labTest: 'Blood Glucose',
+        value: '90',
+        unit: 'mg/dL',
+        resultDate: '2025-06-15T09:00:00.000Z',
+        referenceRange: '70-110',
+        status: 'Normal',
+        notes: 'No concerns.',
+      },
+    ],
+    medInformations: {
+      id: 1,
+      primaryPhysician: 'Dr. Smith',
+      bloodType: 'O',
+      rhFactor: 'Positive',
+      medicalHistory: 'Hypertension',
+      familyMedicalHistory: 'Diabetes',
+      geneticDisorders: 'None',
+      sexAtBirth: Gender.Male,
+    },
+    vitals: [
+      {
+        id: 1,
+        height: 1.8,
+        weight: 75.5,
+        age: 35,
+        bloodPressure: '120/80',
+        heartRate: '72 bpm',
+        temperature: 36.6,
+        recordedAt: '2025-07-03T08:30:00.000Z',
+      },
+    ],
+    conditions: [
+      {
+        id: 1,
+        conditionName: 'Hypertension',
+        description: 'High blood pressure',
+        severity: 'Moderate',
+        treatmentPlan: 'Daily medication and lifestyle changes',
+        diagnosisDate: '2022-01-12T00:00:00.000Z',
+        notes: 'Under control with meds.',
+      },
+    ],
+    visits: [
+      {
+        date: '2025-07-04T09:00:00.000Z',
+        type: 'Check-up',
+        visitNotes: 'Discussed medication side effects.',
+        doctor: 'Dr. Phil',
+      },
+    ],
+    insurance: {
+      id: 1,
+      provider: 'Ghana Health Insurance Corp.',
+      insuranceId: 'GHIC-2025-004321',
+      patientId: 'p12345',
+    },
+  };
 
   beforeEach(async () => {
-    mockActivatedRoute = {
-      params: of({ id: 'AI6681' }),
-      queryParamMap: of(convertToParamMap({ page: '1' })),
-      queryParams: of({ page: '1' }),
-    };
+    mockPatientService = {
+      getPatientById: jest.fn().mockReturnValue(of(mockPatient)),
+    } as any;
+
+    mockRouter = {
+      navigate: jest.fn(),
+    } as any;
 
     await TestBed.configureTestingModule({
       imports: [PatientPageComponent],
-      providers: [{ provide: ActivatedRoute, useValue: mockActivatedRoute }],
+      providers: [
+        { provide: PatientService, useValue: mockPatientService },
+        { provide: Router, useValue: mockRouter },
+        { provide: ActivatedRoute, useClass: MockActivatedRoute },
+        { provide: DestroyRef, useValue: {} },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PatientPageComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  afterEach(() => {
-    jest.clearAllMocks();
+    mockActivatedRoute = TestBed.inject(ActivatedRoute) as unknown as MockActivatedRoute;
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('constructor', () => {
-    it('should set patient to null when ID does not exist in patients array', () => {
-      mockActivatedRoute.params = of({ id: 'nonExistingPatientId' });
-      fixture = TestBed.createComponent(PatientPageComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+  it('should initialize with default values', () => {
+    expect(component['patientId']()).toBe('123');
+    expect(component['isFetchingPatient']()).toBe(false);
+  });
 
-      expect(component['patient']()).toBeNull();
-      expect(component['patient']()).toBe(null);
+  it('should set patientId from route params', () => {
+    expect(component['patientId']()).toBe('123');
+  });
+
+  it('should fetch patient data when route params change', () => {
+    expect(mockPatientService.getPatientById).toHaveBeenCalledWith('123');
+    expect(component['patient']()).toEqual(mockPatient);
+  });
+
+  it('should clear query params on initialization', () => {
+    expect(mockRouter.navigate).toHaveBeenCalledWith([], {
+      relativeTo: mockActivatedRoute,
+      queryParams: {},
+      replaceUrl: true,
+    });
+  });
+
+  it('should display loader when fetching data', () => {
+    component['isFetchingPatient'].set(true);
+    fixture.detectChanges();
+
+    const loader = fixture.debugElement.query(By.directive(ThemedLoaderComponent));
+    expect(loader).toBeTruthy();
+  });
+
+  it('should use getAgeFromDOB helper function', () => {
+    const testDOB = '2000-01-01';
+    const age = component['getAgeFromDOB'](testDOB);
+    expect(age).toBe(getAgeFromDOB(testDOB));
+  });
+  describe('route param handling', () => {
+    it('should handle params with id', () => {
+      expect(component['patientId']()).toBe('123');
     });
 
-    it('should handle empty route params', () => {
-      mockActivatedRoute.params = of({});
+    it('should handle empty params', () => {
+      mockActivatedRoute.params = mockActivatedRoute.emptyParams;
+
       fixture = TestBed.createComponent(PatientPageComponent);
       component = fixture.componentInstance;
-      fixture.detectChanges();
 
-      expect(component['patient']()).toBeNull();
+      expect(component['patientId']()).toBe('');
     });
 
-    it('should handle undefined route params', () => {
-      mockActivatedRoute.params = of(undefined);
+    it('should handle undefined params', () => {
+      mockActivatedRoute.params = mockActivatedRoute.undefinedRoute;
+
       fixture = TestBed.createComponent(PatientPageComponent);
       component = fixture.componentInstance;
-      fixture.detectChanges();
 
-      expect(component['patient']()).toBeNull();
+      expect(component['patientId']()).toBe('');
     });
   });
 });

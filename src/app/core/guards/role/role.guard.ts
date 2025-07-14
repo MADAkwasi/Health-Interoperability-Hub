@@ -19,7 +19,7 @@ export class RoleGuard implements CanActivate {
 
     if (userRole && requiredRoles.includes(userRole)) return true;
 
-    this.router.navigate(['/not-authorized']);
+    this.router.navigate(['/unauthorized']);
     return false;
   }
 }
