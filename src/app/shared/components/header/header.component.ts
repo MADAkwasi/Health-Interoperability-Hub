@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { UserService } from '@core/services/user/user.service';
-import { UserProfile } from '@shared/models';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { loadUserProfile, selectUserProfile } from '@core/store';
 import { Bell, CircleUserRound, LucideAngularModule } from 'lucide-angular';
 
 @Component({
@@ -12,10 +12,10 @@ import { Bell, CircleUserRound, LucideAngularModule } from 'lucide-angular';
 })
 export class HeaderComponent implements OnInit {
   protected readonly icons = { CircleUserRound, Bell };
-  private readonly userService = inject(UserService);
-  protected readonly userInfo = signal<UserProfile | null>(null);
+  private readonly store = inject(Store);
+  protected readonly userInfo = this.store.selectSignal(selectUserProfile);
 
   ngOnInit(): void {
-    this.userService.getUserInfo().subscribe((user) => this.userInfo.set(user.data));
+    this.store.dispatch(loadUserProfile());
   }
 }

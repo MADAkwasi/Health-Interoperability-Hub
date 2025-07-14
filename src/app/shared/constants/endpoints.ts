@@ -1,3 +1,5 @@
+import { AppointmentStatus } from '@shared/models/appointments';
+
 export const endpoints = {
   auth: {
     login: 'auth/login',
@@ -6,6 +8,13 @@ export const endpoints = {
     verifyCode: (token: string) => `auth/password/reset/verify-token?token=${token}`,
     setPassword: 'auth/password/set', // NOSONAR
   },
+  appointments: {
+    getAppointments: (query: string) => `patients/visits/patient${query}`,
+    deleteAppointment: (id: string) => `patients/visits/${id}`,
+    updateAppointment: (id: string, status: AppointmentStatus) =>
+      `patients/visits/${id}/status?status=${status}`,
+  },
+
   user: {
     getInfo: 'auth/users/me/profile',
     updatePassword: 'auth/users/me/password', // NOSONAR
@@ -56,6 +65,15 @@ export const endpoints = {
   pages: {
     viewAllPatients: '/provider/patients',
     login: '/login',
+  },
+  chatRoom: {
+    getOrCreateRoom: 'notifications/rooms/direct',
+    getUserRooms: 'notifications/rooms/my-rooms',
+    getRoomDetails: (roomId: string) => `notifications/rooms/${roomId}`,
+  },
+  messages: {
+    getRoomMessages: (roomId: string): string => `notifications/messages/room/${roomId}`,
+    markMessageAsRead: (messageId: string): string => `notifications/messages/${messageId}/read`,
   },
   pastientDocuments: {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,

@@ -1,7 +1,7 @@
-import { Component, input, computed } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
+import { ButtonComponent } from '@shared/components';
 import { Document } from '@shared/models';
 import { formatDate } from '@shared/utils/helpers/dates';
-import { ButtonComponent } from '../../../../../../shared/components/button/button.component';
 
 @Component({
   selector: 'app-documents-card',
