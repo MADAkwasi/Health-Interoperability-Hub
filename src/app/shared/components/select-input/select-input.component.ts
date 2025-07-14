@@ -26,6 +26,7 @@ export class SelectInputComponent {
   public readonly disabled = input(false);
   public readonly control = input<FormControl | null>(null);
   public readonly label = input('');
+  public readonly required = input<boolean>(false);
   protected readonly arrowIcon = ChevronDown;
   public readonly isOpen = signal(false);
   public readonly controlValue = signal<string>('');
