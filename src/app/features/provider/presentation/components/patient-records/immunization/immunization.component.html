@@ -14,20 +14,22 @@ Immunization"
   [paginated]="paginated()"
   (primaryButtonClick)="visitAllImmunizations()"
 >
-  @for (result of labResults; track result.id; let i = $index) {
-    <li
-      class="flex flex-col gap-4 pb-4"
-      [ngClass]="{ 'border-b border-primary': i < labResults.length - 1 }"
-    >
-      <div class="flex flex-col">
-        <div class="flex justify-between items-center">
-          <h2 class="font-bold">{{ result.title }}</h2>
+  <ul>
+    @for (result of labResults; track result.id; let i = $index) {
+      <li
+        class="flex flex-col gap-4 pb-4"
+        [ngClass]="{ 'border-b border-primary': i < labResults.length - 1 }"
+      >
+        <div class="flex flex-col">
+          <div class="flex justify-between items-center">
+            <h2 class="font-bold">{{ result.title }}</h2>
+          </div>
+          <p class="text-xs">Date: {{ result.date }}</p>
         </div>
-        <p class="text-xs">Date: {{ result.date }}</p>
-      </div>
-      <p class="text-xs">{{ result.desc }}</p>
-    </li>
-  }
+        <p class="text-xs">{{ result.desc }}</p>
+      </li>
+    }
+  </ul>
 </app-list-container>
 <app-modal
   [title]="'Add Immunization'"
