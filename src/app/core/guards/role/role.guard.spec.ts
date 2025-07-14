@@ -64,13 +64,13 @@ describe('RoleGuard', () => {
     it('should deny access when user has no required role', () => {
       (mockAuthService.getUserRole as jest.Mock).mockReturnValue('');
       expect(guard.canActivate(mockRoute as ActivatedRouteSnapshot)).toBe(false);
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/not-authorized']);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/unauthorized']);
     });
 
     it('should deny access when user is not authenticated', () => {
       (mockAuthService.getUserRole as jest.Mock).mockReturnValue(null);
       expect(guard.canActivate(mockRoute as ActivatedRouteSnapshot)).toBe(false);
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/not-authorized']);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/unauthorized']);
     });
   });
 

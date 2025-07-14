@@ -7,6 +7,10 @@ import {
   ConsentStatus,
   PaginatedPatientResponse,
   PatientResponse,
+  PaginatedPatientNoteResponse,
+  PaginatedData,
+  PatientNote,
+  PaginatedPatientVisitResponse,
 } from '@shared/models/patient';
 
 describe('PatientService', () => {
@@ -30,6 +34,7 @@ describe('PatientService', () => {
     phoneNumber: '123456789',
     dateOfBirth: '11/22/33',
     hasConsent: true,
+    status: 'PENDING',
   };
 
   const mockConsentResponse: ConsentResponse = {
@@ -45,6 +50,65 @@ describe('PatientService', () => {
       updatedBy: '',
     },
     timestamp: '2025-07-02T15:26:21.206Z',
+  };
+
+  const mockPaginatedData: PaginatedData<PatientNote> = {
+    totalElements: 10,
+    totalPages: 1,
+    pageable: {
+      paged: true,
+      pageNumber: 1,
+      pageSize: 10,
+      offset: 12,
+      sort: {
+        sorted: false,
+        empty: false,
+        unsorted: true,
+      },
+      unpaged: false,
+    },
+    first: true,
+    last: false,
+    size: 1,
+    content: [],
+    number: 1,
+    sort: {
+      sorted: false,
+      empty: false,
+      unsorted: true,
+    },
+    numberOfElements: 1,
+    empty: false,
+  };
+
+  const mockPaginatedNotesResponse: PaginatedPatientNoteResponse = {
+    success: true,
+    message: 'success',
+    data: mockPaginatedData,
+    timestamp: '',
+  };
+
+  const mockPaginatedVisitsResponse: PaginatedPatientVisitResponse = {
+    success: true,
+    message: 'success',
+    data: {
+      ...mockPaginatedData,
+      content: [
+        {
+          id: 'visit-001',
+          title: 'Annual Checkup',
+          visitDate: '2025-07-01T10:00:00.000Z',
+          patientId: 'patient-123',
+          providerId: 'provider-456',
+          notes: 'Patient reported mild headaches and fatigue.',
+          status: 'COMPLETED',
+          createdAt: '2025-06-25T08:15:00.000Z',
+          updatedAt: '2025-07-01T12:00:00.000Z',
+          patientUserId: 'user-123',
+        },
+      ],
+    },
+    timestamp: '',
   };
 
   beforeEach(() => {
@@ -74,6 +138,16 @@ describe('PatientService', () => {
 
       expect(apiServiceMock.get).toHaveBeenCalledWith('auth/patients?');
     });
+
+    it('should include query parameters when provided', () => {
+      apiServiceMock.get.mockReturnValue(of(mockPaginatedResponse));
+
+      service.getAllPatients('test', 1, 10, '18-30', 'male', '2025-01-01').subscribe();
+
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        'auth/patients?query=test&page=1&size=10&ageRange=18-30&gender=male&lastUpdatedAfter=2025-01-01',
+      );
+    });
   });
 
   describe('getPatientById', () => {
@@ -95,7 +169,9 @@ describe('PatientService', () => {
       apiServiceMock.post.mockReturnValue(of(undefined));
 
       service.requestAccess(testId).subscribe(() => {
-        expect(apiServiceMock.post).toHaveBeenCalledWith('patients/consents', { id: testId });
+        expect(apiServiceMock.post).toHaveBeenCalledWith('patients/consents', {
+          patientId: testId,
+        });
       });
     });
   });
@@ -110,6 +186,64 @@ describe('PatientService', () => {
       });
 
       expect(apiServiceMock.get).toHaveBeenCalledWith(`patients/consents/${testId}`);
+    });
+  });
+
+  describe('getPatientNotes', () => {
+    it('should call ApiService.get with correct endpoint', () => {
+      apiServiceMock.get.mockReturnValue(of(mockPaginatedNotesResponse));
+
+      service.getPatientNotes().subscribe((response) => {
+        expect(response).toEqual(mockPaginatedNotesResponse);
+      });
+
+      expect(apiServiceMock.get).toHaveBeenCalledWith('patients/notes');
+    });
+  });
+
+  describe('postPatientNotes', () => {
+    it('should call ApiService.post with correct endpoint and payload', () => {
+      const testTitle = 'Test Note';
+      const testContent = 'This is a test note content';
+      apiServiceMock.post.mockReturnValue(of(undefined));
+
+      service.postPatientNotes(testTitle, testContent).subscribe(() => {
+        expect(apiServiceMock.post).toHaveBeenCalledWith('patients/notes', {
+          title: testTitle,
+          content: testContent,
+        });
+      });
+    });
+  });
+
+  describe('getPatientVisits', () => {
+    it('should call ApiService.get with correct endpoint', () => {
+      apiServiceMock.get.mockReturnValue(of(mockPaginatedVisitsResponse));
+
+      service.getPatientVisits().subscribe((response) => {
+        expect(response).toEqual(mockPaginatedVisitsResponse);
+      });
+
+      expect(apiServiceMock.get).toHaveBeenCalledWith('patients/visits?size=20&sortDir=desc');
+    });
+  });
+
+  describe('postPatientVisits', () => {
+    it('should call ApiService.post with correct endpoint and payload', () => {
+      const testTitle = 'Checkup';
+      const testDate = '2025-07-01T10:00:00Z';
+      const testNote = 'Routine checkup';
+      const testPatientId = '123';
+      apiServiceMock.post.mockReturnValue(of(undefined));
+
+      service.postPatientVisits(testTitle, testDate, testNote, testPatientId).subscribe(() => {
+        expect(apiServiceMock.post).toHaveBeenCalledWith('patients/visits', {
+          purpose: testTitle,
+          visitDate: testDate,
+          notes: testNote,
+          patientId: testPatientId,
+        });
+      });
     });
   });
 });

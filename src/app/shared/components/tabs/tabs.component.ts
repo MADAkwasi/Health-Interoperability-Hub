@@ -3,14 +3,14 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  computed,
   contentChildren,
+  inject,
   input,
-  OnInit,
   signal,
 } from '@angular/core';
 import { TabComponent } from '../tab/tab.component';
 import { Variant } from '@shared/models/tabs';
+import { TabsService } from '@core/services/tab/tab.service';
 
 @Component({
   selector: 'app-tabs',
@@ -19,35 +19,23 @@ import { Variant } from '@shared/models/tabs';
   templateUrl: './tabs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TabsComponent implements OnInit, AfterViewInit {
+export class TabsComponent implements AfterViewInit {
+  protected readonly tabsService = inject(TabsService);
   public readonly tabsComponents = contentChildren(TabComponent);
   public readonly variant = input<Variant>('primary');
 
-  protected readonly activeIndex = signal(0);
+  protected readonly activeIndex = this.tabsService.getActiveTab();
   protected readonly tabs = signal<TabComponent[]>([]);
-  protected readonly activeTab = computed(() => this.tabs().at(this.activeIndex()));
-
-  ngOnInit(): void {
-    const activeIndex = sessionStorage.getItem('activeTabIndex');
-
-    if (activeIndex) {
-      const index = parseInt(activeIndex, 10);
-      if (!isNaN(index) && index >= 0) {
-        this.activeIndex.set(index);
-      }
-    }
-  }
 
   ngAfterViewInit(): void {
     this.tabs.set([...this.tabsComponents()]);
-    if (this.activeIndex() >= this.tabs().length) this.activeIndex.set(0);
+    if (this.activeIndex() >= this.tabs().length) this.tabsService.setActiveTab(0);
 
     this.updateActiveStates();
   }
 
   protected selectTab(index: number): void {
-    this.activeIndex.set(index);
-    sessionStorage.setItem('activeTabIndex', index.toString());
+    this.tabsService.setActiveTab(index);
 
     this.updateActiveStates();
   }

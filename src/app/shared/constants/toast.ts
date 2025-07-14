@@ -52,6 +52,8 @@ export const toastNotifications = {
     fetchFailed: 'Failed to fetch data',
     updateFailed: 'Failed to update item',
     use404: 'This patient does not have this previlege',
+    noteSuccess: 'Notes sent to patient',
+    visitSuccess: 'Visit scheduled',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;
