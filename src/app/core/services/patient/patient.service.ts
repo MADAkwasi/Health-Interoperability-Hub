@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { ApiService } from '../api/api.service';
 import { Observable } from 'rxjs';
-import { ConsentResponse, PaginatedPatientResponse, PatientResponse } from '@shared/models/patient';
+import { ConsentResponse, PaginatedPatientResponse, PatientDetails } from '@shared/models/patient';
 import { endpoints } from '@shared/constants/endpoints';
 
 @Injectable({ providedIn: 'root' })
@@ -22,8 +22,8 @@ export class PatientService {
     );
   }
 
-  public getPatientById(id: string): Observable<PatientResponse> {
-    return this.apiService.get<PatientResponse>(this.endpoints.getById(id));
+  public getPatientById(id: string): Observable<PatientDetails> {
+    return this.apiService.get<PatientDetails>(this.endpoints.getById(id));
   }
 
   public requestAccess(patientId: string): Observable<void> {
