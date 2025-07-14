@@ -2,7 +2,7 @@ import { Component, signal, ChangeDetectionStrategy, input, output, computed } f
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChevronDown, ChevronRight, Funnel, LucideAngularModule } from 'lucide-angular';
-import { FilterOption } from '@shared/models/filters';
+import { FilterField, FilterOption } from '@shared/models/filters';
 
 @Component({
   selector: 'app-filter-input',
@@ -17,7 +17,7 @@ export class FilterInputComponent {
   protected readonly isDropdownOpen = signal(false);
   protected readonly selectedOption = signal<string | null>(null);
   public readonly filterOptions = input.required<FilterOption[]>();
-  public readonly selectedValue = output<Record<string, string | null>>();
+  public readonly selectedValue = output<FilterField>();
 
   protected readonly computedFilterOptions = computed(() => {
     return this.filterOptions().map((option) => ({

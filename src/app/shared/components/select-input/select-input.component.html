@@ -2,6 +2,9 @@
   @if (label()) {
     <label [for]="label()">
       {{ label() }}
+      @if (required()) {
+        <span class="text-red-700">*</span>
+      }
     </label>
   }
 

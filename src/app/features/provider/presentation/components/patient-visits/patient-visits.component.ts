@@ -4,20 +4,17 @@ import {
   computed,
   DestroyRef,
   inject,
+  OnInit,
   signal,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
-
 import { Calendar, FileText, User, LucideAngularModule } from 'lucide-angular';
-
 import { PatientService } from '@core/services/patient/patient.service';
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications } from '@shared/constants/toast';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
-
 import { PaginatedData, PatientVisit } from '@shared/models/patient';
 import {
   ButtonComponent,
@@ -28,6 +25,7 @@ import {
   DatePickerComponent,
 } from '@shared/components';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-patient-visits',
@@ -46,10 +44,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './patient-visits.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PatientVisitsComponent {
+export class PatientVisitsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
-  private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
   private readonly patientService = inject(PatientService);
   protected readonly icons = { Calendar, User, FileText };
@@ -60,6 +58,7 @@ export class PatientVisitsComponent {
   protected readonly visits = signal<PaginatedData<PatientVisit> | null>(null);
   protected readonly patientId = signal('');
   protected readonly checkFieldErrors = checkFieldErrors;
+  protected readonly pageCount = signal(0);
 
   protected readonly pageItems = computed(() => {
     const page = this.currentPage();
@@ -74,7 +73,7 @@ export class PatientVisitsComponent {
     visitNote: [''],
   });
 
-  constructor() {
+  ngOnInit(): void {
     this.initializeQueryParams();
     this.initializeRouteParams();
     this.fetchVisits();
@@ -102,7 +101,10 @@ export class PatientVisitsComponent {
       .getPatientVisits()
       .pipe(finalize(() => this.isFetchingVisits.set(false)))
       .subscribe({
-        next: (res) => this.visits.set(res.data),
+        next: (res) => {
+          this.visits.set(res.data);
+          this.pageCount.set(Math.ceil(res.data.numberOfElements / 4));
+        },
         error: () => this.toast.show(faildOperations.fetch, status.error),
       });
   }

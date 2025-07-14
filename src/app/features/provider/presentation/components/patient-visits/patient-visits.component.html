@@ -27,11 +27,11 @@
           </div>
           <div class="flex gap-4 items-center capitalize">
             <lucide-icon [img]="icons.FileText" [size]="22" [color]="iconColor" />
-            <p>{{ visit.status.toLowerCase() }}</p>
+            <p>{{ visit.purpose.toLowerCase() }}</p>
           </div>
           <div class="flex gap-4 items-center">
             <lucide-icon [img]="icons.User" [size]="22" [color]="iconColor" />
-            <p>{{ visit.providerId }}</p>
+            <p>{{ visit.providerName }}</p>
           </div>
 
           <div class="bg-tertiary rounded-md py-3 px-5 flex flex-col gap-3 mt-4">
@@ -44,8 +44,8 @@
       }
       <app-pagination
         [totalRecords]="visits()?.numberOfElements ?? 1"
-        [amountOnDisplay]="5"
-        [numOfPages]="3"
+        [amountOnDisplay]="4"
+        [numOfPages]="pageCount()"
       />
     }
   </div>

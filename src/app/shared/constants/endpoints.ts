@@ -4,11 +4,11 @@ export const endpoints = {
     initaitePasswordReset: (email: string) => `auth/password/reset/initiate?email=${email}`,
     verificationCodeResend: (email: string) => `auth/password/reset/resend?email=${email}`,
     verifyCode: (token: string) => `auth/password/reset/verify-token?token=${token}`,
-    setPassword: 'auth/password/set',
+    setPassword: 'auth/password/set', // NOSONAR
   },
   user: {
     getInfo: 'auth/users/me/profile',
-    updatePassword: 'auth/users/me/password',
+    updatePassword: 'auth/users/me/password', // NOSONAR
     updateUserInfo: 'auth/users/me',
     updateTwoFactor: 'auth/users/me/two-factor',
     registerUser: 'auth/users/register',
@@ -50,7 +50,12 @@ export const endpoints = {
     requestAccess: 'patients/consents',
     getConsent: (id: number) => `patients/consents/${id}`,
     handleNotes: 'patients/notes',
-    handleVisits: 'patients/visits',
+    postVisits: 'patients/visits',
+    getVisits: 'patients/visits?size=20&sortDir=desc',
+  },
+  pages: {
+    viewAllPatients: '/provider/patients',
+    login: '/login',
   },
   pastientDocuments: {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,

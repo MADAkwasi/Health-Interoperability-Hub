@@ -74,7 +74,10 @@ describe('DashboardComponent', () => {
 
   it('should render correct number of navigation items', () => {
     const navItems = fixture.debugElement.queryAll(By.css('ul > li'));
-    expect(navItems.length).toBe(adminDashboardNavigation.length);
+
+    if (component['userRole']() === UserRole.Admin)
+      expect(navItems.length).toBe(adminDashboardNavigation.length);
+    else expect(navItems.length).toBe(providerDashboardNavigation.length);
   });
 
   it('should render icons', () => {

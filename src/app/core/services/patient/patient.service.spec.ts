@@ -224,7 +224,7 @@ describe('PatientService', () => {
         expect(response).toEqual(mockPaginatedVisitsResponse);
       });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith('patients/visits');
+      expect(apiServiceMock.get).toHaveBeenCalledWith('patients/visits?size=20&sortDir=desc');
     });
   });
 
@@ -238,9 +238,9 @@ describe('PatientService', () => {
 
       service.postPatientVisits(testTitle, testDate, testNote, testPatientId).subscribe(() => {
         expect(apiServiceMock.post).toHaveBeenCalledWith('patients/visits', {
-          title: testTitle,
+          purpose: testTitle,
           visitDate: testDate,
-          note: testNote,
+          notes: testNote,
           patientId: testPatientId,
         });
       });

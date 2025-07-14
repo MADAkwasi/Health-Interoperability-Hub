@@ -49,15 +49,20 @@ export class PatientService {
   }
 
   public getPatientVisits(): Observable<PaginatedPatientVisitResponse> {
-    return this.apiService.get<PaginatedPatientVisitResponse>(this.endpoints.handleVisits);
+    return this.apiService.get<PaginatedPatientVisitResponse>(this.endpoints.getVisits);
   }
 
   public postPatientVisits(
-    title: string,
+    purpose: string,
     visitDate: string,
-    note: string,
+    notes: string,
     patientId: string,
   ): Observable<void> {
-    return this.apiService.post(this.endpoints.handleVisits, { title, visitDate, note, patientId });
+    return this.apiService.post(this.endpoints.postVisits, {
+      purpose,
+      visitDate,
+      notes,
+      patientId,
+    });
   }
 }
