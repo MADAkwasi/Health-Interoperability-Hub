@@ -8,7 +8,14 @@ import {
   InputComponent,
 } from '@shared/components';
 import { LucideAngularModule } from 'lucide-angular';
-import { ItemType, ModalAction, Allergy, Condition, DisplayBadge } from '@shared/models';
+import {
+  ItemType,
+  ModalAction,
+  Allergy,
+  Condition,
+  DisplayBadge,
+  FormValues,
+} from '@shared/models';
 import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { AllergiesService } from '@core/services/allergies/allergies.service';
 import { ConditionsService } from '@core/services/conditions/conditions.service';
@@ -30,7 +37,7 @@ import { ToastService } from '@core/services/toast/toast.service';
   templateUrl: './allergies-conditions.component.html',
 })
 export class AllergiesConditionsComponent implements OnInit {
-  private document = inject(DOCUMENT);
+  private readonly document = inject(DOCUMENT);
   public patientId = input<string>('');
   public allergies = signal<Allergy[]>([]);
   public conditions = signal<Condition[]>([]);
@@ -197,7 +204,7 @@ export class AllergiesConditionsComponent implements OnInit {
       this.toast.show(
         toastNotifications.faildOperations.update,
         toastNotifications.status.error,
-        'Unable to update: missing allergy ID.',
+        'Unable to update: missing condition ID.',
       );
       return;
     }
@@ -272,38 +279,33 @@ export class AllergiesConditionsComponent implements OnInit {
     });
   }
 
+  private createAllergyForm(original?: Allergy): FormGroup {
+    return new FormGroup({
+      substance: new FormControl(original?.substance ?? '', Validators.required),
+      reaction: new FormControl(original?.reaction ?? ''),
+      severity: new FormControl(original?.severity ?? ''),
+    });
+  }
+
+  private createConditionForm(original?: Condition): FormGroup {
+    return new FormGroup({
+      conditionName: new FormControl(original?.conditionName ?? '', Validators.required),
+      description: new FormControl(original?.description ?? ''),
+      severity: new FormControl(original?.severity ?? ''),
+      treatmentPlan: new FormControl(original?.treatmentPlan ?? ''),
+      diagnosisDate: new FormControl(original?.diagnosisDate ?? ''),
+      notes: new FormControl(original?.notes ?? ''),
+    });
+  }
+
   initializeFrom(): void {
-    const badge = this.selectedBadge();
-    const original = badge?.original;
     const type = this.selectedType();
+    const original = this.selectedBadge()?.original;
 
     if (type === 'ALLERGY') {
-      this.formData = new FormGroup({
-        substance: new FormControl(
-          original && 'substance' in original ? original.substance : '',
-          Validators.required,
-        ),
-        reaction: new FormControl(original && 'reaction' in original ? original.reaction : ''),
-        severity: new FormControl(original && 'severity' in original ? original.severity : ''),
-      });
+      this.formData = this.createAllergyForm(original as Allergy);
     } else if (type === 'CONDITION') {
-      this.formData = new FormGroup({
-        conditionName: new FormControl(
-          original && 'conditionName' in original ? original.conditionName : '',
-          Validators.required,
-        ),
-        description: new FormControl(
-          original && 'description' in original ? original.description : '',
-        ),
-        severity: new FormControl(original && 'severity' in original ? original.severity : ''),
-        treatmentPlan: new FormControl(
-          original && 'treatmentPlan' in original ? original.treatmentPlan : '',
-        ),
-        diagnosisDate: new FormControl(
-          original && 'diagnosisDate' in original ? original.diagnosisDate : '',
-        ),
-        notes: new FormControl(original && 'notes' in original ? original.notes : ''),
-      });
+      this.formData = this.createConditionForm(original as Condition);
     } else {
       this.formData = new FormGroup({});
     }
@@ -409,56 +411,61 @@ export class AllergiesConditionsComponent implements OnInit {
     }
   }
 
+  private handleAllergySubmit(formValue: FormValues, action: ModalAction): void {
+    const allergy: Allergy = {
+      substance: formValue.substance ?? '',
+      reaction: formValue.reaction,
+      severity: formValue.severity,
+    };
+    if (action === 'ADD') {
+      this.add({ ...allergy, patientId: this.patientId() });
+    } else if (action === 'EDIT') {
+      this.editAction(allergy, this.selectedBadge()?.id);
+    }
+  }
+
+  private handleConditionSubmit(formValue: FormValues, action: ModalAction): void {
+    const condition: Condition = {
+      conditionName: formValue.conditionName ?? '',
+      description: formValue.description,
+      severity: formValue.severity,
+      treatmentPlan: formValue.treatmentPlan,
+      diagnosisDate: formValue.diagnosisDate ? new Date(formValue.diagnosisDate).toISOString() : '',
+      notes: formValue.notes,
+    };
+    if (action === 'ADD') {
+      this.add({ ...condition, patientId: this.patientId() });
+    } else if (action === 'EDIT') {
+      this.editAction(condition, this.selectedBadge()?.id);
+    }
+  }
+
   handleModalSubmit(): void {
     if (this.modalAction() === 'DELETE') {
       const badge = this.selectedBadge();
       if (badge?.original) {
         this.deleteAction(badge.original);
       }
-    } else if (this.formData.valid) {
-      const formValue = this.formData.value;
-      const type = this.selectedType();
+      return;
+    }
 
-      if (type === 'ALLERGY') {
-        const allergy: Allergy = {
-          substance: formValue.substance,
-          reaction: formValue.reaction,
-          severity: formValue.severity,
-        };
-        if (this.modalAction() === 'ADD') {
-          const AddAllergy: Allergy = {
-            ...allergy,
-            patientId: this.patientId(),
-          };
-          this.add(AddAllergy);
-        } else if (this.modalAction() === 'EDIT') {
-          this.editAction(allergy, this.selectedBadge()?.id);
-        }
-      } else if (type === 'CONDITION') {
-        const condition: Condition = {
-          conditionName: formValue.conditionName,
-          description: formValue.description,
-          severity: formValue.severity,
-          treatmentPlan: formValue.treatmentPlan,
-          diagnosisDate: new Date(formValue.diagnosisDate).toISOString(),
-          notes: formValue.notes,
-        };
-        if (this.modalAction() === 'ADD') {
-          const AddCondition: Condition = {
-            ...condition,
-            patientId: this.patientId(),
-          };
-          this.add(AddCondition);
-        } else if (this.modalAction() === 'EDIT') {
-          this.editAction(condition, this.selectedBadge()?.id);
-        }
-      }
-    } else {
+    if (!this.formData.valid) {
       this.formData.markAllAsTouched();
+      return;
+    }
+
+    const formValue = this.formData.value;
+    const action = this.modalAction();
+    const type = this.selectedType();
+
+    if (type === 'ALLERGY' && action) {
+      this.handleAllergySubmit(formValue, action);
+    } else if (type === 'CONDITION' && action) {
+      this.handleConditionSubmit(formValue, action);
     }
   }
 
-  private handleOutsideClick = (event: MouseEvent) => {
+  private readonly handleOutsideClick = (event: MouseEvent) => {
     const clickedElement = event.target as HTMLElement;
     const isInsideMenu = clickedElement.closest('.relative') !== null;
     if (!isInsideMenu) {

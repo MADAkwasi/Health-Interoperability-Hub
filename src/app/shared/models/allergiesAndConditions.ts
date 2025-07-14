@@ -15,6 +15,17 @@ export interface AllergiesResponse {
   timestamp: Date;
 }
 
+export interface FormValues {
+  conditionName?: string;
+  description?: string;
+  severity: string;
+  treatmentPlan?: string;
+  diagnosisDate?: string;
+  notes?: string;
+  substance?: string;
+  reaction?: string;
+}
+
 export interface Allergy {
   id?: string;
   patientId?: string;
