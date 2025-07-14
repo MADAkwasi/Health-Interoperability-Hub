@@ -1,5 +1,37 @@
 /* eslint-disable no-unused-vars */
 import { Gender } from './user';
+export interface Patient {
+  id: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  phoneNumber: string;
+  gender: string;
+  email: string;
+  address: string;
+  emergencyContact: EmergencyContact;
+  insurance: Insurance;
+  medicalInfo: MedicalInfo;
+  allergies: string[];
+  conditions: string[];
+  visits?: Visit[];
+}
+
+export interface PatientInfo {
+  email: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  gender: Gender;
+  phoneNumber: string;
+  profilePictureUrl: string;
+  residentialAddress: string;
+}
+
+interface Dosage {
+  amount: string;
+  unit: string;
+}
 
 export interface PaginatedPatientNoteResponse {
   success: boolean;
@@ -56,6 +88,20 @@ export interface PatientNote {
   visitDate: string;
   patientId: PatientDetails;
   private: boolean;
+}
+
+export interface MedicalInfo {
+  physician: string;
+  bloodType: string;
+  height: number;
+  weight: number;
+}
+
+export interface Visit {
+  date: string;
+  type: 'Check-up' | 'Follow-up' | 'Acute Visit';
+  doctor: string;
+  visitNotes: string;
 }
 
 export interface PatientResponse {
@@ -121,6 +167,11 @@ export interface PatientDetails {
   conditions: Condition[];
   visits: PatientVisit[];
   insurance: Insurance;
+}
+
+export interface EmergencyContact {
+  name: string;
+  phoneNumber: string;
 }
 
 export interface PatientVisit {
