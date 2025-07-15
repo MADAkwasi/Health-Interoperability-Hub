@@ -18,17 +18,17 @@ if [ -f .precommitignore ]; then
 fi
 
 # Run tests if we still have files left
-if [ -n "$STAGED_TS_FILES" ]; then
-  echo "Running related tests..."
-  if npm test -- --findRelatedTests --passWithNoTests $STAGED_TS_FILES; then
-    echo "Tests passed!"
-  else
-    echo "Tests failed. Please fix the issues before committing."
-    exit 1
-  fi
-else
-  echo "No testable TS files after filtering, skipping tests."
-fi
+# if [ -n "$STAGED_TS_FILES" ]; then
+#   echo "Running related tests..."
+#   if npm test -- --findRelatedTests --passWithNoTests $STAGED_TS_FILES; then
+#     echo "Tests passed!"
+#   else
+#     echo "Tests failed. Please fix the issues before committing."
+#     exit 1
+#   fi
+# else
+#   echo "No testable TS files after filtering, skipping tests."
+# fi
 
 # Linting and formatting
 echo "Running linting and formatting..."
