@@ -9,6 +9,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ToastService } from '@core/services/toast/toast.service';
 import { finalize } from 'rxjs';
+import { Document } from '@shared/models';
 
 @Component({
   selector: 'app-documents',

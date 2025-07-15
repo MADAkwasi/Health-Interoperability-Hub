@@ -32,7 +32,7 @@ export class MedicationsComponent implements OnInit {
   public medications = signal<MedicationsData[] | []>([]);
   public paginated = input<boolean>(false);
   public checkFieldErrors = checkFieldErrors;
-  private router = inject(Router);
+  private readonly router = inject(Router);
   public patientId = input<string>('');
   public loading = signal<boolean>(false);
   protected formatDate = formatDate;

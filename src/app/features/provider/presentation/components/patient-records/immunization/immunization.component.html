@@ -22,20 +22,22 @@ Immunization"
       }
     </div>
   } @else if (filteredImmunizations().length > 0) {
-    @for (result of filteredImmunizations(); track result.id; let i = $index) {
-      <li
-        class="flex flex-col gap-4 pb-4"
-        [ngClass]="{ 'border-b border-primary': i < filteredImmunizations().length - 1 }"
-      >
-        <div class="flex flex-col">
-          <div class="flex justify-between items-center">
-            <h2 class="font-bold">{{ result.vaccineName }}</h2>
+    <ul>
+      @for (result of filteredImmunizations(); track result.id; let i = $index) {
+        <li
+          class="flex flex-col gap-4 pb-4"
+          [ngClass]="{ 'border-b border-primary': i < filteredImmunizations().length - 1 }"
+        >
+          <div class="flex flex-col">
+            <div class="flex justify-between items-center">
+              <h2 class="font-bold">{{ result.vaccineName }}</h2>
+            </div>
+            <p class="text-xs">Date: {{ formatDate(result.dateAdministered!) }}</p>
           </div>
-          <p class="text-xs">Date: {{ formatDate(result.dateAdministered!) }}</p>
-        </div>
-        <p class="text-xs">{{ result.doseNumber }}</p>
-      </li>
-    }
+          <p class="text-xs">{{ result.doseNumber }}</p>
+        </li>
+      }
+    </ul>
   } @else {
     <div class="w-full flex-col flex justify-center items-center gap-4 py-8">
       <img src="./images/no-data.png" alt="no data" />
