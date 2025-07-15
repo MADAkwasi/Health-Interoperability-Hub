@@ -135,8 +135,8 @@ export class DocumentsComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: () => {
-          this.documents.set([]);
+        next: (response) => {
+          this.documents.set(response);
         },
         error: () => {
           this.documents.set(null);
