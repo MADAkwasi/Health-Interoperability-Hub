@@ -16,6 +16,7 @@ import { finalize } from 'rxjs';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { EmptyInventoryComponent } from '@shared/components/empty-inventory/empty-inventory.component';
 import { TabsService } from '@core/services/tab/tab.service';
+import { RoomService } from '@core/services/room/room.service';
 
 @Component({
   selector: 'app-patient-page',
@@ -38,6 +39,7 @@ import { TabsService } from '@core/services/tab/tab.service';
 })
 export class PatientPageComponent {
   private readonly patientService = inject(PatientService);
+  private readonly roomService = inject(RoomService);
   private readonly tabsService = inject(TabsService);
   protected readonly activeTab = this.tabsService.getActiveTab();
   private readonly destroyRef = inject(DestroyRef);
@@ -48,6 +50,7 @@ export class PatientPageComponent {
   protected readonly patient = signal<PatientDetails | null>(null);
   protected readonly patientId = signal('');
   protected readonly isFetchingPatient = signal(false);
+  protected readonly roomId = signal('');
 
   constructor() {
     this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((param) => {
@@ -72,5 +75,16 @@ export class PatientPageComponent {
         replaceUrl: true,
       });
     });
+  }
+
+  protected handleMessagePatient(): void {
+    if (this.patientId()) {
+      this.roomService.getOrCreateRoom(this.patientId()).subscribe({
+        next: (room) => {
+          this.roomId.set(room.id);
+          this.router.navigate(['provider/patients/messages', room.id]);
+        },
+      });
+    }
   }
 }

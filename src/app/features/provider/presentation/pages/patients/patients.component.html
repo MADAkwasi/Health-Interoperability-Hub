@@ -4,7 +4,12 @@
       title="Patient Search"
       description="Search for patients across connected hospitals"
     />
-    <app-button id="chat-room-btn" title="Go to messages" customStyles="flex items-center gap-2">
+    <app-button
+      id="chat-room-btn"
+      title="Go to messages"
+      customStyles="flex items-center gap-2"
+      (clickEvent)="handleNavigateToChatRoom()"
+    >
       <span>Go to Messages</span>
       <lucide-icon [img]="icons.ArrowRight" [size]="18" color="#342721" />
     </app-button>

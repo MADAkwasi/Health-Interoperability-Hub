@@ -199,10 +199,10 @@ export class AppointmentsPageComponent {
       });
   }
 
-  public messageDoctor(appointmentId: string): void {
+  public messageDoctor(providerId: string): void {
     this.openModalAppointmentId = null;
 
-    this.roomService.getOrCreateRoom(appointmentId).subscribe({
+    this.roomService.getOrCreateRoom(providerId).subscribe({
       next: (room) => {
         this.router.navigate(['patients/appointments/message', room.id]);
       },

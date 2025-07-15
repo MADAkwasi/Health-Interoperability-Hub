@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PatientPageComponent } from './patient.component';
 import { PatientService } from '@core/services/patient/patient.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -12,6 +12,7 @@ import { By } from '@angular/platform-browser';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { Gender } from '@shared/models';
 import { DestroyRef } from '@angular/core';
+import { RoomService } from '@core/services/room/room.service';
 
 class MockActivatedRoute {
   params: Observable<any> = of({ id: '123' });
@@ -27,12 +28,17 @@ class MockActivatedRoute {
   };
 }
 
+class MockRoomService {
+  getOrCreateRoom = jest.fn().mockReturnValue(of({ id: 'room123' }));
+}
+
 describe('PatientPageComponent', () => {
   let component: PatientPageComponent;
   let fixture: ComponentFixture<PatientPageComponent>;
   let mockPatientService: jest.Mocked<PatientService>;
   let mockRouter: jest.Mocked<Router>;
   let mockActivatedRoute: MockActivatedRoute;
+  let mockRoomService: MockRoomService;
 
   const mockPatient: PatientDetails = {
     id: 'p12345',
@@ -152,6 +158,8 @@ describe('PatientPageComponent', () => {
       navigate: jest.fn(),
     } as any;
 
+    mockRoomService = new MockRoomService();
+
     await TestBed.configureTestingModule({
       imports: [PatientPageComponent],
       providers: [
@@ -159,6 +167,7 @@ describe('PatientPageComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useClass: MockActivatedRoute },
         { provide: DestroyRef, useValue: {} },
+        { provide: RoomService, useValue: mockRoomService },
       ],
     }).compileComponents();
 
@@ -228,5 +237,16 @@ describe('PatientPageComponent', () => {
 
       expect(component['patientId']()).toBe('');
     });
+  });
+
+  describe('handleMessagePatient', () => {
+    it('should navigate to messages with room ID when patient has ID', fakeAsync(() => {
+      component['patientId'].set('123');
+      component['handleMessagePatient']();
+      tick();
+
+      expect(mockRoomService.getOrCreateRoom).toHaveBeenCalledWith('123');
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['provider/patients/messages', 'room123']);
+    }));
   });
 });

@@ -119,4 +119,8 @@ export class PatientsPageComponent implements OnInit {
 
     this.fetchPatients(searchTerm, ageRange, gender, lastUpdatedAfter);
   }
+
+  protected handleNavigateToChatRoom(): void {
+    this.router.navigate(['provider/patients/messages']);
+  }
 }

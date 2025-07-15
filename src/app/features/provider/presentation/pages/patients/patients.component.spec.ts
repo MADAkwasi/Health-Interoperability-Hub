@@ -264,4 +264,14 @@ describe('PatientsPageComponent', () => {
       );
     }));
   });
+
+  describe('Navigation', () => {
+    it('should navigate to chat room when handleNavigateToChatRoom is called', () => {
+      const navigateSpy = jest.spyOn(router, 'navigate');
+
+      component['handleNavigateToChatRoom']();
+
+      expect(navigateSpy).toHaveBeenCalledWith(['provider/patients/messages']);
+    });
+  });
 });
