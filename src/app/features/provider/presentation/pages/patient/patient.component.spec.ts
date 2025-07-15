@@ -126,10 +126,13 @@ describe('PatientPageComponent', () => {
     ],
     visits: [
       {
-        date: '2025-07-04T09:00:00.000Z',
-        type: 'Check-up',
-        visitNotes: 'Discussed medication side effects.',
-        doctor: 'Dr. Phil',
+        visitDate: '2025-07-04T09:00:00.000Z',
+        purpose: 'Check-up',
+        notes: 'Discussed medication side effects.',
+        providerName: 'Dr. Phil',
+        providerId: 'prov123',
+        id: '1',
+        status: 'Completed',
       },
     ],
     insurance: {

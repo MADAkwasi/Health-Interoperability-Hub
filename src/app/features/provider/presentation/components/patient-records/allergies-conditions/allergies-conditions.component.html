@@ -6,6 +6,8 @@
   primaryButtonVariant="secondary"
   secondaryButtonText="Add Condition"
   secondaryButtonVariant="secondary"
+  (secondaryButtonClick)="handleAddAction('ADD', $event, 'CONDITION')"
+  (primaryButtonClick)="handleAddAction('ADD', $event, 'ALLERGY')"
 >
   <app-badge-list
     title="Allergies"
@@ -31,9 +33,9 @@
     [title]="modalAction() + ' ' + (selectedType() === 'ALLERGY' ? 'Allergy' : 'Condition')"
     (closeModal)="closeModal()"
     [primaryButtonText]="
-      modalAction() === 'EDIT' && selectedType() === 'ALLERGY'
+      modalAction() === 'EDIT' || (modalAction() === 'ADD' && selectedType() === 'ALLERGY')
         ? 'Save Allergy'
-        : modalAction() === 'EDIT' && selectedType() === 'CONDITION'
+        : modalAction() === 'EDIT' || (modalAction() === 'ADD' && selectedType() === 'CONDITION')
           ? 'Save Condition'
           : 'Delete'
     "

@@ -1,0 +1,28 @@
+<app-list-container
+  buttonText="Test button"
+  icon="./images/labresults.svg"
+  title="Lab Results"
+  subtitle="just a doctor with a subtitle here"
+  primaryButtonText="View all Lab Results"
+  primaryButtonVariant="secondary"
+  (primaryButtonClick)="visitAllLabResults()"
+  [paginated]="paginated()"
+>
+  <ul>
+    @for (result of labResults; track result.id; let i = $index) {
+      <li
+        class="flex flex-col gap-4 pb-4"
+        [ngClass]="{ 'border-b border-primary': i < labResults.length - 1 }"
+      >
+        <div class="flex flex-col">
+          <div class="flex justify-between items-center">
+            <h2 class="font-bold">{{ result.title }}</h2>
+            <p class="text-sm">{{ result.state }}</p>
+          </div>
+          <p class="text-xs">Date: {{ result.date }}</p>
+        </div>
+        <p class="text-xs">{{ result.desc }}</p>
+      </li>
+    }
+  </ul>
+</app-list-container>

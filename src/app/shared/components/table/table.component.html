@@ -38,7 +38,7 @@
             {{ (patient.dateOfBirth | date: 'M/d/yyyy') || 'N/A' }}
           </td>
           <td class="p-4 text-gray-600 text-sm w-[20%] 2xl:w-[20%]">
-            {{ patient.phoneNumber || 'N/A' }}
+            {{ patient.phoneNumber }}
           </td>
           <td class="py-4 px-2">
             <app-button
