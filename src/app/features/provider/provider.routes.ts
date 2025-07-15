@@ -21,6 +21,29 @@ export const PROVIDER_ROUTES: Routes = [
           ),
       },
       {
+        path: 'patients/messages',
+        loadComponent: () =>
+          import('./presentation/pages/message/message.component').then(
+            (Default) => Default.MessagePageComponent,
+          ),
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./presentation/components/empty-inbox/empty-inbox.component').then(
+                (Default) => Default.EmptyInboxComponent,
+              ),
+          },
+          {
+            path: ':roomId',
+            loadComponent: () =>
+              import('./presentation/components/active-inbox/active-inbox.component').then(
+                (Default) => Default.ActiveInboxComponent,
+              ),
+          },
+        ],
+      },
+      {
         path: 'patients/:id',
         loadComponent: () =>
           import('./presentation/pages/patient/patient.component').then(
