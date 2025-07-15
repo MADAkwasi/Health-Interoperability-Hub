@@ -1,15 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { DocumentsCardComponent } from './documents-card/documents-card.component';
-import { DocumentsService } from '@core/services/documents/documents.service';
-import { finalize } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ToastService } from '@core/services/toast/toast.service';
-import { toastNotifications } from '@shared/constants/toast';
-import { Document } from '@shared/models';
 import { CardSkelectonComponent } from './card-skelecton/card-skelecton.component';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { DocumentsService } from '@core/services/documents/documents.service';
+import { toastNotifications } from '@shared/constants/toast';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { ToastService } from '@core/services/toast/toast.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-documents',
@@ -135,8 +134,8 @@ export class DocumentsComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (response) => {
-          this.documents.set(response);
+        next: () => {
+          this.documents.set([]);
         },
         error: () => {
           this.documents.set(null);

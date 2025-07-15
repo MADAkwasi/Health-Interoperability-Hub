@@ -1,6 +1,8 @@
 @if (numOfPages() !== 1) {
   <div class="flex items-center justify-between">
-    <p class="text-sm">Showing {{ amountOnDisplay() }} of {{ totalRecords() }} results</p>
+    <p class="text-sm md:flex hidden">
+      Showing {{ amountOnDisplay() }} of {{ totalRecords() }} results
+    </p>
 
     <div class="flex gap-2 items-center">
       <app-button
