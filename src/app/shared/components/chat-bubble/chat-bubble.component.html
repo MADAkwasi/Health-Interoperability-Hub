@@ -9,17 +9,17 @@
     <div
       class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-secondary-black text-sm font-bold"
     >
-      {{ getProviderInitials('Sarah', 'Johnson') }}
+      {{ getProviderInitials(name().split(' ')[0], name().split(' ')[1]) }}
     </div>
   }
   <div
     [ngClass]="{
-      'bg-primary max-w-[40%]': isOwn(),
-      'bg-tertiary max-w-[50%]': !isOwn(),
+      'bg-primary': isOwn(),
+      'bg-tertiary ': !isOwn(),
       'p-0': message().type === 'IMAGE',
       'px-4 py-2': message().type !== 'IMAGE' && message().type !== 'FILE',
     }"
-    class="rounded-lg shadow-sm text-typo-active relative"
+    class="rounded-lg shadow-sm max-w-[60%] text-typo-active relative mb-2"
   >
     @if (message().type === 'IMAGE') {
       <div class="flex flex-col gap-2">
@@ -27,6 +27,8 @@
           <img
             [src]="message().fileUrl"
             [alt]="message().fileName"
+            (load)="onImageLoad()"
+            (error)="onImageError()"
             class="max-w-[300px] max-h-[300px] rounded-lg cursor-pointer object-cover"
           />
         </app-button>

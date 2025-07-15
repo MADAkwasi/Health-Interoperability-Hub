@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, switchMap, from, map } from 'rxjs';
+import { Observable, switchMap, map, tap } from 'rxjs';
 import { WebSocketService } from '../websocket/websocket.service';
 
 @Injectable({
@@ -21,8 +21,11 @@ export class FileUploadService {
     ...this.ALLOWED_IMAGE_TYPES,
   ];
 
-  public uploadFile(roomId: string, file: File, threadId?: string): Observable<void> {
-    // Validate file
+  public uploadFile(
+    roomId: string,
+    file: File,
+    threadId?: string,
+  ): Observable<{ fileUrl: string; s3Key: string }> {
     if (file.size > this.MAX_FILE_SIZE) {
       throw new Error('File size exceeds 10MB limit');
     }
@@ -32,22 +35,25 @@ export class FileUploadService {
     }
 
     return this.wsService.requestFileUpload(roomId, file).pipe(
-      switchMap((uploadResponse: any) =>
-        this.uploadToS3(uploadResponse.uploadUrl, file, uploadResponse.contentType).pipe(
-          switchMap((fileUrl) => {
-            this.wsService.sendFileMessage(
-              roomId,
-              file.name,
-              file.type,
-              fileUrl,
-              file.size,
-              uploadResponse.s3Key,
-              threadId,
-            );
-            return from(Promise.resolve());
-          }),
-        ),
-      ),
+      switchMap((uploadResponse: any) => {
+        return this.uploadToS3(uploadResponse.uploadUrl, file, uploadResponse.contentType).pipe(
+          map(() => ({
+            fileUrl: uploadResponse.publicUrl || uploadResponse.uploadUrl.split('?')[0],
+            s3Key: uploadResponse.s3Key,
+          })),
+        );
+      }),
+      tap(({ fileUrl, s3Key }) => {
+        this.wsService.sendFileMessage(
+          roomId,
+          file.name,
+          file.type,
+          fileUrl,
+          file.size,
+          s3Key,
+          threadId,
+        );
+      }),
     );
   }
 

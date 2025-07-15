@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-unused-vars */
 import { Injectable, OnDestroy, signal } from '@angular/core';
 import { environment } from '@core/environments/environments';
@@ -204,7 +203,15 @@ export class WebSocketService implements OnDestroy {
     this.messageHandlers.delete(handler);
   }
 
-  public requestFileUpload(roomId: string, file: File): Observable<string> {
+  public requestFileUpload(
+    roomId: string,
+    file: File,
+  ): Observable<{
+    uploadUrl: string;
+    publicUrl: string;
+    s3Key: string;
+    contentType: string;
+  }> {
     return new Observable((observer) => {
       this.send({
         type: 'file-upload-request',
@@ -217,7 +224,12 @@ export class WebSocketService implements OnDestroy {
       const handler = (message: WebSocketMessage) => {
         if (message.type === 'file-upload-url') {
           this.removeMessageHandler(handler);
-          observer.next(message as any);
+          observer.next({
+            uploadUrl: message['uploadUrl'],
+            publicUrl: message['publicUrl'],
+            s3Key: message['s3Key'],
+            contentType: message['contentType'],
+          });
           observer.complete();
         }
       };

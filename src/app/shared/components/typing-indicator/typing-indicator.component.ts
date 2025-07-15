@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 })
 export class TypingIndicatorComponent {
   public readonly typingUsers = input<Map<string, boolean>>(new Map());
+  public readonly name = input.required<string>();
 
   get typingText(): string {
     const typingUserIds = Array.from(this.typingUsers().entries())
@@ -19,7 +20,7 @@ export class TypingIndicatorComponent {
       .map(([userId, _]) => userId);
 
     if (typingUserIds.length === 0) return '';
-    if (typingUserIds.length === 1) return `${typingUserIds[0]} is typing...`;
+    if (typingUserIds.length === 1) return `${this.name()} is typing...`;
     return `${typingUserIds.length} people are typing...`;
   }
 }
