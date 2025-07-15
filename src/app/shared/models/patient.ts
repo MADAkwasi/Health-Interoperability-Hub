@@ -1,21 +1,5 @@
 /* eslint-disable no-unused-vars */
 import { Gender } from './user';
-export interface Patient {
-  id: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  phoneNumber: string;
-  gender: string;
-  email: string;
-  address: string;
-  emergencyContact: EmergencyContact;
-  insurance: Insurance;
-  medicalInfo: MedicalInfo;
-  allergies: string[];
-  conditions: string[];
-  visits?: Visit[];
-}
 
 export interface PatientInfo {
   email: string;
@@ -95,13 +79,6 @@ export interface MedicalInfo {
   bloodType: string;
   height: number;
   weight: number;
-}
-
-export interface Visit {
-  date: string;
-  type: 'Check-up' | 'Follow-up' | 'Acute Visit';
-  doctor: string;
-  visitNotes: string;
 }
 
 export interface PatientResponse {
