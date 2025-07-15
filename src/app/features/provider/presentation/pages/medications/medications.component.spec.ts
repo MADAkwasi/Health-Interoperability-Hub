@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MedicationsPageComponent } from './medications.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('MedicationsComponent', () => {
   let component: MedicationsPageComponent;
@@ -8,7 +9,7 @@ describe('MedicationsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MedicationsPageComponent],
+      imports: [MedicationsPageComponent, HttpClientTestingModule],
       providers: [provideRouter([])],
     }).compileComponents();
 

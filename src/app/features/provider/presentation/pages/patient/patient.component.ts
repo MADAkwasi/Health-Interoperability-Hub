@@ -10,6 +10,8 @@ import { TabComponent } from '@shared/components/tab/tab.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PatientVisitsComponent } from '../../components/patient-visits/patient-visits.component';
 import { PatientNotesComponent } from '../../components/patient-notes/patient-notes.component';
+import { UserRecordsComponent } from '../../components/patient-records/user-records.component';
+import { DocumentsComponent } from '../../components/documents/documents.component';
 import { PatientSummaryComponent } from '../../components/patient-summary/patient-summary.component';
 import { PatientService } from '@core/services/patient/patient.service';
 import { finalize } from 'rxjs';
@@ -29,6 +31,8 @@ import { TabsService } from '@core/services/tab/tab.service';
     TabComponent,
     PatientVisitsComponent,
     PatientNotesComponent,
+    UserRecordsComponent,
+    DocumentsComponent,
     PatientSummaryComponent,
     ThemedLoaderComponent,
     EmptyInventoryComponent,

@@ -164,7 +164,6 @@ export class RolesTabComponent implements OnInit {
 
   public updateRole(id: number, roleData: Role): void {
     this.updating.set(true);
-
     this.roleService.updateRole({ id, roleData }).subscribe({
       next: (response) => {
         this.showRoleModal.set(false);

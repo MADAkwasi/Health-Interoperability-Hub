@@ -1,37 +1,7 @@
-/* eslint-disable no-unused-vars */
 import { Gender } from './user';
-export interface Patient {
-  id: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  phoneNumber: string;
-  gender: string;
-  email: string;
-  address: string;
-  emergencyContact: EmergencyContact;
-  insurance: Insurance;
-  medicalInfo: MedicalInfo;
-  allergies: string[];
-  conditions: string[];
-  visits?: Visit[];
-}
+import { Allergy, Condition } from './allergiesAndConditions';
 
-export interface PatientInfo {
-  email: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  gender: Gender;
-  phoneNumber: string;
-  profilePictureUrl: string;
-  residentialAddress: string;
-}
-
-interface Dosage {
-  amount: string;
-  unit: string;
-}
+/* eslint-disable no-unused-vars */
 
 export interface PaginatedPatientNoteResponse {
   success: boolean;
@@ -90,11 +60,16 @@ export interface PatientNote {
   private: boolean;
 }
 
-export interface MedicalInfo {
-  physician: string;
-  bloodType: string;
-  height: number;
-  weight: number;
+export interface PatientVisit {
+  id: string;
+  providerId: string;
+  providerName: string;
+  visitDate: string;
+  purpose: string;
+  notes: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Visit {
@@ -167,30 +142,6 @@ export interface PatientDetails {
   conditions: Condition[];
   visits: PatientVisit[];
   insurance: Insurance;
-}
-
-export interface EmergencyContact {
-  name: string;
-  phoneNumber: string;
-}
-
-export interface PatientVisit {
-  id: string;
-  providerId: string;
-  providerName: string;
-  visitDate: string;
-  purpose: string;
-  notes: string;
-  status: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface Allergy {
-  id: number;
-  substance: string;
-  reaction: string;
-  severity: string;
 }
 
 export interface Medication {
@@ -278,16 +229,6 @@ export interface Vital {
   heartRate: string;
   temperature: number;
   recordedAt: string;
-}
-
-export interface Condition {
-  id: number;
-  conditionName: string;
-  description: string;
-  severity: string;
-  treatmentPlan: string;
-  diagnosisDate: string;
-  notes: string;
 }
 
 export interface Insurance {

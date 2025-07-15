@@ -13,6 +13,8 @@ import { CommonModule } from '@angular/common';
 export class ListContainerComponent {
   public readonly icon = input.required<string>();
   public readonly paginated = input<boolean>(false);
+  public readonly showAllBUttons = input<boolean>(false);
+  public readonly noData = input<boolean>(true);
   public readonly title = input.required<string>();
   public readonly contextButtonText = input<string>('');
   public readonly contextButtonAction = output<Event>();
