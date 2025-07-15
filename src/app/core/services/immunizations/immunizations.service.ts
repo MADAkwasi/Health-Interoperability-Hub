@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class ImmunizationsService {
-  private apiService = inject(ApiService);
+  private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.immunizations;
 
   getImmunizations(id: string): Observable<ImmunizationResponse> {

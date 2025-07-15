@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class ConditionsService {
-  private apiService = inject(ApiService);
+  private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.conditions;
 
   getConditions(id: string): Observable<ConditionsResponse> {

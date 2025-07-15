@@ -7,7 +7,7 @@ import { Vital, VitalsResponse } from '@shared/models/vitals';
   providedIn: 'root',
 })
 export class VitalsService {
-  private apiService = inject(ApiService);
+  private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.vitals;
 
   getVitals(id: string): Observable<VitalsResponse> {
