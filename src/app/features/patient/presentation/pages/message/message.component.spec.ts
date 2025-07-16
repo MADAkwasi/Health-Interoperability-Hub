@@ -1,17 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { MessagePageComponent } from './message.component';
 import { ActivatedRoute } from '@angular/router';
-import { of, throwError } from 'rxjs';
-import { DestroyRef } from '@angular/core';
 import { RoomService } from '@core/services/room/room.service';
 import { Room } from '@shared/models/websocket';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { of, throwError, Subject } from 'rxjs';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ChatBoxComponent } from '@shared/components/chat-box/chat-box.component';
 
 describe('MessagePageComponent', () => {
   let component: MessagePageComponent;
   let fixture: ComponentFixture<MessagePageComponent>;
   let mockRoomService: jest.Mocked<RoomService>;
+  let mockActivatedRoute: { params: Subject<{ roomId: string }> };
 
   const mockRoom: Room = {
     id: 'test-room',
@@ -24,79 +25,130 @@ describe('MessagePageComponent', () => {
   beforeEach(async () => {
     mockRoomService = {
       getRoomDetails: jest.fn().mockReturnValue(of(mockRoom)),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } as any;
 
+    mockActivatedRoute = {
+      params: new Subject<{ roomId: string }>(),
+    };
+
     await TestBed.configureTestingModule({
-      imports: [MessagePageComponent],
+      imports: [MessagePageComponent, ChatBoxComponent, HttpClientTestingModule],
       providers: [
-        provideHttpClient(withInterceptorsFromDi()),
-        provideHttpClientTesting(),
-        { provide: ActivatedRoute, useValue: { params: of({ roomId: 'test-room' }) } },
         { provide: RoomService, useValue: mockRoomService },
-        { provide: DestroyRef, useValue: {} },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MessagePageComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should initialize with empty roomId and null selectedRoom', () => {
+    expect(component['roomId']()).toBe('');
+    expect(component['selectedRoom']()).toBeNull();
+  });
+
+  describe('ngOnInit', () => {
+    it('should set roomId and selectedRoom when route params emit a valid roomId', fakeAsync(() => {
+      const roomId = 'test-room';
+      component.ngOnInit();
+      mockActivatedRoute.params.next({ roomId });
+      tick();
+      expect(component['roomId']()).toBe(roomId);
+      expect(mockRoomService.getRoomDetails).toHaveBeenCalledWith(roomId);
+      expect(component['selectedRoom']()).toEqual(mockRoom);
+    }));
+
+    it('should handle error when getting room details', fakeAsync(() => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      const error = new Error('Test error');
+      mockRoomService.getRoomDetails.mockReturnValue(throwError(() => error));
+      const roomId = 'test-room';
+
+      component.ngOnInit();
+      mockActivatedRoute.params.next({ roomId });
+      tick();
+
+      expect(component['roomId']()).toBe(roomId);
+      expect(mockRoomService.getRoomDetails).toHaveBeenCalledWith(roomId);
+      expect(component['selectedRoom']()).toBeNull();
+      expect(consoleSpy).toHaveBeenCalledWith('Error selecting room:', error);
+      consoleSpy.mockRestore();
+    }));
+
+    it('should unsubscribe on destroy', fakeAsync(() => {
+      const roomId = 'test-room';
+      component.ngOnInit();
+      mockActivatedRoute.params.next({ roomId });
+      tick();
+      expect(component['roomId']()).toBe(roomId);
+      expect(component['selectedRoom']()).toEqual(mockRoom);
+
+      fixture.destroy();
+
+      mockActivatedRoute.params.next({ roomId: 'new-room' });
+      tick();
+      expect(component['roomId']()).toBe(roomId);
+      expect(component['selectedRoom']()).toEqual(mockRoom);
+    }));
+  });
+
   describe('recipientInfo', () => {
-    it('should return correct recipient info when room has participants', () => {
+    it('should return correct recipient info when room has participants', fakeAsync(() => {
+      component.ngOnInit();
+      mockActivatedRoute.params.next({ roomId: 'test-room' });
+      tick();
       expect(component['recipientInfo']()).toEqual({
         isConnected: false,
         name: 'Patient Jane',
       });
-    });
+    }));
 
-    it('should return null when room has no participants', () => {
-      mockRoomService.getRoomDetails.mockReturnValueOnce(
+    it('should return null when room has no participants', fakeAsync(() => {
+      mockRoomService.getRoomDetails.mockReturnValue(
         of({
           ...mockRoom,
           participants: [],
         }),
       );
-
-      fixture = TestBed.createComponent(MessagePageComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
+      component.ngOnInit();
+      mockActivatedRoute.params.next({ roomId: 'test-room' });
+      tick();
       expect(component['recipientInfo']()).toBeNull();
-    });
+    }));
 
-    it('should return null when room has only one participant', () => {
-      mockRoomService.getRoomDetails.mockReturnValueOnce(
+    it('should return null when room has only one participant', fakeAsync(() => {
+      mockRoomService.getRoomDetails.mockReturnValue(
         of({
           ...mockRoom,
           participants: [mockRoom.participants[0]],
         }),
       );
-
-      fixture = TestBed.createComponent(MessagePageComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
+      component.ngOnInit();
+      mockActivatedRoute.params.next({ roomId: 'test-room' });
+      tick();
       expect(component['recipientInfo']()).toBeNull();
-    });
-  });
+    }));
 
-  describe('error handling', () => {
-    it('should handle error when getting room details', () => {
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
-      mockRoomService.getRoomDetails.mockReturnValueOnce(throwError(() => new Error('Test error')));
-
-      fixture = TestBed.createComponent(MessagePageComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(consoleSpy).toHaveBeenCalledWith('Error selecting room:', expect.any(Error));
-      consoleSpy.mockRestore();
-    });
+    it('should return null when room has undefined participants', fakeAsync(() => {
+      mockRoomService.getRoomDetails.mockReturnValue(
+        of({
+          ...mockRoom,
+          participants: undefined,
+        }),
+      );
+      component.ngOnInit();
+      mockActivatedRoute.params.next({ roomId: 'test-room' });
+      tick();
+      expect(component['recipientInfo']()).toBeNull();
+    }));
   });
 });
