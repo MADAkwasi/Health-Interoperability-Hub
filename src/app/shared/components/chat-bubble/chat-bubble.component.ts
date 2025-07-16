@@ -26,9 +26,13 @@ export class ChatBubbleComponent {
   public readonly message = input.required<ChatMessage>();
   public readonly isOwn = input.required<boolean>();
 
+  public readonly name = input.required<string>();
+
   protected showImagePreview = signal(false);
   protected readonly getProviderInitials = getInitials;
   protected readonly formatTime = formatTime;
+  protected isImageLoaded = signal(false);
+  protected imageLoadError = signal(false);
   protected readonly icons = { Check, CheckCheck, Download, FileText, Image, File };
 
   protected getFileIcon(fileType: string) {
@@ -57,5 +61,20 @@ export class ChatBubbleComponent {
     link.href = this.message().fileUrl ?? '';
     link.download = this.message().fileName ?? '';
     link.click();
+  }
+
+  onImageLoad(): void {
+    this.isImageLoaded.set(true);
+    this.imageLoadError.set(false);
+  }
+
+  onImageError(): void {
+    this.imageLoadError.set(true);
+    this.isImageLoaded.set(false);
+  }
+
+  protected getFileUrl(): string {
+    const url = this.message().fileUrl ?? '';
+    return url.includes('?') ? `${url}&t=${Date.now()}` : `${url}?t=${Date.now()}`;
   }
 }

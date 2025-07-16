@@ -2,10 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { NotificationService } from './notification.service';
 import { ApiService } from '../api/api.service';
 import { of } from 'rxjs';
+import { environment } from '@core/environments/environments';
+import { endpoints } from '@shared/constants/endpoints';
 
 describe('NotificationService', () => {
   let service: NotificationService;
   let apiServiceMock: jest.Mocked<ApiService>;
+  const baseUrl = environment.notificationUrl;
 
   beforeEach(() => {
     apiServiceMock = {
@@ -25,13 +28,16 @@ describe('NotificationService', () => {
   });
 
   describe('getUserNotifications', () => {
-    it('should call API service with correct endpoint', () => {
+    it('should call API service with correct parameters', () => {
       const mockResponse = { data: { EMAIL: [], SMS: [] } };
       apiServiceMock.get.mockReturnValue(of(mockResponse));
 
       service.getUserNotifications().subscribe();
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith('notifications/preferences/me');
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.notification.getUserPreferences,
+      );
     });
 
     it('should return the response from API', (done) => {
@@ -51,13 +57,17 @@ describe('NotificationService', () => {
   });
 
   describe('updateUserPreference', () => {
-    it('should call API service with correct endpoint and body', () => {
+    it('should call API service with correct parameters', () => {
       const mockRequest = [{ type: 'APPOINTMENT_REMINDER', enabled: true, channel: 'EMAIL' }];
       apiServiceMock.put.mockReturnValue(of(void 0));
 
       service.updateUserPreference(mockRequest).subscribe();
 
-      expect(apiServiceMock.put).toHaveBeenCalledWith('notifications/preferences', mockRequest);
+      expect(apiServiceMock.put).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.notification.updateUserPreferences,
+        mockRequest,
+      );
     });
 
     it('should return void observable', (done) => {

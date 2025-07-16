@@ -10,10 +10,10 @@ import {
   inject,
   viewChild,
   ElementRef,
+  input,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { InputComponent, ButtonComponent } from '@shared/components';
@@ -55,7 +55,6 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   private readonly destroyRef = inject(DestroyRef);
-  private readonly route = inject(ActivatedRoute);
   private readonly webSocketService = inject(WebSocketService);
   private readonly messageService = inject(MessageService);
 
@@ -66,11 +65,15 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
     new FormControl('', [Validators.required, Validators.maxLength(500)]),
   );
   protected readonly messages = signal<ChatMessage[]>([]);
-  protected readonly isConnected = signal(false);
+  public readonly isConnected = input.required<boolean>();
+  public readonly recipientName = input.required<string>();
+  public readonly roomId = input.required<string>();
   protected readonly typingUsers = signal<Map<string, boolean>>(new Map());
-  protected readonly roomId = signal<string>('');
   protected readonly showCallModal = signal(false);
   protected readonly isVideoCallMode = signal(true);
+  protected readonly connectionState = signal<'disconnected' | 'connecting' | 'connected'>(
+    'disconnected',
+  );
 
   protected readonly currentUserId = signal<string>(this.getCurrentUserId());
 
@@ -86,47 +89,108 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
   protected readonly fileUploadService = inject(FileUploadService);
   protected isUploadingFile = signal(false);
   protected uploadProgress = signal(0);
+  private readonly typingTimeouts = new Map<string, NodeJS.Timeout>();
 
   constructor() {
-    effect(() => {
-      const messages = this.sortedMessages();
-      if (messages.length > 0) {
-        setTimeout(() => this.scrollToBottom(), 100);
-      }
-    });
+    effect(
+      () => {
+        const roomId = this.roomId();
+        if (roomId) {
+          this.initializeChat(roomId);
+        }
+      },
+      { allowSignalWrites: true },
+    );
   }
 
   ngOnInit(): void {
-    this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const roomId = params['roomId'] ?? 'default';
-      this.roomId.set(roomId);
-      this.initializeChat(roomId);
-    });
+    this.setupTypingIndicator();
+    this.setupWebSocketListeners();
+  }
 
+  private setupTypingIndicator(): void {
     this.typingSubject
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
+        const userId = this.currentUserId();
+        if (this.typingTimeouts.has(userId)) {
+          clearTimeout(this.typingTimeouts.get(userId));
+        }
+
         this.webSocketService.sendTypingIndicator(this.roomId(), true);
 
-        setTimeout(() => {
-          this.webSocketService.sendTypingIndicator(this.roomId(), false);
-        }, 2000);
+        this.typingTimeouts.set(
+          userId,
+          setTimeout(() => {
+            this.webSocketService.sendTypingIndicator(this.roomId(), false);
+            this.typingTimeouts.delete(userId);
+          }, 2000),
+        );
       });
+  }
 
-    this.webSocketService.connectionStatus$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((status) => this.isConnected.set(status));
-
+  private setupWebSocketListeners(): void {
     this.webSocketService.typingUsers$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((users) => this.typingUsers.set(users));
+      .subscribe((users) => {
+        this.processTypingUsersUpdate(new Map(users));
+      });
 
     this.webSocketService.messages$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((message) => {
-        if (message.type === 'new-file-message') this.messages().push(message['message']);
-        else this.handleWebSocketMessage(message);
+        this.processIncomingMessage(message);
       });
+  }
+
+  private processTypingUsersUpdate(newUsers: Map<string, boolean>): void {
+    this.updateStoppedTypingUsers(newUsers);
+
+    this.updateActiveTypingUsers(newUsers);
+  }
+
+  private updateStoppedTypingUsers(newUsers: Map<string, boolean>): void {
+    this.typingUsers.update((current) => {
+      const updated = new Map(current);
+
+      Array.from(current.entries()).forEach(([userId, wasTyping]) => {
+        if (wasTyping && !newUsers.get(userId)) {
+          updated.set(userId, false);
+        }
+      });
+
+      return updated;
+    });
+  }
+
+  private updateActiveTypingUsers(newUsers: Map<string, boolean>): void {
+    this.typingUsers.update((current) => {
+      const updated = new Map(current);
+
+      Array.from(newUsers.entries()).forEach(([userId, isTyping]) => {
+        if (isTyping) {
+          updated.set(userId, true);
+        }
+      });
+
+      return updated;
+    });
+  }
+
+  private processIncomingMessage(message: WebSocketMessage): void {
+    if (this.isFileMessage(message)) {
+      this.handleFileMessage(message);
+    } else {
+      this.handleWebSocketMessage(message);
+    }
+  }
+
+  private isFileMessage(message: WebSocketMessage): boolean {
+    return message.type === 'new-file-message' && !!message['message'];
+  }
+
+  private handleFileMessage(message: WebSocketMessage): void {
+    this.messages.update((msgs) => [message['message'], ...msgs]);
   }
 
   ngOnDestroy(): void {
@@ -134,22 +198,34 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
   }
 
   private initializeChat(roomId: string): void {
+    this.connectionState.set('connecting');
+    this.webSocketService.disconnect();
+    this.messages.set([]);
+
     this.webSocketService.connect(roomId).subscribe({
       next: () => {
-        this.messageService
-          .getRoomMessages(roomId)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe((messages) => {
-            this.messages.set(messages);
-          });
+        this.connectionState.set('connected');
+        this.loadMessages(roomId);
       },
-      error: (error) => {
-        console.error('Failed to initialize chat:', error);
+      error: () => {
+        this.connectionState.set('disconnected');
       },
     });
   }
 
+  private loadMessages(roomId: string): void {
+    this.messageService
+      .getRoomMessages(roomId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (messages) => this.messages.set(messages),
+        error: () => this.connectionState.set('disconnected'),
+      });
+  }
+
   private handleWebSocketMessage(message: WebSocketMessage): void {
+    if (!message.type) return;
+
     switch (message.type) {
       case 'new-text-message':
       case 'new-voice-message':
@@ -220,17 +296,8 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
     this.showCallModal.set(false);
   }
 
-  private scrollToBottom(): void {
-    if (this.messagesContainer()) {
-      const element = this.messagesContainer()?.nativeElement;
-      if (element) {
-        element.scrollTop = element.scrollHeight ?? 0;
-      }
-    }
-  }
-
   private getCurrentUserId(): string {
-    const token = localStorage.getItem('auth_token');
+    const token = localStorage.getItem('accessToken');
     if (token) {
       try {
         const payload = JSON.parse(atob(token.split('.')[1]));

@@ -15,7 +15,7 @@
       <p class="text-sm">
         Primary Physician: {{ medicalInfo ? medicalInfo.primaryPhysician : 'N/A' }}
       </p>
-      <p class="text-sm">Blood Type: {{ medicalInfo.bloodType }}</p>
+      <p class="text-sm">Blood Type: {{ medicalInfo ? medicalInfo.bloodType : 'N/A' }}</p>
     </div>
 
     <div class="py-1 rounded-md">

@@ -84,6 +84,10 @@ describe('ChatBoxComponent', () => {
 
     fixture = TestBed.createComponent(ChatBoxComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('isConnected', true);
+    fixture.componentRef.setInput('recipientName', 'Dr.Sarah Johnson');
+    fixture.componentRef.setInput('roomId', 'room1');
+
     fixture.detectChanges();
   });
 
@@ -190,7 +194,7 @@ describe('ChatBoxComponent', () => {
     Object.defineProperty(window, 'localStorage', {
       value: {
         getItem: jest.fn((key) => {
-          if (key === 'auth_token') {
+          if (key === 'accessToken') {
             return mockToken;
           }
           return null;
@@ -201,6 +205,10 @@ describe('ChatBoxComponent', () => {
 
     fixture = TestBed.createComponent(ChatBoxComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('isConnected', true);
+    fixture.componentRef.setInput('recipientName', 'Dr.Sarah Johnson');
+    fixture.componentRef.setInput('roomId', 'room1');
+
     fixture.detectChanges();
 
     const ownMessage: ChatMessage = {
@@ -302,27 +310,6 @@ describe('ChatBoxComponent', () => {
     expect(uploadFileSpy).not.toHaveBeenCalled();
   });
 
-  it('should handle scroll to bottom', () => {
-    let scrollTopValue = 0;
-    const mockElement = {
-      nativeElement: {
-        scrollHeight: 100,
-        get scrollTop() {
-          return scrollTopValue;
-        },
-        set scrollTop(value) {
-          scrollTopValue = value;
-        },
-      },
-    };
-
-    jest.spyOn(component['messagesContainer'], 'call').mockReturnValue(mockElement);
-
-    component['scrollToBottom']();
-
-    expect(mockElement.nativeElement.scrollTop).toBe(0);
-  });
-
   it('should handle invalid token in getCurrentUserId', () => {
     const mockStorage = window.localStorage;
     mockStorage.getItem.mockReturnValue('invalid-token');
@@ -330,7 +317,7 @@ describe('ChatBoxComponent', () => {
     const userId = component['getCurrentUserId']();
 
     expect(userId).toBe('');
-    expect(mockStorage.getItem).toHaveBeenCalledWith('auth_token');
+    expect(mockStorage.getItem).toHaveBeenCalledWith('accessToken');
   });
 
   it('should handle missing token in getCurrentUserId', () => {
@@ -340,7 +327,7 @@ describe('ChatBoxComponent', () => {
     const userId = component['getCurrentUserId']();
 
     expect(userId).toBe('');
-    expect(mockStorage.getItem).toHaveBeenCalledWith('auth_token');
+    expect(mockStorage.getItem).toHaveBeenCalledWith('accessToken');
   });
 
   it('should handle message-read event', () => {
@@ -376,5 +363,106 @@ describe('ChatBoxComponent', () => {
     expect(() => {
       messages$.next(userJoinedEvent);
     }).not.toThrow();
+  });
+
+  it('should handle connection error in initializeChat', () => {
+    webSocketService.connect.mockReturnValue(throwError(() => new Error('Connection failed')));
+
+    component['initializeChat']('room1');
+
+    expect(component['connectionState']()).toBe('disconnected');
+  });
+
+  it('should handle error when loading messages', () => {
+    messageService.getRoomMessages.mockReturnValue(
+      throwError(() => new Error('Failed to load messages')),
+    );
+
+    component['loadMessages']('room1');
+
+    expect(component['connectionState']()).toBe('disconnected');
+  });
+
+  it('should handle file message', () => {
+    const fileMessage: WebSocketMessage = {
+      type: 'new-file-message',
+      message: {
+        id: 'file1',
+        content: 'file.txt',
+        senderId: 'user1',
+        roomId: 'room1',
+        createdAt: new Date().toISOString(),
+        readBy: [],
+        type: 'FILE',
+      },
+    };
+
+    component['handleFileMessage'](fileMessage);
+
+    expect(component['messages']()).toContainEqual(fileMessage['message']);
+  });
+
+  describe('Video Call Controls', () => {
+    it('should set video call mode and show modal when starting video call', () => {
+      expect(component['isVideoCallMode']()).toBe(true);
+      expect(component['showCallModal']()).toBe(false);
+
+      component['startVideoCall']();
+
+      expect(component['isVideoCallMode']()).toBe(true);
+      expect(component['showCallModal']()).toBe(true);
+    });
+
+    it('should set voice call mode and show modal when starting voice call', () => {
+      expect(component['isVideoCallMode']()).toBe(true);
+      expect(component['showCallModal']()).toBe(false);
+
+      component['startVoiceCall']();
+
+      expect(component['isVideoCallMode']()).toBe(false);
+      expect(component['showCallModal']()).toBe(true);
+    });
+
+    it('should close call modal', () => {
+      component['showCallModal'].set(true);
+
+      component['closeCallModal']();
+
+      expect(component['showCallModal']()).toBe(false);
+    });
+  });
+
+  describe('Typing Indicators', () => {
+    it('should update stopped typing users', () => {
+      const initialUsers = new Map<string, boolean>([
+        ['user1', true],
+        ['user2', true],
+      ]);
+      component['typingUsers'].set(initialUsers);
+
+      const newUsers = new Map<string, boolean>([['user2', true]]);
+
+      component['updateStoppedTypingUsers'](newUsers);
+
+      const updatedUsers = component['typingUsers']();
+      expect(updatedUsers.get('user1')).toBe(false);
+      expect(updatedUsers.get('user2')).toBe(true);
+    });
+
+    it('should update active typing users', () => {
+      const initialUsers = new Map<string, boolean>([['user1', false]]);
+      component['typingUsers'].set(initialUsers);
+
+      const newUsers = new Map<string, boolean>([
+        ['user1', true],
+        ['user2', true],
+      ]);
+
+      component['updateActiveTypingUsers'](newUsers);
+
+      const updatedUsers = component['typingUsers']();
+      expect(updatedUsers.get('user1')).toBe(true);
+      expect(updatedUsers.get('user2')).toBe(true);
+    });
   });
 });

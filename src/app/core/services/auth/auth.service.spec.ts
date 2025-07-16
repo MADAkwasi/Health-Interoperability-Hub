@@ -7,6 +7,8 @@ import { ApiService } from '../api/api.service';
 import { firstValueFrom, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { LoginResponse } from '@shared/models/auth';
+import { environment } from '@core/environments/environments';
+import { endpoints } from '@shared/constants/endpoints';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -17,6 +19,7 @@ describe('AuthService', () => {
     removeItem: jest.Mock;
     clear: jest.Mock;
   };
+  const baseUrl = environment.gatewayUrl;
 
   beforeEach(() => {
     apiService = {
@@ -73,7 +76,7 @@ describe('AuthService', () => {
       await firstValueFrom(service.login(credentials));
 
       expect(apiService.post).toHaveBeenCalledTimes(1);
-      expect(apiService.post).toHaveBeenCalledWith('auth/login', credentials);
+      expect(apiService.post).toHaveBeenCalledWith(baseUrl, endpoints.auth.login, credentials);
       expect(localStorageMock.setItem).toHaveBeenCalledWith('accessToken', 'mock-token');
       expect(localStorageMock.setItem).toHaveBeenCalledWith(
         'user',
@@ -153,39 +156,44 @@ describe('AuthService', () => {
 
   describe('Password Reset Methods', () => {
     describe('sendVerificationCode', () => {
-      it('should call initiate endpoint for first time request', () => {
+      it('should call initiate endpoint with baseUrl', () => {
         const email = 'test@example.com';
         service.sendVerificationCode(email).subscribe();
         expect(apiService.post).toHaveBeenCalledWith(
-          'auth/password/reset/initiate?email=test@example.com',
+          baseUrl,
+          endpoints.auth.initaitePasswordReset(email),
         );
       });
+    });
 
-      it('should call resend endpoint for subsequent requests', () => {
+    describe('resendVerificationCode', () => {
+      it('should call resend endpoint with baseUrl', () => {
         const email = 'test@example.com';
         service.resendVerificationCode(email).subscribe();
         expect(apiService.post).toHaveBeenCalledWith(
-          'auth/password/reset/resend?email=test@example.com',
+          baseUrl,
+          endpoints.auth.verificationCodeResend(email),
         );
       });
     });
 
     describe('verifyCode', () => {
-      it('should call verify-token endpoint with token', () => {
+      it('should call verify-token endpoint with baseUrl', () => {
         const token = '123456';
         service.verifyCode(token).subscribe();
-        expect(apiService.post).toHaveBeenCalledWith(
-          'auth/password/reset/verify-token?token=123456',
-        );
+        expect(apiService.post).toHaveBeenCalledWith(baseUrl, endpoints.auth.verifyCode(token));
       });
     });
 
     describe('setPassword', () => {
-      it('should call password/set endpoint with token and password', () => {
+      it('should call password/set endpoint with baseUrl and body', () => {
         const token = '123456';
         const password = 'newPassword123!';
         service.setPassword(token, password).subscribe();
-        expect(apiService.post).toHaveBeenCalledWith('auth/password/set', { token, password });
+        expect(apiService.post).toHaveBeenCalledWith(baseUrl, endpoints.auth.setPassword, {
+          token,
+          password,
+        });
       });
     });
   });

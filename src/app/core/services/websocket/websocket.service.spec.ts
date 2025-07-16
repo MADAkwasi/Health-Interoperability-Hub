@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { WebSocketService } from './websocket.service';
-import { environment } from '@core/environments/environments';
 import { Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 
@@ -28,8 +29,6 @@ describe('WebSocketService', () => {
       send: jest.fn(),
       close: jest.fn(),
     };
-
-    environment.websocketUrl = 'ws://test-url';
 
     Storage.prototype.getItem = jest.fn((key) => {
       if (key === 'accessToken') return mockToken;
@@ -150,8 +149,9 @@ describe('WebSocketService', () => {
     beforeEach(() => {
       error$ = new Subject<Error>();
       (service as any).errorSubject = error$;
-
+      (service as any).errors$ = error$.asObservable();
       service.connect('room1').subscribe();
+      mockWebSocket.onopen();
     });
 
     afterEach(() => {
@@ -171,6 +171,27 @@ describe('WebSocketService', () => {
 
       mockWebSocket.onmessage({ data: JSON.stringify(testMessage) });
     });
+
+    it('should handle invalid message data', fakeAsync(() => {
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const errorNextSpy = jest.spyOn((service as any).errorSubject, 'next');
+
+      let errorReceived = false;
+      error$.pipe(take(1)).subscribe({
+        next: (error) => {
+          expect(error.message).toBe('Failed to parse WebSocket message');
+          expect(consoleErrorSpy).toHaveBeenCalledWith('Error parsing message:', expect.any(Error));
+          errorReceived = true;
+        },
+      });
+
+      mockWebSocket.onmessage({ data: 'invalid-json' });
+
+      tick();
+
+      expect(errorReceived).toBe(true);
+      consoleErrorSpy.mockRestore();
+    }));
 
     it('should handle socket errors', () => {
       const errorNextSpy = jest.spyOn((service as any).errorSubject, 'next');
@@ -213,11 +234,8 @@ describe('WebSocketService', () => {
 
     beforeEach(() => {
       connect$ = new Subject<void>();
-
       (service as any).connectionSubject = connect$;
-
       service.connect('room1').subscribe();
-
       mockWebSocket.readyState = WebSocket.OPEN;
     });
 
@@ -260,7 +278,6 @@ describe('WebSocketService', () => {
 
     it('should send typing indicators', () => {
       (mockWebSocket.send as jest.Mock).mockClear();
-
       connect$.next();
       connect$.complete();
 
@@ -271,6 +288,32 @@ describe('WebSocketService', () => {
           type: 'typing',
           roomId: 'room1',
           isTyping: true,
+          token: mockToken,
+        }),
+      );
+    });
+
+    it('should send file messages', () => {
+      const roomId = 'room1';
+      const fileName = 'test.txt';
+      const fileType = 'text/plain';
+      const fileUrl = 'http://test.public.url';
+      const fileSize = 7;
+      const s3Key = 'test-key';
+      const threadId = 'thread123';
+
+      service.sendFileMessage(roomId, fileName, fileType, fileUrl, fileSize, s3Key, threadId);
+
+      expect(mockWebSocket.send).toHaveBeenCalledWith(
+        JSON.stringify({
+          type: 'file-message',
+          roomId,
+          fileName,
+          fileType,
+          fileUrl,
+          fileSize,
+          s3Key,
+          threadId,
           token: mockToken,
         }),
       );
@@ -343,12 +386,45 @@ describe('WebSocketService', () => {
       expect(service['getUserIdFromToken'](mockToken)).toBe(mockUserId);
     });
 
+    it('should handle invalid token and return empty string', () => {
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      global.atob = jest.fn(() => {
+        throw new Error('Invalid base64');
+      });
+
+      const result = service['getUserIdFromToken']('invalid.token');
+      expect(result).toBe('');
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Error parsing token:', expect.any(Error));
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle falsy token and return empty string', () => {
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const result = service['getUserIdFromToken']('');
+      expect(result).toBe('');
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
+    });
+
     it('should get current user ID', () => {
       expect(service['getCurrentUserId']()).toBe(mockUserId);
     });
 
+    it('should get current user ID with no token', () => {
+      Storage.prototype.getItem = jest.fn((key) => null);
+      expect(service['getCurrentUserId']()).toBe('');
+    });
+
     it('should get user name from localStorage', () => {
       expect(service['getUserName']()).toBe(mockUserName);
+    });
+
+    it('should return Anonymous when user name is not in localStorage', () => {
+      Storage.prototype.getItem = jest.fn((key) => {
+        if (key === 'accessToken') return mockToken;
+        return null;
+      });
+      expect(service['getUserName']()).toBe('Anonymous');
     });
   });
 
@@ -359,37 +435,50 @@ describe('WebSocketService', () => {
     });
 
     describe('requestFileUpload', () => {
-      it('should send file upload request and handle response', (done) => {
+      it('should send file upload request and handle response', fakeAsync(() => {
         mockWebSocket.readyState = WebSocket.OPEN;
 
         const mockFile = new File(['content'], 'test.txt', { type: 'text/plain' });
-        const mockResponse = { type: 'file-upload-url', url: 'http://test.url' };
+        const mockResponse = {
+          uploadUrl: 'http://test.upload.url',
+          publicUrl: 'http://test.public.url',
+          s3Key: 'test-key',
+          contentType: 'text/plain',
+        };
 
-        service.connect('room1').subscribe(() => {
-          service.requestFileUpload('room1', mockFile).subscribe({
-            next: (response) => {
-              expect(response).toEqual(mockResponse);
-              done();
-            },
-            error: (err) => done.fail(err),
-          });
-
-          expect(mockWebSocket.send).toHaveBeenCalledWith(
-            JSON.stringify({
-              type: 'file-upload-request',
-              roomId: 'room1',
-              fileName: 'test.txt',
-              fileType: 'text/plain',
-              fileSize: 7,
-              token: mockToken,
-            }),
-          );
-
-          mockWebSocket.onmessage({ data: JSON.stringify(mockResponse) });
+        let responseReceived = false;
+        service.requestFileUpload('room1', mockFile).subscribe({
+          next: (response) => {
+            expect(response).toEqual(mockResponse);
+            responseReceived = true;
+          },
+          error: (err) => {
+            throw err;
+          },
         });
 
-        mockWebSocket.onopen(new Event('open'));
-      });
+        expect(mockWebSocket.send).toHaveBeenCalledWith(
+          JSON.stringify({
+            type: 'file-upload-request',
+            roomId: 'room1',
+            fileName: 'test.txt',
+            fileType: 'text/plain',
+            fileSize: 7,
+            token: mockToken,
+          }),
+        );
+
+        mockWebSocket.onmessage({
+          data: JSON.stringify({
+            type: 'file-upload-url',
+            ...mockResponse,
+          }),
+        });
+
+        tick();
+
+        expect(responseReceived).toBe(true);
+      }));
 
       it('should timeout if no response received', (done) => {
         jest.useFakeTimers();
@@ -423,6 +512,32 @@ describe('WebSocketService', () => {
 
         mockWebSocket.onmessage({ data: JSON.stringify({ type: 'file-upload-url' }) });
       });
+
+      it('should handle errors in message handlers', fakeAsync(() => {
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+        // Register a handler that throws an error
+        const faultyHandler = jest.fn().mockImplementation(() => {
+          throw new Error('Handler error');
+        });
+        (service as any).addMessageHandler(faultyHandler);
+
+        expect((service as any).messageHandlers.size).toBe(1);
+
+        // Trigger a message to invoke the handler
+        mockWebSocket.onmessage({
+          data: JSON.stringify({ type: 'test-message' }),
+        });
+
+        tick();
+
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          'Error in message handler:',
+          expect.any(Error),
+        );
+        expect(faultyHandler).toHaveBeenCalledWith({ type: 'test-message' });
+        consoleErrorSpy.mockRestore();
+      }));
     });
   });
 });

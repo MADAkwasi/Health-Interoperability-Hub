@@ -11,6 +11,7 @@ import {
   ChangeUserPassword,
 } from '@shared/models';
 import { endpoints } from '@shared/constants/endpoints';
+import { environment } from '@core/environments/environments';
 
 @Injectable({
   providedIn: 'root',
@@ -19,8 +20,9 @@ export class UserService {
   private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.user;
 
+  private readonly baseUrl = environment.gatewayUrl;
   public getUserInfo(): Observable<UserResponse> {
-    return this.apiService.get<UserResponse>(this.endpoints.getInfo);
+    return this.apiService.get<UserResponse>(this.baseUrl, this.endpoints.getInfo);
   }
 
   public changeUserPassword({
@@ -28,7 +30,7 @@ export class UserService {
     newPassword,
     confirmPassword,
   }: ChangeUserPassword): Observable<void> {
-    return this.apiService.put(this.endpoints.updatePassword, {
+    return this.apiService.put(this.baseUrl, this.endpoints.updatePassword, {
       currentPassword,
       newPassword,
       confirmPassword,
@@ -36,26 +38,34 @@ export class UserService {
   }
 
   public updateUserInfo(userInfo: ProivderInfo | PatientInfo): Observable<void> {
-    return this.apiService.put(this.endpoints.updateUserInfo, userInfo);
+    return this.apiService.put(this.baseUrl, this.endpoints.updateUserInfo, userInfo);
   }
 
   public updateMfa(enabled: boolean, method: string | null): Observable<UserResponse> {
-    return this.apiService.put(this.endpoints.updateTwoFactor, {
+    return this.apiService.put(this.baseUrl, this.endpoints.updateTwoFactor, {
       enabled,
       method,
     });
   }
 
   public createUser(userData: User): Observable<UserDataResponse> {
-    return this.apiService.post<UserDataResponse>(this.endpoints.registerUser, userData);
+    return this.apiService.post<UserDataResponse>(
+      this.baseUrl,
+      this.endpoints.registerUser,
+      userData,
+    );
   }
 
   public updateUser(id: number, userData: User): Observable<UserDataResponse> {
-    return this.apiService.put<UserDataResponse>(this.endpoints.handleUser(id), userData);
+    return this.apiService.put<UserDataResponse>(
+      this.baseUrl,
+      this.endpoints.handleUser(id),
+      userData,
+    );
   }
 
   public toggleStatus(id: number): Observable<UserDataResponse> {
-    return this.apiService.put<UserDataResponse>(this.endpoints.handleStatus(id), {});
+    return this.apiService.put<UserDataResponse>(this.baseUrl, this.endpoints.handleStatus(id), {});
   }
 
   public getUsers(params?: FetchParams): Observable<UserDataResponse> {
@@ -90,10 +100,13 @@ export class UserService {
     }
 
     const queryString = queryParts.length ? `?${queryParts.join('&')}` : '';
-    return this.apiService.get<UserDataResponse>(this.endpoints.getUsers(queryString));
+    return this.apiService.get<UserDataResponse>(
+      this.baseUrl,
+      this.endpoints.getUsers(queryString),
+    );
   }
 
   public deleteUser(id: number): Observable<UserDataResponse> {
-    return this.apiService.delete(this.endpoints.handleUser(id));
+    return this.apiService.delete(this.baseUrl, this.endpoints.handleUser(id));
   }
 }

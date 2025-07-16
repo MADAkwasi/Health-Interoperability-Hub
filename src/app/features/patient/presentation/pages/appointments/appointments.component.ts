@@ -11,6 +11,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { LoaderComponent } from '@shared/components/loader/loader.component';
 import { finalize } from 'rxjs';
 import { AppointmentService } from '@core/services/appointment/appointmemnt.service';
+import { RoomService } from '@core/services/room/room.service';
 
 @Component({
   selector: 'app-appointments-page',
@@ -27,6 +28,7 @@ import { AppointmentService } from '@core/services/appointment/appointmemnt.serv
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppointmentsPageComponent {
+  private readonly roomService = inject(RoomService);
   private readonly appointmentService = inject(AppointmentService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -197,9 +199,14 @@ export class AppointmentsPageComponent {
       });
   }
 
-  public messageDoctor(appointmentId: string): void {
+  public messageDoctor(providerId: string): void {
     this.openModalAppointmentId = null;
-    this.router.navigate([`/chat/${appointmentId}`]);
+
+    this.roomService.getOrCreateRoom(providerId).subscribe({
+      next: (room) => {
+        this.router.navigate(['patients/appointments/message', room.id]);
+      },
+    });
   }
 
   public isActionLoading(appointmentId: string, status: string): boolean {

@@ -4,10 +4,12 @@ import { RoomService } from './room.service';
 import { ApiService } from '../api/api.service';
 import { of, throwError } from 'rxjs';
 import { endpoints } from '@shared/constants/endpoints';
+import { environment } from '@core/environments/environments';
 
 describe('RoomService', () => {
   let service: RoomService;
   let apiServiceMock: jest.Mocked<ApiService>;
+  const baseUrl = environment.notificationUrl;
 
   const mockRoom: any = { id: '1', name: 'Test Room' };
   const mockRooms: any[] = [mockRoom];
@@ -35,9 +37,11 @@ describe('RoomService', () => {
 
       service.getOrCreateRoom('user123').subscribe();
 
-      expect(apiServiceMock.post).toHaveBeenCalledWith(endpoints.chatRoom.getOrCreateRoom, {
-        targetUserId: 'user123',
-      });
+      expect(apiServiceMock.post).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.chatRoom.getOrCreateRoom,
+        { targetUserId: 'user123' },
+      );
     });
 
     it('should return the created room', (done) => {
@@ -62,12 +66,12 @@ describe('RoomService', () => {
   });
 
   describe('getUserRooms', () => {
-    it('should call apiService.get with correct endpoint', () => {
+    it('should call apiService.get with correct parameters', () => {
       apiServiceMock.get.mockReturnValue(of(mockRooms));
 
       service.getUserRooms().subscribe();
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith(endpoints.chatRoom.getUserRooms);
+      expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.chatRoom.getUserRooms);
     });
 
     it('should return array of rooms', (done) => {
@@ -92,12 +96,15 @@ describe('RoomService', () => {
   });
 
   describe('getRoomDetails', () => {
-    it('should call apiService.get with correct endpoint', () => {
+    it('should call apiService.get with correct parameters', () => {
       apiServiceMock.get.mockReturnValue(of(mockRoom));
 
       service.getRoomDetails('room123').subscribe();
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith(endpoints.chatRoom.getRoomDetails('room123'));
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.chatRoom.getRoomDetails('room123'),
+      );
     });
 
     it('should return room details', (done) => {

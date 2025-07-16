@@ -41,7 +41,7 @@
           title="Message patient"
           variant="secondary"
           customStyles="text-sm"
-          [disabled]="!patient()"
+          (clickEvent)="handleMessagePatient()"
           >Message Patient</app-button
         >
         @if (activeTab() !== 3) {

@@ -26,6 +26,7 @@ export interface ChatMessage {
 
 export interface Room {
   id: string;
+  active: boolean;
   participants: Participant[];
   lastMessage?: ChatMessage;
   createdAt: string;
@@ -34,6 +35,7 @@ export interface Room {
 }
 export interface Participant {
   userId: string;
+  active: boolean;
   userName: string;
   role: 'member' | 'admin';
   joinedAt: string;

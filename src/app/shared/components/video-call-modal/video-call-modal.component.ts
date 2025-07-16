@@ -51,12 +51,10 @@ export class VideoCallModalComponent implements OnInit, OnDestroy {
   private localStream?: MediaStream;
   private readonly currentCallId = signal('');
 
-  // Signals
   protected readonly isMuted = signal(false);
   protected readonly isVideoEnabled = signal(true);
   protected readonly callStatus = signal<'Connecting...' | 'Connected' | 'Failed'>('Connecting...');
 
-  // Icons
   protected readonly icons = {
     Video,
     VideoOff,
@@ -70,7 +68,6 @@ export class VideoCallModalComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initializeCall();
 
-    // Listen to WebSocket messages
     this.webSocketService.messages$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((message) => this.handleWebSocketMessage(message));
@@ -82,20 +79,16 @@ export class VideoCallModalComponent implements OnInit, OnDestroy {
 
   private async initializeCall(): Promise<void> {
     try {
-      // Initialize media
       await this.initializeMedia();
 
-      // Send call type to server
       this.webSocketService.send({
         type: 'call-type',
         roomId: this.roomId(),
         callType: this.isVideoCall() ? 'video' : 'voice',
       });
 
-      // Initialize peer connection
       this.initializePeerConnection();
 
-      // Create offer
       await this.createOffer();
     } catch (error) {
       console.error('Failed to initialize call:', error);
@@ -139,14 +132,12 @@ export class VideoCallModalComponent implements OnInit, OnDestroy {
 
     this.peerConnection = new RTCPeerConnection(configuration);
 
-    // Add local stream tracks
     if (this.localStream) {
       this.localStream.getTracks().forEach((track) => {
         this.peerConnection!.addTrack(track, this.localStream!);
       });
     }
 
-    // Handle remote stream
     this.peerConnection.ontrack = (event) => {
       if (this.remoteVideoRef() && event.streams[0]) {
         const remoteVideoElement = this.remoteVideoRef()?.nativeElement;
@@ -157,7 +148,6 @@ export class VideoCallModalComponent implements OnInit, OnDestroy {
       this.callStatus.set('Connected');
     };
 
-    // Handle ICE candidates
     this.peerConnection.onicecandidate = (event) => {
       if (event.candidate) {
         this.webSocketService.send({
@@ -169,7 +159,6 @@ export class VideoCallModalComponent implements OnInit, OnDestroy {
       }
     };
 
-    // Handle connection state
     this.peerConnection.onconnectionstatechange = () => {
       if (this.peerConnection?.connectionState === 'connected') {
         this.callStatus.set('Connected');
@@ -305,17 +294,14 @@ export class VideoCallModalComponent implements OnInit, OnDestroy {
   }
 
   private cleanup(): void {
-    // Stop local stream
     if (this.localStream) {
       this.localStream.getTracks().forEach((track) => track.stop());
     }
 
-    // Close peer connection
     if (this.peerConnection) {
       this.peerConnection.close();
     }
 
-    // Clear video elements
     if (this.localVideoRef()) {
       const localVideoElement = this.localVideoRef()?.nativeElement;
       if (localVideoElement) {
@@ -331,7 +317,6 @@ export class VideoCallModalComponent implements OnInit, OnDestroy {
   }
 
   private getTargetUserId(): string {
-    // In a real implementation, this would return the actual recipient's user ID
     return 'recipient-user-id';
   }
 

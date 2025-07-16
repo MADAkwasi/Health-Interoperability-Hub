@@ -21,6 +21,8 @@ describe('ChatBubbleComponent', () => {
       fileName: 'image.png',
     } as ChatMessage);
     fixture.componentRef.setInput('isOwn', false);
+    fixture.componentRef.setInput('message', {} as ChatMessage);
+    fixture.componentRef.setInput('name', 'Dr. Sarah Johnson');
   });
 
   it('should create', () => {
@@ -255,6 +257,70 @@ describe('ChatBubbleComponent', () => {
       expect(component['formatFileSize'](1024 * 1024 * 1024 * 1024)).toBe('1 TB');
       expect(component['formatFileSize'](1.5 * 1024 * 1024 * 1024 * 1024)).toBe('1.5 TB');
       expect(component['formatFileSize'](1024 * 1024 * 1024 * 1024 * 1024)).toBe('1024 TB');
+    });
+  });
+
+  describe('Image Loading', () => {
+    it('should handle successful image load', () => {
+      expect(component['isImageLoaded']()).toBe(false);
+      expect(component['imageLoadError']()).toBe(false);
+
+      component.onImageLoad();
+
+      expect(component['isImageLoaded']()).toBe(true);
+      expect(component['imageLoadError']()).toBe(false);
+    });
+
+    it('should handle image load error', () => {
+      expect(component['isImageLoaded']()).toBe(false);
+      expect(component['imageLoadError']()).toBe(false);
+
+      component.onImageError();
+
+      expect(component['isImageLoaded']()).toBe(false);
+      expect(component['imageLoadError']()).toBe(true);
+    });
+  });
+
+  describe('getFileUrl', () => {
+    it('should add timestamp parameter to URL without existing query params', () => {
+      fixture.componentRef.setInput('message', {
+        fileUrl: 'http://example.com/image.png',
+      } as ChatMessage);
+      fixture.detectChanges();
+
+      const result = component['getFileUrl']();
+      expect(result).toMatch(/^http:\/\/example\.com\/image\.png\?t=\d+$/);
+    });
+
+    it('should append timestamp parameter to URL with existing query params', () => {
+      fixture.componentRef.setInput('message', {
+        fileUrl: 'http://example.com/image.png?width=200',
+      } as ChatMessage);
+      fixture.detectChanges();
+
+      const result = component['getFileUrl']();
+      expect(result).toMatch(/^http:\/\/example\.com\/image\.png\?width=200&t=\d+$/);
+    });
+
+    it('should handle empty fileUrl', () => {
+      fixture.componentRef.setInput('message', {
+        fileUrl: '',
+      } as ChatMessage);
+      fixture.detectChanges();
+
+      const result = component['getFileUrl']();
+      expect(result).toMatch(/^\?t=\d+$/);
+    });
+
+    it('should handle undefined fileUrl', () => {
+      fixture.componentRef.setInput('message', {
+        fileUrl: undefined,
+      } as ChatMessage);
+      fixture.detectChanges();
+
+      const result = component['getFileUrl']();
+      expect(result).toMatch(/^\?t=\d+$/);
     });
   });
 });

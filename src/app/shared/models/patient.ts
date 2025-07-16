@@ -1,7 +1,6 @@
+/* eslint-disable no-unused-vars */
 import { Gender } from './user';
 import { Allergy, Condition } from './allergiesAndConditions';
-
-/* eslint-disable no-unused-vars */
 
 export interface PaginatedPatientNoteResponse {
   success: boolean;
@@ -60,23 +59,11 @@ export interface PatientNote {
   private: boolean;
 }
 
-export interface PatientVisit {
-  id: string;
-  providerId: string;
-  providerName: string;
-  visitDate: string;
-  purpose: string;
-  notes: string;
-  status: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface Visit {
-  date: string;
-  type: 'Check-up' | 'Follow-up' | 'Acute Visit';
-  doctor: string;
-  visitNotes: string;
+export interface MedicalInfo {
+  physician: string;
+  bloodType: string;
+  height: number;
+  weight: number;
 }
 
 export interface PatientResponse {
@@ -152,6 +139,18 @@ export interface Medication {
   frequency: string;
   startDate: string;
   endDate: string;
+}
+
+export interface PatientVisit {
+  id: string;
+  providerId: string;
+  providerName: string;
+  visitDate: string;
+  purpose: string;
+  notes: string;
+  status: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface PatientInfo {

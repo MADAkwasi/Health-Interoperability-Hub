@@ -3,6 +3,7 @@ import { ApiService } from '../api/api.service';
 import { endpoints } from '@shared/constants/endpoints';
 import { Appointment, AppointmentResponse, Pageable } from '@shared/models/appointments';
 import { Observable } from 'rxjs';
+import { environment } from '@core/environments/environments';
 
 @Injectable({
   providedIn: 'root',
@@ -10,6 +11,7 @@ import { Observable } from 'rxjs';
 export class AppointmentService {
   private readonly apiService = inject(ApiService);
   private readonly endpoint = endpoints.appointments;
+  private readonly baseUrl = environment.gatewayUrl;
 
   public getAppointments(params: Pageable): Observable<AppointmentResponse> {
     const queryParts: string[] = [];
@@ -27,14 +29,21 @@ export class AppointmentService {
     }
 
     const queryString = queryParts.length ? `?${queryParts.join('&')}` : '';
-    return this.apiService.get<AppointmentResponse>(this.endpoint.getAppointments(queryString));
+    return this.apiService.get<AppointmentResponse>(
+      this.baseUrl,
+      this.endpoint.getAppointments(queryString),
+    );
   }
 
   public deleteAppointment(id: string): Observable<void> {
-    return this.apiService.delete<void>(this.endpoint.deleteAppointment(id));
+    return this.apiService.delete<void>(this.baseUrl, this.endpoint.deleteAppointment(id));
   }
 
   public updateAppointment({ id, status }: Appointment): Observable<void> {
-    return this.apiService.patch<void>(this.endpoint.updateAppointment(id, status), {});
+    return this.apiService.patch<void>(
+      this.baseUrl,
+      this.endpoint.updateAppointment(id, status),
+      {},
+    );
   }
 }
