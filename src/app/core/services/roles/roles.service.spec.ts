@@ -5,6 +5,7 @@ import { ApiService } from '../api/api.service';
 import { endpoints } from '@shared/constants/endpoints';
 import { Role, RolesResponse } from '../../../shared/models/user';
 import { PermissionsResponse } from '@shared/models';
+import { environment } from '@core/environments/environments';
 
 const mockApiService = {
   get: jest.fn(),
@@ -16,13 +17,14 @@ const mockApiService = {
 
 describe('RoleService', () => {
   let service: RoleService;
+  const baseUrl = environment.gatewayUrl;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [RoleService, { provide: ApiService, useValue: mockApiService }],
     });
     service = TestBed.inject(RoleService);
-    jest.clearAllMocks(); // Clear mocks before each test
+    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -30,14 +32,14 @@ describe('RoleService', () => {
   });
 
   describe('getRoles', () => {
-    it('should call ApiService.get with handleRoles endpoint and return RolesResponse', (done) => {
+    it('should call ApiService.get with correct parameters and return RolesResponse', (done) => {
       const mockResponse: RolesResponse = { message: 'Success', data: [{ id: 1, name: 'Admin' }] };
       mockApiService.get.mockReturnValue(of(mockResponse));
 
       service.getRoles().subscribe({
         next: (response) => {
           expect(response).toEqual(mockResponse);
-          expect(mockApiService.get).toHaveBeenCalledWith(endpoints.roles.handleRoles);
+          expect(mockApiService.get).toHaveBeenCalledWith(baseUrl, endpoints.roles.handleRoles);
           done();
         },
         error: () => done.fail('Expected success, but got error'),
@@ -52,7 +54,7 @@ describe('RoleService', () => {
         next: () => done.fail('Expected error, but got success'),
         error: (err) => {
           expect(err).toEqual(error);
-          expect(mockApiService.get).toHaveBeenCalledWith(endpoints.roles.handleRoles);
+          expect(mockApiService.get).toHaveBeenCalledWith(baseUrl, endpoints.roles.handleRoles);
           done();
         },
       });
@@ -60,7 +62,7 @@ describe('RoleService', () => {
   });
 
   describe('getPermissions', () => {
-    it('should call ApiService.get with getPermissions endpoint and return PermissionsResponse', (done) => {
+    it('should call ApiService.get with correct parameters and return PermissionsResponse', (done) => {
       const mockResponse: PermissionsResponse = {
         data: [{ id: 2, name: 'READ' }],
         success: true,
@@ -71,7 +73,11 @@ describe('RoleService', () => {
       service.getPermissions().subscribe({
         next: (response: RolesResponse) => {
           expect(response).toEqual(mockResponse);
-          expect(mockApiService.get).toHaveBeenCalledWith(endpoints.roles.getPermissions, {});
+          expect(mockApiService.get).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.getPermissions,
+            {},
+          );
           done();
         },
         error: () => done.fail('Expected success, but got error'),
@@ -86,7 +92,11 @@ describe('RoleService', () => {
         next: () => done.fail('Expected error, but got success'),
         error: (err) => {
           expect(err).toEqual(error);
-          expect(mockApiService.get).toHaveBeenCalledWith(endpoints.roles.getPermissions, {});
+          expect(mockApiService.get).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.getPermissions,
+            {},
+          );
           done();
         },
       });
@@ -94,7 +104,7 @@ describe('RoleService', () => {
   });
 
   describe('createRole', () => {
-    it('should call ApiService.post with handleRoles endpoint and role data', (done) => {
+    it('should call ApiService.post with correct parameters and role data', (done) => {
       const roleData: Role = { id: 2, name: 'Editor' };
       const mockResponse: RolesResponse = { data: [roleData], message: 'Success' };
       mockApiService.post.mockReturnValue(of(mockResponse));
@@ -102,7 +112,11 @@ describe('RoleService', () => {
       service.createRole(roleData).subscribe({
         next: (response) => {
           expect(response).toEqual(mockResponse);
-          expect(mockApiService.post).toHaveBeenCalledWith(endpoints.roles.handleRoles, roleData);
+          expect(mockApiService.post).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.handleRoles,
+            roleData,
+          );
           done();
         },
         error: () => done.fail('Expected success, but got error'),
@@ -118,7 +132,11 @@ describe('RoleService', () => {
         next: () => done.fail('Expected error, but got success'),
         error: (err) => {
           expect(err).toEqual(error);
-          expect(mockApiService.post).toHaveBeenCalledWith(endpoints.roles.handleRoles, roleData);
+          expect(mockApiService.post).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.handleRoles,
+            roleData,
+          );
           done();
         },
       });
@@ -126,7 +144,7 @@ describe('RoleService', () => {
   });
 
   describe('updateRole', () => {
-    it('should call ApiService.put with handleRole endpoint and role data', (done) => {
+    it('should call ApiService.put with correct parameters and role data', (done) => {
       const roleData: Role = { id: 1, name: 'Updated Admin' };
       const mockResponse: RolesResponse = { data: [roleData], message: 'Success' };
       mockApiService.put.mockReturnValue(of(mockResponse));
@@ -134,7 +152,11 @@ describe('RoleService', () => {
       service.updateRole({ id: 1, roleData }).subscribe({
         next: (response) => {
           expect(response).toEqual(mockResponse);
-          expect(mockApiService.put).toHaveBeenCalledWith(endpoints.roles.handleRole(1), roleData);
+          expect(mockApiService.put).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.handleRole(1),
+            roleData,
+          );
           done();
         },
         error: () => done.fail('Expected success, but got error'),
@@ -150,7 +172,11 @@ describe('RoleService', () => {
         next: () => done.fail('Expected error, but got success'),
         error: (err) => {
           expect(err).toEqual(error);
-          expect(mockApiService.put).toHaveBeenCalledWith(endpoints.roles.handleRole(1), roleData);
+          expect(mockApiService.put).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.handleRole(1),
+            roleData,
+          );
           done();
         },
       });
@@ -158,7 +184,7 @@ describe('RoleService', () => {
   });
 
   describe('updateRoleStatus', () => {
-    it('should call ApiService.patch with handleRole endpoint', (done) => {
+    it('should call ApiService.patch with correct parameters', (done) => {
       const mockResponse: RolesResponse = {
         data: [{ id: 1, name: 'Admin', active: true }],
         message: 'Success',
@@ -168,7 +194,11 @@ describe('RoleService', () => {
       service.updateRoleStatus(1).subscribe({
         next: (response) => {
           expect(response).toEqual(mockResponse);
-          expect(mockApiService.patch).toHaveBeenCalledWith(endpoints.roles.handleRole(1), {});
+          expect(mockApiService.patch).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.handleRole(1),
+            {},
+          );
           done();
         },
         error: () => done.fail('Expected success, but got error'),
@@ -183,7 +213,11 @@ describe('RoleService', () => {
         next: () => done.fail('Expected error, but got success'),
         error: (err) => {
           expect(err).toEqual(error);
-          expect(mockApiService.patch).toHaveBeenCalledWith(endpoints.roles.handleRole(1), {});
+          expect(mockApiService.patch).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.handleRole(1),
+            {},
+          );
           done();
         },
       });
@@ -191,14 +225,17 @@ describe('RoleService', () => {
   });
 
   describe('deleteRole', () => {
-    it('should call ApiService.delete with handleRole endpoint', (done) => {
+    it('should call ApiService.delete with correct parameters', (done) => {
       const mockResponse: RolesResponse = { data: [], message: 'Success' };
       mockApiService.delete.mockReturnValue(of(mockResponse));
 
       service.deleteRole(1).subscribe({
         next: (response) => {
           expect(response).toEqual(mockResponse);
-          expect(mockApiService.delete).toHaveBeenCalledWith(endpoints.roles.handleRole(1));
+          expect(mockApiService.delete).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.handleRole(1),
+          );
           done();
         },
         error: () => done.fail('Expected success, but got error'),
@@ -213,7 +250,10 @@ describe('RoleService', () => {
         next: () => done.fail('Expected error, but got success'),
         error: (err) => {
           expect(err).toEqual(error);
-          expect(mockApiService.delete).toHaveBeenCalledWith(endpoints.roles.handleRole(1));
+          expect(mockApiService.delete).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.handleRole(1),
+          );
           done();
         },
       });

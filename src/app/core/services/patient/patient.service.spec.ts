@@ -12,10 +12,13 @@ import {
   PatientNote,
   PaginatedPatientVisitResponse,
 } from '@shared/models/patient';
+import { environment } from '@core/environments/environments';
+import { endpoints } from '@shared/constants/endpoints';
 
 describe('PatientService', () => {
   let service: PatientService;
   let apiServiceMock: jest.Mocked<ApiService>;
+  const baseUrl = environment.gatewayUrl;
 
   const mockPaginatedResponse: PaginatedPatientResponse = {
     content: [],
@@ -129,14 +132,14 @@ describe('PatientService', () => {
   });
 
   describe('getAllPatients', () => {
-    it('should call ApiService.get with correct endpoint', () => {
+    it('should call ApiService.get with correct parameters', () => {
       apiServiceMock.get.mockReturnValue(of(mockPaginatedResponse));
 
       service.getAllPatients().subscribe((response) => {
         expect(response).toEqual(mockPaginatedResponse);
       });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/patients?');
+      expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.patients.getAll());
     });
 
     it('should include query parameters when provided', () => {
@@ -145,13 +148,14 @@ describe('PatientService', () => {
       service.getAllPatients('test', 1, 10, '18-30', 'male', '2025-01-01').subscribe();
 
       expect(apiServiceMock.get).toHaveBeenCalledWith(
-        'auth/patients?query=test&page=1&size=10&ageRange=18-30&gender=male&lastUpdatedAfter=2025-01-01',
+        baseUrl,
+        endpoints.patients.getAll('test', 1, 10, '18-30', 'male', '2025-01-01'),
       );
     });
   });
 
   describe('getPatientById', () => {
-    it('should call ApiService.get with correct endpoint and id', () => {
+    it('should call ApiService.get with correct parameters', () => {
       const testId = '123';
       apiServiceMock.get.mockReturnValue(of(mockPatientResponse));
 
@@ -159,25 +163,25 @@ describe('PatientService', () => {
         expect(response).toEqual(mockPatientResponse);
       });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith(`patients/${testId}/summary`);
+      expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.patients.getById(testId));
     });
   });
 
   describe('requestAccess', () => {
-    it('should call ApiService.post with correct endpoint and payload', () => {
+    it('should call ApiService.post with correct parameters', () => {
       const testId = '123';
       apiServiceMock.post.mockReturnValue(of(undefined));
 
-      service.requestAccess(testId).subscribe(() => {
-        expect(apiServiceMock.post).toHaveBeenCalledWith('patients/consents', {
-          patientId: testId,
-        });
+      service.requestAccess(testId).subscribe();
+
+      expect(apiServiceMock.post).toHaveBeenCalledWith(baseUrl, endpoints.patients.requestAccess, {
+        patientId: testId,
       });
     });
   });
 
   describe('getPatientConsent', () => {
-    it('should call ApiService.get with correct endpoint and id', () => {
+    it('should call ApiService.get with correct parameters', () => {
       const testId = 1;
       apiServiceMock.get.mockReturnValue(of(mockConsentResponse));
 
@@ -185,64 +189,67 @@ describe('PatientService', () => {
         expect(response).toEqual(mockConsentResponse);
       });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith(`patients/consents/${testId}`);
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.patients.getConsent(testId),
+      );
     });
   });
 
   describe('getPatientNotes', () => {
-    it('should call ApiService.get with correct endpoint', () => {
+    it('should call ApiService.get with correct parameters', () => {
       apiServiceMock.get.mockReturnValue(of(mockPaginatedNotesResponse));
 
       service.getPatientNotes().subscribe((response) => {
         expect(response).toEqual(mockPaginatedNotesResponse);
       });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith('patients/notes');
+      expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.patients.handleNotes);
     });
   });
 
   describe('postPatientNotes', () => {
-    it('should call ApiService.post with correct endpoint and payload', () => {
+    it('should call ApiService.post with correct parameters', () => {
       const testTitle = 'Test Note';
       const testContent = 'This is a test note content';
       apiServiceMock.post.mockReturnValue(of(undefined));
 
-      service.postPatientNotes(testTitle, testContent).subscribe(() => {
-        expect(apiServiceMock.post).toHaveBeenCalledWith('patients/notes', {
-          title: testTitle,
-          content: testContent,
-        });
+      service.postPatientNotes(testTitle, testContent).subscribe();
+
+      expect(apiServiceMock.post).toHaveBeenCalledWith(baseUrl, endpoints.patients.handleNotes, {
+        title: testTitle,
+        content: testContent,
       });
     });
   });
 
   describe('getPatientVisits', () => {
-    it('should call ApiService.get with correct endpoint', () => {
+    it('should call ApiService.get with correct parameters', () => {
       apiServiceMock.get.mockReturnValue(of(mockPaginatedVisitsResponse));
 
       service.getPatientVisits().subscribe((response) => {
         expect(response).toEqual(mockPaginatedVisitsResponse);
       });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith('patients/visits?size=20&sortDir=desc');
+      expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.patients.getVisits);
     });
   });
 
   describe('postPatientVisits', () => {
-    it('should call ApiService.post with correct endpoint and payload', () => {
+    it('should call ApiService.post with correct parameters', () => {
       const testTitle = 'Checkup';
       const testDate = '2025-07-01T10:00:00Z';
       const testNote = 'Routine checkup';
       const testPatientId = '123';
       apiServiceMock.post.mockReturnValue(of(undefined));
 
-      service.postPatientVisits(testTitle, testDate, testNote, testPatientId).subscribe(() => {
-        expect(apiServiceMock.post).toHaveBeenCalledWith('patients/visits', {
-          purpose: testTitle,
-          visitDate: testDate,
-          notes: testNote,
-          patientId: testPatientId,
-        });
+      service.postPatientVisits(testTitle, testDate, testNote, testPatientId).subscribe();
+
+      expect(apiServiceMock.post).toHaveBeenCalledWith(baseUrl, endpoints.patients.postVisits, {
+        purpose: testTitle,
+        visitDate: testDate,
+        notes: testNote,
+        patientId: testPatientId,
       });
     });
   });

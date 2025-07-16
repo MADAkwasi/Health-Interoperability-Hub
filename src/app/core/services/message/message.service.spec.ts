@@ -5,10 +5,12 @@ import { HttpHeaders } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { endpoints } from '@shared/constants/endpoints';
+import { environment } from '@core/environments/environments';
 
 describe('MessageService', () => {
   let service: MessageService;
   let apiServiceMock: jest.Mocked<ApiService>;
+  const baseUrl = environment.notificationUrl;
 
   beforeEach(() => {
     apiServiceMock = {
@@ -50,10 +52,14 @@ describe('MessageService', () => {
 
       service.getRoomMessages('room1', 1, 20).subscribe();
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith(endpoints.messages.getRoomMessages('room1'), {
-        params: { page: '1', size: '20' },
-        headers: expect.any(HttpHeaders),
-      });
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.messages.getRoomMessages('room1'),
+        {
+          params: { page: '1', size: '20' },
+          headers: expect.any(HttpHeaders),
+        },
+      );
     });
 
     it('should return empty array on error', (done) => {
@@ -70,10 +76,14 @@ describe('MessageService', () => {
 
       service.getRoomMessages('room1').subscribe();
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith(expect.any(String), {
-        params: { page: '0', size: '50' },
-        headers: expect.any(HttpHeaders),
-      });
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.messages.getRoomMessages('room1'),
+        {
+          params: { page: '0', size: '50' },
+          headers: expect.any(HttpHeaders),
+        },
+      );
     });
   });
 
@@ -84,6 +94,7 @@ describe('MessageService', () => {
       service.markMessageAsRead('msg1').subscribe();
 
       expect(apiServiceMock.post).toHaveBeenCalledWith(
+        baseUrl,
         endpoints.messages.markMessageAsRead('msg1'),
         {},
         { headers: expect.any(HttpHeaders) },

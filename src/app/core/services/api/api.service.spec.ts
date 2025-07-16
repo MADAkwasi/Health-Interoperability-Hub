@@ -32,7 +32,7 @@ describe('ApiService', () => {
       const testEndpoint = 'test';
       const mockResponse = { data: 'test data' };
 
-      (service as any).get(testEndpoint).subscribe((response: any) => {
+      service.get(baseUrl, testEndpoint).subscribe((response: any) => {
         expect(response).toEqual(mockResponse);
       });
 
@@ -45,7 +45,7 @@ describe('ApiService', () => {
       const testEndpoint = 'test';
       const options = { params: { key: 'value' } };
 
-      (service as any).get(testEndpoint, options).subscribe();
+      service.get(baseUrl, testEndpoint, options).subscribe();
 
       const req = httpMock.expectOne(`${baseUrl}/${testEndpoint}?key=value`);
       expect(req.request.method).toBe('GET');
@@ -59,7 +59,7 @@ describe('ApiService', () => {
       const testBody = { name: 'test' };
       const mockResponse = { id: 1, name: 'test' };
 
-      (service as any).post(testEndpoint, testBody).subscribe((response: any) => {
+      service.post(baseUrl, testEndpoint, testBody).subscribe((response: any) => {
         expect(response).toEqual(mockResponse);
       });
 
@@ -74,7 +74,7 @@ describe('ApiService', () => {
       const testBody = { name: 'test' };
       const options: HttpOptions = { headers: { 'Custom-Header': 'value' } };
 
-      (service as any).post(testEndpoint, testBody, options).subscribe();
+      service.post(baseUrl, testEndpoint, testBody, options).subscribe();
 
       const req = httpMock.expectOne(`${baseUrl}/${testEndpoint}`);
       expect(req.request.method).toBe('POST');
@@ -89,7 +89,7 @@ describe('ApiService', () => {
       const testBody = { name: 'updated' };
       const mockResponse = { id: 1, name: 'updated' };
 
-      (service as any).put(testEndpoint, testBody).subscribe((response: any) => {
+      service.put(baseUrl, testEndpoint, testBody).subscribe((response: any) => {
         expect(response).toEqual(mockResponse);
       });
 
@@ -104,10 +104,40 @@ describe('ApiService', () => {
       const testBody = { name: 'updated' };
       const options: HttpOptions = { headers: { 'Custom-Header': 'value' } };
 
-      (service as any).put(testEndpoint, testBody, options).subscribe();
+      service.put(baseUrl, testEndpoint, testBody, options).subscribe();
 
       const req = httpMock.expectOne(`${baseUrl}/${testEndpoint}`);
       expect(req.request.method).toBe('PUT');
+      expect(req.request.headers.get('Custom-Header')).toBe('value');
+      req.flush({});
+    });
+  });
+
+  describe('patch', () => {
+    it('should make a PATCH request to the correct endpoint with body', () => {
+      const testEndpoint = 'test/1';
+      const testBody = { name: 'partially-updated' };
+      const mockResponse = { id: 1, name: 'partially-updated' };
+
+      service.patch(baseUrl, testEndpoint, testBody).subscribe((response: any) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      const req = httpMock.expectOne(`${baseUrl}/${testEndpoint}`);
+      expect(req.request.method).toBe('PATCH');
+      expect(req.request.body).toEqual(testBody);
+      req.flush(mockResponse);
+    });
+
+    it('should include options in PATCH request', () => {
+      const testEndpoint = 'test/1';
+      const testBody = { name: 'partially-updated' };
+      const options: HttpOptions = { headers: { 'Custom-Header': 'value' } };
+
+      service.patch(baseUrl, testEndpoint, testBody, options).subscribe();
+
+      const req = httpMock.expectOne(`${baseUrl}/${testEndpoint}`);
+      expect(req.request.method).toBe('PATCH');
       expect(req.request.headers.get('Custom-Header')).toBe('value');
       req.flush({});
     });
@@ -118,7 +148,7 @@ describe('ApiService', () => {
       const testEndpoint = 'test/1';
       const mockResponse = {};
 
-      (service as any).delete(testEndpoint).subscribe((response: any) => {
+      service.delete(baseUrl, testEndpoint).subscribe((response: any) => {
         expect(response).toEqual(mockResponse);
       });
 
@@ -131,7 +161,7 @@ describe('ApiService', () => {
       const testEndpoint = 'test/1';
       const options = { params: { softDelete: 'true' } };
 
-      (service as any).delete(testEndpoint, options).subscribe();
+      service.delete(baseUrl, testEndpoint, options).subscribe();
 
       const req = httpMock.expectOne(`${baseUrl}/${testEndpoint}?softDelete=true`);
       expect(req.request.method).toBe('DELETE');

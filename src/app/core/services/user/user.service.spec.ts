@@ -3,10 +3,13 @@ import { of, throwError } from 'rxjs';
 import { UserService } from './user.service';
 import { ApiService } from '../api/api.service';
 import { Gender, UserProfile, UserResponse, User, UserDataResponse } from '@shared/models';
+import { endpoints } from '@shared/constants/endpoints';
+import { environment } from '@core/environments/environments';
 
 describe('UserService', () => {
   let service: UserService;
   let apiServiceMock: jest.Mocked<ApiService>;
+  const baseUrl = environment.gatewayUrl;
 
   const mockUserResponse: UserResponse = {
     success: true,
@@ -73,14 +76,14 @@ describe('UserService', () => {
   });
 
   describe('getUserInfo', () => {
-    it('should call API with correct endpoint and return user data', () => {
+    it('should call API with correct parameters and return user data', () => {
       apiServiceMock.get.mockReturnValue(of(mockUserResponse));
 
       service.getUserInfo().subscribe((response) => {
         expect(response).toEqual(mockUserResponse);
       });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users/me/profile');
+      expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.user.getInfo);
     });
 
     it('should handle error when getting user info', () => {
@@ -93,12 +96,12 @@ describe('UserService', () => {
         },
       });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users/me/profile');
+      expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.user.getInfo);
     });
   });
 
   describe('changeUserPassword', () => {
-    it('should call API with correct endpoint and payload', () => {
+    it('should call API with correct parameters and payload', () => {
       apiServiceMock.put.mockReturnValue(of(undefined));
 
       const currentPassword = 'oldPass123';
@@ -108,7 +111,7 @@ describe('UserService', () => {
       service
         .changeUserPassword({ currentPassword, newPassword, confirmPassword })
         .subscribe(() => {
-          expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/password', {
+          expect(apiServiceMock.put).toHaveBeenCalledWith(baseUrl, endpoints.user.updatePassword, {
             currentPassword,
             newPassword,
             confirmPassword,
@@ -132,7 +135,7 @@ describe('UserService', () => {
           },
         });
 
-      expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/password', {
+      expect(apiServiceMock.put).toHaveBeenCalledWith(baseUrl, endpoints.user.updatePassword, {
         currentPassword: 'old',
         newPassword: 'new',
         confirmPassword: 'new',
@@ -141,7 +144,7 @@ describe('UserService', () => {
   });
 
   describe('updateUserInfo', () => {
-    it('should call API with correct endpoint and payload', () => {
+    it('should call API with correct parameters and payload', () => {
       apiServiceMock.put.mockReturnValue(of(undefined));
 
       const userInfo: Omit<UserProfile, 'twoFactorMethod' | 'twoFactorEnabled' | 'roles' | 'id'> = {
@@ -160,7 +163,11 @@ describe('UserService', () => {
       };
 
       service.updateUserInfo(userInfo).subscribe(() => {
-        expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me', userInfo);
+        expect(apiServiceMock.put).toHaveBeenCalledWith(
+          baseUrl,
+          endpoints.user.updateUserInfo,
+          userInfo,
+        );
       });
     });
 
@@ -189,7 +196,11 @@ describe('UserService', () => {
         },
       });
 
-      expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me', userInfo);
+      expect(apiServiceMock.put).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.user.updateUserInfo,
+        userInfo,
+      );
     });
   });
 
@@ -199,7 +210,7 @@ describe('UserService', () => {
 
       service.updateMfa(true, 'EMAIL').subscribe((response) => {
         expect(response).toEqual(mockUserResponse);
-        expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/two-factor', {
+        expect(apiServiceMock.put).toHaveBeenCalledWith(baseUrl, endpoints.user.updateTwoFactor, {
           enabled: true,
           method: 'EMAIL',
         });
@@ -211,7 +222,7 @@ describe('UserService', () => {
 
       service.updateMfa(true, 'SMS').subscribe((response) => {
         expect(response).toEqual(mockUserResponse);
-        expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/two-factor', {
+        expect(apiServiceMock.put).toHaveBeenCalledWith(baseUrl, endpoints.user.updateTwoFactor, {
           enabled: true,
           method: 'SMS',
         });
@@ -223,7 +234,7 @@ describe('UserService', () => {
 
       service.updateMfa(false, null).subscribe((response) => {
         expect(response).toEqual(mockUserResponse);
-        expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/two-factor', {
+        expect(apiServiceMock.put).toHaveBeenCalledWith(baseUrl, endpoints.user.updateTwoFactor, {
           enabled: false,
           method: null,
         });
@@ -240,7 +251,7 @@ describe('UserService', () => {
         },
       });
 
-      expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/me/two-factor', {
+      expect(apiServiceMock.put).toHaveBeenCalledWith(baseUrl, endpoints.user.updateTwoFactor, {
         enabled: true,
         method: 'EMAIL',
       });
@@ -248,12 +259,16 @@ describe('UserService', () => {
   });
 
   describe('createUser', () => {
-    it('should call API with correct endpoint and payload', () => {
+    it('should call API with correct parameters and payload', () => {
       apiServiceMock.post.mockReturnValue(of(mockUserDataResponse));
 
       service.createUser(mockUser).subscribe((response) => {
         expect(response).toEqual(mockUserDataResponse);
-        expect(apiServiceMock.post).toHaveBeenCalledWith('auth/users/register', mockUser);
+        expect(apiServiceMock.post).toHaveBeenCalledWith(
+          baseUrl,
+          endpoints.user.registerUser,
+          mockUser,
+        );
       });
     });
 
@@ -267,17 +282,25 @@ describe('UserService', () => {
         },
       });
 
-      expect(apiServiceMock.post).toHaveBeenCalledWith('auth/users/register', mockUser);
+      expect(apiServiceMock.post).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.user.registerUser,
+        mockUser,
+      );
     });
   });
 
   describe('updateUser', () => {
-    it('should call API with correct endpoint and payload', () => {
+    it('should call API with correct parameters and payload', () => {
       apiServiceMock.put.mockReturnValue(of(mockUserDataResponse));
 
       service.updateUser(1, mockUser).subscribe((response) => {
         expect(response).toEqual(mockUserDataResponse);
-        expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/1', mockUser);
+        expect(apiServiceMock.put).toHaveBeenCalledWith(
+          baseUrl,
+          endpoints.user.handleUser(1),
+          mockUser,
+        );
       });
     });
 
@@ -291,17 +314,25 @@ describe('UserService', () => {
         },
       });
 
-      expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/1', mockUser);
+      expect(apiServiceMock.put).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.user.handleUser(1),
+        mockUser,
+      );
     });
   });
 
   describe('toggleStatus', () => {
-    it('should call API with correct endpoint', () => {
+    it('should call API with correct parameters', () => {
       apiServiceMock.put.mockReturnValue(of(mockUserDataResponse));
 
       service.toggleStatus(1).subscribe((response) => {
         expect(response).toEqual(mockUserDataResponse);
-        expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/1/set-status', {});
+        expect(apiServiceMock.put).toHaveBeenCalledWith(
+          baseUrl,
+          endpoints.user.handleStatus(1),
+          {},
+        );
       });
     });
 
@@ -315,47 +346,62 @@ describe('UserService', () => {
         },
       });
 
-      expect(apiServiceMock.put).toHaveBeenCalledWith('auth/users/1/set-status', {});
+      expect(apiServiceMock.put).toHaveBeenCalledWith(baseUrl, endpoints.user.handleStatus(1), {});
     });
   });
 
   describe('getUsers', () => {
-    it('should call API with correct endpoint without params', () => {
+    it('should call API with correct parameters without params', () => {
       apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
       service.getUsers().subscribe((response) => {
         expect(response).toEqual(mockUserDataResponse);
-        expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users');
+        expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.user.getUsers(''));
       });
     });
 
     it('should call API with department param', () => {
       apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
       service.getUsers({ department: 'ENDOCRINOLOGY' }).subscribe();
-      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?department=ENDOCRINOLOGY');
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.user.getUsers('?department=ENDOCRINOLOGY'),
+      );
     });
 
     it('should call API with role param', () => {
       apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
       service.getUsers({ role: 'admin' }).subscribe();
-      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?roles=admin');
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.user.getUsers('?roles=admin'),
+      );
     });
 
     it('should call API with active param', () => {
       apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
       service.getUsers({ active: true }).subscribe();
-      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?active=true');
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.user.getUsers('?active=true'),
+      );
     });
 
     it('should call API with search param', () => {
       apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
       service.getUsers({ search: 'john' }).subscribe();
-      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?searchTerm=john');
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.user.getUsers('?searchTerm=john'),
+      );
     });
 
     it('should call API with page and size params', () => {
       apiServiceMock.get.mockReturnValue(of(mockUserDataResponse));
       service.getUsers({ page: 2, size: 20 }).subscribe();
-      expect(apiServiceMock.get).toHaveBeenCalledWith('auth/users?page=2&size=20');
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.user.getUsers('?page=2&size=20'),
+      );
     });
 
     it('should call API with all params combined', () => {
@@ -372,18 +418,21 @@ describe('UserService', () => {
         })
         .subscribe();
       expect(apiServiceMock.get).toHaveBeenCalledWith(
-        'auth/users?sort=firstName,asc&sort=lastName,desc&department=ENDOCRINOLOGY&roles=admin&active=false&searchTerm=john&page=1&size=10',
+        baseUrl,
+        endpoints.user.getUsers(
+          '?sort=firstName,asc&sort=lastName,desc&department=ENDOCRINOLOGY&roles=admin&active=false&searchTerm=john&page=1&size=10',
+        ),
       );
     });
   });
 
   describe('deleteUser', () => {
-    it('should call API with correct endpoint', () => {
+    it('should call API with correct parameters', () => {
       apiServiceMock.delete.mockReturnValue(of(mockUserDataResponse));
 
       service.deleteUser(1).subscribe((response) => {
         expect(response).toEqual(mockUserDataResponse);
-        expect(apiServiceMock.delete).toHaveBeenCalledWith('auth/users/1');
+        expect(apiServiceMock.delete).toHaveBeenCalledWith(baseUrl, endpoints.user.handleUser(1));
       });
     });
 
@@ -397,31 +446,7 @@ describe('UserService', () => {
         },
       });
 
-      expect(apiServiceMock.delete).toHaveBeenCalledWith('auth/users/1');
-    });
-  });
-
-  describe('createUser', () => {
-    it('should call API with correct endpoint and payload', () => {
-      const mockResponse = { success: true, message: 'User created', data: { id: 1 } };
-      apiServiceMock.post.mockReturnValue(of(mockResponse));
-
-      service.createUser(mockUser).subscribe((response) => {
-        expect(response).toEqual(mockResponse);
-      });
-
-      expect(apiServiceMock.post).toHaveBeenCalledWith('auth/users/register', mockUser);
-    });
-
-    it('should handle error when creating user', () => {
-      const error = new Error('Failed');
-      apiServiceMock.post.mockReturnValue(throwError(() => error));
-
-      service.createUser({} as User).subscribe({
-        error: (err) => {
-          expect(err).toEqual(error);
-        },
-      });
+      expect(apiServiceMock.delete).toHaveBeenCalledWith(baseUrl, endpoints.user.handleUser(1));
     });
   });
 });

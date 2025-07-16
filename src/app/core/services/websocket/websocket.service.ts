@@ -224,6 +224,7 @@ export class WebSocketService implements OnDestroy {
       const handler = (message: WebSocketMessage) => {
         if (message.type === 'file-upload-url') {
           this.removeMessageHandler(handler);
+          clearTimeout(timeoutId);
           observer.next({
             uploadUrl: message['uploadUrl'],
             publicUrl: message['publicUrl'],
@@ -236,7 +237,7 @@ export class WebSocketService implements OnDestroy {
 
       this.addMessageHandler(handler);
 
-      setTimeout(() => {
+      const timeoutId = setTimeout(() => {
         this.removeMessageHandler(handler);
         observer.error(new Error('Upload request timeout'));
       }, 10000);
