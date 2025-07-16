@@ -14,5 +14,5 @@ import { FormControl, Validators } from '@angular/forms';
 })
 export class ComplaincePageComponent {
   protected readonly regulations = regulations;
-  protected readonly accessExpiration = new FormControl('2', [Validators.pattern(/^\d+$/)]);
+  protected readonly accessExpiration = new FormControl(2, [Validators.pattern(/^\d+$/)]);
 }
