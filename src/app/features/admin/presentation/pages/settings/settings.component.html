@@ -1,1 +1,77 @@
-<h1>Settings</h1>
+<main class="px-6 py-12">
+  <div class="flex flex-col gap-1">
+    <h1 class="font-bold text-2xl text-typo-active">System Settings</h1>
+    <p class="text-base text-inactive-tab-text">Configure system-wide settings</p>
+  </div>
+
+  <div class="border border-primary rounded-md p-4 pt-6 mt-7">
+    <app-settings-heading
+      title="Data De-identification Rules"
+      description="Configure rules for masking or removing Protected Health Information (PHI)"
+    />
+
+    <div class="border border-primary rounded-md p-4 pt-6 mt-7">
+      <h2 class="font-bold text-xl">PHI Elements to De-identify</h2>
+
+      <div class="mt-3">
+        @for (control of controls; track $index) {
+          <div class="border-primary py-3 flex flex-col gap-2" [class.border-b]="!$last">
+            <h3 class="text-xl">{{ control.category }}</h3>
+
+            @for (rule of control.rules; track $index) {
+              <div class="flex flex-col gap-1">
+                <h4 class="text-lg font-bold">{{ rule.field }}</h4>
+
+                <ul class="flex flex-col gap-2">
+                  @for (action of rule.actions; track $index) {
+                    <li class="flex justify-between items-center">
+                      <p>{{ action }}</p>
+                      <app-slide-toggle />
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <div class="flex items-center justify-end gap-3 py-5">
+      <app-button variant="secondary" title="Reset to Default">Reset to Default</app-button>
+      <app-button title="Save Changes">Save Changes</app-button>
+    </div>
+  </div>
+
+  <div class="border border-primary rounded-md p-4 pt-6 mt-5">
+    <app-settings-heading
+      title="Role-Based Access Control"
+      description="Configure and manage RBAC policies"
+    />
+
+    <form class="flex flex-col gap-2">
+      <h3 class="font-bold text-lg">Authentication Policy</h3>
+
+      <app-input
+        id="password-expiry-field"
+        label="Password Expiry (days)"
+        [control]="passwordExpiry"
+      />
+
+      <app-input
+        id="lockout-threshold-field"
+        label="Lockout Threshold (attempts)"
+        [control]="lockoutThreshold"
+      />
+
+      <div class="flex items-center gap-2 mt-2">
+        <app-slide-toggle />
+        <p class="font-bold">Enable account lockout after failed attempts</p>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 py-5">
+        <app-button variant="secondary" title="Reset to Default">Reset to Default</app-button>
+        <app-button title="Save Changes" type="submit">Save Changes</app-button>
+      </div>
+    </form>
+  </div>
+</main>
