@@ -1,0 +1,32 @@
+<div class="border border-primary rounded-md p-4 pt-6 mt-5">
+  <app-settings-heading
+    title="Role-Based Access Control"
+    description="Configure and manage RBAC policies"
+  />
+
+  <form class="flex flex-col gap-2">
+    <h3 class="font-bold text-lg">Authentication Policy</h3>
+
+    <app-input
+      id="password-expiry-field"
+      label="Password Expiry (days)"
+      [control]="passwordExpiry"
+    />
+
+    <app-input
+      id="lockout-threshold-field"
+      label="Lockout Threshold (attempts)"
+      [control]="lockoutThreshold"
+    />
+
+    <div class="flex items-center gap-2 mt-2">
+      <app-slide-toggle />
+      <p class="font-bold">Enable account lockout after failed attempts</p>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 py-5">
+      <app-button variant="secondary" title="Reset to Default">Reset to Default</app-button>
+      <app-button title="Save Changes" type="submit">Save Changes</app-button>
+    </div>
+  </form>
+</div>
