@@ -38,7 +38,7 @@ export class FileUploadService {
       switchMap((uploadResponse: any) => {
         return this.uploadToS3(uploadResponse.uploadUrl, file, uploadResponse.contentType).pipe(
           map(() => ({
-            fileUrl: uploadResponse.publicUrl || uploadResponse.uploadUrl.split('?')[0],
+            fileUrl: uploadResponse.publicUrl ?? uploadResponse.uploadUrl.split('?')[0],
             s3Key: uploadResponse.s3Key,
           })),
         );
