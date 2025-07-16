@@ -1,103 +1,38 @@
 #!/usr/bin/env bash
-# . "$(dirname -- "$0")/_/husky.sh"
 
 echo "Running pre-push checks..."
 
-# Warn if stashed changes exist
-if [ -n "$(git stash list)" ]; then
-  echo " You have stashed changes."
-  echo "   Consider applying or dropping them before pushing."
-fi
+# Lint
+echo " Running lint..."
+npm run lint
+LINT_EXIT_CODE=$?
 
-# Lint check
-echo "Running linting..."
-npm run lint || {
-  echo " Linting failed. Fix the issues before pushing."
-  exit 1
-}
+# Test changed files
+echo "Running tests for changed files..."
+npm run test:changed
+CHANGED_TESTS_EXIT_CODE=$?
 
-# Run tests for changed files
-echo " Running tests for changed files..."
-CHANGED_FILES=$(git diff origin/develop...HEAD --name-only | grep -E '\.(spec|test)\.(ts|tsx|js|jsx)$')
-if [ -n "$CHANGED_FILES" ]; then
-  echo " Test-related files changed. Running tests..."
-  npm run test:changed || echo " No tests to run or test run failed without fatal errors."
+# Conditionally run full coverage with thresholds
+echo "Checking if TS files changed for coverage check..."
+if git diff origin/develop...HEAD --name-only | grep -E '\.(ts|tsx)$' > /dev/null; then
+  echo "Running full tests with coverage (enforcing threshold)..."
+  npx jest --coverage --coverageThreshold='{"global": {"statements":75,"branches":75,"lines":75,"functions":75}}'
+  FULL_COVERAGE_EXIT_CODE=$?
 else
-  echo " No test files changed, skipping test run."
+  echo " No TS file changes detected. Skipping full coverage check."
+  FULL_COVERAGE_EXIT_CODE=0
 fi
 
-# Extract changed TypeScript files
-RAW_CHANGED_FILES=$(git diff origin/develop...HEAD --name-only | grep -E '\.(ts|tsx)$')
+# Build
+echo "Running build..."
+npm run build
+BUILD_EXIT_CODE=$?
 
-# Filter out files listed in .precommitignore
-CHANGED_TS_FILES=$(echo "$RAW_CHANGED_FILES" | awk '
-  BEGIN {
-    while ((getline line < ".precommitignore") > 0) {
-      gsub(/\/$/, "", line)  # remove trailing slashes
-      ignore[line] = 1
-    }
-  }
-  {
-    for (key in ignore) {
-      if (index($0, key) == 1) next
-    }
-    print
-  }
-' | tr '\n' ' ')
-
-# Exclude untestable files
-TESTABLE_FILES=$(echo "$CHANGED_TS_FILES" | tr ' ' '\n' | grep -v -E '(main\.ts|index\.ts|\.d\.ts|\.config\.ts|\.setup\.ts)$' | grep . | tr '\n' ' ')
-
-if [ -n "$TESTABLE_FILES" ]; then
-  echo "Running coverage for changed files..."
-  echo "   Files: $TESTABLE_FILES"
-
-  npx jest --coverage --findRelatedTests --passWithNoTests $TESTABLE_FILES || {
-    echo "Coverage tests for changed files failed."
-    exit 1
-  }
-
-  SUMMARY_FILE="coverage/coverage-summary.json"
-  if [ -f "$SUMMARY_FILE" ]; then
-    STATEMENTS=$(node -pe "require('./$SUMMARY_FILE').total.statements.pct")
-    BRANCHES=$(node -pe "require('./$SUMMARY_FILE').total.branches.pct")
-    LINES=$(node -pe "require('./$SUMMARY_FILE').total.lines.pct")
-    FUNCTIONS=$(node -pe "require('./$SUMMARY_FILE').total.functions.pct")
-
-    if [[ "$STATEMENTS" == "0" && "$BRANCHES" == "0" && "$LINES" == "0" && "$FUNCTIONS" == "0" ]] || \
-       [[ "$STATEMENTS" == "Unknown" ]]; then
-      echo " No meaningful coverage data generated. Skipping threshold enforcement."
-    else
-      THRESHOLD=75
-      echo "Coverage summary:"
-      echo "   Statements: $STATEMENTS%"
-      echo "   Branches:   $BRANCHES%"
-      echo "   Lines:      $LINES%"
-      echo "   Functions:  $FUNCTIONS%"
-
-      if [ "$(echo "$STATEMENTS < $THRESHOLD" | bc)" -eq 1 ] || \
-         [ "$(echo "$BRANCHES < $THRESHOLD" | bc)" -eq 1 ] || \
-         [ "$(echo "$LINES < $THRESHOLD" | bc)" -eq 1 ] || \
-         [ "$(echo "$FUNCTIONS < $THRESHOLD" | bc)" -eq 1 ]; then
-        echo " Push blocked: Coverage below $THRESHOLD% on changed files."
-        exit 1
-      fi
-      echo " Coverage meets threshold."
-    fi
-  else
-    echo " No coverage summary generated (no tests found for changed files)."
-  fi
-else
-  echo " No testable TypeScript changes found. Skipping coverage check."
-  echo "   Changed files: $CHANGED_TS_FILES"
-fi
-
-# Build check
-echo "Verifying build..."
-npm run build || {
-  echo "Build failed. Fix issues before pushing."
+# Check all results
+if [ $LINT_EXIT_CODE -ne 0 ] || [ $CHANGED_TESTS_EXIT_CODE -ne 0 ] || [ $FULL_COVERAGE_EXIT_CODE -ne 0 ] || [ $BUILD_EXIT_CODE -ne 0 ]; then
+  echo "Pre-push checks failed. Fix the issues before pushing."
   exit 1
-}
+fi
 
 echo "All checks passed. Push allowed."
 exit 0
