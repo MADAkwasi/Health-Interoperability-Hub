@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { SettingsHeadingComponent } from '@shared/components/settings-heading/settings-heading.component';
 import { regulations } from '@shared/constants/complaince';
 import { InputComponent } from '@shared/components';
@@ -14,5 +14,5 @@ import { FormControl, Validators } from '@angular/forms';
 })
 export class ComplaincePageComponent {
   protected readonly regulations = regulations;
-  protected readonly accessExpiration = signal(new FormControl('2', [Validators.pattern(/^\d+$/)]));
+  protected readonly accessExpiration = new FormControl('2', [Validators.pattern(/^\d+$/)]);
 }

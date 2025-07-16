@@ -11,9 +11,9 @@
       <app-input
         id="access-expiration-field"
         label="Period for provider access to patients records(months)"
-        [control]="accessExpiration()"
+        [control]="accessExpiration"
         [errorMessage]="
-          accessExpiration().invalid ? 'This field only accepts numeric characters' : ''
+          accessExpiration.invalid ? 'This field only accepts numeric characters' : ''
         "
       />
     </div>
