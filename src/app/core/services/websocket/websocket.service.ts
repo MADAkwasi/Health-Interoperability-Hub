@@ -8,7 +8,7 @@ import { BehaviorSubject, Observable, of, Subject, take, tap, throwError } from 
   providedIn: 'root',
 })
 export class WebSocketService implements OnDestroy {
-  private readonly wsUrl = environment.websocketUrl;
+  private readonly wsUrl = environment.notificationUrl;
   private socket: WebSocket | null = null;
   private readonly messagesSubject = new Subject<WebSocketMessage>();
   private readonly connectionStatusSubject = new BehaviorSubject<boolean>(false);

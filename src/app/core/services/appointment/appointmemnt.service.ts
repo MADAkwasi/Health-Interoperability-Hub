@@ -11,7 +11,7 @@ import { environment } from '@core/environments/environments';
 export class AppointmentService {
   private readonly apiService = inject(ApiService);
   private readonly endpoint = endpoints.appointments;
-  private readonly baseUrl = environment.baseUrl;
+  private readonly baseUrl = environment.gatewayUrl;
 
   public getAppointments(params: Pageable): Observable<AppointmentResponse> {
     const queryParts: string[] = [];

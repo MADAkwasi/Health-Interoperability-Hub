@@ -11,7 +11,7 @@ import { environment } from '@core/environments/environments';
 export class RoomService {
   private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.chatRoom;
-  private readonly baseUrl = environment.websocketUrl;
+  private readonly baseUrl = environment.notificationUrl;
 
   public getOrCreateRoom(targetUserId: string): Observable<Room> {
     return this.apiService.post<Room>(this.baseUrl, this.endpoints.getOrCreateRoom, {

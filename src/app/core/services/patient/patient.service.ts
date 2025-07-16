@@ -15,7 +15,7 @@ import { environment } from '@core/environments/environments';
 export class PatientService {
   private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.patients;
-  private readonly baseUrl = environment.baseUrl;
+  private readonly baseUrl = environment.gatewayUrl;
 
   public getAllPatients(
     query?: string,

@@ -10,7 +10,7 @@ import { environment } from '@core/environments/environments';
 export class AuthService {
   private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.auth;
-  private readonly baseUrl = environment.baseUrl;
+  private readonly baseUrl = environment.gatewayUrl;
 
   public login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.apiService

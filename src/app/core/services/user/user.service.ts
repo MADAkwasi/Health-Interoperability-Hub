@@ -20,7 +20,7 @@ export class UserService {
   private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.user;
 
-  private readonly baseUrl = environment.baseUrl;
+  private readonly baseUrl = environment.gatewayUrl;
   public getUserInfo(): Observable<UserResponse> {
     return this.apiService.get<UserResponse>(this.baseUrl, this.endpoints.getInfo);
   }

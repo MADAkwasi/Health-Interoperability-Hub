@@ -11,7 +11,7 @@ import { environment } from '@core/environments/environments';
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private readonly apiService = inject(ApiService);
-  private readonly baseUrl = environment.websocketUrl;
+  private readonly baseUrl = environment.notificationUrl;
   private readonly endpoints = endpoints.notification;
 
   public getUserNotifications(): Observable<NotificationSettingsResponse> {

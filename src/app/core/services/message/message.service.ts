@@ -13,7 +13,7 @@ import { environment } from '@core/environments/environments';
 export class MessageService {
   private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.messages;
-  private readonly baseUrl = environment.baseUrl;
+  private readonly baseUrl = environment.notificationUrl;
 
   private getHeaders(): HttpHeaders {
     const token = localStorage.getItem('accessToken');

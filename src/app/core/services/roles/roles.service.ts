@@ -12,7 +12,7 @@ import { environment } from '@core/environments/environments';
 export class RoleService {
   private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.roles;
-  private readonly baseUrl = environment.baseUrl;
+  private readonly baseUrl = environment.gatewayUrl;
 
   public getRoles(): Observable<RolesResponse> {
     return this.apiService.get<RolesResponse>(this.baseUrl, this.endpoints.handleRoles);
