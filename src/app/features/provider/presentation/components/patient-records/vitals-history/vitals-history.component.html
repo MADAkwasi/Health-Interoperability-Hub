@@ -1,79 +1,110 @@
 <app-list-container
+  [noData]="filteredVitals().length === 0"
   icon="./images/vitals.svg"
   title="Vitals History"
   subtitle="Track vital signs over time"
-  primaryButtonText="View all
-Vitals"
+  primaryButtonText="View all Vitals"
   primaryButtonVariant="secondary"
-  secondaryButtonText="Record
-  Vitals"
+  secondaryButtonText="Record Vitals"
   secondaryButtonVariant="primary"
-  primaryButtonTitle="view-all-vitals"
-  secondaryButtonTitle="add-lab-results"
   (secondaryButtonClick)="toggleAddModal()"
   (primaryButtonClick)="visitAllVitals()"
   [paginated]="paginated()"
 >
   <ul class="text-primary-black flex gap-[0.9rem] flex-col">
-    @for (result of labResults; track result.id; let i = $index) {
-      <li
-        class="flex flex-col gap-4 pb-4"
-        [ngClass]="{ 'border-b border-primary': i < labResults.length - 1 }"
-      >
-        <div class="flex flex-col">
+    @if (loading()) {
+      <div class="flex flex-col gap-5">
+        @for (skelecton of [1, 2, 3]; track skelecton) {
+          <app-record-skelecton />
+        }
+      </div>
+    } @else if (filteredVitals().length > 0) {
+      @for (result of filteredVitals(); track result.id; let i = $index) {
+        <li
+          class="flex flex-col gap-4 pb-4"
+          [ngClass]="{ 'border-b border-primary': i < filteredVitals().length - 1 }"
+        >
           <div class="flex justify-between items-center">
             <div class="flex flex-col">
-              <h2 class="font-bold">{{ result.title }}</h2>
-              <div class="flex items-center gap-1">
-                <p class="font-bold">{{ result.dosage.amount }}</p>
-                <p class="text-sm">{{ result.dosage.unit }}</p>
-              </div>
+              <h2 class="font-bold">Age: {{ result.age }}</h2>
+              <p class="text-sm">Height: {{ result.height }} | Weight: {{ result.weight }}</p>
+              <p class="text-sm">Date: {{ formatDate(result.recordedAt) }}</p>
             </div>
-            <p class="text-sm">{{ result.state }}</p>
+            <div class="text-sm text-right">
+              <p>BP: {{ result.bloodPressure }}</p>
+              <p>HR: {{ result.heartRate }}</p>
+              <p>Temp: {{ result.temperature }}°C</p>
+            </div>
           </div>
-        </div>
-      </li>
+        </li>
+      }
+    } @else {
+      <div class="w-full flex-col flex justify-center items-center gap-4 py-8">
+        <img src="./images/no-data.png" alt="no data" />
+        <p class="text-typo-primary nodata">No Data Found</p>
+      </div>
     }
   </ul>
 </app-list-container>
 
 <app-modal
+  [loading]="creating()"
   [title]="'Add Vitals'"
-  [isOpen]="isAddMedicationModalOpen"
+  [isOpen]="isAddMedicationModalOpen()"
   [primaryButtonText]="'Save Vitals'"
   [secondaryButtonText]="'Cancel'"
   (primaryButtonClick)="saveChanges()"
   (secondaryButtonClick)="toggleAddModal()"
-  (closeModal)="cancelAddModal()"
+  (closeModal)="toggleAddModal()"
 >
-  <div class="flex flex-col">
+  <div class="flex flex-col gap-4">
     <app-input
-      id="medication-name"
-      label="Vital Name"
+      id="height"
+      label="Height (cm)"
       [required]="true"
-      [control]="name"
-      [errorMessage]="checkFieldErrors(vitalsFrom, 'name') ?? ''"
-      placeholder="Enter vitals here"
-      class="w-full"
+      [control]="height"
+      [errorMessage]="checkFieldErrors(vitalsForm, 'height') ?? ''"
+      placeholder="Enter height"
     />
     <app-input
-      id="medication-status"
-      label="Status"
+      id="weight"
+      label="Weight (kg)"
       [required]="true"
-      [control]="status"
-      [errorMessage]="checkFieldErrors(vitalsFrom, 'status') ?? ''"
-      placeholder="Medication name here"
-      class="w-full"
+      [control]="weight"
+      [errorMessage]="checkFieldErrors(vitalsForm, 'weight') ?? ''"
+      placeholder="Enter weight"
     />
-    <div class="flex flex-col gap-2 items-start">
-      <label for="dosage-form">Add Details</label>
-      <textarea
-        class="p-3 border h-[5rem] block w-full rounded-lg border-primary shadow-sm outline-none"
-        name="dosage"
-        id="dosage-form"
-        placeholder="Enter details here"
-        [formControl]="details"
-      ></textarea>
-    </div>
+    <app-input
+      id="age"
+      label="Age"
+      [required]="true"
+      [control]="age"
+      [errorMessage]="checkFieldErrors(vitalsForm, 'age') ?? ''"
+      placeholder="Enter age"
+    />
+    <app-input
+      id="blood-pressure"
+      label="Blood Pressure"
+      [required]="true"
+      [control]="bloodPressure"
+      [errorMessage]="checkFieldErrors(vitalsForm, 'bloodPressure') ?? ''"
+      placeholder="e.g. 120/80"
+    />
+    <app-input
+      id="heart-rate"
+      label="Heart Rate"
+      [required]="true"
+      [control]="heartRate"
+      [errorMessage]="checkFieldErrors(vitalsForm, 'heartRate') ?? ''"
+      placeholder="e.g. 72 bpm"
+    />
+    <app-input
+      id="temperature"
+      label="Temperature (°C)"
+      [required]="true"
+      [control]="temperature"
+      [errorMessage]="checkFieldErrors(vitalsForm, 'temperature') ?? ''"
+      placeholder="e.g. 36.5"
+    />
   </div>
 </app-modal>

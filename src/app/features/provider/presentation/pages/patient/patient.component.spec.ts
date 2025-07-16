@@ -52,7 +52,7 @@ describe('PatientPageComponent', () => {
     emergencyContact: 'Jane Doe - +233501234567',
     allergies: [
       {
-        id: 1,
+        id: '1',
         substance: 'Peanuts',
         reaction: 'Anaphylaxis',
         severity: 'Severe',
@@ -121,7 +121,7 @@ describe('PatientPageComponent', () => {
     ],
     conditions: [
       {
-        id: 1,
+        id: '1',
         conditionName: 'Hypertension',
         description: 'High blood pressure',
         severity: 'Moderate',
@@ -237,6 +237,31 @@ describe('PatientPageComponent', () => {
 
       expect(component['patientId']()).toBe('');
     });
+  });
+
+  it('should navigate to /unauthorized on 401 error from patientService', () => {
+    const error401 = { status: 401 };
+    mockPatientService.getPatientById = jest.fn().mockReturnValue({
+      pipe: () => ({
+        subscribe: ({ next, error }: any) => error(error401),
+      }),
+    } as any);
+    fixture = TestBed.createComponent(PatientPageComponent);
+    component = fixture.componentInstance;
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/unauthorized']);
+  });
+
+  it('should NOT navigate on non-401 error from patientService', () => {
+    const error500 = { status: 500 };
+    mockPatientService.getPatientById = jest.fn().mockReturnValue({
+      pipe: () => ({
+        subscribe: ({ next, error }: any) => error(error500),
+      }),
+    } as any);
+    fixture = TestBed.createComponent(PatientPageComponent);
+    component = fixture.componentInstance;
+    // Should not navigate to /unauthorized
+    expect(mockRouter.navigate).not.toHaveBeenCalledWith(['/unauthorized']);
   });
 
   describe('handleMessagePatient', () => {

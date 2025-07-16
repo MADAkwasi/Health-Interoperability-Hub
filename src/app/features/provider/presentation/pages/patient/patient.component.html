@@ -20,7 +20,6 @@
         <h2 class="text-2xl 2xl:text-3xl font-bold text-typo-active">
           {{ patient() ? patient()?.firstName + ' ' + patient()?.lastName : 'No Patient Found' }}
         </h2>
-
         <ul class="flex list-disc gap-5 text-sm">
           <li class="list-none capitalize">
             <p>{{ patient()?.gender?.toLowerCase() ?? 'N/A' }}</p>
@@ -61,7 +60,13 @@
           <app-empty-inventory title="No Summary Available" />
         }
       </app-tab>
-      <app-tab title="Records"></app-tab>
+      <app-tab title="Records">
+        @if (patient()) {
+          <app-user-records />
+        } @else {
+          <app-empty-inventory title="No Visits History Available" />
+        }
+      </app-tab>
       <app-tab title="Visits">
         @if (patient()) {
           <app-patient-visits />
@@ -76,7 +81,13 @@
           <app-empty-inventory title="No Notes Available" />
         }
       </app-tab>
-      <app-tab title="Documents"></app-tab>
+      <app-tab title="Documents">
+        @if (patient()) {
+          <app-documents />
+        } @else {
+          <app-empty-inventory title="No Summary Available" />
+        }
+      </app-tab>
     </app-tabs>
   }
 </main>

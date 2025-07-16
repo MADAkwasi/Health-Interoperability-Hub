@@ -9,35 +9,31 @@
   <ul class="text-primary-black flex gap-3 flex-col">
     <ng-content></ng-content>
   </ul>
-  @if (!paginated()) {
-    <div class="flex gap-6 justify-between items-center">
-      @if (primaryButtonText()) {
-        <ng-container>
-          <app-button
-            [title]="primaryButtonTitle() || 'primary-button'"
-            [variant]="primaryButtonVariant()"
-            class="w-full"
-            customStyles="w-full"
-            (clickEvent)="primaryButtonClick.emit($event)"
-          >
-            {{ primaryButtonText() }}
-          </app-button>
-        </ng-container>
-      }
 
-      @if (secondaryButtonText()) {
-        <ng-container>
-          <app-button
-            [title]="secondaryButtonTitle() || 'secondary-button'"
-            [variant]="secondaryButtonVariant()"
-            class="w-full"
-            customStyles="w-full"
-            (clickEvent)="secondaryButtonClick.emit($event)"
-          >
-            {{ secondaryButtonText() }}
-          </app-button>
-        </ng-container>
+  <div class="flex gap-6 justify-between items-center">
+    @if (!paginated()) {
+      @if ((primaryButtonText() && !noData()) || showAllBUttons()) {
+        <app-button
+          [title]="primaryButtonTitle() || 'primary-button'"
+          [variant]="primaryButtonVariant()"
+          class="w-full"
+          customStyles="w-full"
+          (clickEvent)="primaryButtonClick.emit($event)"
+        >
+          {{ primaryButtonText() }}
+        </app-button>
       }
-    </div>
-  }
+    }
+    @if (secondaryButtonText()) {
+      <app-button
+        [title]="secondaryButtonTitle() || 'secondary-button'"
+        [variant]="secondaryButtonVariant()"
+        class="w-full"
+        customStyles="w-full"
+        (clickEvent)="secondaryButtonClick.emit($event)"
+      >
+        {{ secondaryButtonText() }}
+      </app-button>
+    }
+  </div>
 </div>

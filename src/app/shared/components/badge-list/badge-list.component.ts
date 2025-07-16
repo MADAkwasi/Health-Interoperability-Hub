@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
-import { AllegiesAndConditions } from '@shared/models';
+import { DisplayBadge } from '@shared/models';
 
 @Component({
   selector: 'app-badge-list',
@@ -9,23 +9,24 @@ import { AllegiesAndConditions } from '@shared/models';
 })
 export class BadgeListComponent {
   public readonly title = input.required<string>();
-  public readonly items = input<AllegiesAndConditions[]>([]);
-  public readonly selectedItem = input<AllegiesAndConditions | null>(null);
+  public readonly items = input.required<DisplayBadge[]>();
+  public readonly selectedItem = input<DisplayBadge | null>(null);
   public readonly showBorder = input<boolean>(true);
+  public readonly loading = input<boolean>(true);
 
-  public readonly selectItem = output<AllegiesAndConditions>();
-  public readonly delete = output<AllegiesAndConditions>();
-  public readonly edit = output<AllegiesAndConditions>();
+  public readonly selectItem = output<DisplayBadge>();
+  public readonly delete = output<DisplayBadge>();
+  public readonly edit = output<DisplayBadge>();
 
-  protected onSelectItem(item: AllegiesAndConditions) {
+  protected onSelectItem(item: DisplayBadge): void {
     this.selectItem.emit(item);
   }
 
-  protected onDeleteItem(item: AllegiesAndConditions) {
+  protected onDeleteItem(item: DisplayBadge): void {
     this.delete.emit(item);
   }
 
-  protected onEditItem(event: AllegiesAndConditions) {
-    this.edit.emit(event);
+  protected onEditItem(item: DisplayBadge): void {
+    this.edit.emit(item);
   }
 }

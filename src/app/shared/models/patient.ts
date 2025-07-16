@@ -1,21 +1,6 @@
 /* eslint-disable no-unused-vars */
 import { Gender } from './user';
-
-export interface PatientInfo {
-  email: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  gender: Gender;
-  phoneNumber: string;
-  profilePictureUrl: string;
-  residentialAddress: string;
-}
-
-interface Dosage {
-  amount: string;
-  unit: string;
-}
+import { Allergy, Condition } from './allergiesAndConditions';
 
 export interface PaginatedPatientNoteResponse {
   success: boolean;
@@ -146,9 +131,14 @@ export interface PatientDetails {
   insurance: Insurance;
 }
 
-export interface EmergencyContact {
-  name: string;
-  phoneNumber: string;
+export interface Medication {
+  id: number;
+  prescribedBy: string;
+  medicationName: string;
+  dosage: string;
+  frequency: string;
+  startDate: string;
+  endDate: string;
 }
 
 export interface PatientVisit {
@@ -161,23 +151,6 @@ export interface PatientVisit {
   status: string;
   createdAt?: string;
   updatedAt?: string;
-}
-
-export interface Allergy {
-  id: number;
-  substance: string;
-  reaction: string;
-  severity: string;
-}
-
-export interface Medication {
-  id: number;
-  prescribedBy: string;
-  medicationName: string;
-  dosage: string;
-  frequency: string;
-  startDate: string;
-  endDate: string;
 }
 
 export interface PatientInfo {
@@ -255,16 +228,6 @@ export interface Vital {
   heartRate: string;
   temperature: number;
   recordedAt: string;
-}
-
-export interface Condition {
-  id: number;
-  conditionName: string;
-  description: string;
-  severity: string;
-  treatmentPlan: string;
-  diagnosisDate: string;
-  notes: string;
 }
 
 export interface Insurance {

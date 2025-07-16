@@ -7,6 +7,8 @@ import {
   input,
   OnInit,
   output,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { FormGroup, ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
 import { LucideAngularModule, X } from 'lucide-angular';
@@ -34,7 +36,7 @@ import {
   templateUrl: './role-form-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RoleFormModalComponent implements OnInit {
+export class RoleFormModalComponent implements OnInit, OnChanges {
   public readonly role = input<Role | null>(null);
   public readonly isEditMode = input<boolean>(false);
   public readonly updating = input<boolean>(false);
@@ -61,14 +63,30 @@ export class RoleFormModalComponent implements OnInit {
     this.initializeForm();
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (
+      (changes['role'] && !changes['role'].firstChange) ||
+      (changes['permissions'] && !changes['permissions'].firstChange)
+    ) {
+      this.initializeForm();
+      this.changeDetectionRef.markForCheck();
+    }
+  }
+
   public initializeForm(): void {
-    const name = this.role()?.name ?? '';
-    const description = this.role()?.description ?? '';
+    if (!this.permissions() || this.permissions().length === 0) {
+      return;
+    }
+    const role = this.role();
+
+    const name = role?.name ?? '';
+    const description = role?.description ?? '';
+    const rolePermissions = role?.permissions ?? [];
 
     const permissionGroup: Record<string, FormControl> = {};
     this.permissions().forEach((permission) => {
       const controlName = this.toCamelCase(permission.name);
-      const hasPermission = this.role()?.permissions?.includes(permission.id) ?? false;
+      const hasPermission = rolePermissions.includes(permission.id);
       permissionGroup[controlName] = new FormControl(hasPermission);
     });
 
@@ -111,12 +129,6 @@ export class RoleFormModalComponent implements OnInit {
   public getPermissionControl(name: string): FormControl {
     const controlName = this.toCamelCase(name);
     const permissionsGroup = this.roleForm.get('permissions') as FormGroup;
-
-    if (!permissionsGroup.get(controlName)) {
-      permissionsGroup.addControl(controlName, new FormControl(false));
-      this.permissionControls[controlName] = permissionsGroup.get(controlName) as FormControl;
-    }
-
     return permissionsGroup.get(controlName) as FormControl;
   }
 
@@ -146,33 +158,31 @@ export class RoleFormModalComponent implements OnInit {
       return this.permissionControls[controlName]?.value === true;
     });
 
+    const selectedPermissionIds = selectedPermissions.map((permission) => permission.id);
+
     const name = this.nameControl.value ?? '';
     const description = this.descriptionControl.value ?? '';
 
-    const roleFormData: Role = {
-      name,
-      description,
-      permissions: selectedPermissions.map((permission) => permission.id),
-      ...(this.isEditMode() && this.role()
-        ? {
-            active: this.role()?.active,
-            createdAt: this.role()?.createdAt,
-          }
-        : {}),
-    };
-
     if (this.isEditMode() && this.role()) {
+      const updatePayload: { name: string; description: string; permissionIds: number[] } = {
+        name,
+        description,
+        permissionIds: selectedPermissionIds,
+      };
       this.roleData.emit({
         id: this.role()?.id,
-        data: roleFormData,
+        data: updatePayload,
         action: 'UPDATE',
       });
     } else {
       this.roleData.emit({
-        data: roleFormData,
+        data: {
+          name,
+          description,
+          permissions: selectedPermissionIds,
+        },
         action: 'CREATE',
       });
     }
-    this.resetFormControls();
   }
 }
