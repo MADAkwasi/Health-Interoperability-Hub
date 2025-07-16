@@ -26,12 +26,21 @@
           </li>
           <li>
             <p>
-              {{ patient() ? getAgeFromDOB(patient()?.dateOfBirth ?? '') + ' years old' : 'N/A' }}
+              {{
+                patient()?.dateOfBirth
+                  ? getAgeFromDOB(patient()?.dateOfBirth ?? '') + ' years old'
+                  : 'N/A'
+              }}
             </p>
           </li>
           <li>
             <p>
-              DOB: {{ patient() ? (patient()?.dateOfBirth ?? 'N/A' | date: 'MMM d, y') : 'N/A' }}
+              DOB:
+              {{
+                patient()?.dateOfBirth
+                  ? (patient()?.dateOfBirth ?? 'N/A' | date: 'MMM d, y')
+                  : 'Date of birth not available'
+              }}
             </p>
           </li>
         </ul>
