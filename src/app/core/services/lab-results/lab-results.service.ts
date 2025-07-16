@@ -3,6 +3,7 @@ import { ApiService } from '../api/api.service';
 import { endpoints } from '@shared/constants/endpoints';
 import { LabResultsResponse } from '@shared/models/labResults';
 import { Observable } from 'rxjs';
+import { environment } from '@core/environments/environments';
 
 @Injectable({
   providedIn: 'root',
@@ -10,8 +11,9 @@ import { Observable } from 'rxjs';
 export class LabResultsService {
   private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.labResults;
+  private readonly baseUrl = environment.gatewayUrl;
 
   getLabResults(id: string): Observable<LabResultsResponse> {
-    return this.apiService['get']<LabResultsResponse>(`${this.endpoints.getLabResults(id)}`);
+    return this.apiService.get<LabResultsResponse>(this.baseUrl, this.endpoints.getLabResults(id));
   }
 }

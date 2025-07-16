@@ -8,7 +8,7 @@ import { environment } from '@core/environments/environments';
 describe('LabResultsService', () => {
   let service: LabResultsService;
   let httpMock: HttpTestingController;
-  const baseUrl = environment.baseUrl;
+  const baseUrl = environment.gatewayUrl;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
