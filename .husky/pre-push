@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/bin/ bash
 # . "$(dirname -- "$0")/_/husky.sh"
 
 echo "Running pre-push checks..."
