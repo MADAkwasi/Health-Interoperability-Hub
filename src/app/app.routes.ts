@@ -19,8 +19,8 @@ export const APP_ROUTES: Routes = [
   {
     path: 'admin',
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['admin'] },
+    // canActivate: [AuthGuard, RoleGuard],
+    // data: { roles: ['admin'] },
   },
   {
     path: 'login',

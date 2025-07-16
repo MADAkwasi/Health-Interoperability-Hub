@@ -1,12 +1,15 @@
-import { DeidentificationRule } from '@shared/models/de-identification';
+import { DeidentificationCategory } from '@shared/models/de-identification';
 
-export const deidentificationRules: DeidentificationRule[] = [
+export const deidentificationRules: DeidentificationCategory[] = [
   {
     category: 'Direct Identifiers',
     rules: [
       {
         field: 'Patient Names',
-        actions: ['Remove completely', 'Replace with generic identifiers'],
+        actions: [
+          { label: 'Remove completely', formControlName: 'patientNamesRemove' },
+          { label: 'Replace with generic identifiers', formControlName: 'patientNamesReplace' },
+        ],
       },
     ],
   },
@@ -15,11 +18,17 @@ export const deidentificationRules: DeidentificationRule[] = [
     rules: [
       {
         field: 'Birth dates',
-        actions: ['Show only year', 'Mask completely'],
+        actions: [
+          { label: 'Show only year', formControlName: 'birthDatesShowYear' },
+          { label: 'Mask completely', formControlName: 'birthDatesMask' },
+        ],
       },
       {
         field: 'Death dates',
-        actions: ['Show only year', 'Mask completely'],
+        actions: [
+          { label: 'Show only year', formControlName: 'deathDatesShowYear' },
+          { label: 'Mask completely', formControlName: 'deathDatesMask' },
+        ],
       },
     ],
   },
@@ -28,19 +37,24 @@ export const deidentificationRules: DeidentificationRule[] = [
     rules: [
       {
         field: 'Age',
-        actions: ['Change to range'],
+        actions: [{ label: 'Change to range', formControlName: 'ageChangeToRange' }],
       },
       {
         field: 'Death dates',
-        actions: ['Show only year', 'Mask completely'],
+        actions: [
+          { label: 'Show only year', formControlName: 'demographicsDeathDatesShowYear' },
+          { label: 'Mask completely', formControlName: 'demographicsDeathDatesMask' },
+        ],
       },
       {
         field: 'Diagnoses',
-        actions: ['Group into broader categories'],
+        actions: [{ label: 'Group into broader categories', formControlName: 'diagnosesGroup' }],
       },
       {
         field: 'Geographic data',
-        actions: ['Generalize to larger regions'],
+        actions: [
+          { label: 'Generalize to larger regions', formControlName: 'geographicDataGeneralize' },
+        ],
       },
     ],
   },
@@ -49,15 +63,15 @@ export const deidentificationRules: DeidentificationRule[] = [
     rules: [
       {
         field: 'Policy Number',
-        actions: ['Remove completely'],
+        actions: [{ label: 'Remove completely', formControlName: 'policyNumberRemove' }],
       },
       {
         field: 'Provider',
-        actions: ['Remove completely'],
+        actions: [{ label: 'Remove completely', formControlName: 'providerRemove' }],
       },
       {
         field: 'Broader Category',
-        actions: ['Broader Category (private or public)'],
+        actions: [{ label: 'private or public', formControlName: 'broaderCategory' }],
       },
     ],
   },
