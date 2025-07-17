@@ -1,7 +1,8 @@
 export const keywordResponses: Record<string, string[]> = {
   hello: [
-    'Hi there!',
     'Hello!',
+    'Hi there!',
+    'Hey! How are you?',
     'Hey! Nice to see you.',
     'Greetings!',
     'Hi! How can I help you today?',
@@ -27,6 +28,9 @@ export const keywordResponses: Record<string, string[]> = {
 };
 
 export const genericResponses = [
+  'Got it, anything else?',
+  'Cool, what’s next?',
+  'Alright, let’s keep going!',
   'Interesting!',
   'Tell me more',
   'I see',

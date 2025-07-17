@@ -10,13 +10,17 @@ export class SmartReplyService {
   private readonly keywordResponses = keywordResponses;
   private readonly responsePatterns = responsePatterns;
   private readonly genericResponses = genericResponses;
-  generateSmartReplies(lastMessage: string): string[] {
+  public generateSmartReplies(lastMessage: string): string[] {
     if (!lastMessage) return this.getGreetings();
 
+    const lowerMessage = lastMessage.toLowerCase();
+
     for (const { pattern, responses } of this.responsePatterns) {
-      if (pattern.test(lastMessage)) {
-        return this.shuffleArray([...responses]).slice(0, 3);
-      }
+      if (pattern.test(lowerMessage)) return this.shuffleArray([...responses]).slice(0, 3);
+    }
+
+    for (const [keyword, responses] of Object.entries(this.keywordResponses)) {
+      if (lowerMessage.includes(keyword)) return this.shuffleArray([...responses]).slice(0, 3);
     }
 
     return this.shuffleArray([...this.genericResponses]).slice(0, 3);

@@ -44,11 +44,20 @@ describe('SmartReplyService', () => {
     });
 
     it('should return generic responses when no patterns or keywords match', () => {
-      const testMessage = 'This is a random message';
+      const testMessage = 'randomtext123';
       const result = service.generateSmartReplies(testMessage);
 
-      expect(genericResponses).toEqual(expect.arrayContaining(result));
-      expect(result.length).toBeLessThanOrEqual(3);
+      expect(result.length).toBe(3);
+      expect(result).toEqual(
+        expect.arrayContaining([
+          'Got it, anything else?',
+          'Cool, what’s next?',
+          'Alright, let’s keep going!',
+        ]),
+      );
+      result.forEach((response) => {
+        expect(genericResponses).toContain(response);
+      });
     });
 
     it('should prioritize pattern matches over keyword matches', () => {
@@ -69,10 +78,10 @@ describe('SmartReplyService', () => {
     });
 
     it('should handle case-insensitive pattern matching', () => {
-      const testMessage = 'HELLO FRIEND';
+      const testMessage = 'HI';
       const result = service.generateSmartReplies(testMessage);
-
-      expect(keywordResponses['hello']).toEqual(expect.arrayContaining(result));
+      expect(result).toEqual(expect.arrayContaining(['Hello!', 'Hi there!', 'Hey! How are you?']));
+      expect(result.length).toBe(3);
     });
   });
 
