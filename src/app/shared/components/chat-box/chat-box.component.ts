@@ -33,6 +33,7 @@ import { WebSocketService } from '@core/services/websocket/websocket.service';
 import { MessageService } from '@core/services/message/message.service';
 import { ChatMessage, WebSocketMessage } from '@shared/models/websocket';
 import { FileUploadService } from '@core/services/file-upload/file-upload.service';
+import { SmartReplyService } from '@core/services/smart-reply/smart-reply.service';
 
 @Component({
   selector: 'app-chat-box',
@@ -51,7 +52,7 @@ import { FileUploadService } from '@core/services/file-upload/file-upload.servic
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatBoxComponent implements OnInit, OnDestroy {
-  private readonly messagesContainer = viewChild<ElementRef<HTMLDivElement>>('messagesContainer');
+  private readonly smartReplyService = inject(SmartReplyService);
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   private readonly destroyRef = inject(DestroyRef);
@@ -83,6 +84,12 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
     ),
   );
 
+  protected readonly isLastMessageUsers = computed(
+    () =>
+      this.sortedMessages().length > 0 &&
+      this.sortedMessages()[this.sortedMessages().length - 1].senderId === this.currentUserId(),
+  );
+
   protected readonly getProviderInitials = getInitials;
   protected readonly icons = { Smile, Paperclip, SendHorizontal, Phone, Video };
 
@@ -90,6 +97,8 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
   protected isUploadingFile = signal(false);
   protected uploadProgress = signal(0);
   private readonly typingTimeouts = new Map<string, NodeJS.Timeout>();
+  protected readonly smartReplies = signal<string[]>([]);
+  protected readonly showSmartReplies = signal(true);
 
   constructor() {
     effect(
@@ -106,6 +115,13 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupTypingIndicator();
     this.setupWebSocketListeners();
+  }
+
+  private updateSmartReplies() {
+    const lastMessage = this.messages()[0]?.content;
+    if (!lastMessage) return;
+    this.smartReplies.set(this.smartReplyService.generateSmartReplies(lastMessage));
+    this.showSmartReplies.set(this.smartReplies().length > 0);
   }
 
   private setupTypingIndicator(): void {
@@ -231,6 +247,7 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
       case 'new-voice-message':
         if (message['message']) {
           this.addMessage(message['message'] as ChatMessage);
+          this.updateSmartReplies();
         }
         break;
 
@@ -241,6 +258,12 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
       case 'user-joined':
         break;
     }
+  }
+
+  protected selectSmartReply(reply: string) {
+    this.messageContent().setValue(reply);
+    this.showSmartReplies.set(false);
+    this.sendMessage();
   }
 
   private addMessage(message: ChatMessage): void {

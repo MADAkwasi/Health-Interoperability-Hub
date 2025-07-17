@@ -48,6 +48,22 @@
           [name]="recipientName()"
         />
       }
+
+      @if (showSmartReplies() && !isLastMessageUsers()) {
+        <div class="flex gap-2 items-center overflow-x-auto justify-end">
+          @for (reply of smartReplies(); track reply) {
+            <app-button
+              [title]="reply"
+              customStyles="!text-xs !p-0 !px-2"
+              variant="secondary"
+              (click)="selectSmartReply(reply)"
+              class="smart-reply-button"
+            >
+              {{ reply }}
+            </app-button>
+          }
+        </div>
+      }
     </div>
   </div>
 
@@ -90,9 +106,6 @@
         [isForChatBox]="true"
         (input)="onMessageInput()"
       >
-        <app-button title="Add Emoji" variant="tertiary" customStyles="!p-0">
-          <lucide-icon [img]="icons.Smile" [size]="18" [color]="iconColor" />
-        </app-button>
       </app-input>
 
       <app-button
