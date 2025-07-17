@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { interval, Observable, of, Subscription, switchMap, takeWhile, tap } from 'rxjs';
 import { ApiService } from '../api/api.service';
 import { LoginRequest, LoginResponse, Role } from '@shared/models/auth';
 import { UserRole } from '@shared/models/userRoles';
@@ -11,6 +11,8 @@ export class AuthService {
   private readonly apiService = inject(ApiService);
   private readonly endpoints = endpoints.auth;
   private readonly baseUrl = environment.gatewayUrl;
+  private readonly tokenCheckInterval = 60000;
+  private tokenCheckSubscription?: Subscription;
 
   public login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.apiService
@@ -19,12 +21,15 @@ export class AuthService {
         tap((res) => {
           localStorage.setItem('accessToken', res.accessToken);
           localStorage.setItem('user', JSON.stringify(res.roles));
+          this.startTokenExpirationCheck();
         }),
       );
   }
 
   public logout(): void {
+    this.stopTokenExpirationCheck();
     localStorage.removeItem('accessToken');
+    localStorage.removeItem('user');
   }
 
   public isAuthenticated(): boolean {
@@ -64,5 +69,29 @@ export class AuthService {
 
   public setPassword(token: string, password: string): Observable<void> {
     return this.apiService.post(this.baseUrl, this.endpoints.setPassword, { token, password });
+  }
+
+  public startTokenExpirationCheck(): void {
+    this.stopTokenExpirationCheck();
+
+    this.tokenCheckSubscription = interval(this.tokenCheckInterval)
+      .pipe(
+        switchMap(() => {
+          if (!this.isAuthenticated()) {
+            this.logout();
+            return of(null);
+          }
+          return of(true);
+        }),
+        takeWhile((val) => val !== null),
+      )
+      .subscribe();
+  }
+
+  public stopTokenExpirationCheck(): void {
+    if (this.tokenCheckSubscription) {
+      this.tokenCheckSubscription.unsubscribe();
+      this.tokenCheckSubscription = undefined;
+    }
   }
 }
