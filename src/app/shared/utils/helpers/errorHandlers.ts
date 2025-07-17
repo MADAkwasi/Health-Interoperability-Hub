@@ -3,11 +3,18 @@ import { errorMessages } from '@shared/constants/errors';
 
 const PASSWORD_FIELDS = ['password', 'newPassword', 'confirmPassword', 'currentPassword'];
 
-function getPasswordError(field: string, form: FormGroup): string | undefined {
-  if (field === 'confirmPassword' && form.errors?.['passwordsMismatch']) {
+function getPasswordError(
+  field: string,
+  form: FormGroup,
+  errors: ValidationErrors,
+): string | undefined {
+  if (field === 'confirmPassword' && form.hasError('passwordsMismatch')) {
     return errorMessages.passwordMismatch;
   }
-  return errorMessages.password;
+  if (errors['strongPassword']) {
+    return errorMessages.password;
+  }
+  return undefined;
 }
 
 function getFieldSpecificError(field: string, errors: ValidationErrors): string | undefined {
@@ -29,10 +36,16 @@ export function checkFieldErrors(form: FormGroup, field: string): string | undef
   if (!element?.touched) return;
 
   const errors = element.errors;
+
+  if (field === 'confirmPassword' && form.hasError('passwordsMismatch')) {
+    return errorMessages.passwordMismatch;
+  }
+
   if (!errors) return;
 
-  if (PASSWORD_FIELDS.includes(field) && errors['strongPassword']) {
-    return getPasswordError(field, form);
+  if (PASSWORD_FIELDS.includes(field)) {
+    const passwordError = getPasswordError(field, form, errors);
+    if (passwordError) return passwordError;
   }
 
   const fieldError = getFieldSpecificError(field, errors);

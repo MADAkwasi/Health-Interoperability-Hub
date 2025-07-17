@@ -20,6 +20,7 @@ describe('checkFieldErrors', () => {
         confirmPassword: new FormControl('', [Validators.required]),
         phoneNumber: new FormControl('', [Validators.pattern(/^\+?\d+$/)]),
         age: new FormControl('', [Validators.minLength(3)]),
+        professionalBio: new FormControl('', [Validators.minLength(10)]),
       },
       { validators: passwordsMatchValidator },
     );
@@ -70,10 +71,16 @@ describe('checkFieldErrors', () => {
     expect(checkFieldErrors(form, 'phoneNumber')).toBe(errorMessages.patternPhone);
   });
 
-  it('should return minLength error for short input', () => {
+  it('should return minLength error for short input (generic)', () => {
     form.get('age')?.setValue('1');
     form.get('age')?.markAsTouched();
     expect(checkFieldErrors(form, 'age')).toBe(errorMessages.minLength(3));
+  });
+
+  it('should return specific minLength error for professionalBio', () => {
+    form.get('professionalBio')?.setValue('short');
+    form.get('professionalBio')?.markAsTouched();
+    expect(checkFieldErrors(form, 'professionalBio')).toBe(errorMessages.minLength(10));
   });
 
   it('should handle multiple password fields', () => {
@@ -84,5 +91,11 @@ describe('checkFieldErrors', () => {
         expect(checkFieldErrors(form, field)).toBe(errorMessages.password);
       }
     });
+  });
+
+  it('should return patternNumerics error for numeric pattern mismatch', () => {
+    form.addControl('numericField', new FormControl('abc', [Validators.pattern(/^\d+$/)]));
+    form.get('numericField')?.markAsTouched();
+    expect(checkFieldErrors(form, 'numericField')).toBe(errorMessages.patternNumerics);
   });
 });
