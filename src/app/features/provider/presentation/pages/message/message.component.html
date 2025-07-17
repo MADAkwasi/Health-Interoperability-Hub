@@ -8,7 +8,7 @@
         id="patient-search-field"
         placeholder="Search patients..."
         [hasIcon]="true"
-        [control]="searchKeyword()"
+        [control]="searchKeyword"
         iconPosition="left"
       >
         <lucide-icon [img]="icons.Search" [size]="18" color="#7c7c7c" />
@@ -16,18 +16,21 @@
 
       <div>
         @for (room of userRooms(); track $index) {
-          <div>
+          <div
+            class="border-l-4"
+            [ngClass]="{
+              'bg-tertiary border-l-4 border-l-custom-brown': selectedRoom()?.id === room.id,
+              'border-l-transparent': selectedRoom()?.id !== room.id,
+            }"
+          >
             <app-button
               title="{{ room.participants[1].userName }}"
               variant="tertiary"
               customStyles="!p-0 !w-full"
               (clickEvent)="selectRoom(room.id)"
-              [ngClass]="{
-                'bg-tertiary border-l-4 border-l-custom-brown': selectedRoom()?.id === room.id,
-              }"
             >
               <div
-                class="px-1 py-4 flex gap-4 items-center mt-3 border-primary w-full"
+                class="px-1 py-6 flex gap-4 items-center border-primary w-full"
                 [class.border-b]="!$last"
               >
                 <div
