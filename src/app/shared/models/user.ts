@@ -1,3 +1,5 @@
+import { Sort } from './patient';
+
 /* eslint-disable no-unused-vars */
 export interface User {
   id?: number;
@@ -122,4 +124,46 @@ export interface UserState {
   data: UserProfile | null;
   loading: boolean;
   error: string | null;
+}
+
+export interface PatientProvider {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  emailVerified: boolean;
+  gender: 'MALE' | 'FEMALE';
+  phoneNumber: string;
+  department: string;
+  address: string;
+  roles: Role[];
+  createdAt: string;
+  updatedAt: string;
+  dateOfBirth: string;
+  passwordSet: boolean;
+  active: boolean;
+  accountLocked: boolean;
+}
+
+export interface UserPageable {
+  offset: number;
+  sort: Sort;
+  pageNumber: number;
+  pageSize: number;
+  unpaged: boolean;
+  paged: boolean;
+}
+
+export interface PaginatedUserResponse {
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  content: PatientProvider[];
+  number: number;
+  sort: Sort;
+  first: boolean;
+  last: boolean;
+  numberOfElements: number;
+  pageable: UserPageable;
+  empty: boolean;
 }

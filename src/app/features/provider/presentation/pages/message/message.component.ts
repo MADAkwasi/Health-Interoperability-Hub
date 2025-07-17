@@ -7,8 +7,13 @@ import {
   signal,
   computed,
 } from '@angular/core';
-import { ButtonComponent, InputComponent } from '@shared/components';
-import { LucideAngularModule, Search } from 'lucide-angular';
+import {
+  ButtonComponent,
+  InputComponent,
+  ModalComponent,
+  LoaderComponent,
+} from '@shared/components';
+import { LucideAngularModule, Search, UserPlus } from 'lucide-angular';
 import { FormControl } from '@angular/forms';
 import { RoomService } from '@core/services/room/room.service';
 import { Room } from '@shared/models/websocket';
@@ -16,26 +21,44 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { getInitials } from '@shared/utils/helpers/formatting';
 import { CommonModule } from '@angular/common';
-import { filter } from 'rxjs';
+import { filter, finalize } from 'rxjs';
+import { UserService } from '@core/services/user/user.service';
+import { PatientProvider } from '@shared/models';
+import { toastNotifications } from '@shared/constants/toast';
+import { ToastService } from '@core/services/toast/toast.service';
 
 @Component({
   selector: 'app-patient-message-page',
   standalone: true,
-  imports: [InputComponent, LucideAngularModule, ButtonComponent, RouterOutlet, CommonModule],
+  imports: [
+    InputComponent,
+    LucideAngularModule,
+    ButtonComponent,
+    RouterOutlet,
+    CommonModule,
+    ModalComponent,
+    LoaderComponent,
+  ],
   templateUrl: './message.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MessagePageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly roomService = inject(RoomService);
+  private readonly userService = inject(UserService);
 
-  protected readonly icons = { Search };
+  protected readonly icons = { Search, UserPlus };
   protected readonly searchKeyword = new FormControl('');
   protected readonly userRooms = signal<Room[]>([]);
   protected readonly selectedRoomId = signal<string | null>(null);
   protected readonly getInitials = getInitials;
+  protected readonly isModalOpen = signal(false);
+  protected readonly allUsers = signal<PatientProvider[]>([]);
+  protected readonly isFetchingUsers = signal(false);
+  protected readonly isFetchingRooms = signal(false);
 
   protected readonly selectedRoom = computed(() => {
     const roomId = this.selectedRoomId();
@@ -70,10 +93,14 @@ export class MessagePageComponent implements OnInit {
       });
   }
 
-  protected fetchRooms(): void {
+  protected fetchRooms(search?: string): void {
+    this.isFetchingRooms.set(true);
     this.roomService
-      .getUserRooms()
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .getUserRooms({ search })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isFetchingRooms.set(false)),
+      )
       .subscribe({
         next: (rooms) => {
           this.userRooms.set(rooms);
@@ -99,5 +126,47 @@ export class MessagePageComponent implements OnInit {
   protected selectRoom(roomId: string): void {
     this.selectedRoomId.set(roomId);
     this.router.navigate(['provider/patients/messages', roomId]);
+  }
+
+  protected handleOpenModal(): void {
+    this.isFetchingUsers.set(true);
+    this.isModalOpen.set(true);
+    this.fetchUsers();
+  }
+
+  protected handleSearch(): void {
+    const { value } = this.searchKeyword;
+
+    const keyword = !value || value === '' ? undefined : value;
+
+    this.fetchRooms(keyword);
+
+    this.router.navigate(['provider/patients/messages']);
+    this.selectedRoomId.set(null);
+  }
+
+  private fetchUsers(search?: string): void {
+    const { status, messages, operations } = toastNotifications;
+    this.isFetchingUsers.set(true);
+
+    this.userService
+      .getProvidersAndPatients({ search })
+      .pipe(finalize(() => this.isFetchingUsers.set(false)))
+      .subscribe({
+        next: (response) => this.allUsers.set(response.content),
+        error: () => {
+          this.toast.show(operations.fail, status.error, messages.loadFailure);
+          this.allUsers.set([]);
+        },
+      });
+  }
+
+  protected handleStartConvo(userId: string): void {
+    this.roomService.getOrCreateRoom(userId).subscribe({
+      next: (room) => {
+        this.router.navigate(['provider/patients/messages', room.id]);
+        this.isModalOpen.set(false);
+      },
+    });
   }
 }

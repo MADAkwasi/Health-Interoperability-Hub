@@ -24,6 +24,7 @@ export const endpoints = {
     handleUser: (id: number) => `auth/users/${id}`,
     handleStatus: (id: number) => `auth/users/${id}/set-status`,
     getUsers: (query: string) => `auth/users${query}`,
+    getPatientAndProviders: (query: string) => `auth/users/patients-providers${query}`,
   },
   roles: {
     handleRoles: 'auth/admin/roles',
@@ -99,7 +100,7 @@ export const endpoints = {
   },
   chatRoom: {
     getOrCreateRoom: 'notifications/rooms/direct',
-    getUserRooms: 'notifications/rooms/my-rooms',
+    getUserRooms: (query: string) => `notifications/rooms/my-rooms${query}`,
     getRoomDetails: (roomId: string) => `notifications/rooms/${roomId}`,
   },
   messages: {
