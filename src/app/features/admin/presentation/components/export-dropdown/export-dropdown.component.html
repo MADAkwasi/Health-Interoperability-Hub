@@ -1,0 +1,38 @@
+<div class="relative inline-block" #dropdownContainer>
+  <button
+    class="flex items-center gap-2 w-32 py-2 px-4 h-11 justify-between text-sm font-medium text-gray-700 bg-white border border-primary rounded-md shadow-sm hover:bg-gray-50"
+    (click)="toggleDropdown()"
+    type="button"
+    aria-haspopup="true"
+    [attr.aria-expanded]="isOpen"
+  >
+    <span class="truncate flex-1 text-left">Export</span>
+    <lucide-icon
+      [img]="arrow"
+      class="w-4 h-4 transition-transform duration-200"
+      [class.rotate-180]="isOpen"
+    />
+  </button>
+  @if (isOpen) {
+    <div
+      class="absolute z-10 mt-2 w-32 p-2 rounded-md shadow-lg bg-bg ring-1 ring-black ring-opacity-5 focus:outline-none"
+    >
+      <ul class="py-1">
+        @for (option of options(); let i = $index; track option.id) {
+          <li>
+            <a
+              target="_blank"
+              [href]="option.url"
+              class="cursor-pointer text-xs px-6 py-3 rounded-md hover:bg-primary flex items-center gap-2"
+            >
+              <span>{{ option.label }}</span>
+            </a>
+          </li>
+          @if (i < options().length - 1) {
+            <span class="block border-b border-primary my-1"></span>
+          }
+        }
+      </ul>
+    </div>
+  }
+</div>
