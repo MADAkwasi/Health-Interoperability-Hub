@@ -163,15 +163,26 @@ describe('MessagePageComponent', () => {
   });
 
   describe('handleSearch', () => {
-    it('should reset selected room and fetch rooms with search term', () => {
+    it('should reset selected room and fetch rooms with search term when category is rooms', () => {
       component['searchKeyword'].setValue('test');
       component['selectedRoomId'].set('room1');
 
-      component['handleSearch']();
+      component['handleSearch']('rooms');
 
       expect(component['selectedRoomId']()).toBeNull();
       expect(mockRouter.navigate).toHaveBeenCalledWith(['provider/patients/messages']);
       expect(mockRoomService.getUserRooms).toHaveBeenCalledWith({ search: 'test' });
+    });
+
+    it('should reset selected room and fetch users with search term when category is users', () => {
+      component['searchKeyword'].setValue('test');
+      component['selectedRoomId'].set('room1');
+
+      component['handleSearch']('users');
+
+      expect(component['selectedRoomId']()).toBeNull();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['provider/patients/messages']);
+      expect(mockUserService.getProvidersAndPatients).toHaveBeenCalledWith({ search: 'test' });
     });
   });
 
