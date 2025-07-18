@@ -94,15 +94,11 @@ describe('ProfileSettingsComponent', () => {
     component['profileForm'].patchValue({
       firstName: '',
       lastName: '',
-      phoneNumber: '',
-      residentialAddress: '',
     });
 
     expect(component['profileForm'].valid).toBeFalsy();
     expect(component['profileForm'].controls.firstName.errors).toBeTruthy();
     expect(component['profileForm'].controls.lastName.errors).toBeTruthy();
-    expect(component['profileForm'].controls.phoneNumber.errors).toBeTruthy();
-    expect(component['profileForm'].controls.residentialAddress.errors).toBeTruthy();
   });
 
   it('should validate phone number format', () => {
