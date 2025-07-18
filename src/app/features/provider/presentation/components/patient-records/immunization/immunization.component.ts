@@ -51,17 +51,25 @@ export class ImmunizationComponent implements OnInit {
     this.router.navigate(['/provider', 'patients', this.patientId(), 'immunizations']);
   }
 
-  createImmunization(data: Immunization) {
+  createImmunization(data: Immunization, form: FormGroup): void {
+    if (form.invalid) {
+      form.markAllAsTouched();
+      return;
+    }
     this.creating.set(true);
     this.immunizationService.addImmunization(data).subscribe({
-      next: () =>
+      next: () => {
+        this.creating.set(false);
+        this.immunizationFrom.reset();
         this.toast.show(
           toastNotifications.operations.create,
           toastNotifications.status.success,
           toastNotifications.messages.recordCreated,
-        ),
+        );
+      },
+
       error: () => {
-        this.creating.set(true);
+        this.creating.set(false);
         this.toast.show(
           toastNotifications.faildOperations.create,
           toastNotifications.status.error,
@@ -92,7 +100,7 @@ export class ImmunizationComponent implements OnInit {
   constructor() {
     this.immunizationFrom = new FormGroup({
       vaccineName: new FormControl('', Validators.required),
-      doseNumber: new FormControl('', Validators.required),
+      doseNumber: new FormControl(''),
       dateAdministered: new FormControl(new Date().toISOString()),
     });
   }
@@ -108,11 +116,13 @@ export class ImmunizationComponent implements OnInit {
       ...this.immunizationFrom.value,
       patientId: this.patientId(),
     };
-    this.createImmunization(payload);
+    this.createImmunization(payload, this.immunizationFrom);
   }
 
   cancelAddModal() {
     this.toggleAddModal();
+    this.immunizationFrom.reset();
+    this.loading.set(false);
   }
 
   ngOnInit(): void {

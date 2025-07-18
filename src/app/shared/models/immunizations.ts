@@ -10,4 +10,5 @@ export interface Immunization {
   vaccineName: string;
   dateAdministered?: string;
   doseNumber?: string;
+  patientId?: string;
 }

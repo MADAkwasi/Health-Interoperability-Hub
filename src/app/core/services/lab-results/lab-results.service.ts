@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../api/api.service';
 import { endpoints } from '@shared/constants/endpoints';
-import { LabResultsResponse } from '@shared/models/labResults';
+import { LabResultsData, LabResultsResponse } from '@shared/models/labResults';
 import { Observable } from 'rxjs';
 import { environment } from '@core/environments/environments';
 
@@ -15,5 +15,8 @@ export class LabResultsService {
 
   getLabResults(id: string): Observable<LabResultsResponse> {
     return this.apiService.get<LabResultsResponse>(this.baseUrl, this.endpoints.getLabResults(id));
+  }
+  addLabResults(data: LabResultsData): Observable<LabResultsData> {
+    return this.apiService.post(this.baseUrl, this.endpoints.addLabResults, data);
   }
 }
