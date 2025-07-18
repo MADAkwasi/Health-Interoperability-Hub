@@ -7,11 +7,14 @@ import {
   ElementRef,
   input,
   signal,
+  inject,
 } from '@angular/core';
 import { LucideAngularModule, ChevronDown } from 'lucide-angular';
-import { DropdownItem } from '@shared/models/dropdown';
+
 import { formatWord } from '@shared/utils/helpers/formatting';
 import { DATE_FILTER_OPTIONS } from '@shared/constants/date-filters';
+import { DropdownItem } from '@shared/models/logs';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-date-dropdown',
@@ -22,9 +25,11 @@ import { DATE_FILTER_OPTIONS } from '@shared/constants/date-filters';
 export class DateDropdownComponent {
   public readonly options = input<DropdownItem[]>(DATE_FILTER_OPTIONS);
   public readonly className = input<string>('');
-  public readonly clearId = input<string | boolean>('');
-  public readonly itemSelected = output<string | boolean>();
+  public readonly clearId = input<string>('');
+  public readonly itemSelected = output<string>();
   public readonly selected = signal<DropdownItem>(DATE_FILTER_OPTIONS[0]);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   @ViewChild('dropdownContainer') dropdownContainer!: ElementRef;
   protected readonly formatWord = formatWord;
@@ -39,6 +44,11 @@ export class DateDropdownComponent {
     this.itemSelected.emit(item.id);
     this.selected.set(item);
     this.isOpen = false;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { date: item.id },
+      queryParamsHandling: 'merge',
+    });
   }
 
   @HostListener('document:click', ['$event'])

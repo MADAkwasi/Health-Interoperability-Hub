@@ -1,4 +1,4 @@
-import { DropdownItem } from '@shared/models/dropdown';
+import { DropdownItem } from '@shared/models/logs';
 
 export const DATE_FILTER_OPTIONS: DropdownItem[] = [
   { id: '24h', label: 'Last 24 hours' },
