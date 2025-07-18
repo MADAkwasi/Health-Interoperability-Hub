@@ -8,8 +8,11 @@ import {
 @Injectable({ providedIn: 'root' })
 export class SmartReplyService {
   private readonly keywordResponses = keywordResponses;
-  private readonly responsePatterns = responsePatterns;
   private readonly genericResponses = genericResponses;
+  get responsePatterns() {
+    return responsePatterns;
+  }
+
   public generateSmartReplies(lastMessage: string): string[] {
     if (!lastMessage) return this.getGreetings();
 
@@ -31,6 +34,11 @@ export class SmartReplyService {
   }
 
   private shuffleArray(array: string[]): string[] {
-    return array.sort(() => Math.random() - 0.5);
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
   }
 }
