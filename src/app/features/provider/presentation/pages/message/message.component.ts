@@ -98,11 +98,13 @@ export class MessagePageComponent implements OnInit {
     this.router.navigate(['provider/patients/messages', roomId]);
   }
 
-  protected handleSearch(): void {
+  protected handleSearch(category: 'rooms' | 'users'): void {
     const keyword = this.searchKeyword.value?.trim() || undefined;
     this.selectedRoomId.set(null);
     this.router.navigate(['provider/patients/messages']);
-    this.fetchRooms(keyword);
+
+    if (category === 'rooms') this.fetchRooms(keyword);
+    else this.fetchUsers(keyword);
   }
 
   protected fetchRooms(search?: string): void {
@@ -140,6 +142,11 @@ export class MessagePageComponent implements OnInit {
   protected handleOpenModal(): void {
     this.isModalOpen.set(true);
     this.fetchUsers();
+  }
+
+  protected handleCloseModal(): void {
+    this.isModalOpen.set(false);
+    this.searchKeyword.reset();
   }
 
   private fetchUsers(search?: string): void {
