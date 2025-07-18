@@ -19,7 +19,7 @@
         title="Video Call"
         variant="tertiary"
         customStyles="!p-0"
-        (click)="startVideoCall()"
+        (clickEvent)="startVideoCall()"
         [disabled]="!isConnected()"
         (keydown)="noop($event)"
       >
@@ -30,7 +30,7 @@
         title="Voice Call"
         variant="tertiary"
         customStyles="!p-0"
-        (click)="startVoiceCall()"
+        (clickEvent)="startVoiceCall()"
         [disabled]="!isConnected()"
         (keydown)="noop($event)"
       >
@@ -56,7 +56,7 @@
               [title]="reply"
               customStyles="!text-xs !p-0 !px-2"
               variant="secondary"
-              (click)="selectSmartReply(reply)"
+              (clickEvent)="selectSmartReply(reply)"
               class="smart-reply-button"
             >
               {{ reply }}
@@ -82,7 +82,7 @@
       title="Attach File"
       variant="tertiary"
       customStyles="!p-0"
-      (click)="selectFile()"
+      (clickEvent)="selectFile()"
       [disabled]="isUploadingFile()"
       (keydown)="noop($event)"
     >
@@ -113,7 +113,7 @@
         customStyles="mt-3 w-full !rounded-none !p-3 !h-12"
         class="self-start"
         [disabled]="messageContent().invalid || isSendingMessage() || !isConnected()"
-        (click)="sendMessage()"
+        (clickEvent)="sendMessage()"
         (keydown)="noop($event)"
       >
         <lucide-icon [img]="icons.SendHorizontal" [size]="20" [color]="iconColor" />

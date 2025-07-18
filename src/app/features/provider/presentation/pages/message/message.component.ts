@@ -99,7 +99,7 @@ export class MessagePageComponent implements OnInit {
   }
 
   protected handleSearch(category: 'rooms' | 'users'): void {
-    const keyword = this.searchKeyword.value?.trim() || undefined;
+    const keyword = this.searchKeyword.value?.trim() ?? undefined;
     this.selectedRoomId.set(null);
     this.router.navigate(['provider/patients/messages']);
 
