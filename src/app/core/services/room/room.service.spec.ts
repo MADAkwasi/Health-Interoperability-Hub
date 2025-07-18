@@ -71,7 +71,18 @@ describe('RoomService', () => {
 
       service.getUserRooms().subscribe();
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.chatRoom.getUserRooms);
+      expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.chatRoom.getUserRooms(''));
+    });
+
+    it('should call apiService.get with correct parameters with search', () => {
+      apiServiceMock.get.mockReturnValue(of(mockRooms));
+
+      service.getUserRooms({ search: 'test' }).subscribe();
+
+      expect(apiServiceMock.get).toHaveBeenCalledWith(
+        baseUrl,
+        endpoints.chatRoom.getUserRooms('?query=test'),
+      );
     });
 
     it('should return array of rooms', (done) => {

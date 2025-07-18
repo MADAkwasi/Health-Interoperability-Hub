@@ -2,11 +2,17 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  inject,
   OnInit,
-  signal,
   computed,
+  inject,
+  signal,
 } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, ActivatedRoute, RouterOutlet, NavigationEnd } from '@angular/router';
+import { FormControl } from '@angular/forms';
+import { filter, finalize } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 import {
   ButtonComponent,
   InputComponent,
@@ -14,30 +20,27 @@ import {
   LoaderComponent,
 } from '@shared/components';
 import { LucideAngularModule, Search, UserPlus } from 'lucide-angular';
-import { FormControl } from '@angular/forms';
+
 import { RoomService } from '@core/services/room/room.service';
-import { Room } from '@shared/models/websocket';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterOutlet, NavigationEnd } from '@angular/router';
-import { getInitials } from '@shared/utils/helpers/formatting';
-import { CommonModule } from '@angular/common';
-import { filter, finalize } from 'rxjs';
 import { UserService } from '@core/services/user/user.service';
+import { ToastService } from '@core/services/toast/toast.service';
+
+import { Room } from '@shared/models/websocket';
 import { PatientProvider } from '@shared/models';
 import { toastNotifications } from '@shared/constants/toast';
-import { ToastService } from '@core/services/toast/toast.service';
+import { getInitials } from '@shared/utils/helpers/formatting';
 
 @Component({
   selector: 'app-patient-message-page',
   standalone: true,
   imports: [
-    InputComponent,
-    LucideAngularModule,
-    ButtonComponent,
-    RouterOutlet,
     CommonModule,
+    RouterOutlet,
+    InputComponent,
+    ButtonComponent,
     ModalComponent,
     LoaderComponent,
+    LucideAngularModule,
   ],
   templateUrl: './message.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,26 +55,26 @@ export class MessagePageComponent implements OnInit {
 
   protected readonly icons = { Search, UserPlus };
   protected readonly searchKeyword = new FormControl('');
+  protected readonly getInitials = getInitials;
+
   protected readonly userRooms = signal<Room[]>([]);
   protected readonly selectedRoomId = signal<string | null>(null);
-  protected readonly getInitials = getInitials;
   protected readonly isModalOpen = signal(false);
   protected readonly allUsers = signal<PatientProvider[]>([]);
   protected readonly isFetchingUsers = signal(false);
   protected readonly isFetchingRooms = signal(false);
 
   protected readonly selectedRoom = computed(() => {
-    const roomId = this.selectedRoomId();
-    const rooms = this.userRooms();
-    return roomId ? rooms.find((room) => room.id === roomId) : null;
+    const id = this.selectedRoomId();
+    return id ? (this.userRooms().find((room) => room.id === id) ?? null) : null;
   });
 
   ngOnInit(): void {
-    this.setupRouteListener();
+    this.listenToRouteChanges();
     this.fetchRooms();
   }
 
-  private setupRouteListener(): void {
+  private listenToRouteChanges(): void {
     this.route.firstChild?.paramMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
@@ -81,20 +84,30 @@ export class MessagePageComponent implements OnInit {
 
     this.router.events
       .pipe(
-        filter((event) => event instanceof NavigationEnd),
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
-        const childParams = this.route.firstChild?.snapshot.paramMap;
-        const roomId = childParams?.get('roomId');
-
-        if (roomId) this.selectedRoomId.set(roomId);
-        else if (!this.route.firstChild) this.selectedRoomId.set(null);
+        const roomId = this.route.firstChild?.snapshot.paramMap.get('roomId');
+        this.selectedRoomId.set(roomId ?? null);
       });
+  }
+
+  protected selectRoom(roomId: string): void {
+    this.selectedRoomId.set(roomId);
+    this.router.navigate(['provider/patients/messages', roomId]);
+  }
+
+  protected handleSearch(): void {
+    const keyword = this.searchKeyword.value?.trim() || undefined;
+    this.selectedRoomId.set(null);
+    this.router.navigate(['provider/patients/messages']);
+    this.fetchRooms(keyword);
   }
 
   protected fetchRooms(search?: string): void {
     this.isFetchingRooms.set(true);
+
     this.roomService
       .getUserRooms({ search })
       .pipe(
@@ -104,12 +117,13 @@ export class MessagePageComponent implements OnInit {
       .subscribe({
         next: (rooms) => {
           this.userRooms.set(rooms);
-          if (this.selectedRoomId() && !this.selectedRoom()) {
-            const room = rooms.find((r) => r.id === this.selectedRoomId());
-            if (!room) this.fetchRoomDetails(this.selectedRoomId()!);
+
+          const currentRoomId = this.selectedRoomId();
+          if (currentRoomId && !rooms.find((r) => r.id === currentRoomId)) {
+            this.fetchRoomDetails(currentRoomId);
           }
         },
-        error: (error) => console.error('Error fetching rooms:', error),
+        error: (err) => console.error('Error fetching rooms:', err),
       });
   }
 
@@ -119,41 +133,24 @@ export class MessagePageComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (room) => this.userRooms.update((rooms) => [...rooms, room]),
-        error: (error) => console.error('Error fetching room details:', error),
+        error: (err) => console.error('Error fetching room details:', err),
       });
   }
 
-  protected selectRoom(roomId: string): void {
-    this.selectedRoomId.set(roomId);
-    this.router.navigate(['provider/patients/messages', roomId]);
-  }
-
   protected handleOpenModal(): void {
-    this.isFetchingUsers.set(true);
     this.isModalOpen.set(true);
     this.fetchUsers();
   }
 
-  protected handleSearch(): void {
-    const { value } = this.searchKeyword;
-
-    const keyword = !value || value === '' ? undefined : value;
-
-    this.fetchRooms(keyword);
-
-    this.router.navigate(['provider/patients/messages']);
-    this.selectedRoomId.set(null);
-  }
-
   private fetchUsers(search?: string): void {
     const { status, messages, operations } = toastNotifications;
-    this.isFetchingUsers.set(true);
 
+    this.isFetchingUsers.set(true);
     this.userService
       .getProvidersAndPatients({ search })
       .pipe(finalize(() => this.isFetchingUsers.set(false)))
       .subscribe({
-        next: (response) => this.allUsers.set(response.content),
+        next: (res) => this.allUsers.set(res.content),
         error: () => {
           this.toast.show(operations.fail, status.error, messages.loadFailure);
           this.allUsers.set([]);
@@ -167,6 +164,7 @@ export class MessagePageComponent implements OnInit {
         this.router.navigate(['provider/patients/messages', room.id]);
         this.isModalOpen.set(false);
       },
+      error: (err) => console.error('Error starting conversation:', err),
     });
   }
 }
