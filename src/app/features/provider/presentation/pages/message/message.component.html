@@ -57,7 +57,7 @@
             }
           } @else {
             <div class="my-4 justify-center items-center">
-              <p>No User Matches Search Keyword</p>
+              <p>No Chat Rooms Available</p>
             </div>
           }
         }
@@ -88,25 +88,29 @@
       <app-loader />
     </div>
   } @else {
-    @for (user of allUsers(); track $index) {
-      <app-button
-        title="{{ user.firstName }}-{{ user.lastName }}"
-        variant="tertiary"
-        customStyles="!p-0 !w-full"
-        (clickEvent)="handleStartConvo(user.id)"
-      >
-        <div
-          class="px-1 py-6 flex gap-4 items-center border-primary w-full"
-          [class.border-b]="!$last"
-        >
-          <div
-            class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-secondary-black text-sm font-bold"
+    <div class="flex h-[70vh]">
+      <div class="flex-1 overflow-y-auto">
+        @for (user of allUsers(); track $index) {
+          <app-button
+            title="{{ user.firstName }}-{{ user.lastName }}"
+            variant="tertiary"
+            customStyles="!p-0 !w-full"
+            (clickEvent)="handleStartConvo(user.id)"
           >
-            {{ getInitials(user.firstName, user.lastName) }}
-          </div>
-          <p>{{ user.firstName }} {{ user.lastName }}</p>
-        </div>
-      </app-button>
-    }
+            <div
+              class="px-1 py-6 flex gap-4 items-center border-primary w-full"
+              [class.border-b]="!$last"
+            >
+              <div
+                class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-secondary-black text-sm font-bold"
+              >
+                {{ getInitials(user.firstName, user.lastName) }}
+              </div>
+              <p>{{ user.firstName }} {{ user.lastName }}</p>
+            </div>
+          </app-button>
+        }
+      </div>
+    </div>
   }
 </app-modal>

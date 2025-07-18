@@ -95,7 +95,6 @@ describe('SmartReplyService', () => {
       const original = [...keywordResponses['hello']];
       const result = (service as any).getGreetings();
 
-      // With mocked Math.random, the array shouldn't actually shuffle
       expect(result).toEqual(original);
     });
   });

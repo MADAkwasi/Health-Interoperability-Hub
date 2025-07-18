@@ -161,6 +161,7 @@ export class MessagePageComponent implements OnInit {
   protected handleStartConvo(userId: string): void {
     this.roomService.getOrCreateRoom(userId).subscribe({
       next: (room) => {
+        this.userRooms.update((rooms) => [...rooms, room]);
         this.router.navigate(['provider/patients/messages', room.id]);
         this.isModalOpen.set(false);
       },
