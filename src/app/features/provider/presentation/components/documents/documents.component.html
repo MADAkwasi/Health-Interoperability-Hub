@@ -55,7 +55,7 @@
       }
     </div>
   } @else {
-    <div class="flex flex-wrap w-full gap-6 justify-between">
+    <div class="flex flex-wrap w-full gap-6 justify-center items-center">
       @for (document of documents(); track document.id) {
         <app-documents-card [document]="document" />
       }

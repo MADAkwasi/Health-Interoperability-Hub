@@ -70,22 +70,11 @@
       [errorMessage]="checkFieldErrors(medicationFrom, 'name') ?? ''"
     />
 
-    <div class="flex flex-col gap-2 items-start">
-      <label for="dosage-form">Add Dosage</label>
-      <textarea
-        class="p-3 border h-[5rem] block w-full rounded-lg border-primary shadow-sm outline-none"
-        name="dosage"
-        id="dosage-form"
-        placeholder="Enter Dosage"
-        [formControl]="dosage"
-      ></textarea>
-    </div>
-
     <app-date-picker
       label="Start Date"
       id="medication-start-date"
       [control]="startDate"
-      [errorMessage]="checkFieldErrors(medicationFrom, 'date') ?? ''"
+      [errorMessage]="checkFieldErrors(medicationFrom, 'startDate') ?? ''"
       [required]="true"
     />
 
@@ -106,5 +95,15 @@
       class="w-full"
       [errorMessage]="checkFieldErrors(medicationFrom, 'frequency') ?? ''"
     />
+    <div class="flex flex-col gap-2 items-start">
+      <label for="dosage-form">Add Dosage</label>
+      <textarea
+        class="p-3 border h-[5rem] block w-full rounded-lg border-primary shadow-sm outline-none"
+        name="dosage"
+        id="dosage-form"
+        placeholder="Enter Dosage"
+        [formControl]="dosage"
+      ></textarea>
+    </div>
   </div>
 </app-modal>
