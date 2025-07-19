@@ -12,6 +12,9 @@ describe('LabResultsComponent', () => {
 
     fixture = TestBed.createComponent(LabResultsComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('labs', []);
+    fixture.componentRef.setInput('isFetching', false);
+
     fixture.detectChanges();
   });
 
