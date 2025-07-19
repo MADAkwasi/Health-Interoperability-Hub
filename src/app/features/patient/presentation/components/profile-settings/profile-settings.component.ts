@@ -55,8 +55,8 @@ export class ProfileSettingsComponent implements OnInit {
     dateOfBirth: [''],
     gender: [Gender.Null],
     email: [{ value: '', disabled: true }],
-    phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?[1-9]\d{1,14}$/)]],
-    residentialAddress: ['', [Validators.required, Validators.minLength(3)]],
+    phoneNumber: ['', [Validators.pattern(/^\+?[1-9]\d{1,14}$/)]],
+    residentialAddress: ['', [Validators.minLength(3)]],
   });
 
   ngOnInit(): void {
