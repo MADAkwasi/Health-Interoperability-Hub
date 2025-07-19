@@ -1,0 +1,19 @@
+<main class="px-4 md:px-10 lg:px-16 py-3 flex flex-col gap-8">
+  <div class="flex justify-between items-center">
+    <h2 class="font-bold text-xl">My Records</h2>
+    <app-button title="download-all-btn">
+      <span class="mr-2">
+        <lucide-icon [img]="icons.ArrowDownToLine" [size]="18" color="#342721" />
+      </span>
+      <p class="text-xs">Downlaod all Records</p>
+    </app-button>
+  </div>
+
+  <app-tabs variant="secondary">
+    <app-tab title="Lab Results">
+      <app-lab-results [labs]="labResults()" [isFetching]="isFetchingLabResults()" />
+    </app-tab>
+    <app-tab title="Medications"></app-tab>
+    <app-tab title="Visit History"></app-tab>
+  </app-tabs>
+</main>

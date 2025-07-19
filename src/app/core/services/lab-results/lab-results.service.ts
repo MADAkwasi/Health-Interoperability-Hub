@@ -13,10 +13,18 @@ export class LabResultsService {
   private readonly endpoints = endpoints.labResults;
   private readonly baseUrl = environment.gatewayUrl;
 
-  getLabResults(id: string): Observable<LabResultsResponse> {
+  public getLabResults(id: string): Observable<LabResultsResponse> {
     return this.apiService.get<LabResultsResponse>(this.baseUrl, this.endpoints.getLabResults(id));
   }
-  addLabResults(data: LabResultsData): Observable<LabResultsData> {
+
+  public addLabResults(data: LabResultsData): Observable<LabResultsData> {
     return this.apiService.post(this.baseUrl, this.endpoints.addLabResults, data);
+  }
+
+  public getPatientLabResults(patientId: string): Observable<LabResultsResponse> {
+    return this.apiService.get<LabResultsResponse>(
+      this.baseUrl,
+      this.endpoints.getPatientLabResults(patientId),
+    );
   }
 }

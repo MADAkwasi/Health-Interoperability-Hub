@@ -74,6 +74,7 @@ export const endpoints = {
   labResults: {
     getLabResults: (id: string) => `patients/lab-results/patient/${id}`,
     addLabResults: 'patients/lab-results',
+    getPatientLabResults: (id: string) => `patients/lab-results/patient/${id}`,
   },
   medications: {
     getMedications: (id: string) => `patients/medications/patient/${id}`,
