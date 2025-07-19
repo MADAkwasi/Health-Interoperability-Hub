@@ -39,9 +39,6 @@ pipeline {
         }
 
         stage('Install Dependencies') {
-            tools{
-                nodejs 'node22'
-            }
             steps {
                 script {
                     sh '''
@@ -63,9 +60,6 @@ pipeline {
         }
 
         stage('Husky Checks') {
-            tools{
-                nodejs 'node20'
-            }
             steps {
                 echo 'Running Prettier Check'
                 sh 'npm run format:check'
@@ -75,9 +69,6 @@ pipeline {
 
                 echo 'Running Tests...'
                 sh 'npm run test'
-
-                echo 'Running Test Coverage...'
-                sh 'npm run test:coverage'
             }
         }
 

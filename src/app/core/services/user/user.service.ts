@@ -9,6 +9,7 @@ import {
   PatientInfo,
   FetchParams,
   ChangeUserPassword,
+  PaginatedUserResponse,
 } from '@shared/models';
 import { endpoints } from '@shared/constants/endpoints';
 import { environment } from '@core/environments/environments';
@@ -108,5 +109,23 @@ export class UserService {
 
   public deleteUser(id: number): Observable<UserDataResponse> {
     return this.apiService.delete(this.baseUrl, this.endpoints.handleUser(id));
+  }
+
+  public getProvidersAndPatients(params?: FetchParams): Observable<PaginatedUserResponse> {
+    const queryParts: string[] = [];
+
+    if (params?.sort?.length) {
+      queryParts.push(...params.sort.map((param) => `sort=${param}`));
+    }
+
+    if (params?.search !== undefined) {
+      queryParts.push(`searchTerm=${params.search}`);
+    }
+
+    const queryString = queryParts.length ? `?${queryParts.join('&')}` : '';
+    return this.apiService.get<PaginatedUserResponse>(
+      this.baseUrl,
+      this.endpoints.getPatientAndProviders(queryString),
+    );
   }
 }
