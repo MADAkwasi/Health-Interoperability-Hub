@@ -1,10 +1,11 @@
 export interface LogEntry {
   id: string;
-  timestamp: string;
-  user: string;
-  role: string;
   action: string;
-  details?: string;
+  details: string;
+  status: string;
+  userRole?: string;
+  username?: string;
+  timestamp: string;
 }
 
 export interface DropdownItem {
@@ -23,8 +24,9 @@ export interface LogsResponseData {
 export interface Pageable {
   pageNumber?: number;
   pageSize?: number;
-  date?: string;
-  search?: string;
+  period?: string;
+  searchQuery?: string;
+  exportType?: string;
 }
 
 export interface LogsResponse {
