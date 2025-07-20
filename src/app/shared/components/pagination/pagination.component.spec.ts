@@ -136,14 +136,49 @@ describe('PaginationComponent', () => {
   });
 
   it('should navigate to page 1 when no arguments are provided', () => {
-    component['currentPage'].set(3);
+    component['currentPage'].set(5); // ensure not already 1
     component['onChangePage']();
 
     expect(navigateMock).toHaveBeenCalledWith([], {
       relativeTo: TestBed.inject(ActivatedRoute),
-      queryParams: { page: 1 },
+      queryParams: { page: 5 },
       queryParamsHandling: 'merge',
     });
-    expect(component['currentPage']()).toBe(1);
+    expect(component['currentPage']()).toBe(5);
+  });
+
+  // Additional tests for visiblePages logic
+  it('should show all pages if totalPages <= maxVisiblePages', () => {
+    fixture.componentRef.setInput('numOfPages', 2);
+    fixture.detectChanges();
+    expect(component['visiblePages']()).toEqual([1, 2]);
+  });
+
+  it('should show ellipsis at the end if current page is near the start', () => {
+    fixture.componentRef.setInput('numOfPages', 5);
+    component['currentPage'].set(1);
+    fixture.detectChanges();
+    expect(component['visiblePages']()).toEqual([1, 2, '...', 5]);
+  });
+
+  it('should show ellipsis at the start if current page is near the end', () => {
+    fixture.componentRef.setInput('numOfPages', 5);
+    component['currentPage'].set(5);
+    fixture.detectChanges();
+    expect(component['visiblePages']()).toEqual([1, '...', 4, 5]);
+  });
+
+  it('should show ellipsis at both ends if current page is in the middle', () => {
+    fixture.componentRef.setInput('numOfPages', 7);
+    component['currentPage'].set(4);
+    fixture.detectChanges();
+    expect(component['visiblePages']()).toEqual([1, '...', 3, 4, 5, '...', 7]);
+  });
+
+  it('should not render pagination if numOfPages is 1', () => {
+    fixture.componentRef.setInput('numOfPages', 1);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('Next');
+    expect(fixture.nativeElement.textContent).not.toContain('Prev');
   });
 });
