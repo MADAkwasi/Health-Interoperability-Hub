@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, DestroyRef } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { InputComponent, PaginationComponent } from '@shared/components';
 import { LucideAngularModule, Search } from 'lucide-angular';
@@ -10,6 +10,9 @@ import { LogsService } from '@core/services/logs/logs.service';
 import { DatePipe, CommonModule } from '@angular/common';
 import { LoaderComponent } from '@shared/components/loader/loader.component';
 import { ActivatedRoute } from '@angular/router';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { environment } from '@core/environments/environments';
 
 @Component({
   selector: 'app-logs-page',
@@ -32,6 +35,7 @@ export class LogsPageComponent {
   public searchControl = new FormControl('');
   public readonly searchIcon = Search;
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   public logs = signal<LogEntry[]>([]);
   public loading = signal<boolean>(false);
@@ -40,24 +44,59 @@ export class LogsPageComponent {
   public currentPage = signal<number>(0);
   public itemsPerPage = 12;
   public selectedDate = signal<string>('');
+  public readonly baseUrl = environment.gatewayUrl;
+  private buildExportUrl(exportType: string): string {
+    const params: Record<string, string> = {
+      exportType,
+    };
+    if (this.selectedDate()) params['period'] = this.selectedDate();
+    if (this.searchControl.value) params['searchQuery'] = this.searchControl.value;
+    const queryString = new URLSearchParams(params).toString();
+    return `${this.baseUrl}/audit/logs/export?${queryString}`;
+  }
 
-  public exportOptions: DropdownItem[] = [
-    { id: 'excel', label: 'Excel', url: '/api/logs/export/excel' },
-    { id: 'csv', label: 'CSV', url: '/api/logs/export/csv' },
-    { id: 'pdf', label: 'PDF', url: '/api/logs/export/pdf' },
-  ];
+  get exportOptions(): DropdownItem[] {
+    return [
+      { id: 'excel', label: 'Excel', url: this.buildExportUrl('EXCEL') },
+      { id: 'csv', label: 'CSV', url: this.buildExportUrl('CSV') },
+      { id: 'pdf', label: 'PDF', url: this.buildExportUrl('PDF') },
+    ];
+  }
+
+  downloadExport(exportType: string) {
+    this.logsService
+      .exportLogs({
+        exportType,
+        period: this.selectedDate(),
+        searchQuery: this.searchControl.value ?? undefined,
+      })
+      .subscribe((blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `logs.${exportType.toLowerCase()}`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+      });
+  }
 
   constructor() {
     this.route.queryParams.subscribe((params) => {
       const pageNumber = parseInt(params['page'] ?? '0', 10);
       const pageSize = parseInt(params['size'] ?? this.itemsPerPage.toString(), 10);
-      const date = parseInt(params['date'] ?? '');
-
+      const period = params['period'] ?? '';
       this.currentPage.set(pageNumber > 0 ? pageNumber - 1 : 0);
-      this.selectedDate.set(isNaN(date) ? '' : date.toString());
+      this.selectedDate.set(period);
       if (pageSize > 0) this.itemsPerPage = pageSize;
       this.getLogs();
     });
+
+    this.searchControl.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.currentPage.set(0);
+        this.getLogs();
+      });
   }
 
   getLogs(): void {
@@ -67,17 +106,17 @@ export class LogsPageComponent {
       pageSize: this.itemsPerPage,
     };
     if (this.searchControl.value) {
-      params['search'] = this.searchControl.value;
+      params['searchQuery'] = this.searchControl.value;
     }
-    if (this.selectedDate) {
-      params['date'] = this.selectedDate();
+    if (this.selectedDate()) {
+      params['period'] = this.selectedDate();
     }
     this.logsService.getLogs(params).subscribe({
       next: (response) => {
         this.loading.set(false);
-        this.logs.set(response.data.content);
-        this.totalRecords.set(response.data.totalElements);
-        this.numOfPages.set(response.data.totalPages);
+        this.logs.set(response.content);
+        this.totalRecords.set(response.totalElements);
+        this.numOfPages.set(response.totalPages);
       },
       error: () => {
         this.totalRecords.set(0);
@@ -85,11 +124,6 @@ export class LogsPageComponent {
         this.loading.set(false);
       },
     });
-  }
-
-  searchControlChange(): void {
-    this.currentPage.set(0);
-    this.getLogs();
   }
 
   onDateSelected(dateId: string): void {
