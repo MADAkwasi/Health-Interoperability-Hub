@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LogsResponse, Pageable } from '@shared/models/logs';
+import { LogsResponseData, Pageable } from '@shared/models/logs';
 import { ApiService } from '../api/api.service';
 import { endpoints } from '@shared/constants/endpoints';
 import { environment } from '@core/environments/environments';
@@ -11,14 +11,14 @@ export class LogsService {
   private readonly baseUrl = environment.gatewayUrl;
   private readonly apiService = inject(ApiService);
 
-  getLogs(params: Pageable): Observable<LogsResponse> {
+  getLogs(params: Pageable): Observable<LogsResponseData> {
     const queryParts: string[] = [];
 
-    if (params?.date && params.date !== 'ALL') {
-      queryParts.push(`date=${params.date}`);
+    if (params?.period && params.period !== 'ALL') {
+      queryParts.push(`period=${params.period}`);
     }
-    if (params?.search !== undefined && params.search !== '') {
-      queryParts.push(`search=${params.search}`);
+    if (params?.searchQuery !== undefined && params.searchQuery !== '') {
+      queryParts.push(`searchQuery=${params.searchQuery}`);
     }
 
     if (params?.pageNumber !== undefined) {
@@ -30,6 +30,20 @@ export class LogsService {
     }
 
     const queryString = queryParts.length ? `?${queryParts.join('&')}` : '';
-    return this.apiService.get<LogsResponse>(this.baseUrl, this.endpoints.getLogs(queryString));
+    return this.apiService.get<LogsResponseData>(this.baseUrl, this.endpoints.getLogs(queryString));
+  }
+
+  exportLogs(params: {
+    exportType: string;
+    period?: string;
+    searchQuery?: string;
+  }): Observable<Blob> {
+    const queryParts: string[] = [`exportType=${params.exportType}`];
+    if (params.period) queryParts.push(`period=${params.period}`);
+    if (params.searchQuery) queryParts.push(`searchQuery=${params.searchQuery}`);
+    const queryString = queryParts.length ? `?${queryParts.join('&')}` : '';
+    return this.apiService.get<Blob>(this.baseUrl, this.endpoints.exportLogs(queryString), {
+      responseType: 'blob',
+    });
   }
 }
