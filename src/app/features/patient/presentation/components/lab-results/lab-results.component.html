@@ -25,9 +25,13 @@
     </thead>
     <tbody>
       @if (isFetching()) {
-        <div class="flex justify-center items-center mt-20">
-          <app-themed-loader />
-        </div>
+        <tr>
+          <td [colSpan]="headCols.length">
+            <div class="flex justify-center items-center my-20 w-full">
+              <app-themed-loader />
+            </div>
+          </td>
+        </tr>
       } @else {
         @if (labs().length === 0) {
           <tr>
