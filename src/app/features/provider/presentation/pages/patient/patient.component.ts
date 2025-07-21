@@ -69,7 +69,7 @@ export class PatientPageComponent {
         .subscribe({
           next: (res) => this.patient.set(res),
           error: (err) => {
-            if (err.status === 401) this.router.navigate(['/unauthorized']);
+            if (err.status === 401 || err.status === 403) this.router.navigate(['/unauthorized']);
           },
         });
 
