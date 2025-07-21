@@ -6,6 +6,7 @@ import { Gender, UserProfile } from '@shared/models';
 
 const mockUserProfile: UserProfile = {
   id: '1',
+  userId: '1234567890',
   firstName: 'John',
   lastName: 'Doe',
   email: 'john@example.com',

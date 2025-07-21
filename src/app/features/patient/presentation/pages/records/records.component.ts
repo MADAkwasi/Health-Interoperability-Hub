@@ -33,7 +33,7 @@ export class RecordsPageComponent implements OnInit {
   private readonly patient = this.store.selectSignal(selectUserProfile);
   protected readonly icons = { ArrowDownToLine };
   protected readonly labResults = signal<LabResultsData[]>([]);
-  private readonly patientId = computed(() => this.patient()?.id ?? '');
+  private readonly patientId = computed(() => this.patient()?.userId ?? '');
   protected readonly isFetchingLabResults = signal(false);
 
   ngOnInit(): void {
