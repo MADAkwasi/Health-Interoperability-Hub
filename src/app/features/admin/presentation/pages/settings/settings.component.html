@@ -1,1 +1,15 @@
-<h1>Settings</h1>
+<main class="px-6 py-12">
+  <div class="flex flex-col gap-1">
+    <h1 class="font-bold text-2xl text-typo-active">System Settings</h1>
+    <p class="text-base text-inactive-tab-text">Configure system-wide settings</p>
+  </div>
+
+  <div class="border border-primary rounded-md p-4 pt-6 mt-7">
+    <app-settings-heading
+      title="Data De-identification Rules"
+      description="Configure rules for masking or removing Protected Health Information (PHI)"
+    />
+    <app-de-identification-form />
+  </div>
+  <app-rbac-form />
+</main>
