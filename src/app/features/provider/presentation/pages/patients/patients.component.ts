@@ -95,7 +95,15 @@ export class PatientsPageComponent implements OnInit {
         .requestAccess(id)
         .pipe(finalize(() => this.isActionPending.set(false)))
         .subscribe({
-          next: () => this.toast.show(operations.request, status.success),
+          next: (res) => {
+            this.toast.show(operations.request, status.success);
+            const updatedPatients = this.patients().map((p) =>
+              p.id === id
+                ? { ...p, consentGiven: res.data.consentGiven, status: res.data.status }
+                : p,
+            );
+            this.patients.set(updatedPatients);
+          },
           error: () => this.toast.show(operations.actionFail, status.error),
         });
     }
