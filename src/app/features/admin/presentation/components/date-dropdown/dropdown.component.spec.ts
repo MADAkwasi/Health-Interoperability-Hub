@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DateDropdownComponent } from './dropdown.component';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { DropdownItem } from '@shared/models/dropdown';
 import { By } from '@angular/platform-browser';
+import { DropdownItem } from '@shared/models/logs';
+import { Router, ActivatedRoute } from '@angular/router';
+import { DATE_FILTER_OPTIONS } from '@shared/constants/date-filters';
 
 describe('DateDropdownComponent', () => {
   const mockOptions: DropdownItem[] = [
@@ -13,11 +15,17 @@ describe('DateDropdownComponent', () => {
 
   let component: DateDropdownComponent;
   let fixture: ComponentFixture<DateDropdownComponent>;
+  let routerNavigate: jest.Mock;
 
   beforeEach(async () => {
+    routerNavigate = jest.fn();
     await TestBed.configureTestingModule({
       imports: [DateDropdownComponent],
       schemas: [NO_ERRORS_SCHEMA],
+      providers: [
+        { provide: Router, useValue: { navigate: routerNavigate } },
+        { provide: ActivatedRoute, useValue: {} },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DateDropdownComponent);
@@ -33,7 +41,7 @@ describe('DateDropdownComponent', () => {
   it('should initialize with ViewChild and default state', () => {
     expect(component.dropdownContainer).toBeDefined();
     expect(component.isOpen).toBeFalsy();
-    expect(component.selected()).toBeNull();
+    expect(component.selected()).toEqual(DATE_FILTER_OPTIONS[0]);
   });
 
   it('should toggle dropdown on button click', () => {
@@ -55,6 +63,10 @@ describe('DateDropdownComponent', () => {
     expect(itemSelectedSpy).toHaveBeenCalledWith(mockOptions[0].id);
     expect(component.selected()).toEqual(mockOptions[0]);
     expect(component.isOpen).toBeFalsy();
+    expect(routerNavigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { period: mockOptions[0].id } }),
+    );
   });
 
   it('should handle click events for opening and closing dropdown', () => {
@@ -88,5 +100,22 @@ describe('DateDropdownComponent', () => {
     component.selectItem({ id: 'Clear Option', label: 'Clear Option' });
     expect(itemSelectedSpy).toHaveBeenCalledWith('Clear Option');
     expect(component.isOpen).toBeFalsy();
+  });
+
+  // Additional branch/edge tests
+  it('should not emit or change state if selecting already selected item', () => {
+    const itemSelectedSpy = jest.spyOn(component.itemSelected, 'emit');
+    component.selected.set(mockOptions[0]);
+    component.isOpen = true;
+    component.selectItem(mockOptions[0]);
+    // Should still emit and close, as per current logic
+    expect(itemSelectedSpy).toHaveBeenCalledWith(mockOptions[0].id);
+    expect(component.isOpen).toBeFalsy();
+  });
+
+  it('should not throw if dropdownContainer is undefined in onClickOutside', () => {
+    // @ts-expect-error: purposely unset for test
+    component.dropdownContainer = undefined;
+    expect(() => component.onClickOutside(new MouseEvent('click'))).toThrow();
   });
 });

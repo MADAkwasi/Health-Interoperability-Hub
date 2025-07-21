@@ -19,6 +19,7 @@ describe('FileUploadService', () => {
 
   const mockUploadResponse = {
     uploadUrl: 'https://s3.amazonaws.com/bucket/key?signature=abc',
+    publicUrl: 'https://s3.amazonaws.com/bucket/key',
     contentType: 'application/pdf',
     s3Key: 'uploads/test-key',
   };
@@ -245,7 +246,11 @@ describe('FileUploadService', () => {
     it('should extract correct file URL from presigned URL', (done) => {
       const complexUrl =
         'https://s3.amazonaws.com/bucket/folder/file.pdf?AWSAccessKeyId=123&Expires=456&Signature=789';
-      const complexUploadResponse = { ...mockUploadResponse, uploadUrl: complexUrl };
+      const complexUploadResponse = {
+        ...mockUploadResponse,
+        uploadUrl: complexUrl,
+        publicUrl: 'https://s3.amazonaws.com/bucket/folder/file.pdf',
+      };
       const httpResponse = new HttpResponse({ status: 200, body: null });
 
       webSocketServiceSpy.requestFileUpload.mockReturnValue(of(complexUploadResponse));
@@ -271,7 +276,11 @@ describe('FileUploadService', () => {
 
     it('should handle URL without query parameters', (done) => {
       const simpleUrl = 'https://s3.amazonaws.com/bucket/file.pdf';
-      const simpleUploadResponse = { ...mockUploadResponse, uploadUrl: simpleUrl };
+      const simpleUploadResponse = {
+        ...mockUploadResponse,
+        uploadUrl: simpleUrl,
+        publicUrl: simpleUrl,
+      };
       const httpResponse = new HttpResponse({ status: 200, body: null });
 
       webSocketServiceSpy.requestFileUpload.mockReturnValue(of(simpleUploadResponse));
@@ -460,8 +469,7 @@ describe('FileUploadService', () => {
     });
 
     it('should handle malformed upload response', (done) => {
-      const malformedResponse = { invalidProperty: 'test' };
-
+      const malformedResponse = { invalidProperty: 'test' } as any;
       webSocketServiceSpy.requestFileUpload.mockReturnValue(of(malformedResponse));
 
       service.uploadFile('room123', mockFile).subscribe({
@@ -474,7 +482,13 @@ describe('FileUploadService', () => {
     });
 
     it('should handle empty upload response', (done) => {
-      webSocketServiceSpy.requestFileUpload.mockReturnValue(of({}));
+      const emptyResponse = {
+        uploadUrl: undefined,
+        publicUrl: undefined,
+        s3Key: undefined,
+        contentType: undefined,
+      } as unknown as { uploadUrl: string; publicUrl: string; s3Key: string; contentType: string };
+      webSocketServiceSpy.requestFileUpload.mockReturnValue(of(emptyResponse));
 
       service.uploadFile('room123', mockFile).subscribe({
         next: () => done(new Error('Should not succeed')),

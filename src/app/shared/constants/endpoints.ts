@@ -109,6 +109,7 @@ export const endpoints = {
     markMessageAsRead: (messageId: string): string => `notifications/messages/${messageId}/read`,
   },
   logs: {
-    getLogs: (query: string) => `audit-logs${query}`,
+    getLogs: (query: string) => `audit/logs${query}`,
+    exportLogs: (query: string) => `audit/logs/export${query}`,
   },
 };

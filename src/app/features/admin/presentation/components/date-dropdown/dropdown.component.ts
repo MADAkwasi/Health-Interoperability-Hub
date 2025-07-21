@@ -46,7 +46,7 @@ export class DateDropdownComponent {
     this.isOpen = false;
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { date: item.id },
+      queryParams: { period: item.id },
       queryParamsHandling: 'merge',
     });
   }

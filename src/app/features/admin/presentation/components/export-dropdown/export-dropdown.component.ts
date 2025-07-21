@@ -1,5 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, ViewChild, ElementRef, input } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  ViewChild,
+  ElementRef,
+  input,
+  Output,
+  EventEmitter,
+} from '@angular/core';
 import { LucideAngularModule, ChevronDown } from 'lucide-angular';
 import { DropdownItem } from '@shared/models/dropdown';
 import { formatWord } from '@shared/utils/helpers/formatting';
@@ -13,6 +21,7 @@ import { formatWord } from '@shared/utils/helpers/formatting';
 export class ExportDropdownComponent {
   public readonly options = input<DropdownItem[]>([]);
   public readonly className = input<string>('');
+  @Output() optionSelected = new EventEmitter<string>();
 
   @ViewChild('dropdownContainer') dropdownContainer!: ElementRef;
   protected readonly formatWord = formatWord;
@@ -21,6 +30,11 @@ export class ExportDropdownComponent {
 
   protected toggleDropdown(): void {
     this.isOpen = !this.isOpen;
+  }
+
+  protected onOptionClick(option: DropdownItem): void {
+    this.optionSelected.emit(option.id as string);
+    this.isOpen = false;
   }
 
   @HostListener('document:click', ['$event'])

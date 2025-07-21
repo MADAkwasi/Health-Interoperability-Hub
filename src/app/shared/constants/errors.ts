@@ -7,4 +7,5 @@ export const errorMessages = {
   patternPhone: 'Please enter a valid phone number (e.g. +233123456789).',
   dateOfBirth: 'Please select your date of birth.',
   gender: 'Please select a gender.',
+  patternNumerics: 'This field only accepts numeric characters',
 };

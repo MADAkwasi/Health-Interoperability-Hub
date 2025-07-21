@@ -29,7 +29,10 @@
 
   <div class="flex justify-between gap-2 mt-4 bg-bg p-6">
     <h2 class="text-typo-active font-bold text-xl">Audit Log Entries</h2>
-    <app-export-dropdown [options]="exportOptions"></app-export-dropdown>
+    <app-export-dropdown
+      [options]="exportOptions"
+      (optionSelected)="downloadExport($event)"
+    ></app-export-dropdown>
   </div>
 
   <div class="flex flex-col gap-4">
@@ -39,9 +42,8 @@
           <tr>
             <th class="px-4 py-3 text-left text-sm font-medium">Timestamp</th>
             <th class="px-4 py-3 text-left text-sm font-medium">User</th>
-            <th class="px-4 py-3 text-left text-sm font-medium">Role</th>
-            <th class="px-4 py-3 text-left text-sm font-medium">Action</th>
             <th class="px-4 py-3 text-left text-sm font-medium">Details</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">Status</th>
           </tr>
         </thead>
         @if (loading()) {
@@ -58,14 +60,43 @@
           @if (logs().length > 0) {
             <tbody>
               @for (log of logs(); track log.id) {
-                <tr>
-                  <td class="px-4 py-4 whitespace-nowrap text-xs">
-                    {{ log.timestamp | date: 'MMM d, y, h:mm a' }}
+                <tr class="text-table-typo">
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="text-sm">{{ log.timestamp | date: 'yyyy/MM/dd' }}</div>
+                    <div class="text-xs">{{ log.timestamp | date: 'h:mm:ss a' }}</div>
                   </td>
-                  <td class="px-4 py-4 whitespace-nowrap text-xs">{{ log.user }}</td>
-                  <td class="px-4 py-4 whitespace-nowrap text-xs">{{ log.role }}</td>
-                  <td class="px-4 py-4 whitespace-nowrap text-xs">{{ log.action }}</td>
-                  <td class="px-4 py-4 whitespace-nowrap text-xs">{{ log.details || '-' }}</td>
+
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="font-medium text-sm text-typo-primary">{{ log.username }}</div>
+                    <div class="text-xs">{{ log.userRole }}</div>
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <div class="font-medium text-sm text-typo-primary">{{ log.action }}</div>
+                    <div class="text-xs">{{ log.details }}</div>
+                  </td>
+
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <span
+                      class="text-xs font-medium flex items-center justify-center h-8 w-16 border rounded-full"
+                      [ngClass]="{
+                        'bg-green-1 text-green-3 border-green-2': log.status === 'SUCCESS',
+                        'bg-red-100 text-red-800 border-red-300': log.status === 'FAILED',
+                        'bg-gray-100 text-typo-primary border-gray-200': ![
+                          'SUCCESS',
+                          'FAILED',
+                        ].includes(log.status),
+                      }"
+                    >
+                      {{
+                        log.status === 'SUCCESS'
+                          ? 'Success'
+                          : log.status === 'FAILED'
+                            ? 'Failed'
+                            : 'Unknown'
+                      }}
+                    </span>
+                  </td>
                 </tr>
               }
             </tbody>

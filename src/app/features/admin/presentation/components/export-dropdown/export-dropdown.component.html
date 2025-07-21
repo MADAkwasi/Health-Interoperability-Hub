@@ -20,13 +20,13 @@
       <ul class="py-1">
         @for (option of options(); let i = $index; track option.id) {
           <li>
-            <a
-              target="_blank"
-              [href]="option.url"
-              class="cursor-pointer text-xs px-6 py-3 rounded-md hover:bg-primary flex items-center gap-2"
+            <button
+              type="button"
+              (click)="onOptionClick(option)"
+              class="w-full text-left cursor-pointer text-xs px-6 py-3 rounded-md hover:bg-primary flex items-center gap-2 bg-transparent border-0"
             >
               <span>{{ option.label }}</span>
-            </a>
+            </button>
           </li>
           @if (i < options().length - 1) {
             <span class="block border-b border-primary my-1"></span>
