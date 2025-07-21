@@ -1,0 +1,29 @@
+<div class="border border-primary rounded-md py-4 px-6 mt-6">
+  <div class="flex gap-2 items-center">
+    <img src="images/clock.svg" alt="no medications" />
+    <div class="flex flex-col gap-1">
+      <h3>Visit History</h3>
+      <p>Your past medical visits and appointments</p>
+    </div>
+  </div>
+
+  @if (isFetching()) {
+    <div class="flex justify-center items-center mt-20">
+      <app-themed-loader />
+    </div>
+  } @else {
+    @if (visits().length > 0) {
+      <div class="flex flex-col mt-4 gap-3">
+        @for (visit of visits(); track $index) {
+          <div>
+            <h4>{{ visit.providerName }}</h4>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="flex justify-center items-center mt-4">
+        <img src="images/history.png" alt="no history" />
+      </div>
+    }
+  }
+</div>
