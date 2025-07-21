@@ -20,7 +20,8 @@ function getPasswordError(
 function getFieldSpecificError(field: string, errors: ValidationErrors): string | undefined {
   if (field === 'professionalBio' && errors['minlength']) return errorMessages.minLength(10);
   if (field === 'email' && errors['invalidEmail']) return errorMessages.email;
-  if (field === 'phoneNumber' && errors['pattern']) return errorMessages.patternPhone;
+  if (field === 'phoneNumber' && (errors['pattern'] || errors['minlength']))
+    return errorMessages.patternPhone;
   return undefined;
 }
 
