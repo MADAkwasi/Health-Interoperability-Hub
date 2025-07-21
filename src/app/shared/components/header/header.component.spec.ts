@@ -4,6 +4,8 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { loadUserProfile } from '@core/store';
 import { LucideAngularModule } from 'lucide-angular';
 import { UserProfile, Gender } from '@shared/models';
+import { Router } from '@angular/router';
+import { AuthService } from '@core/services/auth/auth.service';
 
 const mockUserProfile: UserProfile = {
   id: '1',
@@ -28,6 +30,8 @@ describe('HeaderComponent', () => {
   let component: HeaderComponent;
   let fixture: ComponentFixture<HeaderComponent>;
   let store: MockStore;
+  let router: Router;
+  let authService: AuthService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -42,10 +46,24 @@ describe('HeaderComponent', () => {
             },
           },
         }),
+        {
+          provide: Router,
+          useValue: {
+            navigate: jest.fn(),
+          },
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            logout: jest.fn(),
+          },
+        },
       ],
     }).compileComponents();
 
     store = TestBed.inject(MockStore);
+    router = TestBed.inject(Router);
+    authService = TestBed.inject(AuthService);
     fixture = TestBed.createComponent(HeaderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -77,7 +95,37 @@ describe('HeaderComponent', () => {
     });
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    // Should not throw, and should not render a name
     expect(compiled.textContent).not.toContain('John Doe');
+  });
+
+  describe('toggleMenu', () => {
+    it('should toggle isMenuOpen signal', () => {
+      expect(component['isMenuOpen']()).toBe(false);
+      component['toggleMenu']();
+      expect(component['isMenuOpen']()).toBe(true);
+      component['toggleMenu']();
+      expect(component['isMenuOpen']()).toBe(false);
+    });
+  });
+
+  describe('handleProfileNavigate', () => {
+    it('should navigate to profile page and close menu', () => {
+      component['isMenuOpen'].set(true);
+      component['handleProfileNavigate']();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/patient/account']);
+      expect(component['isMenuOpen']()).toBe(false);
+    });
+  });
+
+  describe('handleLogout', () => {
+    it('should call authService.logout, navigate to login and close menu', () => {
+      component['isMenuOpen'].set(true);
+      component['handleLogout']();
+
+      expect(authService.logout).toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalledWith(['/login']);
+      expect(component['isMenuOpen']()).toBe(false);
+    });
   });
 });
