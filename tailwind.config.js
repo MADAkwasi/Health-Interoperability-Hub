@@ -39,6 +39,9 @@ module.exports = {
         'tab-secondary-active-typo': '#342721',
         'custom-brown': '#826A4C',
         'table-typo': '#3d3d3d',
+        'green-1': '#F0FEE7',
+        'green-2': '#6CE932',
+        'green-3': '#2B7E0D',
       },
       keyframes: {
         'slide-in': {
