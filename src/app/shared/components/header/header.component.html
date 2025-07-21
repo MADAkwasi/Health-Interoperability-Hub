@@ -20,6 +20,7 @@
         <p>{{ userInfo()?.firstName + ' ' + userInfo()?.lastName }}</p>
       </app-button>
       <div
+        #menu
         class="absolute w-full top-8 origin-top transition-all duration-300 ease-in-out"
         [class.scale-y-100]="isMenuOpen()"
         [class.opacity-100]="isMenuOpen()"

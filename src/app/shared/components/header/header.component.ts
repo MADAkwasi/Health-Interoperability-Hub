@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Store } from '@ngrx/store';
 import { loadUserProfile, selectUserProfile } from '@core/store';
 import {
@@ -27,13 +36,23 @@ export class HeaderComponent implements OnInit {
   protected readonly icons = { CircleUserRound, Bell, CircleHelp, LogOut, UserRound };
   protected readonly userInfo = this.store.selectSignal(selectUserProfile);
   protected readonly isMenuOpen = signal(false);
+  protected readonly menuRef = viewChild.required<ElementRef>('menu');
 
   ngOnInit(): void {
     this.store.dispatch(loadUserProfile());
   }
 
+  @HostListener('document:click', ['$event'])
+  public onDocumentClick(event: MouseEvent): void {
+    if (!this.isMenuOpen()) return;
+    const clickedInside = this.menuRef()?.nativeElement.contains(event.target);
+    if (!clickedInside) this.isMenuOpen.set(false);
+  }
+
   protected toggleMenu(): void {
-    this.isMenuOpen.update((prev) => !prev);
+    setTimeout(() => {
+      this.isMenuOpen.update((prev) => !prev);
+    });
   }
 
   protected handleProfileNavigate(): void {
