@@ -61,6 +61,7 @@ export class ImmunizationComponent implements OnInit {
       next: () => {
         this.creating.set(false);
         this.immunizationFrom.reset();
+        this.getImmunizations(this.patientId());
         this.toast.show(
           toastNotifications.operations.create,
           toastNotifications.status.success,
