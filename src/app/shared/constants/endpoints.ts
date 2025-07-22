@@ -7,6 +7,8 @@ export const endpoints = {
     verificationCodeResend: (email: string) => `auth/password/reset/resend?email=${email}`,
     verifyCode: (token: string) => `auth/password/reset/verify-token?token=${token}`,
     setPassword: 'auth/password/set', // NOSONAR
+    refresh: 'auth/refresh-token',
+    signout: 'auth/signout',
   },
   appointments: {
     getAppointments: (query: string) => `patients/visits/patient${query}`,

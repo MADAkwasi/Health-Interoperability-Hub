@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   HostListener,
   OnInit,
@@ -42,6 +43,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RolesTabComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   public readonly allRoles = signal<Role[]>([]);
   protected readonly options = sortOptions;
   public readonly icons = { Search, X };
@@ -176,6 +178,7 @@ export class RolesTabComponent implements OnInit {
         );
 
         this.rolePermissions.set(response.data.permissions);
+        this.cdr.detectChanges();
 
         this.updating.set(false);
       },

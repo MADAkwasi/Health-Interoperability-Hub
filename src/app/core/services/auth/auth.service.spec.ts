@@ -4,7 +4,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from './auth.service';
 import { ApiService } from '../api/api.service';
-import { firstValueFrom, of, Subscription } from 'rxjs';
+import { firstValueFrom, of, Subscription, throwError } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { LoginResponse } from '@shared/models/auth';
 import { environment } from '@core/environments/environments';
@@ -96,16 +96,63 @@ describe('AuthService', () => {
   });
 
   describe('logout', () => {
-    it('should remove access token from localStorage', () => {
-      service.logout();
+    it('should remove access token from localStorage', async () => {
+      await firstValueFrom(service.logout());
       expect(localStorageMock.removeItem).toHaveBeenCalledWith('accessToken');
       expect(localStorageMock.removeItem).toHaveBeenCalledWith('user');
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith('refreshToken');
     });
 
     it('should stop token expiration check', () => {
       const stopSpy = jest.spyOn(service as any, 'stopTokenExpirationCheck');
       service.logout();
       expect(stopSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('refreshToken', () => {
+    it('should refresh token and store new tokens when refreshToken exists', async () => {
+      localStorageMock.getItem.mockReturnValue('mock-refresh-token');
+      const newTokens = {
+        accessToken: 'new-access-token',
+        refreshToken: 'new-refresh-token',
+        roles: [{ name: 'ADMIN' }],
+      } as LoginResponse;
+      apiService.post.mockReturnValue(of(newTokens));
+
+      const result = await firstValueFrom(service.refreshToken());
+
+      expect(localStorageMock.getItem).toHaveBeenCalledWith('refreshToken');
+      expect(apiService.post).toHaveBeenCalledWith(baseUrl, endpoints.auth.refresh, {
+        refreshToken: 'mock-refresh-token',
+      });
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('accessToken', 'new-access-token');
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('refreshToken', 'new-refresh-token');
+      expect(result).toEqual(newTokens);
+    });
+
+    it('should throw error when no refreshToken exists', async () => {
+      localStorageMock.getItem.mockReturnValue(null);
+
+      await expect(firstValueFrom(service.refreshToken())).rejects.toThrow(
+        'No refresh token available',
+      );
+      expect(localStorageMock.getItem).toHaveBeenCalledWith('refreshToken');
+      expect(apiService.post).not.toHaveBeenCalled();
+      expect(localStorageMock.setItem).not.toHaveBeenCalled();
+    });
+
+    it('should propagate API error when refresh fails', async () => {
+      localStorageMock.getItem.mockReturnValue('mock-refresh-token');
+      const apiError = new Error('Refresh failed');
+      apiService.post.mockReturnValue(throwError(() => apiError));
+
+      await expect(firstValueFrom(service.refreshToken())).rejects.toThrow('Refresh failed');
+      expect(localStorageMock.getItem).toHaveBeenCalledWith('refreshToken');
+      expect(apiService.post).toHaveBeenCalledWith(baseUrl, endpoints.auth.refresh, {
+        refreshToken: 'mock-refresh-token',
+      });
+      expect(localStorageMock.setItem).not.toHaveBeenCalled();
     });
   });
 

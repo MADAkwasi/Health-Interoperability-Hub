@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -39,6 +46,7 @@ import { FilterField } from '@shared/models/filters';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientsPageComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
   private readonly patientService = inject(PatientService);
   private readonly toast = inject(ToastService);
@@ -99,10 +107,11 @@ export class PatientsPageComponent implements OnInit {
             this.toast.show(operations.request, status.success);
             const updatedPatients = this.patients().map((p) =>
               p.id === id
-                ? { ...p, consentGiven: res.data.consentGiven, status: res.data.status }
+                ? { ...p, hasConsent: res.data.consentGiven, status: res.data.status }
                 : p,
             );
-            this.patients.set(updatedPatients);
+            this.patients.set([...updatedPatients]);
+            this.cdr.detectChanges();
           },
           error: () => this.toast.show(operations.actionFail, status.error),
         });
