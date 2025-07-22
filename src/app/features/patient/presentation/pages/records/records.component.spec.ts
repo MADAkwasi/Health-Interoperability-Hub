@@ -25,7 +25,7 @@ describe('RecordsPageComponent', () => {
     } as unknown as jest.Mocked<LabResultsService>;
 
     mockStore = {
-      selectSignal: jest.fn().mockReturnValue(() => ({ id: '123' })),
+      selectSignal: jest.fn(),
     } as unknown as jest.Mocked<Store>;
 
     mockToastService = {
@@ -40,10 +40,13 @@ describe('RecordsPageComponent', () => {
         { provide: ToastService, useValue: mockToastService },
       ],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
+    // Default mock for most tests
+    mockStore.selectSignal.mockReturnValue(() => ({ userId: '123' }));
     fixture = TestBed.createComponent(RecordsPageComponent);
     component = fixture.componentInstance;
-    // Delay fixture.detectChanges() until specific tests to control ngOnInit
   });
 
   it('should create', () => {
@@ -62,9 +65,20 @@ describe('RecordsPageComponent', () => {
   describe('fetchLabResults', () => {
     beforeEach(() => {
       jest.clearAllMocks();
-      mockStore.selectSignal.mockReturnValue(() => ({ id: '123' }));
+      mockStore.selectSignal.mockReturnValue(() => ({ userId: '123' }));
       mockLabResultsService.getPatientLabResults.mockReturnValue(of({ data: [] }));
     });
+
+    it('should fetch lab results successfully and update labResults signal', fakeAsync(() => {
+      mockLabResultsService.getPatientLabResults.mockReturnValue(of({ data: mockLabResults }));
+      component['fetchLabResults']();
+      tick();
+      fixture.detectChanges();
+      expect(mockLabResultsService.getPatientLabResults).toHaveBeenCalledWith('123');
+      expect(component['labResults']()).toEqual(mockLabResults);
+      expect(component['isFetchingLabResults']()).toBe(false);
+      expect(mockToastService.show).not.toHaveBeenCalled();
+    }));
 
     it('should handle error when fetching lab results', fakeAsync(() => {
       mockLabResultsService.getPatientLabResults.mockReturnValue(
@@ -76,6 +90,7 @@ describe('RecordsPageComponent', () => {
       tick();
       fixture.detectChanges();
 
+      expect(mockLabResultsService.getPatientLabResults).toHaveBeenCalledWith('123');
       expect(component['isFetchingLabResults']()).toBe(false);
       expect(component['labResults']()).toEqual([]);
       expect(mockToastService.show).toHaveBeenCalledWith(
@@ -85,42 +100,72 @@ describe('RecordsPageComponent', () => {
       );
     }));
 
-    it('should set isFetchingLabResults to false after completion (success or error)', fakeAsync(() => {
-      mockLabResultsService.getPatientLabResults.mockReturnValueOnce(of({ data: mockLabResults }));
+    it('should set isFetchingLabResults to true during fetch', fakeAsync(() => {
+      mockLabResultsService.getPatientLabResults.mockImplementation(() => {
+        expect(component['isFetchingLabResults']()).toBe(true);
+        return of({ data: mockLabResults });
+      });
       component['fetchLabResults']();
       tick();
-      fixture.detectChanges();
-      expect(component['isFetchingLabResults']()).toBe(false);
-
-      mockLabResultsService.getPatientLabResults.mockReturnValueOnce(
-        throwError(() => new Error('Failed')),
-      );
-      component['fetchLabResults']();
-      tick();
-      fixture.detectChanges();
       expect(component['isFetchingLabResults']()).toBe(false);
     }));
   });
 
   describe('computed and signal properties', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
     it('should return patientId from store', () => {
-      mockStore.selectSignal.mockReset();
-      mockStore.selectSignal.mockReturnValue(() => ({ id: '123', name: 'John Doe' }));
+      mockStore.selectSignal.mockImplementation(() => () => ({ userId: '123', name: 'John Doe' }));
+      fixture = TestBed.createComponent(RecordsPageComponent);
+      component = fixture.componentInstance;
       fixture.detectChanges();
       expect(component['patientId']()).toBe('123');
     });
 
     it('should handle null patient when computing patientId', () => {
-      mockStore.selectSignal.mockReset();
-      mockStore.selectSignal.mockReturnValue(() => null);
+      mockStore.selectSignal.mockImplementation(() => () => null);
       fixture = TestBed.createComponent(RecordsPageComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       expect(component['patientId']()).toBe('');
     });
 
+    it('should handle empty patient object when computing patientId', () => {
+      mockStore.selectSignal.mockImplementation(() => () => ({}));
+      fixture = TestBed.createComponent(RecordsPageComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(component['patientId']()).toBe('');
+    });
+
+    it('should handle undefined userId in patient object', () => {
+      mockStore.selectSignal.mockImplementation(() => () => ({ userId: undefined }));
+      fixture = TestBed.createComponent(RecordsPageComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(component['patientId']()).toBe('');
+    });
+
+    it('should have initial labResults as empty array', () => {
+      expect(component['labResults']()).toEqual([]);
+    });
+
+    it('should have initial isFetchingLabResults as false', () => {
+      expect(component['isFetchingLabResults']()).toBe(false);
+    });
+
     it('should have ArrowDownToLine icon available', () => {
       expect(component['icons'].ArrowDownToLine).toBeDefined();
+    });
+
+    it('should not mutate labResults signal unexpectedly', () => {
+      const initialLabResults = component['labResults']();
+      component['labResults'].set(mockLabResults);
+      expect(component['labResults']()).toEqual(mockLabResults);
+      component['labResults'].set(initialLabResults);
+      expect(component['labResults']()).toEqual([]);
     });
   });
 });
