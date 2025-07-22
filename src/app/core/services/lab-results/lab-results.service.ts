@@ -27,4 +27,8 @@ export class LabResultsService {
       this.endpoints.getPatientLabResults(patientId),
     );
   }
+
+  public downloadLabResult(id: number): Observable<Blob> {
+    return this.apiService.get(this.baseUrl, this.endpoints.downloadLabResult(id));
+  }
 }

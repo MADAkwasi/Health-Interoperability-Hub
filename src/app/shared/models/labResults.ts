@@ -6,7 +6,7 @@ export interface LabResultsResponse {
 }
 
 export interface LabResultsData {
-  id?: number;
+  id: number;
   labTest: string;
   value: string;
   unit?: string;

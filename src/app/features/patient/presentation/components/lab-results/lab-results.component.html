@@ -60,7 +60,12 @@
               </td>
               <td class="py-4 px-2">
                 <div class="hidden md:table-cell">
-                  <app-button title="download-btn" variant="tertiary" customStyles="!p-0">
+                  <app-button
+                    title="download-btn"
+                    variant="tertiary"
+                    customStyles="!p-0"
+                    (clickEvent)="downloadResult(lab.id)"
+                  >
                     <span class="mr-2">
                       <lucide-icon [img]="icons.ArrowDownToLine" [size]="18" color="#342721" />
                     </span>
@@ -73,6 +78,7 @@
                     title="actions-btn"
                     variant="tertiary"
                     customStyles="!p-0"
+                    [disabled]="isDownloading()"
                     (clickEvent)="toggleViewingActions($index)"
                   >
                     <lucide-icon [img]="icons.Eye" [size]="18" color="#342721" />
@@ -99,6 +105,8 @@
                       class="w-full"
                       variant="tertiary"
                       customStyles="!p-0 font-normal w-full !flex !justify-start"
+                      [disabled]="isDownloading()"
+                      (clickEvent)="downloadResult(lab.id)"
                     >
                       <p>Download</p>
                     </app-button>
@@ -111,10 +119,6 @@
       }
     </tbody>
   </table>
-  <!-- <app-pagination
-    [numOfPages]="1"
-    [totalRecords]="0"
-    class="px-6 inline-block w-full mt-4"
-    [amountOnDisplay]="pageItems().length"
-  /> -->
+
+  <!-- Add Pagination  -->
 </section>
