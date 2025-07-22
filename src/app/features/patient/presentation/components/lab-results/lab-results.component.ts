@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { ButtonComponent } from '@shared/components';
 import { labResultsHeadColumns } from '@shared/constants/table';
 import { LabResultsData } from '@shared/models/labResults';
@@ -19,4 +19,10 @@ export class LabResultsComponent {
   public readonly labs = input.required<LabResultsData[]>();
   public readonly isFetching = input.required<boolean>();
   protected readonly headColsFilter = ['Date', 'Result'];
+  protected readonly contextMenuIndex = signal<number | null>(null);
+
+  protected toggleViewingActions(index: number): void {
+    if (this.contextMenuIndex() === index) this.contextMenuIndex.set(null);
+    else this.contextMenuIndex.set(index);
+  }
 }

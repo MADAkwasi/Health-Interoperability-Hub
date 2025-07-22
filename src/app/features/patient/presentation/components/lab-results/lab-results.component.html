@@ -7,7 +7,7 @@
     <p>Review your recent laboratory test results</p>
   </div>
 
-  <table class="w-full">
+  <table class="w-full mb-5">
     <caption class="sr-only">
       Table listing all patient lab records
     </caption>
@@ -45,34 +45,65 @@
         } @else {
           @for (lab of labs(); track $index) {
             <tr
-              class="border-gray-100 hover:bg-gray-50 transition-colors"
+              class="border-gray-100 hover:bg-gray-50 transition-colors relative"
               [class.border-b]="!$last"
             >
-              <td class="p-4 w-[25%] 2xl:w-[25%]">{{ lab.labTest }}</td>
-              <td class="p-4 text-gray-600 text-sm w-[15%] 2xl:w-[20%] hidden md:block">
-                {{ lab.resultDate | date: 'M d, yyy' }}
+              <td class="p-4 w-[40%] md:w-[25%]">{{ lab.labTest }}</td>
+              <td class="p-4 text-gray-600 text-sm w-[15%] md:w-[20%] hidden md:table-cell">
+                {{ lab.resultDate | date: 'MMM d, yyy' }}
               </td>
-              <td class="p-4 text-gray-600 text-sm w-[15%] 2xl:w-[20%] hidden md:block">
+              <td class="p-4 text-gray-600 text-sm w-[15%] md:w-[20%] hidden md:table-cell">
                 {{ lab.value }} {{ lab.unit }}
               </td>
-              <td class="p-4 text-gray-600 text-sm w-[20%] 2xl:w-[20%]">
-                {{ lab.referenceRange }}
+              <td class="p-4 text-gray-600 text-sm w-[40%] md:w-[20%]">
+                {{ lab.referenceRange || 'N/A' }}
               </td>
               <td class="py-4 px-2">
                 <div class="hidden md:table-cell">
-                  <app-button title="download-btn" variant="tertiary">
+                  <app-button title="download-btn" variant="tertiary" customStyles="!p-0">
                     <span class="mr-2">
                       <lucide-icon [img]="icons.ArrowDownToLine" [size]="18" color="#342721" />
                     </span>
-                    <p class="text-xs">Downlaod all Records</p>
+                    <p class="text-xs">Downlaod</p>
                   </app-button>
                 </div>
 
                 <div class="table-cell md:hidden">
-                  <app-button title="actions-btn" variant="tertiary" customStyles="!p-0">
+                  <app-button
+                    title="actions-btn"
+                    variant="tertiary"
+                    customStyles="!p-0"
+                    (clickEvent)="toggleViewingActions($index)"
+                  >
                     <lucide-icon [img]="icons.Eye" [size]="18" color="#342721" />
                   </app-button>
                 </div>
+
+                <ul
+                  class="absolute text-sm bg-bg rounded-md shadow-md top-[106%] right-0 z-10"
+                  [class]="contextMenuIndex() === $index ? 'block md:hidden' : 'hidden'"
+                >
+                  <li class="flex justify-between items-center px-4 py-6 border-primary border-b">
+                    <p>Result</p>
+                    <p>{{ lab.value }} {{ lab.unit }}</p>
+                  </li>
+
+                  <li class="flex justify-between items-center px-4 py-6 border-primary border-b">
+                    <p>Date</p>
+                    <p>{{ lab.resultDate | date: 'MMM d, yyy' }}</p>
+                  </li>
+
+                  <li class="flex justify-between items-center px-4 py-6">
+                    <app-button
+                      title="download-btn"
+                      class="w-full"
+                      variant="tertiary"
+                      customStyles="!p-0 font-normal w-full !flex !justify-start"
+                    >
+                      <p>Download</p>
+                    </app-button>
+                  </li>
+                </ul>
               </td>
             </tr>
           }
