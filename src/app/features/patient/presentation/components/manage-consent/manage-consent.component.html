@@ -1,0 +1,10 @@
+<div>
+  <app-sharing-table
+    [showSearchInput]="true"
+    showActionType="GRANT"
+    (searchChange)="onSearchChange($event)"
+    [data]="allRows()"
+    [columns]="columns()"
+    (actionClick)="onActionClick($event)"
+  ></app-sharing-table>
+</div>
