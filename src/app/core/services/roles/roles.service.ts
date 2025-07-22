@@ -26,8 +26,8 @@ export class RoleService {
     return this.apiService.post<RolesResponse>(this.baseUrl, this.endpoints.handleRoles, roleData);
   }
 
-  public updateRole(data: { id: number; roleData: Role }): Observable<RolesResponse> {
-    return this.apiService.put<RolesResponse>(
+  public updateRole(data: { id: number; roleData: Role }): Observable<RolePermissionResponse> {
+    return this.apiService.put<RolePermissionResponse>(
       this.baseUrl,
       this.endpoints.handleRole(data.id),
       data.roleData,

@@ -174,7 +174,8 @@ export class RolesTabComponent implements OnInit {
           toastNotifications.status.success as ToastStatus,
           response.message,
         );
-        this.fetchRoles();
+
+        this.rolePermissions.set(response.data.permissions);
 
         this.updating.set(false);
       },
