@@ -1,9 +1,13 @@
 <main class="px-4 md:px-10 lg:px-16 py-3 flex flex-col gap-8">
   <div class="flex justify-between items-center">
     <h2 class="font-bold text-xl">My Records</h2>
-    <app-button title="download-all-btn">
+    <app-button title="download-all-btn" [disabled]="labResults().length === 0">
       <span class="mr-2">
-        <lucide-icon [img]="icons.ArrowDownToLine" [size]="18" color="#342721" />
+        <lucide-icon
+          [img]="icons.ArrowDownToLine"
+          [size]="18"
+          [color]="labResults().length === 0 ? '#D4CCB4' : '#342721'"
+        />
       </span>
       <p class="text-xs">Downlaod all Records</p>
     </app-button>
