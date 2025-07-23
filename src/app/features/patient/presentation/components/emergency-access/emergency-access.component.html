@@ -1,1 +1,188 @@
-<p>emergency-access works!</p>
+<div
+  class="flex flex-col gap-8 md:px-8 md:pt-11 md:pb-8 px-4 pt-6 pb-4 border border-primary rounded-2xl"
+>
+  <div class="flex-1">
+    <div class="flex gap-2 items-center mb-2">
+      <img src="/images/alert.svg" alt="emergency + 'icon'" />
+      <h2 class="text-lg font-semibold text-gray-900 flex items-center">
+        Emergency Access Settings
+      </h2>
+    </div>
+    <p class="text-sm text-gray-600">
+      Configure how your health information can be accessed in emergency situations
+    </p>
+  </div>
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h2 class="font-bold text-table-typo">Enable Emergency Access</h2>
+      <p class="text-typo-primary">
+        Allow emergency providers to access your critical health information in emergency situations
+      </p>
+    </div>
+    <app-slide-toggle />
+  </div>
+
+  <div class="flex flex-col gap-4">
+    <h2 class="font-bold text-table-typo">Information Available in Emergencies</h2>
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center gap-4">
+        <app-custom-checkbox />
+        <div>
+          <h2 class="font-bold text-table-typo">Allergies & Adverse Reactions</h2>
+          <p class="text-typo-primary">Known allergies and adverse reactions to medications</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <app-custom-checkbox />
+        <div>
+          <h2 class="font-bold text-table-typo">Current Medications</h2>
+          <p class="text-typo-primary">List of your current medications and dosages</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <app-custom-checkbox />
+        <div>
+          <h2 class="font-bold text-table-typo">Chronic Conditions</h2>
+          <p class="text-typo-primary">Your diagnosed chronic health conditions</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <app-custom-checkbox />
+        <div>
+          <h2 class="font-bold text-table-typo">Implanted Devices</h2>
+          <p class="text-typo-primary">Information about any implanted medical devices</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <app-custom-checkbox />
+        <div>
+          <h2 class="font-bold text-table-typo">Recent Lab Results</h2>
+          <p class="text-typo-primary">Laboratory test results from the past 30 days</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4">
+    <h2 class="font-bold text-table-typo">Information Available in Emergencies</h2>
+    <div class="flex items-center gap-4 justify-between p-4 border border-primary rounded-lg">
+      <div class="flex flex-col gap-1 text-typo-primary">
+        <h2 class="font-bold text-table-typo">Emily Johnson</h2>
+        <p>wife</p>
+        <p>123-456-7890</p>
+      </div>
+
+      <button
+        (click)="toggleUpdate()"
+        class="px-12 py-3 bg-tab-bg rounded-lg text-secondary-black font-bold"
+      >
+        Edit
+      </button>
+    </div>
+  </div>
+  <button
+    (click)="toggleCreate()"
+    class="flex justify-center items-center gap-3 px-12 py-3 border border-primary rounded-lg"
+  >
+    <img src="/images/grant-user.svg" alt="add user icon" />
+    <span class="text-sm font-bold">Add Emergency Contact</span>
+  </button>
+
+  <div class="flex justify-end w-full md:mt-9 mt-6">
+    <app-button title="save chnages">Save Changes</app-button>
+  </div>
+</div>
+
+@if (isModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
+    <div
+      class="bg-white h-full overflow-y-scroll md:h-auto md:rounded-md p-6 md:w-5/6 md:min-w-96 w-full md:shadow-xl flex flex-col gap-4 text-center"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex-1 justify-start items-start">
+          <div class="flex gap-2">
+            <img src="/images/user.svg" alt="emergency + 'icon'" />
+            <h2 class="text-lg font-semibold text-gray-900 flex items-center">Emergency Contact</h2>
+          </div>
+          <p class="text-gray-600 text-start">
+            {{ actionType() === 'UPDATE' ? 'Update' : 'Add' }} your emergency contact information
+          </p>
+        </div>
+        <button (click)="toggleModal()">
+          <lucide-angular [img]="closeIcon" />
+        </button>
+      </div>
+      <div class="text-left text-sm">
+        <div class="grid md:grid-cols-2 gap-3 mt-4">
+          <app-input
+            label="First Name"
+            placeholder="Enter firstName"
+            [control]="firstName"
+            id="firstName"
+          />
+          <app-input
+            label="Last Name"
+            placeholder="Enter lastName"
+            [control]="lastName"
+            id="lastName"
+          />
+          <app-select-input
+            label="Role"
+            placeholder="Select Role"
+            [control]="role"
+            [options]="roleOptions"
+            id="role"
+          />
+          <app-select-input
+            label="Gender"
+            placeholder="Select Gender"
+            [control]="gender"
+            [options]="genderOptions"
+            id="gender"
+          />
+        </div>
+
+        <h2 class="text-lg font-semibold text-gray-900 flex items-center my-6 ml-2">
+          Emergency Contact
+        </h2>
+
+        <div class="grid gap-3">
+          <div class="flex gap-4 w-full">
+            <app-input
+              label="Email Address"
+              placeholder="Enter email address"
+              [control]="email"
+              id="email"
+              class="w-full"
+            />
+            <app-input
+              label="Phone Number"
+              placeholder="Enter phone"
+              [control]="phone"
+              id="phone"
+              class="w-full"
+            />
+          </div>
+          <app-input
+            label="Home Address"
+            placeholder="123 Main Street"
+            [control]="homeAddress"
+            id="address"
+            class="w-full"
+          />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-4 w-full">
+        <app-button
+          variant="primary"
+          [title]="'save-contact-button'"
+          customStyles="px-11"
+          (clickEvent)="toggleAction(actionType())"
+        >
+          {{ actionType() === 'CREATE' ? 'Create Contact' : 'Update Contact' }}
+        </app-button>
+      </div>
+    </div>
+  </div>
+}
