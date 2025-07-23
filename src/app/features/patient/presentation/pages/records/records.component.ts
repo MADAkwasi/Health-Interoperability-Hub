@@ -43,6 +43,8 @@ export class RecordsPageComponent implements OnInit {
   protected fetchLabResults(): void {
     const { operations, status, messages } = toastNotifications;
 
+    if (!this.patientId()) return;
+
     this.isFetchingLabResults.set(true);
     this.labResultsService
       .getPatientLabResults(this.patientId())

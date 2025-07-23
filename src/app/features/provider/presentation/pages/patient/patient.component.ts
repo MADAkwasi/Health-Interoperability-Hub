@@ -19,6 +19,7 @@ import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-l
 import { EmptyInventoryComponent } from '@shared/components/empty-inventory/empty-inventory.component';
 import { TabsService } from '@core/services/tab/tab.service';
 import { RoomService } from '@core/services/room/room.service';
+import { endpoints } from '@shared/constants/endpoints';
 
 @Component({
   selector: 'app-patient-page',
@@ -49,6 +50,7 @@ export class PatientPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly endpoints = endpoints.pages;
   protected readonly icons = { ChevronRight, HeartOff };
   protected readonly getAgeFromDOB = getAgeFromDOB;
   protected readonly patient = signal<PatientDetails | null>(null);
@@ -69,7 +71,8 @@ export class PatientPageComponent {
         .subscribe({
           next: (res) => this.patient.set(res),
           error: (err) => {
-            if (err.status === 401 || err.status === 403) this.router.navigate(['/unauthorized']);
+            if (err.status === 401 || err.status === 403)
+              this.router.navigate([this.endpoints.unauthorized]);
           },
         });
 
@@ -86,7 +89,7 @@ export class PatientPageComponent {
       this.roomService.getOrCreateRoom(this.patientId()).subscribe({
         next: (room) => {
           this.roomId.set(room.id);
-          this.router.navigate(['provider/patients/messages', room.id]);
+          this.router.navigate([this.endpoints.providerChatRoom, room.id]);
         },
       });
     }

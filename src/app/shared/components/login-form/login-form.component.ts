@@ -11,6 +11,7 @@ import { customEmailValidator, customPasswordValidator } from '@shared/utils/val
 import { Eye, EyeClosed, LucideAngularModule, Mail } from 'lucide-angular';
 import { finalize } from 'rxjs';
 import { LoaderComponent } from '../loader/loader.component';
+import { endpoints } from '@shared/constants/endpoints';
 
 @Component({
   selector: 'app-login-form',
@@ -30,6 +31,7 @@ export class LoginFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly endpoints = endpoints.pages;
   protected readonly icons = { Eye, EyeClosed, Mail };
   protected readonly isPasswordVisible = signal(false);
   protected readonly checkFieldError = checkFieldErrors;
@@ -60,16 +62,16 @@ export class LoginFormComponent {
           const role = this.authService.getUserRole();
           switch (role) {
             case 'admin':
-              this.router.navigate(['/admin']);
+              this.router.navigate([this.endpoints.admin]);
               break;
             case 'provider':
-              this.router.navigate(['/provider']);
+              this.router.navigate([this.endpoints.provider]);
               break;
             case 'patient':
-              this.router.navigate(['/patient']);
+              this.router.navigate([this.endpoints.patient]);
               break;
             default:
-              this.router.navigate(['/unauthorized']);
+              this.router.navigate([this.endpoints.unauthorized]);
           }
           this.authForm.reset();
         },

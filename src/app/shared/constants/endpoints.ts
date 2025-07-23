@@ -66,6 +66,12 @@ export const endpoints = {
   pages: {
     viewAllPatients: '/provider/patients',
     login: '/login',
+    unauthorized: '/unauthorized',
+    providerChatRoom: 'provider/patients/messages',
+    patientChatRoom: 'patients/appointments/message',
+    admin: '/admin',
+    patient: '/patient',
+    provider: '/provider',
   },
   pastientDocuments: {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,
