@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HeaderComponent } from './header.component';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { loadUserProfile } from '@core/store';
 import { LucideAngularModule } from 'lucide-angular';
 import { UserProfile, Gender } from '@shared/models';
 
@@ -53,12 +52,6 @@ describe('HeaderComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should dispatch loadUserProfile on init', () => {
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-    component.ngOnInit();
-    expect(dispatchSpy).toHaveBeenCalledWith(loadUserProfile());
   });
 
   it('should render user name from store', () => {

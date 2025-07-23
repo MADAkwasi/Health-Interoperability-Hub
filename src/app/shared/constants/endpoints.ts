@@ -66,6 +66,12 @@ export const endpoints = {
   pages: {
     viewAllPatients: '/provider/patients',
     login: '/login',
+    unauthorized: '/unauthorized',
+    providerChatRoom: 'provider/patients/messages',
+    patientChatRoom: 'patients/appointments/message',
+    admin: '/admin',
+    patient: '/patient',
+    provider: '/provider',
   },
   pastientDocuments: {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,
@@ -74,6 +80,8 @@ export const endpoints = {
   labResults: {
     getLabResults: (id: string) => `patients/lab-results/patient/${id}`,
     addLabResults: 'patients/lab-results',
+    getPatientLabResults: (id: string) => `patients/lab-results/patient/${id}`,
+    downloadLabResult: (id: number) => `patients/lab-results/${id}/download`,
   },
   medications: {
     getMedications: (id: string) => `patients/medications/patient/${id}`,
@@ -107,5 +115,9 @@ export const endpoints = {
   messages: {
     getRoomMessages: (roomId: string): string => `notifications/messages/room/${roomId}`,
     markMessageAsRead: (messageId: string): string => `notifications/messages/${messageId}/read`,
+  },
+  logs: {
+    getLogs: (query: string) => `audit/logs${query}`,
+    exportLogs: (query: string) => `audit/logs/export${query}`,
   },
 };

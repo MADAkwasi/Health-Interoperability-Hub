@@ -1,0 +1,38 @@
+<div class="border border-primary rounded-md p-4 pt-6 mt-7">
+  <h2 class="font-bold text-xl">PHI Elements to De-identify</h2>
+
+  <form class="mt-3" [formGroup]="deidForm">
+    @for (control of deidentificationRules; track $index) {
+      <div class="border-primary py-4 flex flex-col gap-2" [class.border-b]="!$last">
+        <h3 class="text-xl">{{ control.category }}</h3>
+
+        @for (rule of control.rules; track $index) {
+          <div class="flex flex-col gap-1">
+            <h4 class="text-lg font-bold">{{ rule.field }}</h4>
+
+            <ul class="flex flex-col gap-2">
+              @for (action of rule.actions; track $index) {
+                <li class="flex justify-between items-center">
+                  <p>{{ action.label }}</p>
+                  <app-slide-toggle [formControl]="getControl(action.formControlName)" />
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    }
+  </form>
+</div>
+<div class="flex items-center justify-end gap-3 py-5">
+  <app-button
+    variant="secondary"
+    title="Reset to Default"
+    (clickEvent)="handleReset()"
+    [disabled]="deidForm.untouched"
+    >Reset to Default</app-button
+  >
+  <app-button title="Save Changes" type="submit" [disabled]="deidForm.pristine"
+    >Save Changes</app-button
+  >
+</div>

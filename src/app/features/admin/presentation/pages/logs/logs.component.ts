@@ -1,10 +1,139 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, DestroyRef } from '@angular/core';
+import { FormControl } from '@angular/forms';
+import { InputComponent, PaginationComponent } from '@shared/components';
+import { LucideAngularModule, Search } from 'lucide-angular';
+import { DateDropdownComponent } from '../../components/date-dropdown/dropdown.component';
+import { ExportDropdownComponent } from '../../components/export-dropdown/export-dropdown.component';
+
+import { DropdownItem, LogEntry, Pageable } from '@shared/models/logs';
+import { LogsService } from '@core/services/logs/logs.service';
+import { DatePipe, CommonModule } from '@angular/common';
+import { LoaderComponent } from '@shared/components/loader/loader.component';
+import { ActivatedRoute } from '@angular/router';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { environment } from '@core/environments/environments';
 
 @Component({
   selector: 'app-logs-page',
   standalone: true,
-  imports: [],
+  imports: [
+    InputComponent,
+    PaginationComponent,
+    LucideAngularModule,
+    DateDropdownComponent,
+    ExportDropdownComponent,
+    DatePipe,
+    CommonModule,
+    LoaderComponent,
+  ],
   templateUrl: './logs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LogsPageComponent {}
+export class LogsPageComponent {
+  private readonly logsService = inject(LogsService);
+  public searchControl = new FormControl('');
+  public readonly searchIcon = Search;
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+
+  public logs = signal<LogEntry[]>([]);
+  public loading = signal<boolean>(false);
+  public totalRecords = signal<number>(0);
+  public numOfPages = signal<number>(1);
+  public currentPage = signal<number>(0);
+  public itemsPerPage = 12;
+  public selectedDate = signal<string>('');
+  public readonly baseUrl = environment.gatewayUrl;
+  private buildExportUrl(exportType: string): string {
+    const params: Record<string, string> = {
+      exportType,
+    };
+    if (this.selectedDate()) params['period'] = this.selectedDate();
+    if (this.searchControl.value) params['searchQuery'] = this.searchControl.value;
+    const queryString = new URLSearchParams(params).toString();
+    return `${this.baseUrl}/audit/logs/export?${queryString}`;
+  }
+
+  get exportOptions(): DropdownItem[] {
+    return [
+      { id: 'excel', label: 'Excel', url: this.buildExportUrl('EXCEL') },
+      { id: 'csv', label: 'CSV', url: this.buildExportUrl('CSV') },
+      { id: 'pdf', label: 'PDF', url: this.buildExportUrl('PDF') },
+    ];
+  }
+
+  downloadExport(exportType: string) {
+    this.logsService
+      .exportLogs({
+        exportType,
+        period: this.selectedDate(),
+        searchQuery: this.searchControl.value ?? undefined,
+      })
+      .subscribe((blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `logs.${exportType.toLowerCase()}`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+      });
+  }
+
+  constructor() {
+    this.route.queryParams.subscribe((params) => {
+      const pageNumber = parseInt(params['page'] ?? '0', 10);
+      const pageSize = parseInt(params['size'] ?? this.itemsPerPage.toString(), 10);
+      const period = params['period'] ?? '';
+      this.currentPage.set(pageNumber > 0 ? pageNumber - 1 : 0);
+      this.selectedDate.set(period);
+      if (pageSize > 0) this.itemsPerPage = pageSize;
+      this.getLogs();
+    });
+
+    this.searchControl.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.currentPage.set(0);
+        this.getLogs();
+      });
+  }
+
+  getLogs(): void {
+    this.loading.set(true);
+    const params: Pageable = {
+      pageNumber: this.currentPage(),
+      pageSize: this.itemsPerPage,
+    };
+    if (this.searchControl.value) {
+      params['searchQuery'] = this.searchControl.value;
+    }
+    if (this.selectedDate()) {
+      params['period'] = this.selectedDate();
+    }
+    this.logsService.getLogs(params).subscribe({
+      next: (response) => {
+        this.loading.set(false);
+        this.logs.set(response.content);
+        this.totalRecords.set(response.totalElements);
+        this.numOfPages.set(response.totalPages);
+      },
+      error: () => {
+        this.totalRecords.set(0);
+        this.numOfPages.set(1);
+        this.loading.set(false);
+      },
+    });
+  }
+
+  onDateSelected(dateId: string): void {
+    this.selectedDate.set(dateId);
+    this.currentPage.set(0);
+  }
+
+  onPageChange(page: unknown): void {
+    const pageNumber = typeof page === 'number' ? page : Number(page);
+    this.currentPage.set(pageNumber);
+    this.getLogs();
+  }
+}
