@@ -1,23 +1,111 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { selectUserProfile } from '@core/store';
-import { PatientHomeCards } from '@shared/constants/patientHome';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+
+import { finalize } from 'rxjs';
+import { Store } from '@ngrx/store';
+
 import { ListContainerComponent } from '@shared/components';
-import { Medication, PatientVisit } from '@shared/models';
+import { PatientHomeCards } from '@shared/constants/patientHome';
+import { toastNotifications } from '@shared/constants/toast';
+import { PatientVisit } from '@shared/models';
+
+import { selectUserProfile } from '@core/store';
+import { TabsService } from '@core/services/tab/tab.service';
+import { PatientService } from '@core/services/patient/patient.service';
+import { MedicationsService } from '@core/services/medications/medications.service';
+import { ToastService } from '@core/services/toast/toast.service';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
+import { MedicationsData } from '@shared/models/medications';
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, ListContainerComponent, DatePipe],
+  imports: [CommonModule, RouterLink, ListContainerComponent, DatePipe, ThemedLoaderComponent],
   templateUrl: './home.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePageComponent {
+  private readonly toast = inject(ToastService);
   private readonly store = inject(Store);
+  private readonly patientService = inject(PatientService);
+  private readonly medicationService = inject(MedicationsService);
+  private readonly tabsService = inject(TabsService);
+  private readonly router = inject(Router);
+
+  private readonly toastConfig = toastNotifications;
+
   protected readonly user = this.store.selectSignal(selectUserProfile);
   protected readonly cards = signal(PatientHomeCards);
   protected readonly appointments = signal<PatientVisit[]>([]);
-  protected readonly medications = signal<Medication[]>([]);
+  protected readonly medications = signal<MedicationsData[]>([]);
+  protected readonly activities = signal([]);
+
+  protected readonly isFetchingAppointments = signal(false);
+  protected readonly isFetchingMedications = signal(false);
+
+  protected readonly isLoading = computed(
+    () => this.isFetchingAppointments() || this.isFetchingMedications(),
+  );
+
+  constructor() {
+    effect(
+      () => {
+        this.isFetchingAppointments.set(true);
+        this.isFetchingMedications.set(true);
+
+        if (!this.user()) return;
+
+        this.fetchUpcomingAppointments();
+        this.fetchMedications(this.user()?.userId ?? '');
+      },
+      { allowSignalWrites: true },
+    );
+  }
+
+  protected handleAppointmentNavigate(): void {
+    this.router.navigate(['/patient/appointments']);
+  }
+
+  protected handleMedicationsNavigate(): void {
+    this.tabsService.setActiveTab(1);
+    this.router.navigate(['/patient/records']);
+  }
+
+  private fetchUpcomingAppointments(): void {
+    const { faildOperations, messages, status } = this.toastConfig;
+
+    this.patientService
+      .getUpcomingPatientVisits()
+      .pipe(finalize(() => this.isFetchingAppointments.set(false)))
+      .subscribe({
+        next: (res) => this.appointments.set(res.data),
+        error: () => {
+          this.toast.show(faildOperations.fetch, status.error, messages.visitFetchFailure);
+          this.appointments.set([]);
+        },
+      });
+  }
+
+  private fetchMedications(userId: string): void {
+    const { faildOperations, messages, status } = this.toastConfig;
+
+    this.medicationService
+      .getMedications(userId)
+      .pipe(finalize(() => this.isFetchingMedications.set(false)))
+      .subscribe({
+        next: (res) => this.medications.set(res.data),
+        error: () => {
+          this.toast.show(faildOperations.fetch, status.error, messages.medicationsFetchFailure);
+          this.medications.set([]);
+        },
+      });
+  }
 }

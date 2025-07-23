@@ -204,7 +204,7 @@ export class AppointmentsPageComponent {
 
     this.roomService.getOrCreateRoom(providerId).subscribe({
       next: (room) => {
-        this.router.navigate(['patients/appointments/message', room.id]);
+        this.router.navigate(['patient/appointments/message', room.id]);
       },
     });
   }

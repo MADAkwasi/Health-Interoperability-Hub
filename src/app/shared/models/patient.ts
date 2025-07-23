@@ -16,6 +16,13 @@ export interface PaginatedPatientVisitResponse {
   timestamp: string;
 }
 
+export interface PatientVisitResponse {
+  success: boolean;
+  message: string;
+  data: PatientVisit[];
+  timestamp: string;
+}
+
 export interface PaginatedData<T> {
   totalElements: number;
   totalPages: number;
