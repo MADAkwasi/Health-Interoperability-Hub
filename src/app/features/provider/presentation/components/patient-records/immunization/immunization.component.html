@@ -49,7 +49,7 @@ Immunization"
 <app-modal
   [title]="'Add Immunization'"
   [loading]="creating()"
-  [isOpen]="isAddImmunizationModalOpen"
+  [isOpen]="isAddImmunizationModalOpen()"
   [primaryButtonText]="'Save Immunization'"
   [secondaryButtonText]="'Cancel'"
   (primaryButtonClick)="saveChanges()"
