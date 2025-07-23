@@ -1,10 +1,60 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { ButtonComponent } from '@shared/components';
+import { ArrowDownToLine, LucideAngularModule } from 'lucide-angular';
+import { TabsComponent } from '@shared/components/tabs/tabs.component';
+import { TabComponent } from '@shared/components/tab/tab.component';
+import { LabResultsComponent } from '../../components/lab-results/lab-results.component';
+import { LabResultsService } from '@core/services/lab-results/lab-results.service';
+import { LabResultsData } from '@shared/models/labResults';
+import { Store } from '@ngrx/store';
+import { selectUserProfile } from '@core/store';
+import { finalize } from 'rxjs';
+import { ToastService } from '@core/services/toast/toast.service';
+import { toastNotifications } from '@shared/constants/toast';
 
 @Component({
   selector: 'app-records-page',
   standalone: true,
-  imports: [],
+  imports: [ButtonComponent, LucideAngularModule, TabsComponent, TabComponent, LabResultsComponent],
   templateUrl: './records.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RecordsPageComponent {}
+export class RecordsPageComponent implements OnInit {
+  private readonly toast = inject(ToastService);
+  private readonly labResultsService = inject(LabResultsService);
+  private readonly store = inject(Store);
+  private readonly patient = this.store.selectSignal(selectUserProfile);
+  protected readonly icons = { ArrowDownToLine };
+  protected readonly labResults = signal<LabResultsData[]>([]);
+  private readonly patientId = computed(() => this.patient()?.userId ?? '');
+  protected readonly isFetchingLabResults = signal(false);
+
+  ngOnInit(): void {
+    this.fetchLabResults();
+  }
+
+  protected fetchLabResults(): void {
+    const { operations, status, messages } = toastNotifications;
+
+    if (!this.patientId()) return;
+
+    this.isFetchingLabResults.set(true);
+    this.labResultsService
+      .getPatientLabResults(this.patientId())
+      .pipe(finalize(() => this.isFetchingLabResults.set(false)))
+      .subscribe({
+        next: (res) => this.labResults.set(res.data),
+        error: () => {
+          this.toast.show(operations.fail, status.error, messages.loadFailure);
+          this.labResults.set([]);
+        },
+      });
+  }
+}
