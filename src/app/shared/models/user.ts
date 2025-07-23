@@ -78,6 +78,7 @@ export interface UserResponse {
 
 export interface UserProfile {
   id: string;
+  userId: string;
   email: string;
   userId: string;
   firstName: string;

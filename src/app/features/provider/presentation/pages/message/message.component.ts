@@ -29,6 +29,7 @@ import { Room } from '@shared/models/websocket';
 import { PatientProvider } from '@shared/models';
 import { toastNotifications } from '@shared/constants/toast';
 import { getInitials } from '@shared/utils/helpers/formatting';
+import { endpoints } from '@shared/constants/endpoints';
 
 @Component({
   selector: 'app-patient-message-page',
@@ -52,6 +53,7 @@ export class MessagePageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly roomService = inject(RoomService);
   private readonly userService = inject(UserService);
+  private readonly endpoints = endpoints.pages;
 
   protected readonly icons = { Search, UserPlus };
   protected readonly searchKeyword = new FormControl('');
@@ -95,13 +97,13 @@ export class MessagePageComponent implements OnInit {
 
   protected selectRoom(roomId: string): void {
     this.selectedRoomId.set(roomId);
-    this.router.navigate(['provider/patients/messages', roomId]);
+    this.router.navigate([this.endpoints.providerChatRoom, roomId]);
   }
 
   protected handleSearch(category: 'rooms' | 'users'): void {
     const keyword = this.searchKeyword.value?.trim() ?? undefined;
     this.selectedRoomId.set(null);
-    this.router.navigate(['provider/patients/messages']);
+    this.router.navigate([this.endpoints.providerChatRoom]);
 
     if (category === 'rooms') this.fetchRooms(keyword);
     else this.fetchUsers(keyword);
@@ -169,7 +171,7 @@ export class MessagePageComponent implements OnInit {
     this.roomService.getOrCreateRoom(userId).subscribe({
       next: (room) => {
         this.userRooms.update((rooms) => [...rooms, room]);
-        this.router.navigate(['provider/patients/messages', room.id]);
+        this.router.navigate([this.endpoints.providerChatRoom, room.id]);
         this.isModalOpen.set(false);
       },
       error: (err) => console.error('Error starting conversation:', err),

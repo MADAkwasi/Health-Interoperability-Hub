@@ -12,6 +12,7 @@ import { LoaderComponent } from '@shared/components/loader/loader.component';
 import { finalize } from 'rxjs';
 import { AppointmentService } from '@core/services/appointment/appointmemnt.service';
 import { RoomService } from '@core/services/room/room.service';
+import { endpoints } from '@shared/constants/endpoints';
 
 @Component({
   selector: 'app-appointments-page',
@@ -32,6 +33,7 @@ export class AppointmentsPageComponent {
   private readonly appointmentService = inject(AppointmentService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly endpoints = endpoints.pages;
   protected readonly toast = inject(ToastService);
   protected readonly formatDate = formatDate;
   protected readonly dropdownOptions = dropdownOptions;
@@ -204,7 +206,7 @@ export class AppointmentsPageComponent {
 
     this.roomService.getOrCreateRoom(providerId).subscribe({
       next: (room) => {
-        this.router.navigate(['patient/appointments/message', room.id]);
+        this.router.navigate([this.endpoints.patientChatRoom, room.id]);
       },
     });
   }

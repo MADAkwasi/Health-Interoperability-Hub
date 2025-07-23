@@ -121,6 +121,6 @@ export class PatientsPageComponent implements OnInit {
   }
 
   protected handleNavigateToChatRoom(): void {
-    this.router.navigate(['provider/patients/messages']);
+    this.router.navigate([this.endpoints.providerChatRoom]);
   }
 }

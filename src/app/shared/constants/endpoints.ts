@@ -67,6 +67,12 @@ export const endpoints = {
   pages: {
     viewAllPatients: '/provider/patients',
     login: '/login',
+    unauthorized: '/unauthorized',
+    providerChatRoom: 'provider/patients/messages',
+    patientChatRoom: 'patients/appointments/message',
+    admin: '/admin',
+    patient: '/patient',
+    provider: '/provider',
   },
   pastientDocuments: {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,
@@ -75,6 +81,8 @@ export const endpoints = {
   labResults: {
     getLabResults: (id: string) => `patients/lab-results/patient/${id}`,
     addLabResults: 'patients/lab-results',
+    getPatientLabResults: (id: string) => `patients/lab-results/patient/${id}`,
+    downloadLabResult: (id: number) => `patients/lab-results/${id}/download`,
   },
   medications: {
     getMedications: (id: string) => `patients/medications/patient/${id}`,
