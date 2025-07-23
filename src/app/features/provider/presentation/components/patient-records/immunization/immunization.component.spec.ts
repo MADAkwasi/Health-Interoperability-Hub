@@ -282,13 +282,13 @@ describe('ImmunizationComponent', () => {
 
   describe('modal functionality', () => {
     it('should toggle add immunization modal', () => {
-      expect(component.isAddImmunizationModalOpen).toBeFalsy();
+      expect(component.isAddImmunizationModalOpen()).toBeFalsy();
 
       component.toggleAddModal();
-      expect(component.isAddImmunizationModalOpen).toBeTruthy();
+      expect(component.isAddImmunizationModalOpen()).toBeTruthy();
 
       component.toggleAddModal();
-      expect(component.isAddImmunizationModalOpen).toBeFalsy();
+      expect(component.isAddImmunizationModalOpen()).toBeFalsy();
     });
 
     it('should cancel add modal', () => {
@@ -296,7 +296,7 @@ describe('ImmunizationComponent', () => {
 
       component.cancelAddModal();
 
-      expect(component.isAddImmunizationModalOpen).toBeFalsy();
+      expect(component.isAddImmunizationModalOpen()).toBeFalsy();
     });
   });
 
