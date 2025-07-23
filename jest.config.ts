@@ -31,7 +31,11 @@ export default {
     },
   },
   coveragePathIgnorePatterns: [
+    '<rootDir>/src/apps/.*/src/main.ts',
+    '.*\\.setup\\.ts$',
     '.*\\.routes\\.ts$',
+    '.*\\.d\\.ts$',
+    '.*\\.config\\.ts$',
     '<rootDir>/src/app/app.routes.ts',
     '<rootDir>/src/app/mocks/',
   ],

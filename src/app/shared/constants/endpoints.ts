@@ -110,4 +110,8 @@ export const endpoints = {
     getRoomMessages: (roomId: string): string => `notifications/messages/room/${roomId}`,
     markMessageAsRead: (messageId: string): string => `notifications/messages/${messageId}/read`,
   },
+  logs: {
+    getLogs: (query: string) => `audit/logs${query}`,
+    exportLogs: (query: string) => `audit/logs/export${query}`,
+  },
 };

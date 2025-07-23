@@ -1,1 +1,127 @@
-<h1>Logs</h1>
+<div class="flex flex-col m-8">
+  <div class="flex flex-col">
+    <h2 class="font-bold text-2xl text-typo-active">Audit Logs</h2>
+    <p class="text-base text-inactive-tab-text">View and analyze system activity logs</p>
+  </div>
+
+  <div class="flex flex-col gap-2 p-6 rounded-xl border border-primary mt-4">
+    <div>
+      <h2 class="text-typo-active text-xl">Filters</h2>
+      <p class="text-base text-inactive-tab-text">
+        Refine the audit logs by various criteria(Username, role, Date range)
+      </p>
+    </div>
+    <div class="flex items-center gap-2 w-full justify-center">
+      <app-input
+        [hasIcon]="true"
+        [iconPosition]="'left'"
+        class="w-full"
+        id="search-audit-logs"
+        [control]="searchControl"
+        placeholder="Search  by username or role..."
+        [type]="'text'"
+      >
+        <lucide-icon [img]="searchIcon" [size]="18" class="text-primary-black" />
+      </app-input>
+      <app-date-dropdown (itemSelected)="onDateSelected($event)" class="mt-1" />
+    </div>
+  </div>
+
+  <div class="flex justify-between gap-2 mt-4 bg-bg p-6">
+    <h2 class="text-typo-active font-bold text-xl">Audit Log Entries</h2>
+    <app-export-dropdown
+      [options]="exportOptions"
+      (optionSelected)="downloadExport($event)"
+    ></app-export-dropdown>
+  </div>
+
+  <div class="flex flex-col gap-4">
+    <div class="overflow-x-auto">
+      <table class="w-full" aria-label="Audit Logs Table">
+        <thead class="bg-tertiary-black text-gray-700">
+          <tr>
+            <th class="px-4 py-3 text-left text-sm font-medium">Timestamp</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">User</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">Details</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">Status</th>
+          </tr>
+        </thead>
+        @if (loading()) {
+          <tbody>
+            <tr>
+              <td colspan="5">
+                <div class="flex justify-center items-center py-16">
+                  <app-loader></app-loader>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        } @else {
+          @if (logs().length > 0) {
+            <tbody>
+              @for (log of logs(); track log.id) {
+                <tr class="text-table-typo">
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="text-sm">{{ log.timestamp | date: 'yyyy/MM/dd' }}</div>
+                    <div class="text-xs">{{ log.timestamp | date: 'h:mm:ss a' }}</div>
+                  </td>
+
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="font-medium text-sm text-typo-primary">{{ log.username }}</div>
+                    <div class="text-xs">{{ log.userRole }}</div>
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <div class="font-medium text-sm text-typo-primary">{{ log.action }}</div>
+                    <div class="text-xs">{{ log.details }}</div>
+                  </td>
+
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <span
+                      class="text-xs font-medium flex items-center justify-center h-8 w-16 border rounded-full"
+                      [ngClass]="{
+                        'bg-green-1 text-green-3 border-green-2': log.status === 'SUCCESS',
+                        'bg-red-100 text-red-800 border-red-300': log.status === 'FAILED',
+                        'bg-gray-100 text-typo-primary border-gray-200': ![
+                          'SUCCESS',
+                          'FAILED',
+                        ].includes(log.status),
+                      }"
+                    >
+                      {{
+                        log.status === 'SUCCESS'
+                          ? 'Success'
+                          : log.status === 'FAILED'
+                            ? 'Failed'
+                            : 'Unknown'
+                      }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          } @else {
+            <tbody>
+              <tr>
+                <td colspan="5" class="text-center">
+                  <div class="w-full flex-col flex justify-center items-center gap-4 py-8">
+                    <img src="./images/no-data.png" alt="no data" />
+                    <p class="text-typo-primary nodata">No Data Found</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          }
+        }
+      </table>
+      @if (!loading() && logs().length > 0) {
+        <app-pagination
+          [totalRecords]="totalRecords()"
+          [numOfPages]="numOfPages()"
+          [amountOnDisplay]="logs().length"
+          (pageChange)="onPageChange($event)"
+        />
+      }
+    </div>
+  </div>
+</div>

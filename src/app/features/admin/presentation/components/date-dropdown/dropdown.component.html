@@ -1,0 +1,39 @@
+<div class="relative inline-block" #dropdownContainer>
+  <button
+    class="flex items-center gap-2 w-40 py-2 px-4 h-12 justify-between text-sm font-medium text-gray-700 bg-white border border-primary rounded-md shadow-sm hover:bg-gray-50"
+    (click)="toggleDropdown()"
+    type="button"
+    aria-haspopup="true"
+    [attr.aria-expanded]="isOpen"
+  >
+    <img src="/images/event_note.svg" alt="date" class="w-5 h-5 mr-2" />
+    <span class="truncate flex-1 text-left">{{ selected().label }}</span>
+  </button>
+  @if (isOpen) {
+    <div
+      [class]="className()"
+      class="absolute flex flex-col p-2 mt-1 right-0 z-10 w-40 origin-top-right bg-bg rounded-lg shadow-lg"
+      role="menu"
+      aria-orientation="vertical"
+      tabindex="-1"
+    >
+      @for (item of options(); let i = $index; track item.id) {
+        <button
+          [ngClass]="{
+            'bg-beige bg-primary': selected().id === item.id,
+            'text-typo-primary': selected().id !== item.id,
+          }"
+          class="block truncate w-full px-4 py-3 text-xs text-left text-typo-primary rounded-lg"
+          role="menuitem"
+          tabindex="-1"
+          (click)="selectItem(item)"
+        >
+          {{ formatWord(item.label) }}
+        </button>
+        @if (i < options().length - 1) {
+          <span class="block border-b border-primary my-1"></span>
+        }
+      }
+    </div>
+  }
+</div>

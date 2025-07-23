@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal, HostListener } from
 import { DropdownComponent } from '../../components/dropdown/dropdown.component';
 import { dropdownOptions } from '@shared/constants/appointments';
 import { formatDate } from '@shared/utils/helpers/dates';
-import { Appointment, AppointmentStatus } from '@shared/models/appointments';
+import { Appointment, AppointmentStatus, Pageable } from '@shared/models/appointments';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonComponent, PaginationComponent } from '@shared/components';
 import { ToastService } from '@core/services/toast/toast.service';
@@ -94,11 +94,11 @@ export class AppointmentsPageComponent {
     this.loading.set(true);
     this.totalRecords.set(0);
     this.numOfPages.set(1);
-    const queryParams: Record<string, string | number | boolean> = {
+    const queryParams: Pageable = {
       pageNumber: this.currentPage(),
       pageSize: this.itemsPerPage,
     };
-    if (this.selectedState) {
+    if (typeof this.selectedState === 'string') {
       queryParams['status'] = this.selectedState;
     }
     this.appointmentService.getAppointments(queryParams).subscribe({
