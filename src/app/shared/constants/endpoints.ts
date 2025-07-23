@@ -14,7 +14,9 @@ export const endpoints = {
     updateAppointment: (id: string, status: AppointmentStatus) =>
       `patients/visits/${id}/status?status=${status}`,
   },
-
+  admin: {
+    handleComplianceSettings: 'patients/admin/compliance-settings',
+  },
   user: {
     getInfo: 'auth/users/me/profile',
     updatePassword: 'auth/users/me/password', // NOSONAR
