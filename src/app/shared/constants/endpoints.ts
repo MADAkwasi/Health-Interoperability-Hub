@@ -16,6 +16,8 @@ export const endpoints = {
   },
   admin: {
     handleComplianceSettings: 'patients/admin/compliance-settings',
+    handleDeIdentificationSettings: 'patients/admin/deidentification-settings',
+    handleAuthenticationPolicies: 'patients/admin/auth-policy',
   },
   user: {
     getInfo: 'auth/users/me/profile',

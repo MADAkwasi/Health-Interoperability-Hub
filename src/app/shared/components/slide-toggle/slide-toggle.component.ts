@@ -31,7 +31,7 @@ import { LucideAngularModule, Check, X } from 'lucide-angular';
 })
 export class SlideToggleComponent implements ControlValueAccessor {
   public isOn = signal(false);
-  public disabled = signal(false);
+  public disabled = input(false);
   public variant = input<'primary' | 'primary-icon' | 'secondary' | 'secondary-icon'>('primary');
   @Output() toggled = new EventEmitter<boolean>();
   private onChange = (value: boolean) => {};
@@ -63,10 +63,6 @@ export class SlideToggleComponent implements ControlValueAccessor {
 
   registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.disabled.set(isDisabled);
   }
 
   protected getVariantClasses() {

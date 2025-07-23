@@ -66,6 +66,8 @@ export const toastNotifications = {
     visitSuccess: 'Visit scheduled',
     downloadFailure: 'Could not download this document',
     complainceFetchFailure: 'Could not fetch complaince settings',
+    authPolicyFetchFailure: 'Could not fetch authentication policy settings',
+    authPolicyUpdateFailure: 'Could not update authentication policy settings',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;
