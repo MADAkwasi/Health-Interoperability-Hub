@@ -1,10 +1,24 @@
 <div>
   <app-sharing-table
+    title="Active Sharing Permissions"
+    headerImagePath="/images/share.svg"
+    subtitle="Manage who has access to your health records"
+    showActionType="REVOKE"
+    [data]="allRows()"
+    [columns]="columns()"
+    (actionClick)="onActionClick($event)"
+  />
+
+  <app-sharing-table
+    title="Grant Access"
+    headerImagePath="/images/grant-user.svg"
+    searchPlaceHolder="Search by provider name or organization..."
+    subtitle="Search for healthcare providers to share your health information with"
     [showSearchInput]="true"
     showActionType="GRANT"
     (searchChange)="onSearchChange($event)"
     [data]="allRows()"
     [columns]="columns()"
     (actionClick)="onActionClick($event)"
-  ></app-sharing-table>
+  />
 </div>
