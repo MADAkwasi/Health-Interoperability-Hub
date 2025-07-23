@@ -27,31 +27,44 @@ import { formatDate } from '@shared/utils/helpers/dates';
   templateUrl: './immunization.component.html',
 })
 export class ImmunizationComponent implements OnInit {
-  public immunizations = signal<Immunization[] | []>([]);
   public immunizationForm!: FormGroup;
   public checkFieldErrors = checkFieldErrors;
-  public isAddImmunizationModalOpen = false;
-  public paginated = input<boolean>(false);
-  public loading = signal<boolean>(false);
-  public creating = signal<boolean>(false);
-  protected formatDate = formatDate;
-  public patientId = input<string>('');
   private readonly router = inject(Router);
   private readonly immunizationService = inject(ImmunizationsService);
   private readonly toast = inject(ToastService);
+
+  public isAddImmunizationModalOpen = signal<boolean>(false);
+  public immunizations = signal<Immunization[] | []>([]);
+  public loading = signal<boolean>(false);
+  public creating = signal<boolean>(false);
+
+  public paginated = input<boolean>(false);
+  public patientId = input<string>('');
+
+  protected formatDate = formatDate;
+  public icons = { X };
+
   protected readonly filteredImmunizations = computed(() =>
     this.paginated() ? this.immunizations() : this.immunizations().slice(0, 3),
   );
-  public icons = { X };
-  toggleAddModal() {
-    this.isAddImmunizationModalOpen = !this.isAddImmunizationModalOpen;
+
+  constructor() {
+    this.immunizationForm = new FormGroup({
+      vaccineName: new FormControl('', Validators.required),
+      doseNumber: new FormControl(''),
+      dateAdministered: new FormControl(new Date().toISOString()),
+    });
   }
 
-  visitAllImmunizations() {
+  public toggleAddModal() {
+    this.isAddImmunizationModalOpen.set(!this.isAddImmunizationModalOpen());
+  }
+
+  public visitAllImmunizations() {
     this.router.navigate(['/provider', 'patients', this.patientId(), 'immunizations']);
   }
 
-  createImmunization(data: Immunization, form: FormGroup): void {
+  public createImmunization(data: Immunization, form: FormGroup): void {
     if (form.invalid) {
       form.markAllAsTouched();
       return;
@@ -80,7 +93,7 @@ export class ImmunizationComponent implements OnInit {
     });
   }
 
-  getImmunizations(): void {
+  public getImmunizations(): void {
     this.loading.set(true);
     this.immunizationService.getImmunizations(this.patientId()).subscribe({
       next: (response) => {
@@ -98,21 +111,13 @@ export class ImmunizationComponent implements OnInit {
     });
   }
 
-  constructor() {
-    this.immunizationForm = new FormGroup({
-      vaccineName: new FormControl('', Validators.required),
-      doseNumber: new FormControl(''),
-      dateAdministered: new FormControl(new Date().toISOString()),
-    });
-  }
-
-  get vaccineName() {
+  public get vaccineName() {
     return this.immunizationForm.get('vaccineName') as FormControl;
   }
-  get doseNumber() {
+  public get doseNumber() {
     return this.immunizationForm.get('doseNumber') as FormControl;
   }
-  saveChanges() {
+  public saveChanges() {
     const payload: Immunization = {
       ...this.immunizationForm.value,
       patientId: this.patientId(),
@@ -120,13 +125,13 @@ export class ImmunizationComponent implements OnInit {
     this.createImmunization(payload, this.immunizationForm);
   }
 
-  cancelAddModal() {
+  public cancelAddModal() {
     this.toggleAddModal();
     this.immunizationForm.reset();
     this.loading.set(false);
   }
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     if (this.patientId()) {
       this.getImmunizations();
     }
