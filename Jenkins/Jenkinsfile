@@ -61,6 +61,23 @@ pipeline {
 
         stage('Husky Checks') {
             steps {
+                script {
+                    withCredentials([
+                        file(credentialsId: 'hih-prod-env', variable: 'PROD_SECRET'),
+                        file(credentialsId: 'hih-dev-env', variable: 'DEV_SECRET')
+                    ]) {
+                        sh '''
+                            ENV_PATH="src/app/core/environments"
+                            mkdir -p "$ENV_PATH"
+                            cp $PROD_SECRET "$ENV_PATH/environment.prod.ts"
+                            cp $DEV_SECRET "$ENV_PATH/environment.ts"
+                            ls src/app/core/
+                            ls "$ENV_PATH"
+                            chmod 600 "$ENV_PATH/environment.ts"
+                            chmod 600 "$ENV_PATH/environment.prod.ts"
+                        '''
+                    }
+                }
                 echo 'Running Prettier Check'
                 sh 'npm run format:check'
 
@@ -71,6 +88,7 @@ pipeline {
                 sh 'npm run test'
             }
         }
+
 
         stage('SonarQube Analysis') {
             environment {
@@ -95,23 +113,39 @@ pipeline {
             options {
                 timeout(time: 15, unit: 'MINUTES')
             }
-            when{
+            when {
                 anyOf {
                     branch 'develop'
                     branch 'main'
                 }
             }
-
             steps {
                 script {
+                    withCredentials([
+                        file(credentialsId: 'hih-prod-env', variable: 'PROD_SECRET'),
+                        file(credentialsId: 'hih-dev-env', variable: 'DEV_SECRET')
+                    ]) {
+                        // Prepare environment files for Docker build context
+                        sh '''
+                            ENV_PATH="src/app/core/environments"
+                            mkdir -p "$ENV_PATH"
+                            cp $PROD_SECRET "$ENV_PATH/environment.prod.ts"
+                            cp $DEV_SECRET "$ENV_PATH/environment.ts"
+                            chmod 600 "$ENV_PATH/environment.ts"
+                            chmod 600 "$ENV_PATH/environment.prod.ts"
+                        '''
+                    }
+
+                    // Define Docker build parameters
                     def dockerfilePath = './Docker/Dockerfile'
                     def contextPath = '.'
-                    dockerImage = docker.build( appRegistry + ":$BUILD_NUMBER", "-f ${dockerfilePath} ${contextPath}")
+
+                    // Build Docker image and tag it
+                    dockerImage = docker.build("${appRegistry}:${BUILD_NUMBER}", "-f ${dockerfilePath} ${contextPath}")
                 }
             }
-
-
         }
+
 
         stage('Scan Docker Image with Trivy') {
             when{
