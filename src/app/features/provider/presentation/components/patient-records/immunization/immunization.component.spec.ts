@@ -292,7 +292,7 @@ describe('ImmunizationComponent', () => {
     });
 
     it('should cancel add modal', () => {
-      component.isAddImmunizationModalOpen = true;
+      component.isAddImmunizationModalOpen.set(true);
 
       component.cancelAddModal();
 
