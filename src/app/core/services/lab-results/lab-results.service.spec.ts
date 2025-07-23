@@ -10,6 +10,29 @@ describe('LabResultsService', () => {
   let httpMock: HttpTestingController;
   const baseUrl = environment.gatewayUrl;
 
+  const mockData: LabResultsData = {
+    id: 1,
+    labTest: 'Blood Sugar',
+    resultDate: '2025-07-05',
+    results: [
+      {
+        labTest: 'Blood Sugar',
+        value: '5.4',
+        unit: 'mmol/L',
+        referenceRange: '3.5 - 6.0',
+        status: 'Normal',
+        notes: 'All good',
+      },
+    ],
+  };
+
+  const mockResponse: LabResultsResponse = {
+    success: true,
+    message: 'Fetched successfully',
+    data: [mockData],
+    timestamp: new Date(),
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -28,29 +51,6 @@ describe('LabResultsService', () => {
 
   describe('getLabResults', () => {
     it('should fetch lab results by ID', () => {
-      const mockResponse: LabResultsResponse = {
-        success: true,
-        message: 'Fetched successfully',
-        data: [
-          {
-            id: '1',
-            testName: 'Blood Sugar',
-            date: '2025-07-05',
-            results: [
-              {
-                labTest: 'Blood Sugar',
-                value: '5.4',
-                unit: 'mmol/L',
-                referenceRange: '3.5 - 6.0',
-                status: 'Normal',
-                notes: 'All good',
-              },
-            ],
-          },
-        ],
-        timestamp: new Date(),
-      };
-
       const id = '123';
       service.getLabResults(id).subscribe((res) => {
         expect(res).toEqual(mockResponse);
@@ -64,29 +64,6 @@ describe('LabResultsService', () => {
 
   describe('getPatientLabResults', () => {
     it('should fetch lab results by patient ID', () => {
-      const mockResponse: LabResultsResponse = {
-        success: true,
-        message: 'Fetched successfully',
-        data: [
-          {
-            id: '1',
-            testName: 'Blood Sugar',
-            date: '2025-07-05',
-            results: [
-              {
-                labTest: 'Blood Sugar',
-                value: '5.4',
-                unit: 'mmol/L',
-                referenceRange: '3.5 - 6.0',
-                status: 'Normal',
-                notes: 'All good',
-              },
-            ],
-          },
-        ],
-        timestamp: new Date(),
-      };
-
       const patientId = '123';
       service.getPatientLabResults(patientId).subscribe((res) => {
         expect(res).toEqual(mockResponse);
@@ -102,22 +79,6 @@ describe('LabResultsService', () => {
 
   describe('addLabResults', () => {
     it('should add new lab results', () => {
-      const mockData: LabResultsData = {
-        id: 1,
-        labTest: 'Blood Sugar',
-        resultDate: '2025-07-05',
-        results: [
-          {
-            labTest: 'Blood Sugar',
-            value: '5.4',
-            unit: 'mmol/L',
-            referenceRange: '3.5 - 6.0',
-            status: 'Normal',
-            notes: 'All good',
-          },
-        ],
-      };
-
       const mockResponse: LabResultsData = {
         ...mockData,
         id: 1,
