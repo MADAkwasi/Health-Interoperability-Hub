@@ -5,4 +5,4 @@ export interface TableColumn {
 
 export type TableRow = Record<string, unknown>;
 
-export type ActionType = 'GRANT' | 'REVOKE' | 'NONE';
+export type ActionType = 'GRANT' | 'REVOKE' | 'NONE' | 'UPDATE' | 'CREATE';
