@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, Router } from '@angular/router';
 import { UserRole } from '@shared/models/userRoles';
 import { AuthService } from '@core/services/auth/auth.service';
+import { endpoints } from '@shared/constants/endpoints';
 
 @Injectable({
   providedIn: 'root',
@@ -9,6 +10,7 @@ import { AuthService } from '@core/services/auth/auth.service';
 export class RoleGuard implements CanActivate {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly endpoints = endpoints.pages;
 
   canActivate(next: ActivatedRouteSnapshot): boolean {
     const requiredRoles = next.data ? (next.data['roles'] as UserRole[]) : undefined;
@@ -19,7 +21,7 @@ export class RoleGuard implements CanActivate {
 
     if (userRole && requiredRoles.includes(userRole)) return true;
 
-    this.router.navigate(['/unauthorized']);
+    this.router.navigate([this.endpoints.unauthorized]);
     return false;
   }
 }

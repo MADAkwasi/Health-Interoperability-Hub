@@ -1,0 +1,124 @@
+<section class="flex flex-col gap-6">
+  <div>
+    <div class="flex gap-2 items-center mb-1">
+      <lucide-icon [img]="icons.FileText" [size]="20" color="#69533F" />
+      <h3 class="text-lg font-bold">Event Management</h3>
+    </div>
+    <p>Review your recent laboratory test results</p>
+  </div>
+
+  <table class="w-full mb-5">
+    <caption class="sr-only">
+      Table listing all patient lab records
+    </caption>
+    <thead>
+      <tr class="border-b border-gray-200 bg-tertiary-black">
+        @for (col of headCols; track $index) {
+          <th
+            class="text-left py-3 px-4 font-medium text-gray-700 text-sm"
+            [ngClass]="{ 'hidden md:table-cell': headColsFilter.includes(col) }"
+          >
+            {{ col }}
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @if (isFetching()) {
+        <tr>
+          <td [colSpan]="headCols.length">
+            <div class="flex justify-center items-center my-20 w-full">
+              <app-themed-loader />
+            </div>
+          </td>
+        </tr>
+      } @else {
+        @if (labs().length === 0) {
+          <tr>
+            <td [colSpan]="headCols.length" class="text-center py-8 text-gray-500">
+              <div class="flex justify-center items-center">
+                <img src="images/lab-results.png" alt="No lab records" />
+              </div>
+              <p class="text-xs">No lab result</p>
+            </td>
+          </tr>
+        } @else {
+          @for (lab of labs(); track $index) {
+            <tr
+              class="border-gray-100 hover:bg-gray-50 transition-colors relative"
+              [class.border-b]="!$last"
+            >
+              <td class="p-4 w-[40%] md:w-[25%]">{{ lab.labTest }}</td>
+              <td class="p-4 text-gray-600 text-sm w-[15%] md:w-[20%] hidden md:table-cell">
+                {{ lab.resultDate | date: 'MMM d, yyy' }}
+              </td>
+              <td class="p-4 text-gray-600 text-sm w-[15%] md:w-[20%] hidden md:table-cell">
+                {{ lab.value }} {{ lab.unit }}
+              </td>
+              <td class="p-4 text-gray-600 text-sm w-[40%] md:w-[20%]">
+                {{ lab.referenceRange || 'N/A' }}
+              </td>
+              <td class="py-4 px-2">
+                <div class="hidden md:table-cell">
+                  <app-button
+                    title="download-btn"
+                    variant="tertiary"
+                    customStyles="!p-0"
+                    (clickEvent)="downloadResult(lab.id)"
+                  >
+                    <span class="mr-2">
+                      <lucide-icon [img]="icons.ArrowDownToLine" [size]="18" color="#342721" />
+                    </span>
+                    <p class="text-xs">Downlaod</p>
+                  </app-button>
+                </div>
+
+                <div class="table-cell md:hidden">
+                  <app-button
+                    title="actions-btn"
+                    variant="tertiary"
+                    customStyles="!p-0"
+                    [disabled]="isDownloading()"
+                    (clickEvent)="toggleViewingActions($index)"
+                  >
+                    <lucide-icon [img]="icons.Eye" [size]="18" color="#342721" />
+                  </app-button>
+                </div>
+
+                <ul
+                  class="absolute text-sm bg-bg rounded-md shadow-md top-[106%] right-0 z-10"
+                  [class]="contextMenuIndex() === $index ? 'block md:hidden' : 'hidden'"
+                >
+                  <li class="flex justify-between items-center px-4 py-6 border-primary border-b">
+                    <p>Result</p>
+                    <p>{{ lab.value }} {{ lab.unit }}</p>
+                  </li>
+
+                  <li class="flex justify-between items-center px-4 py-6 border-primary border-b">
+                    <p>Date</p>
+                    <p>{{ lab.resultDate | date: 'MMM d, yyy' }}</p>
+                  </li>
+
+                  <li class="flex justify-between items-center px-4 py-6">
+                    <app-button
+                      title="download-btn"
+                      class="w-full"
+                      variant="tertiary"
+                      customStyles="!p-0 font-normal w-full !flex !justify-start"
+                      [disabled]="isDownloading()"
+                      (clickEvent)="downloadResult(lab.id)"
+                    >
+                      <p>Download</p>
+                    </app-button>
+                  </li>
+                </ul>
+              </td>
+            </tr>
+          }
+        }
+      }
+    </tbody>
+  </table>
+
+  <!-- Add Pagination  -->
+</section>

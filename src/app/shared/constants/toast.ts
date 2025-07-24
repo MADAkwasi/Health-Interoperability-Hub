@@ -64,6 +64,7 @@ export const toastNotifications = {
     use404: 'This patient does not have this previlege',
     noteSuccess: 'Notes sent to patient',
     visitSuccess: 'Visit scheduled',
+    downloadFailure: 'Could not download this document',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;

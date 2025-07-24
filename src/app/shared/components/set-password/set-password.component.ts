@@ -22,6 +22,7 @@ import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications } from '@shared/constants/toast';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
+import { endpoints } from '@shared/constants/endpoints';
 
 @Component({
   selector: 'app-set-password',
@@ -44,6 +45,7 @@ export class SetPasswordComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
   private readonly inviteToken = signal('');
+  private readonly endpoints = endpoints.pages;
   protected readonly checkFieldError = checkFieldErrors;
   protected readonly isFirstPasswordVisible = signal(false);
   protected readonly isSecondPasswordVisible = signal(false);
@@ -81,7 +83,7 @@ export class SetPasswordComponent implements OnInit {
       .subscribe({
         next: () => {
           this.toast.show(operations.success, status.success, messages.setPassword);
-          this.router.navigate(['/login']);
+          this.router.navigate([this.endpoints.login]);
         },
         error: () => this.toast.show(operations.fail, status.error, messages.retry),
       });
