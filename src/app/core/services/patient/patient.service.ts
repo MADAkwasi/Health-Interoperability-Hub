@@ -7,6 +7,8 @@ import {
   PaginatedPatientResponse,
   PaginatedPatientVisitResponse,
   PatientDetails,
+  PatientVisitResponse,
+  RecentActivities,
 } from '@shared/models/patient';
 import { endpoints } from '@shared/constants/endpoints';
 import { environment } from '@core/environments/environments';
@@ -54,10 +56,17 @@ export class PatientService {
     return this.apiService.post(this.baseUrl, this.endpoints.handleNotes, { title, content });
   }
 
+  public providerGetPatientVisits(patientId: string): Observable<PaginatedPatientVisitResponse> {
+    return this.apiService.get<PaginatedPatientVisitResponse>(
+      this.baseUrl,
+      this.endpoints.providerGetPatientVisits(patientId),
+    );
+  }
+
   public getPatientVisits(): Observable<PaginatedPatientVisitResponse> {
     return this.apiService.get<PaginatedPatientVisitResponse>(
       this.baseUrl,
-      this.endpoints.getVisits,
+      this.endpoints.getPatientVisits,
     );
   }
 
@@ -73,5 +82,19 @@ export class PatientService {
       notes,
       patientId,
     });
+  }
+
+  public getUpcomingPatientVisits(): Observable<PatientVisitResponse> {
+    return this.apiService.get<PatientVisitResponse>(
+      this.baseUrl,
+      this.endpoints.getUpcomingVisits,
+    );
+  }
+
+  public getRecentActivities(): Observable<RecentActivities[]> {
+    return this.apiService.get<RecentActivities[]>(
+      this.baseUrl,
+      this.endpoints.getRecentActivities,
+    );
   }
 }

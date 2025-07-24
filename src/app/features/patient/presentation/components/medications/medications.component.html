@@ -1,0 +1,43 @@
+<div class="border border-primary rounded-md py-4 px-6 mt-6">
+  <div class="flex gap-4 items-center">
+    <img src="images/medications-icon.png" alt="no medications" />
+    <div class="flex flex-col">
+      <h3 class="font-bold text-lg md:text-xl">Medications</h3>
+      <p class="text-sm md:text-base">Current and past medications</p>
+    </div>
+  </div>
+  @if (isFetching()) {
+    <div class="flex justify-center items-center my-20">
+      <app-themed-loader />
+    </div>
+  } @else {
+    @if (medications().length > 0) {
+      <div class="flex flex-col mt-4 gap-3">
+        @for (medication of medications(); track $index) {
+          <div
+            class="flex justify-between items-center border-primary py-4"
+            [class.border-b]="!$last"
+          >
+            <div class="flex flex-col">
+              <h4 class="font-medium md:text-lg">
+                {{ medication.medicationName }} {{ medication.dosage }}
+              </h4>
+              <p class="text-sm md:text-base">{{ medication.frequency }}</p>
+            </div>
+            <div class="flex flex-col">
+              <p class="text-sm md:text-base">
+                Prescribed: {{ medication.startDate | date: 'MMM d, yyy' }}
+              </p>
+              <p class="text-sm md:text-base">Refills: N/A</p>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="flex justify-center items-center mt-4 flex-col">
+        <img src="images/medications.png" alt="no medications" />
+        <p class="text-xs inline-block mb-10">No current medications</p>
+      </div>
+    }
+  }
+</div>
