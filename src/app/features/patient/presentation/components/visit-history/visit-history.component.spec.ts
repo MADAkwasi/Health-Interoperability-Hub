@@ -12,6 +12,9 @@ describe('VisitHistoryComponent', () => {
 
     fixture = TestBed.createComponent(VisitHistoryComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('visits', []);
+    fixture.componentRef.setInput('isFetching', false);
+
     fixture.detectChanges();
   });
 
