@@ -70,7 +70,7 @@ export const endpoints = {
     login: '/login',
     unauthorized: '/unauthorized',
     providerChatRoom: 'provider/patients/messages',
-    patientChatRoom: 'patients/appointments/message',
+    patientChatRoom: 'patient/appointments/message',
     admin: '/admin',
     patient: '/patient',
     provider: '/provider',
