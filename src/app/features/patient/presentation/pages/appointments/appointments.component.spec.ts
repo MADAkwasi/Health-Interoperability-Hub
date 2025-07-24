@@ -251,7 +251,7 @@ describe('AppointmentsPageComponent', () => {
     component.messageDoctor('provider1');
     tick();
     expect(roomService.getOrCreateRoom).toHaveBeenCalledWith('provider1');
-    expect(router.navigate).toHaveBeenCalledWith(['patients/appointments/message', 'room1']);
+    expect(router.navigate).toHaveBeenCalledWith(['patient/appointments/message', 'room1']);
     expect(component.openModalAppointmentId).toBeNull();
   }));
 
