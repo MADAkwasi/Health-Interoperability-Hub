@@ -18,6 +18,9 @@ import { selectUserProfile } from '@core/store';
 import { finalize } from 'rxjs';
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications } from '@shared/constants/toast';
+import { MedicationsComponent } from '../../components/medications/medications.component';
+import { MedicationsService } from '@core/services/medications/medications.service';
+import { MedicationsData } from '@shared/models/medications';
 import { VisitHistoryComponent } from '../../components/visit-history/visit-history.component';
 import { PatientVisit } from '@shared/models';
 import { PatientService } from '@core/services/patient/patient.service';
@@ -31,6 +34,7 @@ import { PatientService } from '@core/services/patient/patient.service';
     TabsComponent,
     TabComponent,
     LabResultsComponent,
+    MedicationsComponent,
     VisitHistoryComponent,
   ],
   templateUrl: './records.component.html',
@@ -39,14 +43,17 @@ import { PatientService } from '@core/services/patient/patient.service';
 export class RecordsPageComponent {
   private readonly toast = inject(ToastService);
   private readonly labResultsService = inject(LabResultsService);
+  private readonly medicationService = inject(MedicationsService);
   private readonly patientService = inject(PatientService);
   private readonly store = inject(Store);
   private readonly patient = this.store.selectSignal(selectUserProfile);
   protected readonly icons = { ArrowDownToLine };
   protected readonly labResults = signal<LabResultsData[]>([]);
+  protected readonly medications = signal<MedicationsData[]>([]);
   protected readonly visits = signal<PatientVisit[]>([]);
   private readonly patientId = computed(() => this.patient()?.userId ?? '');
   protected readonly isFetchingLabResults = signal(false);
+  protected readonly isFetchingMedications = signal(false);
   protected readonly isFetchingVisits = signal(false);
 
   constructor() {
@@ -58,6 +65,7 @@ export class RecordsPageComponent {
 
         if (id) {
           this.fetchLabResults(id);
+          this.fetchMedications();
           this.fetchVisits();
         }
       },
@@ -76,6 +84,24 @@ export class RecordsPageComponent {
         error: () => {
           this.toast.show(operations.fail, status.error, messages.loadFailure);
           this.labResults.set([]);
+        },
+      });
+  }
+
+  protected fetchMedications(): void {
+    const { operations, status, messages } = toastNotifications;
+
+    if (!this.patientId()) return;
+
+    this.isFetchingMedications.set(true);
+    this.medicationService
+      .getMedications(this.patientId())
+      .pipe(finalize(() => this.isFetchingMedications.set(false)))
+      .subscribe({
+        next: (res) => this.medications.set(res.data),
+        error: () => {
+          this.toast.show(operations.fail, status.error, messages.loadFailure);
+          this.medications.set([]);
         },
       });
   }

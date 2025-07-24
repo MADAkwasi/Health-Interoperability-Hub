@@ -4,15 +4,18 @@ import { LabResultsService } from '@core/services/lab-results/lab-results.servic
 import { PatientService } from '@core/services/patient/patient.service';
 import { Store } from '@ngrx/store';
 import { ToastService } from '@core/services/toast/toast.service';
+import { MedicationsService } from '@core/services/medications/medications.service';
 import { of, throwError } from 'rxjs';
 import { PatientVisit } from '@shared/models';
-import { toastNotifications } from '@shared/constants/toast';
+import { MedicationsData } from '@shared/models/medications';
 import { LabResultsData } from '@shared/models/labResults';
+import { toastNotifications } from '@shared/constants/toast';
 
 describe('RecordsPageComponent', () => {
   let component: RecordsPageComponent;
   let fixture: import('@angular/core/testing').ComponentFixture<RecordsPageComponent>;
   let mockLabResultsService: jest.Mocked<LabResultsService>;
+  let mockMedicationsService: jest.Mocked<MedicationsService>;
   let mockPatientService: jest.Mocked<PatientService>;
   let mockStore: jest.Mocked<Store>;
   let mockToastService: jest.Mocked<ToastService>;
@@ -22,13 +25,13 @@ describe('RecordsPageComponent', () => {
     { id: 2, labTest: 'Urine Test', resultDate: '2023-02-01', value: '' },
   ];
 
+  const mockMedications: MedicationsData[] = [
+    { id: 1, name: 'Medication A', dosage: '10mg' },
+    { id: 2, name: 'Medication B', dosage: '20mg' },
+  ];
+
   const mockVisits: PatientVisit[] = [
-    {
-      id: 'visit-1',
-      title: 'Checkup',
-      visitDate: '2023-01-01',
-      status: 'COMPLETED',
-    },
+    { id: 'visit-1', title: 'Checkup', visitDate: '2023-01-01', status: 'COMPLETED' },
   ];
 
   const mockPaginatedVisits = {
@@ -46,6 +49,10 @@ describe('RecordsPageComponent', () => {
       getPatientLabResults: jest.fn().mockReturnValue(of({ data: [] })),
     } as unknown as jest.Mocked<LabResultsService>;
 
+    mockMedicationsService = {
+      getMedications: jest.fn().mockReturnValue(of({ data: [] })),
+    } as unknown as jest.Mocked<MedicationsService>;
+
     mockPatientService = {
       getPatientVisits: jest.fn().mockReturnValue(of(mockPaginatedVisits)),
     } as unknown as jest.Mocked<PatientService>;
@@ -62,6 +69,7 @@ describe('RecordsPageComponent', () => {
       imports: [RecordsPageComponent],
       providers: [
         { provide: LabResultsService, useValue: mockLabResultsService },
+        { provide: MedicationsService, useValue: mockMedicationsService },
         { provide: PatientService, useValue: mockPatientService },
         { provide: Store, useValue: mockStore },
         { provide: ToastService, useValue: mockToastService },
@@ -164,9 +172,50 @@ describe('RecordsPageComponent', () => {
     }));
   });
 
-  describe('signals', () => {
+  describe('fetchMedications', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+      mockStore.selectSignal.mockReturnValue(() => ({ userId: '123' }));
+      mockMedicationsService.getMedications.mockReturnValue(of({ data: mockMedications }));
+    });
+
+    it('should fetch medications successfully', fakeAsync(() => {
+      component['fetchMedications']();
+      tick();
+
+      expect(mockMedicationsService.getMedications).toHaveBeenCalledWith('123');
+      expect(component['medications']()).toEqual(mockMedications);
+      expect(component['isFetchingMedications']()).toBe(false);
+    }));
+
+    it('should handle error when fetching medications', fakeAsync(() => {
+      mockMedicationsService.getMedications.mockReturnValue(throwError(() => new Error('Failed')));
+
+      component['fetchMedications']();
+      tick();
+
+      expect(mockToastService.show).toHaveBeenCalled();
+      expect(component['medications']()).toEqual([]);
+    }));
+
+    it('should not fetch if patientId is empty', () => {
+      mockStore.selectSignal.mockReturnValue(() => null);
+      fixture = TestBed.createComponent(RecordsPageComponent);
+      component = fixture.componentInstance;
+
+      component['fetchMedications']();
+
+      expect(mockMedicationsService.getMedications).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('signals and computed properties', () => {
     it('should initialize visits as empty array', () => {
       expect(component['visits']()).toEqual([]);
+    });
+
+    it('should have initial medications as empty array', () => {
+      expect(component['medications']()).toEqual([]);
     });
 
     it('should initialize isFetchingVisits as false', () => {

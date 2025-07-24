@@ -69,12 +69,12 @@ pipeline {
                         sh '''
                             ENV_PATH="src/app/core/environments"
                             mkdir -p "$ENV_PATH"
-                            cp $PROD_SECRET "$ENV_PATH/environment.prod.ts"
-                            cp $DEV_SECRET "$ENV_PATH/environment.ts"
+                            cp $PROD_SECRET "$ENV_PATH/environments.prod.ts"
+                            cp $DEV_SECRET "$ENV_PATH/environments.ts"
                             ls src/app/core/
                             ls "$ENV_PATH"
-                            chmod 600 "$ENV_PATH/environment.ts"
-                            chmod 600 "$ENV_PATH/environment.prod.ts"
+                            chmod 600 "$ENV_PATH/environments.ts"
+                            chmod 600 "$ENV_PATH/environments.prod.ts"
                         '''
                     }
                 }
@@ -129,10 +129,10 @@ pipeline {
                         sh '''
                             ENV_PATH="src/app/core/environments"
                             mkdir -p "$ENV_PATH"
-                            cp $PROD_SECRET "$ENV_PATH/environment.prod.ts"
-                            cp $DEV_SECRET "$ENV_PATH/environment.ts"
-                            chmod 600 "$ENV_PATH/environment.ts"
-                            chmod 600 "$ENV_PATH/environment.prod.ts"
+                            cp $PROD_SECRET "$ENV_PATH/environments.prod.ts"
+                            cp $DEV_SECRET "$ENV_PATH/environments.ts"
+                            chmod 600 "$ENV_PATH/environments.ts"
+                            chmod 600 "$ENV_PATH/environments.prod.ts"
                         '''
                     }
 
