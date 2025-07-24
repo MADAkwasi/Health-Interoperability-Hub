@@ -17,9 +17,9 @@
       'bg-primary': isOwn(),
       'bg-tertiary ': !isOwn(),
       'p-0': message().type === 'IMAGE',
-      'px-6 py-2': message().type !== 'IMAGE' && message().type !== 'FILE',
+      'px-4 py-2': message().type !== 'IMAGE' && message().type !== 'FILE',
     }"
-    class="rounded-lg shadow-sm max-w-[60%] text-typo-active relative mb-2"
+    class="rounded-lg shadow-sm max-w-[60%] text-typo-active mb-2"
   >
     @if (message().type === 'IMAGE') {
       <div class="flex flex-col gap-2">
@@ -70,10 +70,7 @@
       </span>
     }
 
-    <p
-      class="text-xs opacity-75 absolute -bottom-6 pr-2"
-      [ngClass]="{ 'right-0': isOwn(), 'left-0': !isOwn() }"
-    >
+    <p class="text-xs opacity-75 pr-2" [ngClass]="{ 'ml-auto': isOwn(), 'mr-auto': !isOwn() }">
       {{ formatTime(message().createdAt) }}
     </p>
   </div>
