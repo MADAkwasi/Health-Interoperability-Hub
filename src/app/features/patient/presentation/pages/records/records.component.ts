@@ -18,26 +18,40 @@ import { selectUserProfile } from '@core/store';
 import { finalize } from 'rxjs';
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications } from '@shared/constants/toast';
+import { MedicationsComponent } from '../../components/medications/medications.component';
+import { MedicationsService } from '@core/services/medications/medications.service';
+import { MedicationsData } from '@shared/models/medications';
 
 @Component({
   selector: 'app-records-page',
   standalone: true,
-  imports: [ButtonComponent, LucideAngularModule, TabsComponent, TabComponent, LabResultsComponent],
+  imports: [
+    ButtonComponent,
+    LucideAngularModule,
+    TabsComponent,
+    TabComponent,
+    LabResultsComponent,
+    MedicationsComponent,
+  ],
   templateUrl: './records.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecordsPageComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly labResultsService = inject(LabResultsService);
+  private readonly medicationService = inject(MedicationsService);
   private readonly store = inject(Store);
   private readonly patient = this.store.selectSignal(selectUserProfile);
   protected readonly icons = { ArrowDownToLine };
   protected readonly labResults = signal<LabResultsData[]>([]);
+  protected readonly medications = signal<MedicationsData[]>([]);
   private readonly patientId = computed(() => this.patient()?.userId ?? '');
   protected readonly isFetchingLabResults = signal(false);
+  protected readonly isFetchingMedications = signal(false);
 
   ngOnInit(): void {
     this.fetchLabResults();
+    this.fetchMedications();
   }
 
   protected fetchLabResults(): void {
@@ -54,6 +68,24 @@ export class RecordsPageComponent implements OnInit {
         error: () => {
           this.toast.show(operations.fail, status.error, messages.loadFailure);
           this.labResults.set([]);
+        },
+      });
+  }
+
+  protected fetchMedications(): void {
+    const { operations, status, messages } = toastNotifications;
+
+    if (!this.patientId()) return;
+
+    this.isFetchingMedications.set(true);
+    this.medicationService
+      .getMedications(this.patientId())
+      .pipe(finalize(() => this.isFetchingMedications.set(false)))
+      .subscribe({
+        next: (res) => this.medications.set(res.data),
+        error: () => {
+          this.toast.show(operations.fail, status.error, messages.loadFailure);
+          this.medications.set([]);
         },
       });
   }

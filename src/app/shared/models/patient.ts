@@ -59,13 +59,6 @@ export interface PatientNote {
   private: boolean;
 }
 
-export interface MedicalInfo {
-  physician: string;
-  bloodType: string;
-  height: number;
-  weight: number;
-}
-
 export interface PatientResponse {
   id: string;
   firstName: string;
