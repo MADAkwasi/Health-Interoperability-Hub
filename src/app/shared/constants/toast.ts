@@ -68,6 +68,10 @@ export const toastNotifications = {
     medicationsFetchFailure: 'Could not fetch current medications',
     activitiesFetchFailure: 'Could not fetch recent activities',
     visitFetchFailure: 'Could not fetch visits',
+    noteAdded: 'A new note has been added',
+    noteDeleted: 'Note has been deleted',
+    noteAddedFailure: 'Could not add note',
+    noteDeletedFailure: 'Could not delete note',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;

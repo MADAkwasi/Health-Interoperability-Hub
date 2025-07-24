@@ -7,7 +7,9 @@ import {
   PaginatedPatientResponse,
   PaginatedPatientVisitResponse,
   PatientDetails,
+  PatientNoteResponse,
   PatientVisitResponse,
+  PatientVisitsResponse,
   RecentActivities,
 } from '@shared/models/patient';
 import { endpoints } from '@shared/constants/endpoints';
@@ -52,8 +54,15 @@ export class PatientService {
     );
   }
 
-  public postPatientNotes(title: string, content: string): Observable<void> {
-    return this.apiService.post(this.baseUrl, this.endpoints.handleNotes, { title, content });
+  public postPatientNotes(title: string, content: string): Observable<PatientNoteResponse> {
+    return this.apiService.post<PatientNoteResponse>(this.baseUrl, this.endpoints.handleNotes, {
+      title,
+      content,
+    });
+  }
+
+  public deletePatientNotes(id: string): Observable<void> {
+    return this.apiService.delete<void>(this.baseUrl, this.endpoints.deleteNotes(id));
   }
 
   public providerGetPatientVisits(patientId: string): Observable<PaginatedPatientVisitResponse> {
@@ -75,8 +84,8 @@ export class PatientService {
     visitDate: string,
     notes: string,
     patientId: string,
-  ): Observable<void> {
-    return this.apiService.post(this.baseUrl, this.endpoints.postVisits, {
+  ): Observable<PatientVisitResponse> {
+    return this.apiService.post<PatientVisitResponse>(this.baseUrl, this.endpoints.postVisits, {
       purpose,
       visitDate,
       notes,
@@ -84,8 +93,8 @@ export class PatientService {
     });
   }
 
-  public getUpcomingPatientVisits(): Observable<PatientVisitResponse> {
-    return this.apiService.get<PatientVisitResponse>(
+  public getUpcomingPatientVisits(): Observable<PatientVisitsResponse> {
+    return this.apiService.get<PatientVisitsResponse>(
       this.baseUrl,
       this.endpoints.getUpcomingVisits,
     );

@@ -62,6 +62,7 @@ export const endpoints = {
     requestAccess: 'patients/consents',
     getConsent: (id: number) => `patients/consents/${id}`,
     handleNotes: 'patients/notes',
+    deleteNotes: (id: string) => `patients/notes/${id}`,
     postVisits: 'patients/visits',
     getVisits: 'patients/visits?size=20&sortDir=desc',
     providerGetPatientVisits: (id: string) => `patients/visits/patient/${id}`,

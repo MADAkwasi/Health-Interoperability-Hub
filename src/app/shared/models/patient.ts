@@ -9,6 +9,20 @@ export interface PaginatedPatientNoteResponse {
   timestamp: string;
 }
 
+export interface PatientNoteResponse {
+  success: boolean;
+  message: string;
+  data: PatientNote;
+  timestamp: string;
+}
+
+export interface PatientVisitResponse {
+  success: boolean;
+  message: string;
+  data: PatientVisit;
+  timestamp: string;
+}
+
 export interface PaginatedPatientVisitResponse {
   success: boolean;
   message: string;
@@ -16,7 +30,7 @@ export interface PaginatedPatientVisitResponse {
   timestamp: string;
 }
 
-export interface PatientVisitResponse {
+export interface PatientVisitsResponse {
   success: boolean;
   message: string;
   data: PatientVisit[];
