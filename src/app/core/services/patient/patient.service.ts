@@ -56,10 +56,17 @@ export class PatientService {
     return this.apiService.post(this.baseUrl, this.endpoints.handleNotes, { title, content });
   }
 
+  public providerGetPatientVisits(patientId: string): Observable<PaginatedPatientVisitResponse> {
+    return this.apiService.get<PaginatedPatientVisitResponse>(
+      this.baseUrl,
+      this.endpoints.providerGetPatientVisits(patientId),
+    );
+  }
+
   public getPatientVisits(): Observable<PaginatedPatientVisitResponse> {
     return this.apiService.get<PaginatedPatientVisitResponse>(
       this.baseUrl,
-      this.endpoints.getVisits,
+      this.endpoints.getPatientVisits,
     );
   }
 

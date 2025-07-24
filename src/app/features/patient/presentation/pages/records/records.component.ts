@@ -2,8 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
-  OnInit,
   signal,
 } from '@angular/core';
 import { ButtonComponent } from '@shared/components';
@@ -21,6 +21,9 @@ import { toastNotifications } from '@shared/constants/toast';
 import { MedicationsComponent } from '../../components/medications/medications.component';
 import { MedicationsService } from '@core/services/medications/medications.service';
 import { MedicationsData } from '@shared/models/medications';
+import { VisitHistoryComponent } from '../../components/visit-history/visit-history.component';
+import { PatientVisit } from '@shared/models';
+import { PatientService } from '@core/services/patient/patient.service';
 
 @Component({
   selector: 'app-records-page',
@@ -32,36 +35,49 @@ import { MedicationsData } from '@shared/models/medications';
     TabComponent,
     LabResultsComponent,
     MedicationsComponent,
+    VisitHistoryComponent,
   ],
   templateUrl: './records.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RecordsPageComponent implements OnInit {
+export class RecordsPageComponent {
   private readonly toast = inject(ToastService);
   private readonly labResultsService = inject(LabResultsService);
   private readonly medicationService = inject(MedicationsService);
+  private readonly patientService = inject(PatientService);
   private readonly store = inject(Store);
   private readonly patient = this.store.selectSignal(selectUserProfile);
   protected readonly icons = { ArrowDownToLine };
   protected readonly labResults = signal<LabResultsData[]>([]);
   protected readonly medications = signal<MedicationsData[]>([]);
+  protected readonly visits = signal<PatientVisit[]>([]);
   private readonly patientId = computed(() => this.patient()?.userId ?? '');
   protected readonly isFetchingLabResults = signal(false);
   protected readonly isFetchingMedications = signal(false);
+  protected readonly isFetchingVisits = signal(false);
 
-  ngOnInit(): void {
-    this.fetchLabResults();
-    this.fetchMedications();
+  constructor() {
+    effect(
+      () => {
+        this.isFetchingLabResults.set(true);
+        this.isFetchingVisits.set(true);
+        const id = this.patientId();
+
+        if (id) {
+          this.fetchLabResults(id);
+          this.fetchMedications();
+          this.fetchVisits();
+        }
+      },
+      { allowSignalWrites: true },
+    );
   }
 
-  protected fetchLabResults(): void {
+  private fetchLabResults(patientId: string): void {
     const { operations, status, messages } = toastNotifications;
 
-    if (!this.patientId()) return;
-
-    this.isFetchingLabResults.set(true);
     this.labResultsService
-      .getPatientLabResults(this.patientId())
+      .getPatientLabResults(patientId)
       .pipe(finalize(() => this.isFetchingLabResults.set(false)))
       .subscribe({
         next: (res) => this.labResults.set(res.data),
@@ -86,6 +102,23 @@ export class RecordsPageComponent implements OnInit {
         error: () => {
           this.toast.show(operations.fail, status.error, messages.loadFailure);
           this.medications.set([]);
+        },
+      });
+  }
+
+  private fetchVisits(): void {
+    const { faildOperations, status, messages } = toastNotifications;
+
+    this.patientService
+      .getPatientVisits()
+      .pipe(finalize(() => this.isFetchingVisits.set(false)))
+      .subscribe({
+        next: (res) => {
+          this.visits.set(res.data.content);
+        },
+        error: () => {
+          this.toast.show(faildOperations.fetch, status.error, messages.visitFetchFailure);
+          this.visits.set([]);
         },
       });
   }

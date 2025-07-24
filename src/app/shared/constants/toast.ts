@@ -65,9 +65,9 @@ export const toastNotifications = {
     noteSuccess: 'Notes sent to patient',
     visitSuccess: 'Visit scheduled',
     downloadFailure: 'Could not download this document',
-    visitFetchFailure: 'Could not fetch upcoming appointments',
     medicationsFetchFailure: 'Could not fetch current medications',
     activitiesFetchFailure: 'Could not fetch recent activities',
+    visitFetchFailure: 'Could not fetch visits',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;

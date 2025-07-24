@@ -19,14 +19,16 @@
             [class.border-b]="!$last"
           >
             <div class="flex flex-col">
-              <h4 class="font-medium text-lg">
+              <h4 class="font-medium md:text-lg">
                 {{ medication.medicationName }} {{ medication.dosage }}
               </h4>
-              <p>{{ medication.frequency }}</p>
+              <p class="text-sm md:text-base">{{ medication.frequency }}</p>
             </div>
             <div class="flex flex-col">
-              <p>Prescribed: {{ medication.startDate | date: 'M d, yyy' }}</p>
-              <p>Refills: N/A</p>
+              <p class="text-sm md:text-base">
+                Prescribed: {{ medication.startDate | date: 'MMM d, yyy' }}
+              </p>
+              <p class="text-sm md:text-base">Refills: N/A</p>
             </div>
           </div>
         }
