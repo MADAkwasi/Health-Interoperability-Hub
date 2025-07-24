@@ -80,7 +80,6 @@ export interface UserProfile {
   id: string;
   userId: string;
   email: string;
-  userId: string;
   firstName: string;
   lastName: string;
   dateOfBirth: string;

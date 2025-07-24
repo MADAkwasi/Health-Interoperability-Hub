@@ -15,7 +15,7 @@ import { Store } from '@ngrx/store';
 import { ListContainerComponent } from '@shared/components';
 import { PatientHomeCards } from '@shared/constants/patientHome';
 import { toastNotifications } from '@shared/constants/toast';
-import { PatientVisit } from '@shared/models';
+import { PatientVisit, RecentActivities } from '@shared/models';
 
 import { selectUserProfile } from '@core/store';
 import { TabsService } from '@core/services/tab/tab.service';
@@ -24,11 +24,19 @@ import { MedicationsService } from '@core/services/medications/medications.servi
 import { ToastService } from '@core/services/toast/toast.service';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { MedicationsData } from '@shared/models/medications';
+import { endpoints } from '@shared/constants/endpoints';
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, ListContainerComponent, DatePipe, ThemedLoaderComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    ListContainerComponent,
+    DatePipe,
+    ThemedLoaderComponent,
+    DatePipe,
+  ],
   templateUrl: './home.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -41,15 +49,17 @@ export class HomePageComponent {
   private readonly router = inject(Router);
 
   private readonly toastConfig = toastNotifications;
+  private readonly endpoints = endpoints.pages;
 
   protected readonly user = this.store.selectSignal(selectUserProfile);
   protected readonly cards = signal(PatientHomeCards);
   protected readonly appointments = signal<PatientVisit[]>([]);
   protected readonly medications = signal<MedicationsData[]>([]);
-  protected readonly activities = signal([]);
+  protected readonly activities = signal<RecentActivities[]>([]);
 
   protected readonly isFetchingAppointments = signal(false);
   protected readonly isFetchingMedications = signal(false);
+  protected readonly isFetchingActivities = signal(false);
 
   protected readonly isLoading = computed(
     () => this.isFetchingAppointments() || this.isFetchingMedications(),
@@ -60,10 +70,12 @@ export class HomePageComponent {
       () => {
         this.isFetchingAppointments.set(true);
         this.isFetchingMedications.set(true);
+        this.isFetchingActivities.set(true);
 
         if (!this.user()) return;
 
         this.fetchUpcomingAppointments();
+        this.fetchActivities();
         this.fetchMedications(this.user()?.userId ?? '');
       },
       { allowSignalWrites: true },
@@ -71,12 +83,12 @@ export class HomePageComponent {
   }
 
   protected handleAppointmentNavigate(): void {
-    this.router.navigate(['/patient/appointments']);
+    this.router.navigate([this.endpoints.patientAppointments]);
   }
 
   protected handleMedicationsNavigate(): void {
     this.tabsService.setActiveTab(1);
-    this.router.navigate(['/patient/records']);
+    this.router.navigate([this.endpoints.patientRecords]);
   }
 
   private fetchUpcomingAppointments(): void {
@@ -105,6 +117,21 @@ export class HomePageComponent {
         error: () => {
           this.toast.show(faildOperations.fetch, status.error, messages.medicationsFetchFailure);
           this.medications.set([]);
+        },
+      });
+  }
+
+  private fetchActivities(): void {
+    const { faildOperations, messages, status } = this.toastConfig;
+
+    this.patientService
+      .getRecentActivities()
+      .pipe(finalize(() => this.isFetchingActivities.set(false)))
+      .subscribe({
+        next: (res) => this.activities.set(res),
+        error: () => {
+          this.toast.show(faildOperations.fetch, status.error, messages.activitiesFetchFailure);
+          this.activities.set([]);
         },
       });
   }

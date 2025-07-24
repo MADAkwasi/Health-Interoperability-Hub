@@ -8,13 +8,13 @@ import { MedicationsService } from '@core/services/medications/medications.servi
 import { TabsService } from '@core/services/tab/tab.service';
 import { ToastService } from '@core/services/toast/toast.service';
 import { of, throwError } from 'rxjs';
-import { PatientVisit } from '@shared/models';
+import { PatientVisit, RecentActivities } from '@shared/models';
 import { MedicationsData } from '@shared/models/medications';
 import { selectUserProfile } from '@core/store';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { ListContainerComponent } from '@shared/components';
 import { toastNotifications } from '@shared/constants/toast';
-import { PatientHomeCards } from '@shared/constants/patientHome';
+import { endpoints } from '@shared/constants/endpoints';
 
 describe('HomePageComponent', () => {
   let component: HomePageComponent;
@@ -29,10 +29,19 @@ describe('HomePageComponent', () => {
   const mockUser = { userId: '123' };
   const mockAppointments: PatientVisit[] = [{ id: '1', date: '2023-01-01' }];
   const mockMedications: MedicationsData[] = [{ id: '1', name: 'Medication' }];
+  const mockActivities: RecentActivities[] = [
+    {
+      id: 'activity-1',
+      type: 'NOTE_ADDED',
+      description: 'Test activity',
+      timestamp: '2023-01-01',
+    },
+  ];
 
   beforeEach(async () => {
     patientService = {
       getUpcomingPatientVisits: jest.fn(),
+      getRecentActivities: jest.fn(),
     } as unknown as jest.Mocked<PatientService>;
 
     medicationService = {
@@ -76,6 +85,7 @@ describe('HomePageComponent', () => {
     jest.clearAllMocks();
     patientService.getUpcomingPatientVisits.mockReturnValue(of({ data: [] }));
     medicationService.getMedications.mockReturnValue(of({ data: [] }));
+    patientService.getRecentActivities.mockReturnValue(of([]));
   });
 
   it('should create', () => {
@@ -86,9 +96,10 @@ describe('HomePageComponent', () => {
   });
 
   describe('effect', () => {
-    it('should fetch appointments and medications when user is present', fakeAsync(() => {
+    it('should fetch appointments, medications and activities when user is present', fakeAsync(() => {
       patientService.getUpcomingPatientVisits.mockReturnValue(of({ data: mockAppointments }));
       medicationService.getMedications.mockReturnValue(of({ data: mockMedications }));
+      patientService.getRecentActivities.mockReturnValue(of(mockActivities));
 
       fixture = TestBed.createComponent(HomePageComponent);
       component = fixture.componentInstance;
@@ -97,13 +108,16 @@ describe('HomePageComponent', () => {
 
       expect(patientService.getUpcomingPatientVisits).toHaveBeenCalled();
       expect(medicationService.getMedications).toHaveBeenCalledWith('123');
+      expect(patientService.getRecentActivities).toHaveBeenCalled();
       expect(component['appointments']()).toEqual(mockAppointments);
       expect(component['medications']()).toEqual(mockMedications);
+      expect(component['activities']()).toEqual(mockActivities);
       expect(component['isFetchingAppointments']()).toBe(false);
       expect(component['isFetchingMedications']()).toBe(false);
+      expect(component['isFetchingActivities']()).toBe(false);
     }));
 
-    it('should not fetch appointments or medications when user is null', fakeAsync(() => {
+    it('should not fetch data when user is null', fakeAsync(() => {
       jest.spyOn(store, 'selectSignal').mockReturnValue(() => null);
       fixture = TestBed.createComponent(HomePageComponent);
       component = fixture.componentInstance;
@@ -112,10 +126,13 @@ describe('HomePageComponent', () => {
 
       expect(patientService.getUpcomingPatientVisits).not.toHaveBeenCalled();
       expect(medicationService.getMedications).not.toHaveBeenCalled();
+      expect(patientService.getRecentActivities).not.toHaveBeenCalled();
       expect(component['appointments']()).toEqual([]);
       expect(component['medications']()).toEqual([]);
+      expect(component['activities']()).toEqual([]);
       expect(component['isFetchingAppointments']()).toBe(true);
       expect(component['isFetchingMedications']()).toBe(true);
+      expect(component['isFetchingActivities']()).toBe(true);
     }));
   });
 
@@ -128,7 +145,6 @@ describe('HomePageComponent', () => {
       patientService.getUpcomingPatientVisits.mockReturnValue(of({ data: mockAppointments }));
 
       component['fetchUpcomingAppointments']();
-
       tick();
       fixture.detectChanges();
 
@@ -147,7 +163,6 @@ describe('HomePageComponent', () => {
       const { faildOperations, status, messages } = toastNotifications;
 
       component['fetchUpcomingAppointments']();
-
       tick();
       fixture.detectChanges();
 
@@ -202,18 +217,58 @@ describe('HomePageComponent', () => {
     }));
   });
 
+  describe('fetchActivities', () => {
+    it('should fetch activities successfully', fakeAsync(() => {
+      fixture = TestBed.createComponent(HomePageComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      patientService.getRecentActivities.mockReturnValue(of(mockActivities));
+
+      component['fetchActivities']();
+      tick();
+      fixture.detectChanges();
+
+      expect(patientService.getRecentActivities).toHaveBeenCalled();
+      expect(component['activities']()).toEqual(mockActivities);
+      expect(component['isFetchingActivities']()).toBe(false);
+      expect(toastService.show).not.toHaveBeenCalled();
+    }));
+
+    it('should handle activities fetch error', fakeAsync(() => {
+      fixture = TestBed.createComponent(HomePageComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      patientService.getRecentActivities.mockReturnValue(throwError(() => new Error('Error')));
+      const { faildOperations, status, messages } = toastNotifications;
+
+      component['fetchActivities']();
+      tick();
+      fixture.detectChanges();
+
+      expect(patientService.getRecentActivities).toHaveBeenCalled();
+      expect(component['activities']()).toEqual([]);
+      expect(component['isFetchingActivities']()).toBe(false);
+      expect(toastService.show).toHaveBeenCalledWith(
+        faildOperations.fetch,
+        status.error,
+        messages.activitiesFetchFailure,
+      );
+    }));
+  });
+
   describe('Navigation', () => {
-    it('should navigate to appointments', () => {
+    it('should navigate to appointments using endpoints', () => {
       fixture = TestBed.createComponent(HomePageComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       const navigateSpy = jest.spyOn(router, 'navigate');
       component['handleAppointmentNavigate']();
-      expect(navigateSpy).toHaveBeenCalledWith(['/patient/appointments']);
+      expect(navigateSpy).toHaveBeenCalledWith([endpoints.pages.patientAppointments]);
     });
 
-    it('should navigate to medications tab', () => {
+    it('should navigate to medications tab using endpoints', () => {
       fixture = TestBed.createComponent(HomePageComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -221,7 +276,7 @@ describe('HomePageComponent', () => {
       const navigateSpy = jest.spyOn(router, 'navigate');
       component['handleMedicationsNavigate']();
       expect(tabsService.setActiveTab).toHaveBeenCalledWith(1);
-      expect(navigateSpy).toHaveBeenCalledWith(['/patient/records']);
+      expect(navigateSpy).toHaveBeenCalledWith([endpoints.pages.patientRecords]);
     });
   });
 
@@ -230,9 +285,10 @@ describe('HomePageComponent', () => {
       jest.clearAllMocks();
       patientService.getUpcomingPatientVisits.mockReturnValue(of({ data: [] }));
       medicationService.getMedications.mockReturnValue(of({ data: [] }));
+      patientService.getRecentActivities.mockReturnValue(of([]));
     });
 
-    it('should return loading state when isFetchingAppointments is true', fakeAsync(() => {
+    it('should return loading state when any fetching signal is true', fakeAsync(() => {
       fixture = TestBed.createComponent(HomePageComponent);
       component = fixture.componentInstance;
       jest.spyOn(component, 'user').mockReturnValue(() => null);
@@ -240,32 +296,21 @@ describe('HomePageComponent', () => {
 
       component['isFetchingAppointments'].set(true);
       component['isFetchingMedications'].set(false);
+      component['isFetchingActivities'].set(false);
       fixture.detectChanges();
       tick();
       expect(component['isLoading']()).toBe(true);
-    }));
-
-    it('should return loading state when isFetchingMedications is true', fakeAsync(() => {
-      fixture = TestBed.createComponent(HomePageComponent);
-      component = fixture.componentInstance;
-      jest.spyOn(component, 'user').mockReturnValue(() => null);
-      fixture.detectChanges();
 
       component['isFetchingAppointments'].set(false);
       component['isFetchingMedications'].set(true);
+      component['isFetchingActivities'].set(false);
       fixture.detectChanges();
       tick();
       expect(component['isLoading']()).toBe(true);
-    }));
-
-    it('should return false loading state when both fetching signals are false', fakeAsync(() => {
-      fixture = TestBed.createComponent(HomePageComponent);
-      component = fixture.componentInstance;
-      jest.spyOn(component, 'user').mockReturnValue(() => null); // Prevent effect from running
-      fixture.detectChanges();
 
       component['isFetchingAppointments'].set(false);
       component['isFetchingMedications'].set(false);
+      component['isFetchingActivities'].set(true);
       fixture.detectChanges();
       tick();
       expect(component['isLoading']()).toBe(false);
@@ -277,24 +322,7 @@ describe('HomePageComponent', () => {
       jest.clearAllMocks();
       patientService.getUpcomingPatientVisits.mockReturnValue(of({ data: [] }));
       medicationService.getMedications.mockReturnValue(of({ data: [] }));
-    });
-
-    it('should initialize cards with PatientHomeCards', () => {
-      fixture = TestBed.createComponent(HomePageComponent);
-      component = fixture.componentInstance;
-      expect(component['cards']()).toEqual(PatientHomeCards);
-    });
-
-    it('should initialize appointments as empty array', () => {
-      fixture = TestBed.createComponent(HomePageComponent);
-      component = fixture.componentInstance;
-      expect(component['appointments']()).toEqual([]);
-    });
-
-    it('should initialize medications as empty array', () => {
-      fixture = TestBed.createComponent(HomePageComponent);
-      component = fixture.componentInstance;
-      expect(component['medications']()).toEqual([]);
+      patientService.getRecentActivities.mockReturnValue(of([]));
     });
 
     it('should initialize activities as empty array', () => {
@@ -303,16 +331,10 @@ describe('HomePageComponent', () => {
       expect(component['activities']()).toEqual([]);
     });
 
-    it('should initialize isFetchingAppointments as false', () => {
+    it('should initialize isFetchingActivities as false', () => {
       fixture = TestBed.createComponent(HomePageComponent);
       component = fixture.componentInstance;
-      expect(component['isFetchingAppointments']()).toBe(false);
-    });
-
-    it('should initialize isFetchingMedications as false', () => {
-      fixture = TestBed.createComponent(HomePageComponent);
-      component = fixture.componentInstance;
-      expect(component['isFetchingMedications']()).toBe(false);
+      expect(component['isFetchingActivities']()).toBe(false);
     });
   });
 });

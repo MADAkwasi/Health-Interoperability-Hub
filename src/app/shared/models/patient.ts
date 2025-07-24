@@ -37,6 +37,12 @@ export interface PaginatedData<T> {
   empty: boolean;
 }
 
+export interface RecentActivities {
+  title: string;
+  description: string;
+  createdAt: string;
+}
+
 export interface Pageable {
   paged: boolean;
   pageNumber: number;

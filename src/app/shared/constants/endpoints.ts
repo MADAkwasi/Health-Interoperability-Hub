@@ -63,6 +63,7 @@ export const endpoints = {
     postVisits: 'patients/visits',
     getVisits: 'patients/visits?size=20&sortDir=desc',
     getUpcomingVisits: 'patients/visits/upcoming/patient',
+    getRecentActivities: 'patients/my-recent-activity',
   },
   pages: {
     viewAllPatients: '/provider/patients',
@@ -73,6 +74,8 @@ export const endpoints = {
     admin: '/admin',
     patient: '/patient',
     provider: '/provider',
+    patientRecords: '/patient/records',
+    patientAppointments: '/patient/appointments',
   },
   pastientDocuments: {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,
