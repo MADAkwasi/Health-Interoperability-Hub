@@ -56,15 +56,15 @@ export class ImmunizationComponent implements OnInit {
     });
   }
 
-  public toggleAddModal() {
+  protected toggleAddModal() {
     this.isAddImmunizationModalOpen.set(!this.isAddImmunizationModalOpen());
   }
 
-  public visitAllImmunizations() {
+  protected visitAllImmunizations() {
     this.router.navigate(['/provider', 'patients', this.patientId(), 'immunizations']);
   }
 
-  public createImmunization(data: Immunization, form: FormGroup): void {
+  protected createImmunization(data: Immunization, form: FormGroup): void {
     if (form.invalid) {
       form.markAllAsTouched();
       return;
@@ -81,7 +81,6 @@ export class ImmunizationComponent implements OnInit {
           toastNotifications.messages.recordCreated,
         );
       },
-
       error: () => {
         this.creating.set(false);
         this.toast.show(
@@ -93,7 +92,7 @@ export class ImmunizationComponent implements OnInit {
     });
   }
 
-  public getImmunizations(): void {
+  protected getImmunizations(): void {
     this.loading.set(true);
     this.immunizationService.getImmunizations(this.patientId()).subscribe({
       next: (response) => {
@@ -111,13 +110,14 @@ export class ImmunizationComponent implements OnInit {
     });
   }
 
-  public get vaccineName() {
+  protected get vaccineName() {
     return this.immunizationForm.get('vaccineName') as FormControl;
   }
-  public get doseNumber() {
+  protected get doseNumber() {
     return this.immunizationForm.get('doseNumber') as FormControl;
   }
-  public saveChanges() {
+
+  protected saveChanges() {
     const payload: Immunization = {
       ...this.immunizationForm.value,
       patientId: this.patientId(),
@@ -125,13 +125,13 @@ export class ImmunizationComponent implements OnInit {
     this.createImmunization(payload, this.immunizationForm);
   }
 
-  public cancelAddModal() {
+  protected cancelAddModal() {
     this.toggleAddModal();
     this.immunizationForm.reset();
     this.loading.set(false);
   }
 
-  public ngOnInit(): void {
+  ngOnInit(): void {
     if (this.patientId()) {
       this.getImmunizations();
     }
