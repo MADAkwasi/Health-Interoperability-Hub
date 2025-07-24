@@ -1,5 +1,18 @@
 import { DashboardNavigation } from '@shared/models/dashboard';
-import { ClipboardCheck, Home, ReceiptText, Search, Settings, Users } from 'lucide-angular';
+import {
+  Calendar,
+  ClipboardCheck,
+  Files,
+  Home,
+  LogOut,
+  MessageCircle,
+  ReceiptText,
+  Search,
+  Settings,
+  Upload,
+  User,
+  Users,
+} from 'lucide-angular';
 
 export const adminDashboardNavigation: DashboardNavigation[] = [
   {
@@ -44,5 +57,56 @@ export const providerDashboardNavigation: DashboardNavigation[] = [
     label: 'Settings',
     icon: Settings,
     route: '/provider/settings',
+  },
+];
+
+export const patientHelpSupportNavigation: DashboardNavigation[] = [
+  {
+    label: 'Getting Started',
+    icon: LogOut,
+    route: '',
+  },
+  {
+    label: 'Records',
+    icon: Files,
+    route: '',
+  },
+  {
+    label: 'Sharing',
+    icon: Upload,
+    route: '',
+  },
+  {
+    label: 'Appointments',
+    icon: Calendar,
+    route: '',
+  },
+  {
+    label: 'Account',
+    icon: User,
+    route: '',
+  },
+  {
+    label: 'Chat',
+    icon: MessageCircle,
+    route: '',
+  },
+];
+
+export const providerHelpSupportNavigation: DashboardNavigation[] = [
+  {
+    label: 'Getting Started',
+    icon: LogOut,
+    route: '',
+  },
+  {
+    label: 'Patients',
+    icon: Files,
+    route: '',
+  },
+  {
+    label: 'Account',
+    icon: User,
+    route: '',
   },
 ];

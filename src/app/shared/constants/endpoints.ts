@@ -81,6 +81,7 @@ export const endpoints = {
     provider: '/provider',
     patientRecords: '/patient/records',
     patientAppointments: '/patient/appointments',
+    support: '/help/support',
   },
   pastientDocuments: {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,

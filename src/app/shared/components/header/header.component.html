@@ -5,7 +5,12 @@
       <lucide-icon [img]="icons.Bell" [size]="20" color="#69533f" class="mr-2" />
     </app-button>
 
-    <app-button title="user-btn" variant="tertiary" customStyles="!p-0">
+    <app-button
+      title="user-btn"
+      variant="tertiary"
+      customStyles="!p-0"
+      (clickEvent)="handleSupportNaviagte()"
+    >
       <lucide-icon [img]="icons.CircleHelp" [size]="20" color="#69533f" class="mr-2" />
     </app-button>
 

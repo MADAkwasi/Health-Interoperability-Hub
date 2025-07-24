@@ -44,6 +44,24 @@ export const APP_ROUTES: Routes = [
       ),
   },
   {
+    path: 'help',
+    loadComponent: () =>
+      import('@core/layouts/dashboard/dashboard.component').then(
+        (Default) => Default.DashboardComponent,
+      ),
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['patient', 'provider'] },
+    children: [
+      {
+        path: 'support',
+        loadComponent: () =>
+          import('@shared/components/support/support.component').then(
+            (Default) => Default.SupportPageComponent,
+          ),
+      },
+    ],
+  },
+  {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full',

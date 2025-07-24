@@ -9,7 +9,7 @@
           [routerLink]="link.route"
           routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
           [routerLinkActiveOptions]="
-            link.route === '/provider' || link.route === '/admin'
+            link.route === '/provider' || link.route === '/admin' || currentUrl() === 'help'
               ? { exact: true }
               : { exact: false }
           "
@@ -21,36 +21,60 @@
       }
     </ul>
 
-    <div class="flex flex-col items-center justify-center mt-auto w-[80%]">
-      <div class="flex items-center gap-3 w-full">
-        <img src="/images/doctor.jpg" alt="user's profile" class="w-11 h-11 rounded-full mt-4" />
-        <div>
-          <p class="text-center text-sm font-semibold mt-2">
-            {{ userInfo() ? 'Dr. ' + userInfo()?.firstName + ' ' + userInfo()?.lastName : 'N/A' }}
-          </p>
-          <p class="text-xs">Cardiologist</p>
+    @if (currentUrl() !== 'help') {
+      <div class="flex flex-col items-center justify-center mt-auto w-[80%]">
+        <div class="flex items-center gap-3 w-full">
+          <img src="/images/doctor.jpg" alt="user's profile" class="w-11 h-11 rounded-full mt-4" />
+          <div>
+            <p class="text-center text-sm font-semibold mt-2">
+              {{ userInfo() ? 'Dr. ' + userInfo()?.firstName + ' ' + userInfo()?.lastName : 'N/A' }}
+            </p>
+            <p class="text-xs">Cardiologist</p>
+          </div>
         </div>
+        <app-button
+          title="Logout"
+          customStyles="!w-full mt-4 !flex !items-center !justify-center !gap-2"
+          class="w-full"
+          (clickEvent)="handleLogout()"
+        >
+          <lucide-icon [img]="icons.LogOut" [size]="20" color="#69533f" class="inline" />
+          <p class="inline">Logout</p>
+        </app-button>
       </div>
-      <app-button
-        title="Logout"
-        customStyles="!w-full mt-4 !flex !items-center !justify-center !gap-2"
-        class="w-full"
-        (clickEvent)="handleLogout()"
-      >
-        <lucide-icon [img]="icons.LogOut" [size]="20" color="#69533f" class="inline" />
-        <p class="inline">Logout</p>
-      </app-button>
-    </div>
+    }
   </div>
   <section class="w-[80%]">
     <header
-      class="flex justify-end items-center py-4 px-20 border-b border-primary gap-4 bg-tertiary"
+      class="flex justify-end items-center py-4 pl-10 border-b border-primary gap-4 bg-tertiary"
+      [ngClass]="{ 'pr-10': currentUrl() === 'help', 'pr-20': currentUrl() !== 'help' }"
     >
-      <lucide-icon [img]="icons.Bell" [size]="20" color="#69533f" />
-      <div class="flex items-center gap-2 ml-4">
-        <lucide-icon [img]="icons.CircleUserRound" [size]="20" color="#69533f" />
-        <p>{{ userInfo()?.lastName ?? 'N/A' }}</p>
-      </div>
+      @if (userRole() === 'patient') {
+        <div class="mr-auto w-[30%]">
+          <app-input
+            id="ticket-search-field"
+            placeholder="Search..."
+            [hasIcon]="true"
+            [control]="searchKeyword"
+            iconPosition="left"
+          >
+            <lucide-icon [img]="icons.Search" [size]="18" color="#7c7c7c" />
+          </app-input>
+        </div>
+      }
+
+      @if (currentUrl() !== 'help') {
+        <lucide-icon [img]="icons.Bell" [size]="20" color="#69533f" />
+        <div class="flex items-center gap-2 ml-4">
+          <lucide-icon [img]="icons.CircleUserRound" [size]="20" color="#69533f" />
+          <p>{{ userInfo()?.lastName ?? 'N/A' }}</p>
+        </div>
+      } @else {
+        <ul class="flex gap-6 items-center">
+          <li><a routerLink="/help/support" routerLinkActive="text-active-link">Support</a></li>
+          <li><a routerLink="/help/tickets" routerLinkActive="text-active-link">Tickets</a></li>
+        </ul>
+      }
     </header>
     <div class="overflow-y-scroll h-[calc(100vh-64px)]" #scrollContainer>
       <router-outlet />

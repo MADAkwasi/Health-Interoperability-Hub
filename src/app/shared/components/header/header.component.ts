@@ -67,4 +67,8 @@ export class HeaderComponent implements OnInit {
     this.router.navigate([this.endpoints.login]);
     this.isMenuOpen.set(false);
   }
+
+  protected handleSupportNaviagte(): void {
+    this.router.navigate([this.endpoints.support]);
+  }
 }
