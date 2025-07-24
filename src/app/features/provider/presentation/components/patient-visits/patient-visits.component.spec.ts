@@ -103,7 +103,7 @@ describe('PatientVisitsComponent', () => {
     };
 
     mockPatientService = {
-      getPatientVisits: jest.fn().mockReturnValue(of({ data: mockPaginatedVisits })),
+      providerGetPatientVisits: jest.fn().mockReturnValue(of({ data: mockPaginatedVisits })),
       postPatientVisits: jest.fn().mockReturnValue(of({})),
     };
 
@@ -184,7 +184,7 @@ describe('PatientVisitsComponent', () => {
   }));
 
   it('should handle empty visits input', () => {
-    mockPatientService.getPatientVisits.mockReturnValue(
+    mockPatientService.providerGetPatientVisits.mockReturnValue(
       of({ data: { content: [], totalElements: 0 } }),
     );
     fixture = TestBed.createComponent(PatientVisitsComponent);
@@ -203,7 +203,7 @@ describe('PatientVisitsComponent', () => {
   });
 
   it('should fetch visits on init', () => {
-    expect(mockPatientService.getPatientVisits).toHaveBeenCalled();
+    expect(mockPatientService.providerGetPatientVisits).toHaveBeenCalled();
     expect(component['visits']()).toEqual(mockPaginatedVisits);
   });
 
@@ -243,7 +243,9 @@ describe('PatientVisitsComponent', () => {
   });
 
   it('should handle fetch visits error', fakeAsync(() => {
-    mockPatientService.getPatientVisits.mockReturnValue(throwError(() => new Error('Error')));
+    mockPatientService.providerGetPatientVisits.mockReturnValue(
+      throwError(() => new Error('Error')),
+    );
 
     fixture = TestBed.createComponent(PatientVisitsComponent);
     component = fixture.componentInstance;

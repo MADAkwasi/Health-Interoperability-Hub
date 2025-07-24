@@ -1,28 +1,32 @@
 <div class="border border-primary rounded-md py-4 px-6 mt-6">
-  <div class="flex gap-2 items-center">
+  <div class="flex gap-4 items-center">
     <img src="images/clock.svg" alt="no medications" />
     <div class="flex flex-col gap-1">
-      <h3>Visit History</h3>
+      <h3 class="font-bold text-lg md:text-xl">Visit History</h3>
       <p>Your past medical visits and appointments</p>
     </div>
   </div>
 
   @if (isFetching()) {
-    <div class="flex justify-center items-center mt-20">
+    <div class="flex justify-center items-center my-20">
       <app-themed-loader />
     </div>
   } @else {
     @if (visits().length > 0) {
       <div class="flex flex-col mt-4 gap-3">
         @for (visit of visits(); track $index) {
-          <div>
-            <h4>{{ visit.providerName }}</h4>
+          <div class="border border-primary rounded-lg p-3 text-sm">
+            <h4 class="text-medium text-lg l mb-2">Dr. {{ visit.providerName }}</h4>
+            <p>{{ visit.purpose }} - {{ visit.visitDate | date: 'MMM d, yyy' }}</p>
+            <p>{{ visit.notes || 'No notes was attached to this visits' }}</p>
+            <p class="text-custom-brown capitalize">Status: {{ visit.status.toLowerCase() }}</p>
           </div>
         }
       </div>
     } @else {
-      <div class="flex justify-center items-center mt-4">
+      <div class="flex flex-col justify-center items-center mt-4">
         <img src="images/history.png" alt="no history" />
+        <p class="text-xs text-gray-500 inline-block mb-10">No history available</p>
       </div>
     }
   }

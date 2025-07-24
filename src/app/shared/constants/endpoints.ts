@@ -62,6 +62,8 @@ export const endpoints = {
     handleNotes: 'patients/notes',
     postVisits: 'patients/visits',
     getVisits: 'patients/visits?size=20&sortDir=desc',
+    providerGetPatientVisits: (id: string) => `patients/visits/patient/${id}`,
+    getPatientVisits: 'patients/visits/patient',
   },
   pages: {
     viewAllPatients: '/provider/patients',

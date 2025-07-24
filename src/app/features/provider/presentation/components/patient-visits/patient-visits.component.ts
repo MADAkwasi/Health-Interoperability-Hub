@@ -98,7 +98,7 @@ export class PatientVisitsComponent implements OnInit {
     this.isFetchingVisits.set(true);
 
     this.patientService
-      .getPatientVisits()
+      .providerGetPatientVisits(this.patientId())
       .pipe(finalize(() => this.isFetchingVisits.set(false)))
       .subscribe({
         next: (res) => {

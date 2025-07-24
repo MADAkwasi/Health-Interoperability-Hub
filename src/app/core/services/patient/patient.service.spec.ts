@@ -231,7 +231,7 @@ describe('PatientService', () => {
         expect(response).toEqual(mockPaginatedVisitsResponse);
       });
 
-      expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.patients.getVisits);
+      expect(apiServiceMock.get).toHaveBeenCalledWith(baseUrl, endpoints.patients.getPatientVisits);
     });
   });
 

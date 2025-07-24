@@ -1,4 +1,4 @@
-<main class="px-4 md:px-10 lg:px-16 py-3 flex flex-col gap-8">
+<main class="px-4 md:px-10 lg:px-16 py-3 flex flex-col gap-8 min-h-screen">
   <div class="flex justify-between items-center">
     <h2 class="font-bold text-xl">My Records</h2>
     <app-button title="download-all-btn" [disabled]="labResults().length === 0">
@@ -13,11 +13,13 @@
     </app-button>
   </div>
 
-  <app-tabs variant="secondary">
+  <app-tabs variant="secondary" class="h-full">
     <app-tab title="Lab Results">
       <app-lab-results [labs]="labResults()" [isFetching]="isFetchingLabResults()" />
     </app-tab>
     <app-tab title="Medications"></app-tab>
-    <app-tab title="Visit History"></app-tab>
+    <app-tab title="Visit History">
+      <app-visit-history [isFetching]="isFetchingVisits()" [visits]="visits()" />
+    </app-tab>
   </app-tabs>
 </main>
