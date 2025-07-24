@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, switchMap, map, tap } from 'rxjs';
+import { Observable, switchMap, map, tap, catchError, throwError } from 'rxjs';
 import { WebSocketService } from '../websocket/websocket.service';
+import { UploadResponse } from '@shared/models/file';
 
 @Injectable({
   providedIn: 'root',
@@ -35,7 +35,7 @@ export class FileUploadService {
     }
 
     return this.wsService.requestFileUpload(roomId, file).pipe(
-      switchMap((uploadResponse: any) => {
+      switchMap((uploadResponse: UploadResponse) => {
         return this.uploadToS3(uploadResponse.uploadUrl, file, uploadResponse.contentType).pipe(
           map(() => ({
             fileUrl: uploadResponse.publicUrl ?? uploadResponse.uploadUrl.split('?')[0],
@@ -68,6 +68,9 @@ export class FileUploadService {
           return presignedUrl.split('?')[0];
         }
         throw new Error('Upload failed');
+      }),
+      catchError(() => {
+        return throwError(() => new Error('Upload failed'));
       }),
     );
   }
