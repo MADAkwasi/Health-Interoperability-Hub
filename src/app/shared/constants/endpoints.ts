@@ -62,10 +62,20 @@ export const endpoints = {
     handleNotes: 'patients/notes',
     postVisits: 'patients/visits',
     getVisits: 'patients/visits?size=20&sortDir=desc',
+    getUpcomingVisits: 'patients/visits/upcoming/patient',
+    getRecentActivities: 'patients/my-recent-activity',
   },
   pages: {
     viewAllPatients: '/provider/patients',
     login: '/login',
+    unauthorized: '/unauthorized',
+    providerChatRoom: 'provider/patients/messages',
+    patientChatRoom: 'patient/appointments/message',
+    admin: '/admin',
+    patient: '/patient',
+    provider: '/provider',
+    patientRecords: '/patient/records',
+    patientAppointments: '/patient/appointments',
   },
   pastientDocuments: {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,
@@ -74,6 +84,8 @@ export const endpoints = {
   labResults: {
     getLabResults: (id: string) => `patients/lab-results/patient/${id}`,
     addLabResults: 'patients/lab-results',
+    getPatientLabResults: (id: string) => `patients/lab-results/patient/${id}`,
+    downloadLabResult: (id: number) => `patients/lab-results/${id}/download`,
   },
   medications: {
     getMedications: (id: string) => `patients/medications/patient/${id}`,
