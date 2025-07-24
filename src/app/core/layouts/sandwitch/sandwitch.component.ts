@@ -24,7 +24,7 @@ export class SandwitchLayoutComponent {
   protected readonly icons = { ChevronRight };
   private readonly router = inject(Router);
 
-  public readonly currentUrl = signal<string>('patient');
+  protected readonly currentUrl = signal<string>('patient');
 
   constructor() {
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {

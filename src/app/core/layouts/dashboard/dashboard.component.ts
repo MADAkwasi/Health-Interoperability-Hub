@@ -57,7 +57,7 @@ export class DashboardComponent implements OnInit {
   }
 
   protected handleLogout(): void {
-    this.authService.logout();
+    this.authService.logout().subscribe();
     this.router.navigate([this.endpoints.login]);
   }
 }

@@ -136,13 +136,37 @@ describe('authInterceptor', () => {
 
   it('should call logout on 401 error', (done) => {
     const errorResponse = { status: 401, statusText: 'Unauthorized' } as HttpErrorResponse;
+    const refreshError = new Error('Refresh token failed');
     nextMock.mockReturnValueOnce(throwError(() => errorResponse));
+    authServiceMock.refreshToken = jest.fn().mockReturnValue(throwError(() => refreshError));
 
     runInInjectionContext(injector, () => {
       authInterceptor(httpRequest, nextMock).subscribe({
         error: (error) => {
+          expect(authServiceMock.refreshToken).toHaveBeenCalled();
           expect(authServiceMock.logout).toHaveBeenCalled();
-          expect(error).toBe(errorResponse);
+          expect(error).toBe(refreshError);
+          done();
+        },
+      });
+    });
+  });
+
+  it('should retry request with new token on successful refresh after 401 error', (done) => {
+    const errorResponse = { status: 401, statusText: 'Unauthorized' } as HttpErrorResponse;
+    const newToken = 'new-fake-token';
+    nextMock.mockReturnValueOnce(throwError(() => errorResponse));
+    nextMock.mockReturnValueOnce(of({} as HttpEvent<unknown>));
+    authServiceMock.refreshToken = jest.fn().mockReturnValue(of({ accessToken: newToken }));
+
+    runInInjectionContext(injector, () => {
+      authInterceptor(httpRequest, nextMock).subscribe({
+        next: () => {
+          expect(authServiceMock.refreshToken).toHaveBeenCalled();
+          expect(nextMock).toHaveBeenCalledTimes(2);
+          const retryRequest = nextMock.mock.calls[1][0];
+          expect(retryRequest.headers.get('Authorization')).toBe(`Bearer ${newToken}`);
+          expect(authServiceMock.logout).not.toHaveBeenCalled();
           done();
         },
       });

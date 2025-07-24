@@ -4,7 +4,7 @@ import { RoleService } from './roles.service';
 import { ApiService } from '../api/api.service';
 import { endpoints } from '@shared/constants/endpoints';
 import { Role, RolesResponse } from '../../../shared/models/user';
-import { PermissionsResponse } from '@shared/models';
+import { PermissionsResponse, RolePermissionResponse } from '@shared/models';
 import { environment } from '@core/environments/environments';
 
 const mockApiService = {
@@ -73,11 +73,7 @@ describe('RoleService', () => {
       service.getPermissions().subscribe({
         next: (response: RolesResponse) => {
           expect(response).toEqual(mockResponse);
-          expect(mockApiService.get).toHaveBeenCalledWith(
-            baseUrl,
-            endpoints.roles.getPermissions,
-            {},
-          );
+          expect(mockApiService.get).toHaveBeenCalledWith(baseUrl, endpoints.roles.getPermissions);
           done();
         },
         error: () => done.fail('Expected success, but got error'),
@@ -92,11 +88,7 @@ describe('RoleService', () => {
         next: () => done.fail('Expected error, but got success'),
         error: (err) => {
           expect(err).toEqual(error);
-          expect(mockApiService.get).toHaveBeenCalledWith(
-            baseUrl,
-            endpoints.roles.getPermissions,
-            {},
-          );
+          expect(mockApiService.get).toHaveBeenCalledWith(baseUrl, endpoints.roles.getPermissions);
           done();
         },
       });
@@ -253,6 +245,52 @@ describe('RoleService', () => {
           expect(mockApiService.delete).toHaveBeenCalledWith(
             baseUrl,
             endpoints.roles.handleRole(1),
+          );
+          done();
+        },
+      });
+    });
+  });
+
+  describe('getRolePermissions', () => {
+    it('should call ApiService.get with correct parameters and return RolePermissionResponse', (done) => {
+      const mockResponse: RolePermissionResponse = {
+        data: {
+          id: 1,
+          name: 'Admin',
+          permissions: [{ id: 1, name: 'READ' }],
+        },
+        success: true,
+        message: 'Success',
+      };
+      const roleId = 1;
+      mockApiService.get.mockReturnValue(of(mockResponse));
+
+      service.getRolePermissions(roleId).subscribe({
+        next: (response) => {
+          expect(response).toEqual(mockResponse);
+          expect(mockApiService.get).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.handleRole(roleId),
+          );
+          done();
+        },
+        error: () => done.fail('Expected success, but got error'),
+      });
+    });
+
+    it('should handle error from ApiService.get for role permissions', (done) => {
+      const roleId = 1;
+      const error = new Error('Failed to fetch role permissions');
+      mockApiService.get.mockReturnValue(throwError(() => error));
+
+      service.getRolePermissions(roleId).subscribe({
+        next: () => done.fail('Expected error, but got success'),
+        error: (err) => {
+          expect(err).toEqual(error);
+          expect(mockApiService.get).toHaveBeenCalledWith(
+            baseUrl,
+            endpoints.roles.handleRole(roleId),
           );
           done();
         },

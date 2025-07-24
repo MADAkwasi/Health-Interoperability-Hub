@@ -165,6 +165,7 @@ describe('DashboardComponent as Provider', () => {
       // eslint-disable-next-line @typescript-eslint/no-empty-function, no-empty-function
       jest.spyOn(authService, 'logout').mockImplementation(() => {});
       jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
+      authService.logout = jest.fn().mockReturnValue(of({}));
     });
 
     it('should call authService.logout()', () => {

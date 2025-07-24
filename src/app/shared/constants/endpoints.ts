@@ -7,6 +7,8 @@ export const endpoints = {
     verificationCodeResend: (email: string) => `auth/password/reset/resend?email=${email}`,
     verifyCode: (token: string) => `auth/password/reset/verify-token?token=${token}`,
     setPassword: 'auth/password/set', // NOSONAR
+    refresh: 'auth/refresh-token',
+    signout: 'auth/signout',
   },
   appointments: {
     getAppointments: (query: string) => `patients/visits/patient${query}`,
@@ -60,6 +62,7 @@ export const endpoints = {
     requestAccess: 'patients/consents',
     getConsent: (id: number) => `patients/consents/${id}`,
     handleNotes: 'patients/notes',
+    deleteNotes: (id: string) => `patients/notes/${id}`,
     postVisits: 'patients/visits',
     getVisits: 'patients/visits?size=20&sortDir=desc',
     providerGetPatientVisits: (id: string) => `patients/visits/patient/${id}`,

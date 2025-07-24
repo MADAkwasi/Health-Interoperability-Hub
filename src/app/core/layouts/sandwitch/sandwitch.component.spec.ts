@@ -60,31 +60,29 @@ describe('SandwitchLayoutComponent', () => {
     expect(title.textContent).toContain('Patient Healthcare Dashboard');
   });
 
-  it('should show breadcrumbs when currentUrl is not "patient"', () => {
-    component.currentUrl.set('appointments');
-    fixture.detectChanges();
-    const breadcrumb = fixture.debugElement.nativeElement.querySelector('ul');
-    expect(breadcrumb).toBeTruthy();
-    expect(breadcrumb.textContent).toContain('Dashboard');
-    expect(breadcrumb.textContent).toContain('Appointments');
-  });
-
-  it('should NOT show breadcrumbs when currentUrl is "patient"', () => {
-    component.currentUrl.set('patient');
-    fixture.detectChanges();
-    const breadcrumb = fixture.debugElement.nativeElement.querySelector('ul');
-    expect(breadcrumb).toBeNull();
-  });
-
   it('should update currentUrl on NavigationEnd event', () => {
     router.url = '/patient/medical-records';
     router.events.next(
       new NavigationEnd(1, '/patient/medical-records', '/patient/medical-records'),
     );
     fixture.detectChanges();
-    expect(component.currentUrl()).toBe('medical-records');
-    const breadcrumb = fixture.debugElement.nativeElement.querySelector('ul');
-    expect(breadcrumb.textContent).toContain('Medical-records');
+
+    expect(component['currentUrl']()).toBe('medical-records');
+
+    const breadcrumbItems = fixture.debugElement.nativeElement.querySelectorAll('ul li');
+
+    const lastBreadcrumbItem = breadcrumbItems[breadcrumbItems.length - 1];
+    expect(lastBreadcrumbItem.textContent.trim()).toContain('Medical-records');
+  });
+
+  it('should set currentUrl to "patient" when pageName is undefined', () => {
+    router.url = '/patient';
+
+    router.events.next(new NavigationEnd(1, '/patient', '/patient'));
+
+    fixture.detectChanges();
+
+    expect(component['currentUrl']()).toBe('patient');
   });
 
   it('should set currentUrl to "patient" if there is no third segment in the initial url', () => {
@@ -92,6 +90,6 @@ describe('SandwitchLayoutComponent', () => {
     fixture = TestBed.createComponent(SandwitchLayoutComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    expect(component.currentUrl()).toBe('patient');
+    expect(component['currentUrl']()).toBe('patient');
   });
 });

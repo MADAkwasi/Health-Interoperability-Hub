@@ -55,7 +55,7 @@ export class ProfileSettingsComponent implements OnInit {
     dateOfBirth: [''],
     gender: [Gender.Null],
     email: [{ value: '', disabled: true }],
-    phoneNumber: ['', [Validators.pattern(/^\+?[1-9]\d{1,14}$/)]],
+    phoneNumber: ['', [Validators.pattern(/^\+?[1-9]\d{1,14}$/), Validators.minLength(10)]],
     residentialAddress: ['', [Validators.minLength(3)]],
   });
 
