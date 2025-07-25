@@ -1,0 +1,51 @@
+<main class="px-6">
+  <div
+    class="flex mt-8 justify-between"
+    [ngClass]="{ 'flex-col lg:flex-row gap-8 py-5': userRole() === 'patient' }"
+  >
+    <div
+      class="w-[55%] p-3 shadow-md rounded-md"
+      [ngClass]="{ 'w-full': userRole() === 'patient' }"
+    >
+      <h2 class="text-xl font-bold">Need Help? Send us a message</h2>
+      <form class="mt-5 flex gap-3 flex-col" [formGroup]="ticketForm" (ngSubmit)="onSubmit()">
+        <app-input
+          id="ticket-title-field"
+          label="Title"
+          placeholder="Enter title of problem"
+          [errorMessage]="checkFieldErrors(ticketForm, 'title') ?? ''"
+          [control]="ticketForm.controls.title"
+        />
+
+        <div>
+          <label for="" class="inline-block mb-3 text-sm">Description</label>
+          <textarea
+            placeholder="How may we help you?"
+            class="w-full border border-primary rounded-md px-3 py-1 focus:outline-0 text-sm placeholder:text-[#464646]"
+            [class.border-red-500]="checkFieldErrors(ticketForm, 'description')"
+            rows="6"
+            [formControl]="ticketForm.controls.description"
+          ></textarea>
+          <p class="text-red-500 text-xs">{{ checkFieldErrors(ticketForm, 'description') }}</p>
+        </div>
+
+        <app-button
+          title="Submit support ticket"
+          class="ml-auto mt-3"
+          type="submit"
+          [disabled]="ticketForm.invalid || isSubmitting()"
+          [loading]="isSubmitting()"
+          >Submit Form</app-button
+        >
+      </form>
+    </div>
+    <div
+      class="w-[40%] flex flex-col gap-2 px-3 py-5 shadow-md rounded-md h-fit text-sm"
+      [ngClass]="{ 'w-full': userRole() === 'patient' }"
+    >
+      <h2 class="text-xl font-bold">Email Us</h2>
+      <p>You can also get in touch with us by sending us an email to the mail below;</p>
+      <p>admin&#64;healthzip.com</p>
+    </div>
+  </div>
+</main>

@@ -75,6 +75,9 @@ export const toastNotifications = {
     noteDeleted: 'Note has been deleted',
     noteAddedFailure: 'Could not add note',
     noteDeletedFailure: 'Could not delete note',
+    ticketCreated: 'Support ticket has been sent to administrators',
+    ticketFailed: 'Could not create support ticket',
+    ticketFetchFailure: 'Could not fetch support ticket',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;

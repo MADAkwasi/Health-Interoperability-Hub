@@ -42,6 +42,10 @@ module.exports = {
         'green-1': '#F0FEE7',
         'green-2': '#6CE932',
         'green-3': '#2B7E0D',
+        'active-link': '#97825b',
+        'yellow-1': '#FEFEE8',
+        'yellow-2': '#FEE211',
+        'yellow-3': '#A47004',
       },
       keyframes: {
         'slide-in': {

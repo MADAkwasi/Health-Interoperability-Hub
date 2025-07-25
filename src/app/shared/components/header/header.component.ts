@@ -58,7 +58,7 @@ export class HeaderComponent implements OnInit {
   }
 
   protected handleProfileNavigate(): void {
-    this.router.navigate(['/patient/account']);
+    this.router.navigate([this.endpoints.patientAccountSettings]);
     this.isMenuOpen.set(false);
   }
 
@@ -66,5 +66,9 @@ export class HeaderComponent implements OnInit {
     this.authService.logout().subscribe();
     this.router.navigate([this.endpoints.login]);
     this.isMenuOpen.set(false);
+  }
+
+  protected handleSupportNaviagte(): void {
+    this.router.navigate([this.endpoints.support]);
   }
 }
