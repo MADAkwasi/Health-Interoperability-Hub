@@ -25,12 +25,14 @@
             >{{ ticket.status === 'OPEN' ? 'In Progress' : 'Resolved' }}</span
           >
 
-          @if (ticket.status === 'CLOSED') {
+          @if (ticket.status !== 'CLOSED') {
             <app-button
               title="Delete {{ ticket.title }} Ticket"
               variant="tertiary"
               customStyles="!p-0"
               class="bottom-2 right-3 absolute"
+              [disabled]="isDeletingTickets()"
+              (clickEvent)="handleDeleteTicket(ticket.ticketNumber)"
             >
               <lucide-icon [img]="icons.Trash2" [size]="20" color="#69533F" />
             </app-button>

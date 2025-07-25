@@ -16,6 +16,16 @@ export class TicketService {
   }
 
   public getUserTickets(): Observable<SupportTicket[]> {
+    return this.apiService.get<SupportTicket[]>(this.baseUrl, this.endpoints.getUserTickets);
+  }
+
+  public getAllTickets(): Observable<SupportTicket[]> {
     return this.apiService.get<SupportTicket[]>(this.baseUrl, this.endpoints.handleTickets);
+  }
+
+  public deleteTicket(ticketNumber: string): Observable<SupportTicket[]> {
+    return this.apiService.delete(this.baseUrl, this.endpoints.handleTickets, {
+      params: { ticketNumber },
+    });
   }
 }
