@@ -1,15 +1,14 @@
-<main class="px-6 py-8">
-  <a [routerLink]="'/' + userRole()">
-    <div class="flex items-center gap-3 text-medium font-medium">
-      <lucide-icon [img]="icons.ChevronLeft" [size]="18" color="#3d3d3d" />
-      <p>Back to home</p>
-    </div>
-  </a>
-
-  <div class="flex mt-8 justify-between">
-    <div class="w-[55%] p-3 shadow-md rounded-md">
+<main class="px-6">
+  <div
+    class="flex mt-8 justify-between"
+    [ngClass]="{ 'flex-col lg:flex-row gap-8 py-5': userRole() === 'patient' }"
+  >
+    <div
+      class="w-[55%] p-3 shadow-md rounded-md"
+      [ngClass]="{ 'w-full': userRole() === 'patient' }"
+    >
       <h2 class="text-xl font-bold">Need Help? Send us a message</h2>
-      <form class="mt-5 flex gap-2 flex-col" [formGroup]="ticketForm">
+      <form class="mt-5 flex gap-3 flex-col" [formGroup]="ticketForm" (ngSubmit)="onSubmit()">
         <app-input
           id="ticket-title-field"
           label="Title"
@@ -30,10 +29,20 @@
           <p class="text-red-500 text-xs">{{ checkFieldErrors(ticketForm, 'description') }}</p>
         </div>
 
-        <app-button title="Submit support ticket" class="ml-auto mt-3">Submit Form</app-button>
+        <app-button
+          title="Submit support ticket"
+          class="ml-auto mt-3"
+          type="submit"
+          [disabled]="ticketForm.invalid || isSubmitting()"
+          [loading]="isSubmitting()"
+          >Submit Form</app-button
+        >
       </form>
     </div>
-    <div class="w-[40%] flex flex-col gap-2 px-3 py-5 shadow-md rounded-md h-fit text-sm">
+    <div
+      class="w-[40%] flex flex-col gap-2 px-3 py-5 shadow-md rounded-md h-fit text-sm"
+      [ngClass]="{ 'w-full': userRole() === 'patient' }"
+    >
       <h2 class="text-xl font-bold">Email Us</h2>
       <p>You can also get in touch with us by sending us an email to the mail below;</p>
       <p>admin&#64;healthzip.com</p>

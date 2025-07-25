@@ -64,32 +64,47 @@ export const patientHelpSupportNavigation: DashboardNavigation[] = [
   {
     label: 'Getting Started',
     icon: LogOut,
-    route: '',
+    children: [
+      { label: 'About HealthZip', route: '' },
+      { label: 'Authentications', route: '' },
+    ],
   },
   {
     label: 'Records',
     icon: Files,
-    route: '',
+    children: [
+      { label: 'View Lab Result', route: '' },
+      { label: 'View Medication', route: '' },
+      { label: 'View Visit History', route: '' },
+    ],
   },
   {
     label: 'Sharing',
     icon: Upload,
-    route: '',
+    children: [
+      { label: 'Manage Consent', route: '' },
+      { label: 'Sharing History', route: '' },
+      { label: 'Emergency Contact', route: '' },
+    ],
   },
   {
     label: 'Appointments',
     icon: Calendar,
-    route: '',
+    children: [{ label: 'View Appointments', route: '' }],
   },
   {
     label: 'Account',
     icon: User,
-    route: '',
+    children: [
+      { label: 'Viewing Profile', route: '' },
+      { label: 'Access Security', route: '' },
+      { label: 'Preferences', route: '' },
+    ],
   },
   {
     label: 'Chat',
     icon: MessageCircle,
-    route: '',
+    children: [{ label: 'View Chats', route: '' }],
   },
 ];
 
@@ -97,16 +112,26 @@ export const providerHelpSupportNavigation: DashboardNavigation[] = [
   {
     label: 'Getting Started',
     icon: LogOut,
-    route: '',
+    children: [
+      { label: 'About HealthZip', route: '' },
+      { label: 'Authentications', route: '' },
+    ],
   },
   {
     label: 'Patients',
     icon: Files,
-    route: '',
+    children: [
+      { label: 'Viewing Patients Details', route: '' },
+      { label: 'Messaging Patients', route: '' },
+    ],
   },
   {
     label: 'Account',
     icon: User,
-    route: '',
+    children: [
+      { label: 'Viewing Profile', route: '' },
+      { label: 'Access Security', route: '' },
+      { label: 'Preferences', route: '' },
+    ],
   },
 ];

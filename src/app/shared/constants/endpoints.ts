@@ -83,6 +83,12 @@ export const endpoints = {
     patientAppointments: '/patient/appointments',
     support: '/help/support',
   },
+  tickets: {
+    handleTickets: 'patients/tickets',
+    updateTicketStatus: (id: string) => `patients/tickets/${id}/status`,
+    getTicket: (id: string) => `patients/tickets/number/${id}`,
+    getUserTickets: 'patients/tickets/my-tickets',
+  },
   pastientDocuments: {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,
     uploadPatientDocuments: (id: string) => `patients/${id}/documents`,

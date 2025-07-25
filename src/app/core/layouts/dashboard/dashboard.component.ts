@@ -26,7 +26,16 @@ import {
 import { endpoints } from '@shared/constants/endpoints';
 import { UserProfile } from '@shared/models';
 import { UserRole } from '@shared/models/userRoles';
-import { Bell, CircleUserRound, LogOut, LucideAngularModule, Search } from 'lucide-angular';
+import {
+  Bell,
+  ChevronDown,
+  ChevronLeft,
+  CircleUserRound,
+  LogOut,
+  LucideAngularModule,
+  Menu,
+  Search,
+} from 'lucide-angular';
 import { filter } from 'rxjs';
 
 @Component({
@@ -45,7 +54,15 @@ export class DashboardComponent implements OnInit {
   private readonly scrollContainerRef = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
   protected readonly userInfo = signal<UserProfile | null>(null);
   protected userRole = signal<UserRole | null>(null);
-  protected readonly icons = { Bell, CircleUserRound, LogOut, Search };
+  protected readonly icons = {
+    Bell,
+    CircleUserRound,
+    LogOut,
+    Search,
+    ChevronLeft,
+    ChevronDown,
+    Menu,
+  };
   protected readonly currentUrl = signal('');
 
   protected readonly links = computed(() => {
