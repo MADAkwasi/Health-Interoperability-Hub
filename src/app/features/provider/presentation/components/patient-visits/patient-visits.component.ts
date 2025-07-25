@@ -98,7 +98,7 @@ export class PatientVisitsComponent implements OnInit {
     this.isFetchingVisits.set(true);
 
     this.patientService
-      .getPatientVisits()
+      .providerGetPatientVisits(this.patientId())
       .pipe(finalize(() => this.isFetchingVisits.set(false)))
       .subscribe({
         next: (res) => {
@@ -123,8 +123,12 @@ export class PatientVisitsComponent implements OnInit {
       .postPatientVisits(visitPurpose, visitDate, visitNote ?? '', this.patientId())
       .pipe(finalize(() => this.isPostingVisits.set(false)))
       .subscribe({
-        next: () => {
+        next: (res) => {
           this.toast.show(operations.send, status.success, messages.visitSuccess);
+          this.visits.update((prev) => {
+            if (!prev) return prev;
+            return { ...prev, content: [res.data, ...prev.content] };
+          });
           this.visitForm.reset();
           this.isModalOpen.set(false);
         },

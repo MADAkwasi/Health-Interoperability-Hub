@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { InputComponent } from '@shared/components/input/input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { PatientNote } from '@shared/models/patient';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LoaderComponent } from '@shared/components/loader/loader.component';
-import { ChevronDown, LucideAngularModule } from 'lucide-angular';
+import { ChevronDown, LucideAngularModule, Trash2 } from 'lucide-angular';
 import { PatientService } from '@core/services/patient/patient.service';
 import { finalize } from 'rxjs';
 import { toastNotifications } from '@shared/constants/toast';
@@ -25,20 +25,25 @@ import { ToastService } from '@core/services/toast/toast.service';
   templateUrl: './patient-notes.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PatientNotesComponent {
+export class PatientNotesComponent implements OnInit {
   private readonly patientService = inject(PatientService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
-  protected readonly icons = { ChevronDown };
+  protected readonly icons = { ChevronDown, Trash2 };
   protected readonly isFetchingNotes = signal(false);
   protected readonly isPostingNotes = signal(false);
+  protected readonly isDeletingNotes = signal(false);
   protected readonly patientNotes = signal<PatientNote[]>([]);
   protected readonly noteForm = this.fb.group({
     title: this.fb.control('', [Validators.minLength(3)]),
     note: this.fb.control('', [Validators.minLength(10)]),
   });
 
-  constructor() {
+  ngOnInit(): void {
+    this.fetchPatientNotes();
+  }
+
+  protected fetchPatientNotes(): void {
     this.isFetchingNotes.set(true);
     const { faildOperations, status } = toastNotifications;
 
@@ -63,11 +68,29 @@ export class PatientNotesComponent {
       .postPatientNotes(title, note)
       .pipe(finalize(() => this.isPostingNotes.set(false)))
       .subscribe({
-        next: () => {
+        next: (res) => {
           this.toast.show(operations.send, status.success, messages.noteSuccess);
+          this.patientNotes.update((notes) => [...notes, res.data]);
           this.noteForm.reset();
         },
-        error: () => this.toast.show(operations.actionFail, status.error),
+        error: () =>
+          this.toast.show(operations.actionFail, status.error, messages.noteAddedFailure),
+      });
+  }
+
+  protected handleDeleteNote(id: string): void {
+    this.isDeletingNotes.set(true);
+    const { operations, status, messages } = toastNotifications;
+
+    this.patientService
+      .deletePatientNotes(id)
+      .pipe(finalize(() => this.isDeletingNotes.set(false)))
+      .subscribe({
+        next: () => {
+          this.toast.show(operations.send, status.success, messages.noteDeleted);
+          this.patientNotes.update((notes) => notes.filter((note) => note.id !== id));
+        },
+        error: () => this.toast.show(operations.fail, status.error, messages.noteDeletedFailure),
       });
   }
 }

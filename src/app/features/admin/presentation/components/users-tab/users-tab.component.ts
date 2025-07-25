@@ -23,7 +23,6 @@ import {
   ButtonComponent,
   SelectInputComponent,
   PaginationComponent,
-  LoaderComponent,
 } from '@shared/components';
 import { ToastService } from '@core/services/toast/toast.service';
 import { ToastStatus, toastNotifications } from '@shared/constants/toast';
@@ -32,6 +31,7 @@ import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { formatWord } from '@shared/utils/helpers/formatting';
 import { ActivatedRoute } from '@angular/router';
 import { customEmailValidator } from '@shared/utils/validators/validators';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 
 @Component({
   selector: 'app-users-tab',
@@ -45,8 +45,8 @@ import { customEmailValidator } from '@shared/utils/validators/validators';
     SelectInputComponent,
     ModalComponent,
     PaginationComponent,
-    LoaderComponent,
     ConfirmModalComponent,
+    ThemedLoaderComponent,
   ],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

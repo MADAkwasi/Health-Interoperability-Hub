@@ -7,6 +7,10 @@ import {
   PaginatedPatientResponse,
   PaginatedPatientVisitResponse,
   PatientDetails,
+  PatientNoteResponse,
+  PatientVisitResponse,
+  PatientVisitsResponse,
+  RecentActivities,
 } from '@shared/models/patient';
 import { endpoints } from '@shared/constants/endpoints';
 import { environment } from '@core/environments/environments';
@@ -35,7 +39,7 @@ export class PatientService {
     return this.apiService.get<PatientDetails>(this.baseUrl, this.endpoints.getById(id));
   }
 
-  public requestAccess(patientId: string): Observable<void> {
+  public requestAccess(patientId: string): Observable<ConsentResponse> {
     return this.apiService.post(this.baseUrl, this.endpoints.requestAccess, { patientId });
   }
 
@@ -50,14 +54,28 @@ export class PatientService {
     );
   }
 
-  public postPatientNotes(title: string, content: string): Observable<void> {
-    return this.apiService.post(this.baseUrl, this.endpoints.handleNotes, { title, content });
+  public postPatientNotes(title: string, content: string): Observable<PatientNoteResponse> {
+    return this.apiService.post<PatientNoteResponse>(this.baseUrl, this.endpoints.handleNotes, {
+      title,
+      content,
+    });
+  }
+
+  public deletePatientNotes(id: string): Observable<void> {
+    return this.apiService.delete<void>(this.baseUrl, this.endpoints.deleteNotes(id));
+  }
+
+  public providerGetPatientVisits(patientId: string): Observable<PaginatedPatientVisitResponse> {
+    return this.apiService.get<PaginatedPatientVisitResponse>(
+      this.baseUrl,
+      this.endpoints.providerGetPatientVisits(patientId),
+    );
   }
 
   public getPatientVisits(): Observable<PaginatedPatientVisitResponse> {
     return this.apiService.get<PaginatedPatientVisitResponse>(
       this.baseUrl,
-      this.endpoints.getVisits,
+      this.endpoints.getPatientVisits,
     );
   }
 
@@ -66,12 +84,26 @@ export class PatientService {
     visitDate: string,
     notes: string,
     patientId: string,
-  ): Observable<void> {
-    return this.apiService.post(this.baseUrl, this.endpoints.postVisits, {
+  ): Observable<PatientVisitResponse> {
+    return this.apiService.post<PatientVisitResponse>(this.baseUrl, this.endpoints.postVisits, {
       purpose,
       visitDate,
       notes,
       patientId,
     });
+  }
+
+  public getUpcomingPatientVisits(): Observable<PatientVisitsResponse> {
+    return this.apiService.get<PatientVisitsResponse>(
+      this.baseUrl,
+      this.endpoints.getUpcomingVisits,
+    );
+  }
+
+  public getRecentActivities(): Observable<RecentActivities[]> {
+    return this.apiService.get<RecentActivities[]>(
+      this.baseUrl,
+      this.endpoints.getRecentActivities,
+    );
   }
 }

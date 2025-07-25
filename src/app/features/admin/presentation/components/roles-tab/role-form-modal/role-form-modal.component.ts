@@ -51,6 +51,7 @@ export class RoleFormModalComponent implements OnInit, OnChanges {
 
   public readonly RoleDescription = new FormControl('');
   public readonly permissions = input<Permission[]>([]);
+  public readonly rolePermissions = input<Permission[]>([]);
   private readonly changeDetectionRef = inject(ChangeDetectorRef);
   public roleForm!: FormGroup;
 
@@ -81,7 +82,7 @@ export class RoleFormModalComponent implements OnInit, OnChanges {
 
     const name = role?.name ?? '';
     const description = role?.description ?? '';
-    const rolePermissions = role?.permissions ?? [];
+    const rolePermissions = this.rolePermissions().map((permission) => permission.id);
 
     const permissionGroup: Record<string, FormControl> = {};
     this.permissions().forEach((permission) => {
@@ -153,6 +154,7 @@ export class RoleFormModalComponent implements OnInit, OnChanges {
       this.roleForm.markAllAsTouched();
       return;
     }
+
     const selectedPermissions = this.permissions().filter((permission) => {
       const controlName = this.toCamelCase(permission.name);
       return this.permissionControls[controlName]?.value === true;

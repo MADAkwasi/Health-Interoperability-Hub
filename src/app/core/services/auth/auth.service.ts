@@ -1,5 +1,14 @@
 import { inject, Injectable } from '@angular/core';
-import { interval, Observable, of, Subscription, switchMap, takeWhile, tap } from 'rxjs';
+import {
+  interval,
+  Observable,
+  of,
+  Subscription,
+  switchMap,
+  takeWhile,
+  tap,
+  throwError,
+} from 'rxjs';
 import { ApiService } from '../api/api.service';
 import { LoginRequest, LoginResponse, Role } from '@shared/models/auth';
 import { UserRole } from '@shared/models/userRoles';
@@ -20,16 +29,40 @@ export class AuthService {
       .pipe(
         tap((res) => {
           localStorage.setItem('accessToken', res.accessToken);
+          localStorage.setItem('refreshToken', res.refreshToken);
           localStorage.setItem('user', JSON.stringify(res.roles));
           this.startTokenExpirationCheck();
         }),
       );
   }
 
-  public logout(): void {
+  public logout(): Observable<{ message: string }> {
+    const refreshToken = localStorage.getItem('refreshToken');
     this.stopTokenExpirationCheck();
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('user');
+
+    return this.apiService
+      .post<{ message: string }>(this.baseUrl, this.endpoints.signout, { refreshToken })
+      .pipe(
+        tap(() => {
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('user');
+          localStorage.removeItem('refreshToken');
+        }),
+      );
+  }
+
+  public refreshToken(): Observable<LoginResponse> {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (!refreshToken) return throwError(() => new Error('No refresh token available'));
+
+    return this.apiService
+      .post<LoginResponse>(this.baseUrl, this.endpoints.refresh, { refreshToken })
+      .pipe(
+        tap((res) => {
+          localStorage.setItem('accessToken', res.accessToken);
+          localStorage.setItem('refreshToken', res.refreshToken);
+        }),
+      );
   }
 
   public isAuthenticated(): boolean {

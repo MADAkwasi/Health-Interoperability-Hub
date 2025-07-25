@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   HostListener,
   OnInit,
@@ -42,10 +43,12 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RolesTabComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   public readonly allRoles = signal<Role[]>([]);
   protected readonly options = sortOptions;
   public readonly icons = { Search, X };
-  public permissions: Permission[] = [];
+  public readonly permissions = signal<Permission[]>([]);
+  public readonly rolePermissions = signal<Permission[]>([]);
   private readonly toast = inject(ToastService);
   private readonly roleService = inject(RoleService);
   public searchTerm: FormControl = new FormControl('');
@@ -55,22 +58,22 @@ export class RolesTabComponent implements OnInit {
   public readonly loading = signal(false);
   public readonly fetchingPermissions = signal(false);
   protected readonly formatDate = formatDate;
-  public readonly currentSort: string | null = null;
-  public openModalRoleId: number | null = null;
-  public selectedRole: Role | null = null;
-  public actionsModalOpen = false;
-  public showConfirmationModal = false;
-  public confirmationAction: 'toggle-status' | 'delete' | null = null;
-  public isEditMode = false;
-  public rolePendingAction: Role | null = null;
+  public readonly currentSort = signal<string | null>(null);
+  protected readonly openModalRoleId = signal<number | null>(null);
+  protected readonly selectedRole = signal<Role | null>(null);
+  protected readonly actionsModalOpen = signal(false);
+  protected readonly showConfirmationModal = signal(false);
+  protected readonly confirmationAction = signal<'toggle-status' | 'delete' | null>(null);
+  protected readonly isEditMode = signal(false);
+  protected readonly rolePendingAction = signal<Role | null>(null);
 
   @HostListener('document:click', ['$event'])
   public onDocumentClick(): void {
-    this.openModalRoleId = null;
+    this.openModalRoleId.set(null);
   }
 
   public actionsToggle(): void {
-    this.actionsModalOpen = !this.actionsModalOpen;
+    this.actionsModalOpen.update((prev) => !prev);
   }
   public resetAllFormControls(): void {
     this.searchTerm.reset('');
@@ -86,39 +89,40 @@ export class RolesTabComponent implements OnInit {
   }
 
   public selectRole(role: Role): void {
-    this.selectedRole = role;
+    this.selectedRole.set(role);
   }
 
   public toggleRoleModal(roleId: number, event: Event): void {
     event.stopPropagation();
-    this.openModalRoleId = this.openModalRoleId === roleId ? null : roleId;
+    if (this.openModalRoleId() === roleId) this.openModalRoleId.set(null);
+    else this.openModalRoleId.set(roleId);
   }
 
   public openAddRoleModal(): void {
-    this.isEditMode = false;
-    this.rolePendingAction = null;
+    this.isEditMode.set(false);
+    this.rolePendingAction.set(null);
     this.showRoleModal.set(true);
   }
 
   public editRole(role: Role, event: Event): void {
     event.stopPropagation();
-    this.isEditMode = true;
-    this.rolePendingAction = role;
-    this.showRoleModal.set(true);
+    this.isEditMode.set(true);
+    this.rolePendingAction.set(role);
+    this.fetchRolePermissions(role.id!);
   }
 
   public toggleRoleStatus(role: Role, event: Event): void {
     event.stopPropagation();
-    this.rolePendingAction = role;
-    this.confirmationAction = 'toggle-status';
-    this.showConfirmationModal = true;
+    this.rolePendingAction.set(role);
+    this.confirmationAction.set('toggle-status');
+    this.showConfirmationModal.set(true);
   }
 
   public deleteRole(role: Role, event: Event): void {
     event.stopPropagation();
-    this.rolePendingAction = role;
-    this.confirmationAction = 'delete';
-    this.showConfirmationModal = true;
+    this.rolePendingAction.set(role);
+    this.confirmationAction.set('delete');
+    this.showConfirmationModal.set(true);
   }
 
   public modalAction(event: { id?: number; data: Role; action: 'CREATE' | 'UPDATE' }): void {
@@ -172,7 +176,9 @@ export class RolesTabComponent implements OnInit {
           toastNotifications.status.success as ToastStatus,
           response.message,
         );
-        this.fetchRoles();
+
+        this.rolePermissions.set(response.data.permissions);
+        this.cdr.detectChanges();
 
         this.updating.set(false);
       },
@@ -195,8 +201,15 @@ export class RolesTabComponent implements OnInit {
           toastNotifications.status.success as ToastStatus,
           toastNotifications.operations.update,
         );
-        if (!this.rolePendingAction) return;
-        this.rolePendingAction.active = !this.rolePendingAction.active;
+        if (!this.rolePendingAction()) return;
+        this.rolePendingAction.update((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            active: !prev.active,
+            name: prev.name,
+          };
+        });
         this.fetchRoles();
         this.closeRoleModal();
         this.updating.set(false);
@@ -217,7 +230,7 @@ export class RolesTabComponent implements OnInit {
     this.updating.set(true);
     this.roleService.deleteRole(id).subscribe({
       next: () => {
-        this.openModalRoleId = null;
+        this.openModalRoleId.set(null);
         this.toast.show(
           toastNotifications.operations.delete,
           toastNotifications.status.success as ToastStatus,
@@ -240,25 +253,24 @@ export class RolesTabComponent implements OnInit {
 
   public closeRoleModal(): void {
     this.showRoleModal.set(false);
-    this.rolePendingAction = null;
+    this.rolePendingAction.set(null);
     this.updating.set(false);
     this.resetAllFormControls();
   }
 
   public confirmAction(): void {
-    if (!this.rolePendingAction || !this.confirmationAction) return;
+    if (!this.rolePendingAction() || !this.confirmationAction()) return;
 
-    if (this.confirmationAction === 'toggle-status') {
-      this.updateRoleStatus(this.rolePendingAction.id!);
-    } else if (this.confirmationAction === 'delete') {
-      this.confirmDeleteRole(this.rolePendingAction.id!);
-    }
+    if (this.confirmationAction() === 'toggle-status')
+      this.updateRoleStatus(this.rolePendingAction()!.id!);
+    else if (this.confirmationAction() === 'delete')
+      this.confirmDeleteRole(this.rolePendingAction()!.id!);
   }
 
   public closeConfirmationModal(): void {
-    this.showConfirmationModal = false;
-    this.confirmationAction = null;
-    this.rolePendingAction = null;
+    this.showConfirmationModal.set(false);
+    this.confirmationAction.set(null);
+    this.rolePendingAction.set(null);
     this.loading.set(false);
     this.updating.set(false);
   }
@@ -267,11 +279,25 @@ export class RolesTabComponent implements OnInit {
     this.fetchingPermissions.set(true);
     this.roleService.getPermissions().subscribe({
       next: (response) => {
-        this.permissions = response.data;
+        this.permissions.set(response.data);
         this.fetchingPermissions.set(false);
       },
       error: () => {
         this.fetchingPermissions.set(false);
+        this.toast.show(
+          toastNotifications.faildOperations.fetch,
+          toastNotifications.status.error as ToastStatus,
+          toastNotifications.messages.retry,
+        );
+      },
+    });
+  }
+
+  public fetchRolePermissions(id: number): void {
+    this.roleService.getRolePermissions(id).subscribe({
+      next: (response) => this.rolePermissions.set(response.data.permissions),
+      complete: () => this.showRoleModal.set(true),
+      error: () => {
         this.toast.show(
           toastNotifications.faildOperations.fetch,
           toastNotifications.status.error as ToastStatus,

@@ -4,6 +4,7 @@ import { PatientService } from '@core/services/patient/patient.service';
 import { ToastService } from '@core/services/toast/toast.service';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { of, throwError } from 'rxjs';
+import { delay } from 'rxjs/operators';
 import { toastNotifications } from '@shared/constants/toast';
 import { InputComponent } from '@shared/components/input/input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
@@ -14,17 +15,34 @@ import { LucideAngularModule } from 'lucide-angular';
 describe('PatientNotesComponent', () => {
   let component: PatientNotesComponent;
   let fixture: ComponentFixture<PatientNotesComponent>;
-  let mockPatientService: Partial<PatientService>;
-  let mockToastService: Partial<ToastService>;
+  let mockPatientService: jest.Mocked<Partial<PatientService>>;
+  let mockToastService: jest.Mocked<Partial<ToastService>>;
+
+  const mockNotes = [
+    { id: '1', title: 'Note 1', note: 'Content 1', createdAt: '2023-01-01' },
+    { id: '2', title: 'Note 2', note: 'Content 2', createdAt: '2023-01-02' },
+  ];
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     mockPatientService = {
       getPatientNotes: jest.fn().mockReturnValue(
         of({
-          data: { content: [] },
+          data: { content: mockNotes },
         }),
       ),
-      postPatientNotes: jest.fn().mockReturnValue(of({})),
+      postPatientNotes: jest.fn().mockReturnValue(
+        of({
+          data: {
+            id: '3',
+            title: 'Test Title',
+            note: 'This is a valid test note content',
+            createdAt: '2023-01-03',
+          },
+        }).pipe(delay(100)),
+      ),
+      deletePatientNotes: jest.fn().mockReturnValue(of({}).pipe(delay(100))),
     };
 
     mockToastService = {
@@ -56,13 +74,6 @@ describe('PatientNotesComponent', () => {
     it('should create the component', () => {
       expect(component).toBeTruthy();
     });
-
-    it('should initialize with default values', () => {
-      expect(component['isFetchingNotes']()).toBe(false);
-      expect(component['isPostingNotes']()).toBe(false);
-      expect(component['patientNotes']()).toEqual([]);
-      expect(component['noteForm']).toBeDefined();
-    });
   });
 
   describe('Form Submission', () => {
@@ -75,25 +86,39 @@ describe('PatientNotesComponent', () => {
     });
 
     it('should submit valid form', fakeAsync(() => {
+      // First load the initial notes
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
       const testTitle = 'Test Title';
       const testNote = 'This is a valid test note content';
       component['noteForm'].setValue({ title: testTitle, note: testNote });
 
-      mockPatientService.postPatientNotes?.mockReturnValue(of({}));
-
       component['onSubmit']();
-      tick();
-
+      expect(component['isPostingNotes']()).toBe(true);
       expect(mockPatientService.postPatientNotes).toHaveBeenCalledWith(testTitle, testNote);
+
+      tick(100);
+      fixture.detectChanges();
+
       expect(component['isPostingNotes']()).toBe(false);
+      expect(component['patientNotes']()).toEqual([
+        ...mockNotes,
+        {
+          id: '3',
+          title: testTitle,
+          note: testNote,
+          createdAt: '2023-01-03',
+        },
+      ]);
     }));
 
     it('should handle successful note submission', fakeAsync(() => {
       component['noteForm'].setValue({ title: 'Title', note: 'Valid note content' });
-      mockPatientService.postPatientNotes?.mockReturnValue(of({}));
 
       component['onSubmit']();
-      tick();
+      tick(100);
 
       expect(mockToastService.show).toHaveBeenCalledWith(
         toastNotifications.operations.send,
@@ -106,15 +131,16 @@ describe('PatientNotesComponent', () => {
     it('should handle error during note submission', fakeAsync(() => {
       component['noteForm'].setValue({ title: 'Title', note: 'Valid note content' });
       mockPatientService.postPatientNotes?.mockReturnValue(
-        throwError(() => new Error('Failed to post')),
+        throwError(() => new Error('Failed to post')).pipe(delay(100)),
       );
 
       component['onSubmit']();
-      tick();
+      tick(100);
 
       expect(mockToastService.show).toHaveBeenCalledWith(
         toastNotifications.operations.actionFail,
         toastNotifications.status.error,
+        toastNotifications.messages.noteAddedFailure,
       );
       expect(component['isPostingNotes']()).toBe(false);
     }));
@@ -136,5 +162,32 @@ describe('PatientNotesComponent', () => {
       noteControl?.setValue('this is long enough');
       expect(noteControl?.valid).toBeTruthy();
     });
+  });
+
+  describe('Delete Note', () => {
+    beforeEach(fakeAsync(() => {
+      fixture.detectChanges();
+      tick(100);
+    }));
+
+    it('should delete a note successfully', fakeAsync(() => {
+      const noteId = '1';
+      component['handleDeleteNote'](noteId);
+      expect(component['isDeletingNotes']()).toBe(true);
+      expect(mockPatientService.deletePatientNotes).toHaveBeenCalledWith(noteId);
+
+      tick(100);
+      fixture.detectChanges();
+
+      expect(component['isDeletingNotes']()).toBe(false);
+      expect(component['patientNotes']()).toEqual([
+        { id: '2', title: 'Note 2', note: 'Content 2', createdAt: '2023-01-02' },
+      ]);
+      expect(mockToastService.show).toHaveBeenCalledWith(
+        toastNotifications.operations.send,
+        toastNotifications.status.success,
+        toastNotifications.messages.noteDeleted,
+      );
+    }));
   });
 });
