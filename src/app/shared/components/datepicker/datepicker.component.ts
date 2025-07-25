@@ -16,6 +16,8 @@ export class DatePickerComponent {
   public readonly label = input.required<string>();
   public readonly id = input.required<string>();
   public readonly control = input<FormControl>(new FormControl());
-  public readonly inputBlur = output<FocusEvent>();
   public readonly errorMessage = input<string>();
+  public readonly datetype = input<'date' | 'datetime-local'>('date');
+
+  public readonly inputBlur = output<FocusEvent>();
 }
