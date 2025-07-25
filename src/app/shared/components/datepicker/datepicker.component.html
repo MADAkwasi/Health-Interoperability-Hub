@@ -8,11 +8,11 @@
 
   <div class="relative">
     <input
-      type="datetime-local"
+      [type]="datetype()"
       [id]="id()"
       [formControl]="control()"
       class="w-full px-9 h-12 border border-primary text-primary-black rounded-lg shadow-sm outline-none disabled:bg-gray-100 disabled:cursor-not-allowed disabled:opacity"
-      placeholder="mm/dd/yyyy, --:--"
+      placeholder="mm/dd/yyyy"
       (blur)="inputBlur.emit($event)"
       [ngClass]="{ 'border-red-400': errorMessage() }"
     />

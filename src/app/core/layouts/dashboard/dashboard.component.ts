@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,21 +11,38 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl } from '@angular/forms';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AuthService } from '@core/services/auth/auth.service';
 import { UserService } from '@core/services/user/user.service';
+import { InputComponent } from '@shared/components';
 import { ButtonComponent } from '@shared/components/button/button.component';
-import { adminDashboardNavigation, providerDashboardNavigation } from '@shared/constants/dashboard';
+import {
+  adminDashboardNavigation,
+  patientHelpSupportNavigation,
+  providerDashboardNavigation,
+  providerHelpSupportNavigation,
+} from '@shared/constants/dashboard';
 import { endpoints } from '@shared/constants/endpoints';
 import { UserProfile } from '@shared/models';
 import { UserRole } from '@shared/models/userRoles';
-import { Bell, CircleUserRound, LogOut, LucideAngularModule } from 'lucide-angular';
+import {
+  Bell,
+  ChevronDown,
+  ChevronLeft,
+  CircleHelp,
+  CircleUserRound,
+  LogOut,
+  LucideAngularModule,
+  Menu,
+  Search,
+} from 'lucide-angular';
 import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [LucideAngularModule, RouterModule, ButtonComponent],
+  imports: [LucideAngularModule, RouterModule, ButtonComponent, InputComponent, CommonModule],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -36,11 +54,38 @@ export class DashboardComponent implements OnInit {
   private readonly endpoints = endpoints.pages;
   private readonly scrollContainerRef = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
   protected readonly userInfo = signal<UserProfile | null>(null);
-  protected userRole = signal<UserRole | null>(UserRole.Admin);
-  protected readonly icons = { Bell, CircleUserRound, LogOut };
-  protected readonly links = computed(() =>
-    this.userRole() === UserRole.Admin ? adminDashboardNavigation : providerDashboardNavigation,
-  );
+  protected userRole = signal<UserRole | null>(null);
+  protected readonly icons = {
+    Bell,
+    CircleUserRound,
+    LogOut,
+    Search,
+    ChevronLeft,
+    ChevronDown,
+    Menu,
+    CircleHelp,
+  };
+  protected readonly currentUrl = signal('');
+
+  protected readonly links = computed(() => {
+    if (this.currentUrl() === 'help')
+      return this.userRole() === UserRole.Patient
+        ? patientHelpSupportNavigation
+        : providerHelpSupportNavigation;
+    else
+      return this.userRole() === UserRole.Admin
+        ? adminDashboardNavigation
+        : providerDashboardNavigation;
+  });
+
+  protected readonly searchKeyword = new FormControl('');
+
+  constructor() {
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+      const segments = this.router.url.split('/');
+      this.currentUrl.set(segments[1]);
+    });
+  }
 
   ngOnInit(): void {
     this.router.events
@@ -57,7 +102,11 @@ export class DashboardComponent implements OnInit {
   }
 
   protected handleLogout(): void {
-    this.authService.logout();
+    this.authService.logout().subscribe();
     this.router.navigate([this.endpoints.login]);
+  }
+
+  protected handleSupportNaviagte(): void {
+    this.router.navigate([this.endpoints.support]);
   }
 }

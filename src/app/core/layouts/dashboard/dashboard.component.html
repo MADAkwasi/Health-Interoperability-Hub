@@ -1,58 +1,159 @@
 <main class="flex">
   <div
     class="w-[25%] bg-tertiary flex flex-col items-center justify-start gap-4 border-r h-screen border-primary pb-6 2xl:pb-10"
+    [ngClass]="{ 'hidden lg:flex': userRole() === 'patient' }"
   >
     <img src="logo.png" alt="Health Zip Logo" class="w-24 h-24" />
     <ul class="flex flex-col gap-2 w-[80%] 2xl:gap-3">
-      @for (link of links(); track $index) {
-        <li
-          [routerLink]="link.route"
-          routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
-          [routerLinkActiveOptions]="
-            link.route === '/provider' || link.route === '/admin'
-              ? { exact: true }
-              : { exact: false }
-          "
-          class="px-4 py-3 flex items-center gap-2 cursor-pointer text-sm 2xl:text-base"
-        >
-          <lucide-icon [img]="link.icon" [size]="20" color="#69533f" />
-          <a>{{ link.label }}</a>
-        </li>
+      @if (currentUrl() === 'help') {
+        @for (link of links(); track $index) {
+          <li
+            [routerLink]="link.route"
+            routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            <details
+              class="group px-4 py-3 flex flex-col w-full gap-2 cursor-pointer text-sm 2xl:text-base"
+            >
+              <summary class="flex items-center gap-2 relative">
+                <lucide-icon [img]="link.icon" [size]="20" color="#69533f" />
+                <a>{{ link.label }}</a>
+
+                <span
+                  class="absolute right-0 top-1/2 -translate-y-1/2 w-[18px] h-[18px] origin-center transition-transform duration-300 group-open:rotate-180"
+                >
+                  <lucide-icon [img]="icons.ChevronDown" [size]="18" color="#69533f" />
+                </span>
+              </summary>
+
+              <ul class="flex flex-col gap-4 ml-6 mt-3">
+                @for (child of link.children; track $index) {
+                  <li>
+                    <a>{{ child.label }}</a>
+                  </li>
+                }
+              </ul>
+            </details>
+          </li>
+        }
+      } @else {
+        @for (link of links(); track $index) {
+          <li
+            [routerLink]="link.route"
+            routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
+            [routerLinkActiveOptions]="
+              link.route === '/provider' || link.route === '/admin'
+                ? { exact: true }
+                : { exact: false }
+            "
+            class="px-4 py-3 flex items-center gap-2 cursor-pointer text-sm 2xl:text-base"
+          >
+            <lucide-icon [img]="link.icon" [size]="20" color="#69533f" />
+            <a>{{ link.label }}</a>
+          </li>
+        }
       }
     </ul>
 
-    <div class="flex flex-col items-center justify-center mt-auto w-[80%]">
-      <div class="flex items-center gap-3 w-full">
-        <img src="/images/doctor.jpg" alt="user's profile" class="w-11 h-11 rounded-full mt-4" />
-        <div>
-          <p class="text-center text-sm font-semibold mt-2">
-            {{ userInfo() ? 'Dr. ' + userInfo()?.firstName + ' ' + userInfo()?.lastName : 'N/A' }}
-          </p>
-          <p class="text-xs">Cardiologist</p>
+    @if (currentUrl() !== 'help') {
+      <div class="flex flex-col items-center justify-center mt-auto w-[80%]">
+        <div class="flex items-center gap-3 w-full">
+          <img src="/images/doctor.jpg" alt="user's profile" class="w-11 h-11 rounded-full mt-4" />
+          <div>
+            <p class="text-center text-sm font-semibold mt-2">
+              {{ userInfo() ? 'Dr. ' + userInfo()?.firstName + ' ' + userInfo()?.lastName : 'N/A' }}
+            </p>
+            <p class="text-xs">Cardiologist</p>
+          </div>
         </div>
+        <app-button
+          title="Logout"
+          customStyles="!w-full mt-4 !flex !items-center !justify-center !gap-2"
+          class="w-full"
+          (clickEvent)="handleLogout()"
+        >
+          <lucide-icon [img]="icons.LogOut" [size]="20" color="#69533f" class="inline" />
+          <p class="inline">Logout</p>
+        </app-button>
       </div>
-      <app-button
-        title="Logout"
-        customStyles="!w-full mt-4 !flex !items-center !justify-center !gap-2"
-        class="w-full"
-        (clickEvent)="handleLogout()"
-      >
-        <lucide-icon [img]="icons.LogOut" [size]="20" color="#69533f" class="inline" />
-        <p class="inline">Logout</p>
-      </app-button>
-    </div>
+    }
   </div>
-  <section class="w-[80%]">
+  <section
+    [ngClass]="{
+      'w-[100%] lg:w-[80%]': userRole() === 'patient',
+      'w-[80%]': userRole() !== 'patient',
+    }"
+  >
     <header
-      class="flex justify-end items-center py-4 px-20 border-b border-primary gap-4 bg-tertiary"
+      class="flex justify-end items-center py-4 pl-10 border-b border-primary gap-4 bg-tertiary"
+      [ngClass]="{
+        'pr-10': currentUrl() === 'help',
+        'pr-20': currentUrl() !== 'help',
+        'pr-4 lg:pr-10 pl-6 lg:pl-10': userRole() === 'patient',
+      }"
     >
-      <lucide-icon [img]="icons.Bell" [size]="20" color="#69533f" />
-      <div class="flex items-center gap-2 ml-4">
-        <lucide-icon [img]="icons.CircleUserRound" [size]="20" color="#69533f" />
-        <p>{{ userInfo()?.lastName ?? 'N/A' }}</p>
-      </div>
+      @if (currentUrl() === 'help') {
+        <div class="mr-auto w-[30%]" [ngClass]="{ 'w-[55%] lg:w-[30%]': userRole() === 'patient' }">
+          <app-input
+            id="ticket-search-field"
+            placeholder="Search..."
+            [hasIcon]="true"
+            [control]="searchKeyword"
+            iconPosition="left"
+          >
+            <lucide-icon [img]="icons.Search" [size]="18" color="#7c7c7c" />
+          </app-input>
+        </div>
+      }
+
+      @if (currentUrl() !== 'help') {
+        <app-button title="user-btn" variant="tertiary" customStyles="!p-0" class="mr-2">
+          <lucide-icon [img]="icons.Bell" [size]="20" color="#69533f" />
+        </app-button>
+
+        <app-button
+          title="user-btn"
+          variant="tertiary"
+          customStyles="!p-0"
+          (clickEvent)="handleSupportNaviagte()"
+          class="mr-2"
+        >
+          <lucide-icon [img]="icons.CircleHelp" [size]="20" color="#69533f" />
+        </app-button>
+        <div class="flex items-center gap-2 ml-1">
+          <lucide-icon [img]="icons.CircleUserRound" [size]="20" color="#69533f" />
+          <p>{{ userInfo()?.lastName ?? 'N/A' }}</p>
+        </div>
+      } @else {
+        <ul
+          class="flex gap-6 items-center"
+          [ngClass]="{ 'gap-1 text-sm lg:text-base lg:gap-6': userRole() === 'patient' }"
+        >
+          <li [ngClass]="{ 'hidden md:block': userRole() === 'patient' }">
+            <a routerLink="/help/support" routerLinkActive="text-active-link">Support</a>
+          </li>
+          <li [ngClass]="{ 'hidden md:block': userRole() === 'patient' }">
+            <a routerLink="/help/tickets" routerLinkActive="text-active-link">Tickets</a>
+          </li>
+          @if (userRole() === 'patient') {
+            <li class="lg:hidden">
+              <app-button title="menu-btn" variant="tertiary" customStyles="!p-0">
+                <lucide-icon [img]="icons.Menu" [size]="20" color="#69533f" class="mr-2" />
+              </app-button>
+            </li>
+          }
+        </ul>
+      }
     </header>
-    <div class="overflow-y-scroll h-[calc(100vh-64px)]" #scrollContainer>
+    <div class="overflow-y-scroll h-[calc(100vh-64px)] relative" #scrollContainer>
+      @if (currentUrl() === 'help') {
+        <a [routerLink]="'/' + userRole()">
+          <div class="flex items-center gap-3 text-medium font-medium mx-6 mt-4">
+            <lucide-icon [img]="icons.ChevronLeft" [size]="18" color="#3d3d3d" />
+            <p>Back to home</p>
+          </div>
+        </a>
+      }
       <router-outlet />
     </div>
   </section>

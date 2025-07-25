@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -39,6 +46,7 @@ import { FilterField } from '@shared/models/filters';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientsPageComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
   private readonly patientService = inject(PatientService);
   private readonly toast = inject(ToastService);
@@ -95,7 +103,16 @@ export class PatientsPageComponent implements OnInit {
         .requestAccess(id)
         .pipe(finalize(() => this.isActionPending.set(false)))
         .subscribe({
-          next: () => this.toast.show(operations.request, status.success),
+          next: (res) => {
+            this.toast.show(operations.request, status.success);
+            const updatedPatients = this.patients().map((p) =>
+              p.id === id
+                ? { ...p, hasConsent: res.data.consentGiven, status: res.data.status }
+                : p,
+            );
+            this.patients.set([...updatedPatients]);
+            this.cdr.detectChanges();
+          },
           error: () => this.toast.show(operations.actionFail, status.error),
         });
     }
@@ -121,6 +138,6 @@ export class PatientsPageComponent implements OnInit {
   }
 
   protected handleNavigateToChatRoom(): void {
-    this.router.navigate(['provider/patients/messages']);
+    this.router.navigate([this.endpoints.providerChatRoom]);
   }
 }

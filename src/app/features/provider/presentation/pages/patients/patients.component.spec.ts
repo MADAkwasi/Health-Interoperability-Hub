@@ -146,7 +146,9 @@ describe('PatientsPageComponent', () => {
     });
 
     it('should request access if no consent exists', fakeAsync(() => {
-      const requestSpy = jest.spyOn(patientService, 'requestAccess').mockReturnValue(of(void 0));
+      const requestSpy = jest
+        .spyOn(patientService, 'requestAccess')
+        .mockReturnValue(of({ data: { consentGiven: true, status: 'APPROVED' } }));
       const toastSpy = jest.spyOn(toastService, 'show');
 
       component['handleViewRecords']('2');
@@ -156,6 +158,13 @@ describe('PatientsPageComponent', () => {
       expect(toastSpy).toHaveBeenCalledWith(
         toastNotifications.operations.request,
         toastNotifications.status.success,
+      );
+      expect(component['patients']()).toContainEqual(
+        expect.objectContaining({
+          id: '2',
+          hasConsent: true,
+          status: 'APPROVED',
+        }),
       );
     }));
 

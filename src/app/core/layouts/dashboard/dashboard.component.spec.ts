@@ -3,43 +3,45 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DashboardComponent } from './dashboard.component';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import { adminDashboardNavigation, providerDashboardNavigation } from '@shared/constants/dashboard';
+import {
+  adminDashboardNavigation,
+  providerDashboardNavigation,
+  patientHelpSupportNavigation,
+  providerHelpSupportNavigation,
+} from '@shared/constants/dashboard';
 import { By } from '@angular/platform-browser';
 import { UserRole } from '@shared/models/userRoles';
 import { AuthService } from '@core/services/auth/auth.service';
 import { provideHttpClient } from '@angular/common/http';
 import { of, Subject } from 'rxjs';
+import { endpoints } from '@shared/constants/endpoints';
 
 describe('DashboardComponent', () => {
   let component: DashboardComponent;
   let fixture: ComponentFixture<DashboardComponent>;
   let routerEventsSubject: Subject<any>;
+  let mockRouter: any;
   let scrollContainer: HTMLElement;
 
   beforeEach(async () => {
     routerEventsSubject = new Subject();
 
+    mockRouter = {
+      events: routerEventsSubject.asObservable(),
+      url: '/test',
+      navigate: jest.fn().mockResolvedValue(true),
+      routerState: {
+        snapshot: {
+          root: {},
+        },
+      },
+      createUrlTree: jest.fn(),
+      serializeUrl: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [DashboardComponent, RouterModule.forRoot([]), LucideAngularModule],
-      providers: [
-        AuthService,
-        provideHttpClient(),
-        {
-          provide: Router,
-          useValue: {
-            events: routerEventsSubject.asObservable(),
-            url: '/test',
-            navigate: jest.fn(),
-            routerState: {
-              snapshot: {
-                root: {},
-              },
-            },
-            createUrlTree: jest.fn(),
-            serializeUrl: jest.fn(),
-          },
-        },
-      ],
+      providers: [AuthService, provideHttpClient(), { provide: Router, useValue: mockRouter }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DashboardComponent);
@@ -65,10 +67,15 @@ describe('DashboardComponent', () => {
   });
 
   it('should provide correct icons', () => {
-    expect(component['icons']).toEqual({
+    expect(component['icons']).toMatchObject({
       Bell: expect.anything(),
       CircleUserRound: expect.anything(),
       LogOut: expect.anything(),
+      Search: expect.anything(),
+      ChevronLeft: expect.anything(),
+      ChevronDown: expect.anything(),
+      Menu: expect.anything(),
+      CircleHelp: expect.anything(),
     });
   });
 
@@ -102,6 +109,29 @@ describe('DashboardComponent', () => {
       }).not.toThrow();
     });
   });
+
+  describe('Navigation Links', () => {
+    it('should return patient help navigation links when currentUrl is help and role is Patient', () => {
+      component['userRole'].set(UserRole.Patient);
+      component['currentUrl'].set('help');
+      fixture.detectChanges();
+      expect(component['links']()).toEqual(patientHelpSupportNavigation);
+    });
+
+    it('should return provider help navigation links when currentUrl is help and role is Provider', () => {
+      component['userRole'].set(UserRole.Provider);
+      component['currentUrl'].set('help');
+      fixture.detectChanges();
+      expect(component['links']()).toEqual(providerHelpSupportNavigation);
+    });
+  });
+
+  describe('Support Navigation', () => {
+    it('should navigate to support page when handleSupportNaviagte is called', () => {
+      component['handleSupportNaviagte']();
+      expect(mockRouter.navigate).toHaveBeenCalledWith([endpoints.pages.support]);
+    });
+  });
 });
 
 describe('DashboardComponent as Provider', () => {
@@ -121,7 +151,7 @@ describe('DashboardComponent as Provider', () => {
           useValue: {
             events: of(new NavigationEnd(1, '/provider', '/provider')),
             url: '/provider',
-            navigate: jest.fn(),
+            navigate: jest.fn().mockResolvedValue(true),
             routerState: {
               snapshot: {
                 root: {},
@@ -162,9 +192,8 @@ describe('DashboardComponent as Provider', () => {
 
   describe('Logout functionality', () => {
     beforeEach(() => {
-      // eslint-disable-next-line @typescript-eslint/no-empty-function, no-empty-function
-      jest.spyOn(authService, 'logout').mockImplementation(() => {});
-      jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
+      jest.spyOn(authService, 'logout').mockReturnValue(of({}));
+      jest.spyOn(router, 'navigate').mockImplementation(() => Promise.resolve(true));
     });
 
     it('should call authService.logout()', () => {

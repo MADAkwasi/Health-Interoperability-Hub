@@ -7,6 +7,8 @@ export const endpoints = {
     verificationCodeResend: (email: string) => `auth/password/reset/resend?email=${email}`,
     verifyCode: (token: string) => `auth/password/reset/verify-token?token=${token}`,
     setPassword: 'auth/password/set', // NOSONAR
+    refresh: 'auth/refresh-token',
+    signout: 'auth/signout',
   },
   appointments: {
     getAppointments: (query: string) => `patients/visits/patient${query}`,
@@ -14,7 +16,11 @@ export const endpoints = {
     updateAppointment: (id: string, status: AppointmentStatus) =>
       `patients/visits/${id}/status?status=${status}`,
   },
-
+  admin: {
+    handleComplianceSettings: 'patients/admin/compliance-settings',
+    handleDeIdentificationSettings: 'patients/admin/deidentification-settings',
+    handleAuthenticationPolicies: 'auth/admin/auth-policy',
+  },
   user: {
     getInfo: 'auth/users/me/profile',
     updatePassword: 'auth/users/me/password', // NOSONAR
@@ -60,12 +66,33 @@ export const endpoints = {
     requestAccess: 'patients/consents',
     getConsent: (id: number) => `patients/consents/${id}`,
     handleNotes: 'patients/notes',
+    deleteNotes: (id: string) => `patients/notes/${id}`,
     postVisits: 'patients/visits',
     getVisits: 'patients/visits?size=20&sortDir=desc',
+    providerGetPatientVisits: (id: string) => `patients/visits/patient/${id}`,
+    getPatientVisits: 'patients/visits/patient',
+    getUpcomingVisits: 'patients/visits/upcoming/patient',
+    getRecentActivities: 'patients/my-recent-activity',
   },
   pages: {
     viewAllPatients: '/provider/patients',
     login: '/login',
+    unauthorized: '/unauthorized',
+    providerChatRoom: 'provider/patients/messages',
+    patientChatRoom: 'patient/appointments/message',
+    admin: '/admin',
+    patient: '/patient',
+    provider: '/provider',
+    patientRecords: '/patient/records',
+    patientAppointments: '/patient/appointments',
+    support: '/help/support',
+    patientAccountSettings: '/patient/account',
+  },
+  tickets: {
+    handleTickets: 'patients/tickets',
+    updateTicketStatus: (id: string) => `patients/tickets/${id}/status`,
+    getTicket: (id: string) => `patients/tickets/number/${id}`,
+    getUserTickets: 'patients/tickets/my-tickets',
   },
   pastientDocuments: {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,
@@ -74,6 +101,8 @@ export const endpoints = {
   labResults: {
     getLabResults: (id: string) => `patients/lab-results/patient/${id}`,
     addLabResults: 'patients/lab-results',
+    getPatientLabResults: (id: string) => `patients/lab-results/patient/${id}`,
+    downloadLabResult: (id: number) => `patients/lab-results/${id}/download`,
   },
   medications: {
     getMedications: (id: string) => `patients/medications/patient/${id}`,
