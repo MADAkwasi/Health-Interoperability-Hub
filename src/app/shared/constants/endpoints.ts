@@ -112,4 +112,8 @@ export const endpoints = {
     getLogs: (query: string) => `audit/logs${query}`,
     exportLogs: (query: string) => `audit/logs/export${query}`,
   },
+  consents: {
+    getActiveSharing: `patients/consents/granted`,
+    getPendingSharing: (query: string) => `patients/consents/pending${query}`,
+  },
 };
