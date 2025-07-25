@@ -107,8 +107,8 @@
       }
 
       @if (currentUrl() !== 'help') {
-        <app-button title="user-btn" variant="tertiary" customStyles="!p-0">
-          <lucide-icon [img]="icons.Bell" [size]="20" color="#69533f" class="mr-2" />
+        <app-button title="user-btn" variant="tertiary" customStyles="!p-0" class="mr-2">
+          <lucide-icon [img]="icons.Bell" [size]="20" color="#69533f" />
         </app-button>
 
         <app-button
@@ -116,10 +116,11 @@
           variant="tertiary"
           customStyles="!p-0"
           (clickEvent)="handleSupportNaviagte()"
+          class="mr-2"
         >
-          <lucide-icon [img]="icons.CircleHelp" [size]="20" color="#69533f" class="mr-2" />
+          <lucide-icon [img]="icons.CircleHelp" [size]="20" color="#69533f" />
         </app-button>
-        <div class="flex items-center gap-2 ml-4">
+        <div class="flex items-center gap-2 ml-1">
           <lucide-icon [img]="icons.CircleUserRound" [size]="20" color="#69533f" />
           <p>{{ userInfo()?.lastName ?? 'N/A' }}</p>
         </div>
@@ -144,7 +145,7 @@
         </ul>
       }
     </header>
-    <div class="overflow-y-scroll h-[calc(100vh-64px)]" #scrollContainer>
+    <div class="overflow-y-scroll h-[calc(100vh-64px)] relative" #scrollContainer>
       @if (currentUrl() === 'help') {
         <a [routerLink]="'/' + userRole()">
           <div class="flex items-center gap-3 text-medium font-medium mx-6 mt-4">

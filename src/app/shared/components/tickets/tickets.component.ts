@@ -8,11 +8,19 @@ import { ThemedLoaderComponent } from '../themed-loader/themed-loader.component'
 import { LucideAngularModule, Trash2 } from 'lucide-angular';
 import { ButtonComponent } from '../button/button.component';
 import { CommonModule } from '@angular/common';
+import { FilterInputComponent } from '../filter/filter.component';
+import { ticketFilterOptions } from '@shared/constants/filters';
 
 @Component({
   selector: 'app-tickets-page',
   standalone: true,
-  imports: [ThemedLoaderComponent, LucideAngularModule, ButtonComponent, CommonModule],
+  imports: [
+    ThemedLoaderComponent,
+    LucideAngularModule,
+    ButtonComponent,
+    CommonModule,
+    FilterInputComponent,
+  ],
   templateUrl: './tickets.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -22,6 +30,7 @@ export class TicketsPageComponent implements OnInit {
   protected readonly isFetchingTickets = signal(false);
   protected readonly icons = { Trash2 };
   protected readonly tickets = signal<SupportTicket[]>([]);
+  protected readonly filters = ticketFilterOptions.slice();
 
   ngOnInit(): void {
     this.fetchTickets();

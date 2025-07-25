@@ -1,4 +1,9 @@
-<main class="p-6">
+<app-filter-input
+  [filterOptions]="filters"
+  class="absolute top-3 right-6 w-[30%] md:w-[25%] lg:w-[20%]"
+/>
+
+<main class="p-6 mt-3">
   @if (isFetchingTickets()) {
     <div class="flex justify-center items-center mt-40">
       <app-themed-loader />
