@@ -54,7 +54,7 @@ describe('SlideToggleComponent', () => {
     });
 
     it('should not toggle when disabled', () => {
-      component.disabled.set(true);
+      fixture.componentRef.setInput('disabled', true);
       component.toggle();
       expect(component.isOn()).toBe(false);
     });
@@ -80,13 +80,6 @@ describe('SlideToggleComponent', () => {
       component.registerOnTouched(mockFn);
       component.toggle();
       expect(mockFn).toHaveBeenCalled();
-    });
-
-    it('should set disabled state', () => {
-      component.setDisabledState(true);
-      expect(component.disabled()).toBe(true);
-      component.setDisabledState(false);
-      expect(component.disabled()).toBe(false);
     });
   });
 

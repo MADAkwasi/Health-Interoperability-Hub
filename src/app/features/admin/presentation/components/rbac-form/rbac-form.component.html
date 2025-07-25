@@ -4,13 +4,14 @@
     description="Configure and manage RBAC policies"
   />
 
-  <form class="flex flex-col gap-2" [formGroup]="rbacForm">
+  <form class="flex flex-col gap-2" [formGroup]="rbacForm" (ngSumbit)="onSubmit()">
     <h3 class="font-bold text-lg">Authentication Policy</h3>
 
     <app-input
       id="password-expiry-field"
       label="Password Expiry (days)"
       [control]="rbacForm.controls.passwordExpiry"
+      [isDisabled]="isFetchingPolicies() || isUpdatingPolicies()"
       [errorMessage]="checkFieldErrors(rbacForm, 'passwordExpiry') ?? ''"
     />
 
@@ -18,11 +19,15 @@
       id="lockout-threshold-field"
       label="Lockout Threshold (attempts)"
       [control]="rbacForm.controls.lockoutThreshold"
+      [isDisabled]="isFetchingPolicies() || isUpdatingPolicies()"
       [errorMessage]="checkFieldErrors(rbacForm, 'lockoutThreshold') ?? ''"
     />
 
     <div class="flex items-center gap-2 mt-2">
-      <app-slide-toggle [formControl]="rbacForm.controls.enableAfterFailedAttempts" />
+      <app-slide-toggle
+        [formControl]="rbacForm.controls.enableAfterFailedAttempts"
+        [disabled]="isFetchingPolicies() || isUpdatingPolicies()"
+      />
       <p class="font-bold">Enable account lockout after failed attempts</p>
     </div>
 
