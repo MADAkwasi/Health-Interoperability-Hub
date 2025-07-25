@@ -14,4 +14,8 @@ export class TicketService {
   public createTicket(ticket: { title: string; description: string }): Observable<SupportTicket> {
     return this.apiService.post<SupportTicket>(this.baseUrl, this.endpoints.handleTickets, ticket);
   }
+
+  public getUserTickets(): Observable<SupportTicket[]> {
+    return this.apiService.get<SupportTicket[]>(this.baseUrl, this.endpoints.handleTickets);
+  }
 }

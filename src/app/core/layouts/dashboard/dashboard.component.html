@@ -78,7 +78,12 @@
       </div>
     }
   </div>
-  <section class="w-[80%]" [ngClass]="{ 'w-[100%] lg:w-[80%]': userRole() === 'patient' }">
+  <section
+    [ngClass]="{
+      'w-[100%] lg:w-[80%]': userRole() === 'patient',
+      'w-[80%]': userRole() !== 'patient',
+    }"
+  >
     <header
       class="flex justify-end items-center py-4 pl-10 border-b border-primary gap-4 bg-tertiary"
       [ngClass]="{
@@ -102,7 +107,18 @@
       }
 
       @if (currentUrl() !== 'help') {
-        <lucide-icon [img]="icons.Bell" [size]="20" color="#69533f" />
+        <app-button title="user-btn" variant="tertiary" customStyles="!p-0">
+          <lucide-icon [img]="icons.Bell" [size]="20" color="#69533f" class="mr-2" />
+        </app-button>
+
+        <app-button
+          title="user-btn"
+          variant="tertiary"
+          customStyles="!p-0"
+          (clickEvent)="handleSupportNaviagte()"
+        >
+          <lucide-icon [img]="icons.CircleHelp" [size]="20" color="#69533f" class="mr-2" />
+        </app-button>
         <div class="flex items-center gap-2 ml-4">
           <lucide-icon [img]="icons.CircleUserRound" [size]="20" color="#69533f" />
           <p>{{ userInfo()?.lastName ?? 'N/A' }}</p>

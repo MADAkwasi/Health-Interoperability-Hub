@@ -30,6 +30,7 @@ import {
   Bell,
   ChevronDown,
   ChevronLeft,
+  CircleHelp,
   CircleUserRound,
   LogOut,
   LucideAngularModule,
@@ -62,6 +63,7 @@ export class DashboardComponent implements OnInit {
     ChevronLeft,
     ChevronDown,
     Menu,
+    CircleHelp,
   };
   protected readonly currentUrl = signal('');
 
@@ -102,5 +104,9 @@ export class DashboardComponent implements OnInit {
   protected handleLogout(): void {
     this.authService.logout().subscribe();
     this.router.navigate([this.endpoints.login]);
+  }
+
+  protected handleSupportNaviagte(): void {
+    this.router.navigate([this.endpoints.support]);
   }
 }

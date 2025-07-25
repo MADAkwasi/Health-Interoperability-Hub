@@ -54,7 +54,10 @@ export class SupportPageComponent implements OnInit {
       .createTicket({ title, description })
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
-        next: () => this.toast.show(operations.success, status.success, messages.ticketCreated),
+        next: () => {
+          this.toast.show(operations.success, status.success, messages.ticketCreated);
+          this.ticketForm.reset();
+        },
         error: () => this.toast.show(operations.fail, status.error, messages.ticketFailed),
       });
   }

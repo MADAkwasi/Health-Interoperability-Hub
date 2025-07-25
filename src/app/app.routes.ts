@@ -59,6 +59,13 @@ export const APP_ROUTES: Routes = [
             (Default) => Default.SupportPageComponent,
           ),
       },
+      {
+        path: 'tickets',
+        loadComponent: () =>
+          import('@shared/components/tickets/tickets.component').then(
+            (Default) => Default.TicketsPageComponent,
+          ),
+      },
     ],
   },
   {

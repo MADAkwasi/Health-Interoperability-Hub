@@ -1,0 +1,37 @@
+<main class="p-6">
+  @if (isFetchingTickets()) {
+    <div class="flex justify-center items-center mt-40">
+      <app-themed-loader />
+    </div>
+  } @else {
+    <div class="flex flex-col gap-4">
+      @for (ticket of tickets(); track $index) {
+        <div class="p-2 border border-primary rounded-md text-sm relative">
+          <h2 class="text-lg font-medium mb-2">{{ ticket.title }}</h2>
+          <p class="text-secondary-black">Ticket ID: {{ ticket.ticketNumber }}</p>
+          <p>{{ ticket.description }}</p>
+
+          <span
+            class="absolute top-2 right-3 border py-1 px-3 rounded-2xl text-xs"
+            [ngClass]="{
+              'bg-green-1 border-green-2 text-green-3': ticket.status === 'CLOSED',
+              'bg-yellow-1 border-yellow-2 text-yellow-3': ticket.status === 'OPEN',
+            }"
+            >{{ ticket.status === 'OPEN' ? 'In Progress' : 'Resolved' }}</span
+          >
+
+          @if (ticket.status === 'CLOSED') {
+            <app-button
+              title="Delete {{ ticket.title }} Ticket"
+              variant="tertiary"
+              customStyles="!p-0"
+              class="bottom-2 right-3 absolute"
+            >
+              <lucide-icon [img]="icons.Trash2" [size]="20" color="#69533F" />
+            </app-button>
+          }
+        </div>
+      }
+    </div>
+  }
+</main>
