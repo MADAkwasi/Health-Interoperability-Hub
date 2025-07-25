@@ -1,11 +1,11 @@
-<div>
+<div class="flex flex-col gap-6">
   <app-sharing-table
     title="Active Sharing Permissions"
     headerImagePath="/images/share.svg"
     subtitle="Manage who has access to your health records"
     showActionType="REVOKE"
-    [data]="allRows()"
-    [columns]="columns()"
+    [data]="activeSharingData()"
+    [columns]="activeSharingColumns()"
     (actionClick)="onActionClick($event)"
   />
 
@@ -17,8 +17,8 @@
     [showSearchInput]="true"
     showActionType="GRANT"
     (searchChange)="onSearchChange($event)"
-    [data]="allRows()"
-    [columns]="columns()"
+    [data]="pendingSharingData()"
+    [columns]="pendingSharingColumns()"
     (actionClick)="onActionClick($event)"
   />
 </div>
