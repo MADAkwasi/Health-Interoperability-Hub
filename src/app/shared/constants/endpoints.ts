@@ -82,6 +82,7 @@ export const endpoints = {
     patientRecords: '/patient/records',
     patientAppointments: '/patient/appointments',
     support: '/help/support',
+    patientAccountSettings: '/patient/account',
   },
   tickets: {
     handleTickets: 'patients/tickets',

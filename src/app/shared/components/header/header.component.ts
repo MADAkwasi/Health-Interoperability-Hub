@@ -58,7 +58,7 @@ export class HeaderComponent implements OnInit {
   }
 
   protected handleProfileNavigate(): void {
-    this.router.navigate(['/patient/account']);
+    this.router.navigate([this.endpoints.patientAccountSettings]);
     this.isMenuOpen.set(false);
   }
 
