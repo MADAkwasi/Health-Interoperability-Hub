@@ -4,7 +4,7 @@ import { TableColumn, TableRow } from '@shared/models/sharing-table';
 import { FormControl } from '@angular/forms';
 import { ConsentService } from '@core/services/consent/consent.service';
 import { ToastService } from '@core/services/toast/toast.service';
-import { ConsentBase, PageableData } from '@shared/models/consent';
+import { ConsentBase, ConsentStatus, PageableData } from '@shared/models/consent';
 import { ActivatedRoute } from '@angular/router';
 import { toastNotifications, ToastStatus } from '@shared/constants/toast';
 
@@ -34,6 +34,7 @@ export class ManageConsentComponent implements OnInit {
     { key: 'providerName', label: 'Provider Name' },
     { key: 'providerPhoneNumber', label: 'Phone' },
     { key: 'consentedOn', label: 'Granted Date' },
+    { key: 'nameRole', label: 'nameRole' },
   ]);
 
   public readonly pendingSharingColumns = signal<TableColumn[]>([
@@ -47,6 +48,7 @@ export class ManageConsentComponent implements OnInit {
       providerName: appointment.providerName,
       providerPhoneNumber: appointment.providerPhoneNumber,
       consentedOn: appointment.consentedOn,
+      nameRole: appointment.providerDepartment,
     })),
   );
   public readonly pendingSharingData = computed(() =>
@@ -129,6 +131,36 @@ export class ManageConsentComponent implements OnInit {
           toastNotifications.faildOperations.fetch,
           toastNotifications.status.error as ToastStatus,
           toastNotifications.messages.fetchFailed,
+        );
+      },
+    });
+  }
+
+  public updateSharingStatus(id: string, status: string): void {
+    this.consentService.updateSharingStatus(id, status as ConsentStatus).subscribe({
+      next: () => {
+        this.toast.show(
+          toastNotifications.operations.update,
+          toastNotifications.status.success as ToastStatus,
+          toastNotifications.messages.recordUpdated,
+        );
+        this.getPendingSharing();
+        this.getActiveSharing();
+      },
+      error: (e) => {
+        if (e.status === 404) {
+          this.toast.show(
+            toastNotifications.faildOperations.update,
+            toastNotifications.status.error as ToastStatus,
+            e.message,
+          );
+          return;
+        }
+
+        this.toast.show(
+          toastNotifications.faildOperations.update,
+          toastNotifications.status.error as ToastStatus,
+          toastNotifications.messages.updateFailed,
         );
       },
     });

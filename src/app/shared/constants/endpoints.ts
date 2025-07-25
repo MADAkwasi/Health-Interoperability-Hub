@@ -115,5 +115,6 @@ export const endpoints = {
   consents: {
     getActiveSharing: `patients/consents/granted`,
     getPendingSharing: (query: string) => `patients/consents/pending${query}`,
+    updateSharingStatus: (id: string) => `patients/consents/${id}`,
   },
 };

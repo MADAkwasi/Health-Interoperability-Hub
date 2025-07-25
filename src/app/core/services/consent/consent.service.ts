@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { environment } from '@core/environments/environments';
 import { endpoints } from '@shared/constants/endpoints';
 import { ApiService } from '../api/api.service';
-import { PageableData, SharingResponseData } from '@shared/models/consent';
+import { ConsentStatus, PageableData, SharingResponseData } from '@shared/models/consent';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -33,5 +33,11 @@ export class ConsentService {
       this.baseUrl,
       this.endpoints.getPendingSharing(queryString),
     );
+  }
+
+  updateSharingStatus(id: string, status: ConsentStatus): Observable<void> {
+    return this.apiService.patch<void>(this.baseUrl, this.endpoints.updateSharingStatus(id), {
+      status: status,
+    });
   }
 }
