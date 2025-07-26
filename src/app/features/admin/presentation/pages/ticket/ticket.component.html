@@ -1,0 +1,30 @@
+<main class="px-6 py-10">
+  <a routerLink="/admin/support-n-feedbacks">
+    <div class="flex items-center gap-3 text-medium font-medium">
+      <lucide-icon [img]="icons.ChevronLeft" [size]="18" color="#3d3d3d" />
+      <p>Back to home</p>
+    </div>
+  </a>
+
+  <form class="flex gap-3 flex-col mt-6" [formGroup]="ticketForm" (ngSubmit)="onSubmit()">
+    <app-input id="ticket-title-field" label="Title" [control]="ticketForm.controls.title" />
+
+    <div>
+      <label for="" class="inline-block mb-3 text-sm">Description</label>
+      <textarea
+        class="w-full border border-primary rounded-md px-3 py-1 focus:outline-0 text-sm placeholder:text-[#464646]"
+        rows="6"
+        [formControl]="ticketForm.controls.description"
+      ></textarea>
+    </div>
+
+    <app-button
+      title="Submit support ticket"
+      class="ml-auto mt-3"
+      type="submit"
+      [disabled]="isSubmitting()"
+      [loading]="isSubmitting()"
+      >Resolve Issue</app-button
+    >
+  </form>
+</main>

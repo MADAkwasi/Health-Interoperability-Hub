@@ -1,6 +1,7 @@
 import { DashboardNavigation } from '@shared/models/dashboard';
 import {
   Calendar,
+  CircleHelp,
   ClipboardCheck,
   Files,
   Home,
@@ -29,6 +30,11 @@ export const adminDashboardNavigation: DashboardNavigation[] = [
     label: 'User Management',
     icon: Users,
     route: '/admin/users',
+  },
+  {
+    label: 'Support & Feedbacks',
+    icon: CircleHelp,
+    route: '/admin/support-n-feedbacks',
   },
   {
     label: 'System Settings',
@@ -65,8 +71,8 @@ export const patientHelpSupportNavigation: DashboardNavigation[] = [
     label: 'Getting Started',
     icon: LogOut,
     children: [
-      { label: 'About HealthZip', route: '' },
-      { label: 'Authentications', route: '' },
+      { label: 'About HealthZip', route: '/help/getting-started' },
+      { label: 'Authentications', route: '/help/getting-started' },
     ],
   },
   {
@@ -113,8 +119,8 @@ export const providerHelpSupportNavigation: DashboardNavigation[] = [
     label: 'Getting Started',
     icon: LogOut,
     children: [
-      { label: 'About HealthZip', route: '' },
-      { label: 'Authentications', route: '' },
+      { label: 'About HealthZip', route: '/help/getting-started', fragment: 'about-started' },
+      { label: 'Authentications', route: '/help/getting-started', fragment: 'authentications' },
     ],
   },
   {
