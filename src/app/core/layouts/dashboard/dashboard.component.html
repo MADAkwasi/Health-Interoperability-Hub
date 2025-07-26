@@ -5,22 +5,25 @@
   >
     <img src="logo.png" alt="Health Zip Logo" class="w-24 h-24" />
     <ul class="flex flex-col gap-2 w-[80%] 2xl:gap-3">
-      @if (currentUrl() === 'help') {
+      @if (currentUrl()[1] === 'help') {
         @for (link of links(); track $index) {
-          <li
-            [routerLink]="link.route"
-            routerLinkActive="bg-primary rounded-md text-typo-active font-bold"
-            [routerLinkActiveOptions]="{ exact: true }"
-          >
+          <li>
             <details
               class="group px-4 py-3 flex flex-col w-full gap-2 cursor-pointer text-sm 2xl:text-base"
+              [open]="isAnyChildRouteActive(getChildRoutes(link))"
             >
-              <summary class="flex items-center gap-2 relative">
+              <summary
+                class="relative flex items-center gap-2"
+                [ngClass]="{
+                  'px-4 py-3 cursor-pointer text-sm 2xl:text-base bg-primary rounded-md text-typo-active font-bold':
+                    isAnyChildRouteActive(getChildRoutes(link)),
+                }"
+              >
                 <lucide-icon [img]="link.icon" [size]="20" color="#69533f" />
                 <a>{{ link.label }}</a>
 
                 <span
-                  class="absolute right-0 top-1/2 -translate-y-1/2 w-[18px] h-[18px] origin-center transition-transform duration-300 group-open:rotate-180"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 w-[18px] h-[18px] origin-center transition-transform duration-300 group-open:rotate-180"
                 >
                   <lucide-icon [img]="icons.ChevronDown" [size]="18" color="#69533f" />
                 </span>
@@ -29,7 +32,7 @@
               <ul class="flex flex-col gap-4 ml-6 mt-3">
                 @for (child of link.children; track $index) {
                   <li>
-                    <a>{{ child.label }}</a>
+                    <a [routerLink]="child.route" [fragment]="child.fragment">{{ child.label }}</a>
                   </li>
                 }
               </ul>
@@ -55,7 +58,7 @@
       }
     </ul>
 
-    @if (currentUrl() !== 'help') {
+    @if (currentUrl()[1] !== 'help') {
       <div class="flex flex-col items-center justify-center mt-auto w-[80%]">
         <div class="flex items-center gap-3 w-full">
           <img src="/images/doctor.jpg" alt="user's profile" class="w-11 h-11 rounded-full mt-4" />
@@ -63,7 +66,7 @@
             <p class="text-center text-sm font-semibold mt-2">
               {{ userInfo() ? 'Dr. ' + userInfo()?.firstName + ' ' + userInfo()?.lastName : 'N/A' }}
             </p>
-            <p class="text-xs">Cardiologist</p>
+            <p class="text-xs">{{ userInfo()?.title ?? 'N/A' }}</p>
           </div>
         </div>
         <app-button
@@ -87,12 +90,12 @@
     <header
       class="flex justify-end items-center py-4 pl-10 border-b border-primary gap-4 bg-tertiary"
       [ngClass]="{
-        'pr-10': currentUrl() === 'help',
-        'pr-20': currentUrl() !== 'help',
+        'pr-10': currentUrl()[1] === 'help',
+        'pr-20': currentUrl()[1] !== 'help',
         'pr-4 lg:pr-10 pl-6 lg:pl-10': userRole() === 'patient',
       }"
     >
-      @if (currentUrl() === 'help') {
+      @if (currentUrl()[1] === 'help') {
         <div class="mr-auto w-[30%]" [ngClass]="{ 'w-[55%] lg:w-[30%]': userRole() === 'patient' }">
           <app-input
             id="ticket-search-field"
@@ -106,20 +109,22 @@
         </div>
       }
 
-      @if (currentUrl() !== 'help') {
+      @if (currentUrl()[1] !== 'help') {
         <app-button title="user-btn" variant="tertiary" customStyles="!p-0" class="mr-2">
           <lucide-icon [img]="icons.Bell" [size]="20" color="#69533f" />
         </app-button>
 
-        <app-button
-          title="user-btn"
-          variant="tertiary"
-          customStyles="!p-0"
-          (clickEvent)="handleSupportNaviagte()"
-          class="mr-2"
-        >
-          <lucide-icon [img]="icons.CircleHelp" [size]="20" color="#69533f" />
-        </app-button>
+        @if (userRole() !== 'admin') {
+          <app-button
+            title="user-btn"
+            variant="tertiary"
+            customStyles="!p-0"
+            (clickEvent)="handleSupportNaviagte()"
+            class="mr-2"
+          >
+            <lucide-icon [img]="icons.CircleHelp" [size]="20" color="#69533f" />
+          </app-button>
+        }
         <div class="flex items-center gap-2 ml-1">
           <lucide-icon [img]="icons.CircleUserRound" [size]="20" color="#69533f" />
           <p>{{ userInfo()?.lastName ?? 'N/A' }}</p>
@@ -146,7 +151,7 @@
       }
     </header>
     <div class="overflow-y-scroll h-[calc(100vh-64px)] relative" #scrollContainer>
-      @if (currentUrl() === 'help') {
+      @if (currentUrl()[2] === 'support' || currentUrl()[2] === 'tickets') {
         <a [routerLink]="'/' + userRole()">
           <div class="flex items-center gap-3 text-medium font-medium mx-6 mt-4">
             <lucide-icon [img]="icons.ChevronLeft" [size]="18" color="#3d3d3d" />
