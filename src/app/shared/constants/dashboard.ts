@@ -127,17 +127,21 @@ export const providerHelpSupportNavigation: DashboardNavigation[] = [
     label: 'Patients',
     icon: Files,
     children: [
-      { label: 'Viewing Patients Details', route: '' },
-      { label: 'Messaging Patients', route: '' },
+      {
+        label: 'Viewing Patients Details',
+        route: '/help/patients',
+        fragment: 'patient-information',
+      },
+      { label: 'Messaging Patients', route: '/help/patients', fragment: 'secure-messaging' },
     ],
   },
   {
     label: 'Account',
     icon: User,
     children: [
-      { label: 'Viewing Profile', route: '' },
-      { label: 'Access Security', route: '' },
-      { label: 'Preferences', route: '' },
+      { label: 'Viewing Profile', route: '/help/account', fragment: 'notification-preferences' },
+      { label: 'Access Security', route: '/help/account', fragment: 'security-settings' },
+      { label: 'Preferences', route: '/help/account', fragment: 'profile-management' },
     ],
   },
 ];

@@ -79,7 +79,6 @@ export const APP_ROUTES: Routes = [
           import('@shared/components/help-support-pages/patients/patients-support.component').then(
             (Default) => Default.PatientSupportPageComponent,
           ),
-        canActivate: [AuthGuard, RoleGuard],
         data: { roles: ['provider'] },
       },
       {

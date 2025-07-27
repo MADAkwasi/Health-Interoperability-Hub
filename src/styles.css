@@ -50,7 +50,6 @@ body {
   box-sizing: border-box;
   font-family: 'Lato', sans-serif;
   color: #525252;
-  overflow: hidden;
 }
 
 summary {
@@ -67,4 +66,27 @@ summary::-webkit-details-marker {
 }
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+.video-fallback {
+  display: none;
+  padding: 1rem;
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+}
+
+video:not([controls]) .video-fallback {
+  display: block;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
