@@ -79,38 +79,38 @@ export const patientHelpSupportNavigation: DashboardNavigation[] = [
     label: 'Records',
     icon: Files,
     children: [
-      { label: 'View Lab Result', route: '' },
-      { label: 'View Medication', route: '' },
-      { label: 'View Visit History', route: '' },
+      { label: 'View Lab Result', route: '/help/records', fragment: '' },
+      { label: 'View Medication', route: '/help/records', fragment: '' },
+      { label: 'View Visit History', route: '/help/records', fragment: '' },
     ],
   },
   {
     label: 'Sharing',
     icon: Upload,
     children: [
-      { label: 'Manage Consent', route: '' },
-      { label: 'Sharing History', route: '' },
-      { label: 'Emergency Contact', route: '' },
+      { label: 'Manage Consent', route: '/help/sharing', fragment: '' },
+      { label: 'Sharing History', route: '/help/sharing', fragment: '' },
+      { label: 'Emergency Contact', route: '/help/sharing', fragment: '' },
     ],
   },
   {
     label: 'Appointments',
     icon: Calendar,
-    children: [{ label: 'View Appointments', route: '' }],
+    children: [{ label: 'View Appointments', route: '/help/appointments', fragment: '' }],
   },
   {
     label: 'Account',
     icon: User,
     children: [
-      { label: 'Viewing Profile', route: '' },
-      { label: 'Access Security', route: '' },
-      { label: 'Preferences', route: '' },
+      { label: 'Viewing Profile', route: '/help/account', fragment: 'notification-preferences' },
+      { label: 'Access Security', route: '/help/account', fragment: 'security-settings' },
+      { label: 'Preferences', route: '/help/account', fragment: 'profile-management' },
     ],
   },
   {
     label: 'Chat',
     icon: MessageCircle,
-    children: [{ label: 'View Chats', route: '' }],
+    children: [{ label: 'View Chats', route: '/help/chat', fragment: '' }],
   },
 ];
 
