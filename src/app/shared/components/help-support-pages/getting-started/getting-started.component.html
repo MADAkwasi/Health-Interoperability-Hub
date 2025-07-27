@@ -19,10 +19,34 @@
       </div>
 
       <div class="w-[45%]">
-        <video controls>
-          <!--NOSONAR -->
+        <video controls aria-labelledby="video1-title" aria-describedby="video1-desc">
           <source src="/videos/sample.mp4" type="video/mp4" />
+
+          <track kind="subtitles" src="" srclang="en" label="English" default />
+
+          <div class="video-fallback" aria-labelledby="video1-fallback-title">
+            <h3 id="video1-fallback-title">Video Not Available</h3>
+            <p>
+              The video demonstration is not available. Please
+              <a href="/videos/sample.mp4">download the video file</a> or read the transcript below.
+            </p>
+            <div id="video1-desc" class="video-transcript">
+              <h4>Video Transcript: Patient Information Navigation</h4>
+              <p>
+                [Detailed text description of all visual and auditory content in the video,
+                including narration, on-screen text, and important visual elements]
+              </p>
+            </div>
+          </div>
         </video>
+
+        <div class="sr-only">
+          <h2 id="video1-title">Patient Information Navigation Tutorial</h2>
+          <p>
+            This 2-minute video demonstrates how to search for patients and view their medical
+            records in HealthZip.
+          </p>
+        </div>
       </div>
     </div>
 

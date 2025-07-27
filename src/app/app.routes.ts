@@ -49,8 +49,8 @@ export const APP_ROUTES: Routes = [
       import('@core/layouts/dashboard/dashboard.component').then(
         (Default) => Default.DashboardComponent,
       ),
-    // canActivate: [AuthGuard, RoleGuard],
-    // data: { roles: ['patient', 'provider'] },
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['patient', 'provider'] },
     children: [
       {
         path: 'support',
@@ -72,6 +72,22 @@ export const APP_ROUTES: Routes = [
           import(
             '@shared/components/help-support-pages/getting-started/getting-started.component'
           ).then((Default) => Default.GettingStartedPageComponent),
+      },
+      {
+        path: 'patients',
+        loadComponent: () =>
+          import('@shared/components/help-support-pages/patients/patients-support.component').then(
+            (Default) => Default.PatientSupportPageComponent,
+          ),
+        canActivate: [AuthGuard, RoleGuard],
+        data: { roles: ['provider'] },
+      },
+      {
+        path: 'account',
+        loadComponent: () =>
+          import('@shared/components/help-support-pages/account/account-support.component').then(
+            (Default) => Default.AccountSupportPageComponent,
+          ),
       },
     ],
   },
