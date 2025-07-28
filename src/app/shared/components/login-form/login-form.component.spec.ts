@@ -150,7 +150,7 @@ describe('LoginFormComponent', () => {
     });
 
     it('should show error toast when login fails', () => {
-      const error = { error: { message: 'Invalid credentials' } };
+      const error = { message: 'Invalid credentials' };
       component['authForm'].setValue({ email: 'test@example.com', password: 'Exactly12!!!!' });
       authService.login.mockReturnValue(throwError(() => error));
 

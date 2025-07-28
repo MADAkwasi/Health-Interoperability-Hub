@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { TabsComponent } from '@shared/components/tabs/tabs.component';
 import { TabComponent } from '@shared/components/tab/tab.component';
 import { SecuritySettingsComponent } from '@shared/components/security-settings/security-settings.component';
@@ -6,6 +6,8 @@ import { ChevronRight, LucideAngularModule } from 'lucide-angular';
 import { RouterModule } from '@angular/router';
 import { NotificationSettingsComponent } from '@shared/components/notification-settings/notification-settings.component';
 import { ProfileSettingsComponent } from '../../components/profile-settings/profile-settings.component';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { SeoService } from '@core/services/seo/seo.service';
 
 @Component({
   selector: 'app-account-page',
@@ -22,6 +24,21 @@ import { ProfileSettingsComponent } from '../../components/profile-settings/prof
   templateUrl: './account.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AccountPageComponent {
+export class AccountPageComponent implements OnInit {
+  private readonly seo = inject(SeoService);
+  private readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === 'Patient Profile Settings',
+  );
   protected readonly icons = { ChevronRight };
+
+  ngOnInit(): void {
+    const { title, description, url, keywords } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
+  }
 }

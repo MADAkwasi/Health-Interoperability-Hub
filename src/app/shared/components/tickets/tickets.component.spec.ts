@@ -11,11 +11,15 @@ import { of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { SupportTicket } from '@shared/models/tickets';
 import { ticketFilterOptions } from '@shared/constants/filters';
+import { AuthService } from '@core/services/auth/auth.service';
+import { UserRole } from '@shared/models/userRoles';
+import { SeoService } from '@core/services/seo/seo.service';
 
 describe('TicketsPageComponent', () => {
   let component: TicketsPageComponent;
   let fixture: ComponentFixture<TicketsPageComponent>;
   let mockTicketService: jest.Mocked<Partial<TicketService>>;
+  let mockAuthService: jest.Mocked<Partial<AuthService>>;
   let mockToastService: jest.Mocked<Partial<ToastService>>;
 
   const mockTickets: SupportTicket[] = [
@@ -52,6 +56,10 @@ describe('TicketsPageComponent', () => {
       getUserTickets: jest.fn().mockReturnValue(of(mockTickets).pipe(delay(100))),
     };
 
+    mockAuthService = {
+      getUserRole: jest.fn().mockReturnValue(UserRole.Patient),
+    };
+
     mockToastService = {
       show: jest.fn(),
     };
@@ -66,6 +74,7 @@ describe('TicketsPageComponent', () => {
         TicketsPageComponent,
       ],
       providers: [
+        { provide: AuthService, useValue: mockAuthService },
         { provide: TicketService, useValue: mockTicketService },
         { provide: ToastService, useValue: mockToastService },
       ],
@@ -132,5 +141,61 @@ describe('TicketsPageComponent', () => {
 
       expect(fixture.nativeElement.querySelector('app-themed-loader')).toBeNull();
     }));
+  });
+
+  describe('Metadata Selection', () => {
+    const mockSeoMetadata = [
+      { title: 'My Tickets - Patient Portal' },
+      { title: 'Support Tickets - Provider Portal' },
+    ];
+
+    beforeEach(() => {
+      jest.mock('@shared/constants/seo', () => ({
+        PAGES_SEO_METADATA: mockSeoMetadata,
+      }));
+    });
+
+    it('should select patient metadata for patient role', () => {
+      mockAuthService.getUserRole.mockReturnValue(UserRole.Patient);
+      fixture = TestBed.createComponent(TicketsPageComponent);
+      component = fixture.componentInstance;
+
+      expect(component['metadata']?.title).toBe('My Tickets - Patient Portal');
+    });
+
+    it('should select provider metadata for provider role', () => {
+      mockAuthService.getUserRole.mockReturnValue(UserRole.Provider);
+      fixture = TestBed.createComponent(TicketsPageComponent);
+      component = fixture.componentInstance;
+
+      expect(component['metadata']?.title).toBe('Support Tickets - Provider Portal');
+    });
+
+    it('should not select metadata for other roles', () => {
+      mockAuthService.getUserRole.mockReturnValue(UserRole.Admin);
+      fixture = TestBed.createComponent(TicketsPageComponent);
+      component = fixture.componentInstance;
+
+      expect(component['metadata']).toBeUndefined();
+    });
+  });
+
+  describe('SEO Initialization', () => {
+    let mockSeoService: jest.Mocked<SeoService>;
+
+    beforeEach(() => {
+      mockSeoService = {
+        updateMetaData: jest.fn(),
+      } as unknown as jest.Mocked<SeoService>;
+
+      TestBed.overrideProvider(SeoService, { useValue: mockSeoService });
+      fixture = TestBed.createComponent(TicketsPageComponent);
+      component = fixture.componentInstance;
+    });
+
+    it('should call updateMetaData on init', () => {
+      component.ngOnInit();
+      expect(mockSeoService.updateMetaData).toHaveBeenCalled();
+    });
   });
 });
