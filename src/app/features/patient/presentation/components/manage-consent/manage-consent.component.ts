@@ -15,49 +15,52 @@ import { toastNotifications, ToastStatus } from '@shared/constants/toast';
   templateUrl: './manage-consent.component.html',
 })
 export class ManageConsentComponent implements OnInit {
-  public readonly consentService = inject(ConsentService);
-  public readonly toast = inject(ToastService);
+  private readonly consentService = inject(ConsentService);
+  private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
 
-  public readonly searchControl = signal(new FormControl(''));
-
-  public readonly appointments = signal<ConsentBase[]>([]);
-  public readonly totalRecords = signal<number>(0);
-  public readonly numOfPages = signal<number>(1);
-  public readonly currentPage = signal(0);
-  public readonly loadingActiveSharing = signal<boolean>(false);
-  public readonly loadingPendingSharing = signal<boolean>(false);
-
-  public itemsPerPage = 12;
-
-  public readonly activeSharingColumns = signal<TableColumn[]>([
+  private readonly searchControl = signal(new FormControl(''));
+  protected readonly pendingConsents = signal<ConsentBase[]>([]);
+  protected readonly ActiveConsents = signal<ConsentBase[]>([]);
+  protected readonly totalRecords = signal<number>(0);
+  protected readonly numOfPages = signal<number>(1);
+  protected readonly currentPage = signal(0);
+  protected readonly loadingActiveSharing = signal<boolean>(false);
+  protected readonly loadingPendingSharing = signal<boolean>(false);
+  protected readonly updatingIds = signal<number[]>([]);
+  protected readonly activeSharingColumns = signal<TableColumn[]>([
     { key: 'providerName', label: 'Provider Name' },
     { key: 'providerPhoneNumber', label: 'Phone' },
     { key: 'consentedOn', label: 'Granted Date' },
     { key: 'nameRole', label: 'nameRole' },
   ]);
-
-  public readonly pendingSharingColumns = signal<TableColumn[]>([
+  protected readonly pendingSharingColumns = signal<TableColumn[]>([
     { key: 'providerName', label: 'Provider Name' },
     { key: 'department', label: 'Department' },
     { key: 'phone', label: 'Phone' },
   ]);
 
-  public readonly activeSharingData = computed(() =>
-    this.appointments().map((appointment) => ({
-      providerName: appointment.providerName,
-      providerPhoneNumber: appointment.providerPhoneNumber,
-      consentedOn: appointment.consentedOn,
-      nameRole: appointment.providerDepartment,
+  protected readonly activeSharingData = computed(() =>
+    this.ActiveConsents().map((consent) => ({
+      providerName: consent.providerName,
+      providerPhoneNumber: consent.providerPhoneNumber,
+      consentedOn: consent.consentedOn ? new Date(consent.consentedOn).toLocaleDateString() : '',
+      nameRole: consent.providerDepartment,
+      id: consent.id,
+      providerId: consent.providerId,
     })),
   );
-  public readonly pendingSharingData = computed(() =>
-    this.appointments().map((appointment) => ({
-      providerName: appointment.providerName,
-      department: appointment.providerDepartment,
-      phone: appointment.providerPhoneNumber,
+  protected readonly pendingSharingData = computed(() =>
+    this.pendingConsents().map((consent) => ({
+      providerName: consent.providerName,
+      department: consent.providerDepartment,
+      phone: consent.providerPhoneNumber,
+      id: consent.id,
+      providerId: consent.providerId,
     })),
   );
+
+  private itemsPerPage = 6;
 
   constructor() {
     this.route.queryParams.subscribe((params) => {
@@ -68,16 +71,22 @@ export class ManageConsentComponent implements OnInit {
       if (pageSize > 0) this.itemsPerPage = pageSize;
       this.getPendingSharing();
     });
+
+    this.searchControl().valueChanges.subscribe(() => {
+      this.getPendingSharing();
+    });
   }
 
-  public getActiveSharing(): void {
-    this.loadingActiveSharing.set(true);
+  private fetchData() {
+    this.getActiveSharing();
+    this.getPendingSharing();
+  }
 
+  protected getActiveSharing(): void {
+    this.loadingActiveSharing.set(true);
     this.consentService.getActiveSharing().subscribe({
       next: (response) => {
-        this.appointments.set(response.data.content);
-        this.totalRecords.set(response.data.totalElements);
-        this.numOfPages.set(response.data.totalPages);
+        this.ActiveConsents.set(response.data.content);
         this.loadingActiveSharing.set(false);
       },
       error: (e) => {
@@ -100,18 +109,19 @@ export class ManageConsentComponent implements OnInit {
     });
   }
 
-  public getPendingSharing(): void {
+  protected getPendingSharing(): void {
     this.loadingPendingSharing.set(true);
     this.totalRecords.set(0);
     this.numOfPages.set(1);
     const queryParams: PageableData = {
       pageNumber: this.currentPage(),
       pageSize: this.itemsPerPage,
+      providerName: this.searchControl().value || undefined,
     };
 
     this.consentService.getPendingSharing(queryParams).subscribe({
       next: (response) => {
-        this.appointments.set(response.data.content);
+        this.pendingConsents.set(response.data.content);
         this.totalRecords.set(response.data.totalElements);
         this.numOfPages.set(response.data.totalPages);
         this.loadingPendingSharing.set(false);
@@ -136,45 +146,63 @@ export class ManageConsentComponent implements OnInit {
     });
   }
 
-  public updateSharingStatus(id: string, status: string): void {
-    this.consentService.updateSharingStatus(id, status as ConsentStatus).subscribe({
-      next: () => {
-        this.toast.show(
-          toastNotifications.operations.update,
-          toastNotifications.status.success as ToastStatus,
-          toastNotifications.messages.recordUpdated,
-        );
-        this.getPendingSharing();
-        this.getActiveSharing();
-      },
-      error: (e) => {
-        if (e.status === 404) {
-          this.toast.show(
-            toastNotifications.faildOperations.update,
-            toastNotifications.status.error as ToastStatus,
-            e.message,
-          );
-          return;
-        }
-
-        this.toast.show(
-          toastNotifications.faildOperations.update,
-          toastNotifications.status.error as ToastStatus,
-          toastNotifications.messages.updateFailed,
-        );
-      },
-    });
-  }
-
-  onSearchChange(value: string) {
+  protected onSearchChange(value: string) {
     this.searchControl().setValue(value);
   }
 
-  onActionClick(event: { action: string; row: TableRow; index: number }) {
-    console.warn(`Action: ${event.action}, Row:`, event.row, `Index: ${event.index}`);
+  protected onActionClick(event: { action: string; row: TableRow; index: number }) {
+    const consentId = event.row['id'] as number;
+    this.updatingIds.update((ids) => [...ids, consentId]);
+    const isActiveConsent = this.ActiveConsents().some((consent) => consent.id === consentId);
+    const isPendingConsent = this.pendingConsents().some((consent) => consent.id === consentId);
+
+    this.consentService
+      .updateSharingStatus(
+        consentId,
+        event.row['providerId'] as string,
+        event.action as ConsentStatus,
+      )
+      .subscribe({
+        next: () => {
+          this.toast.show(
+            toastNotifications.operations.update,
+            toastNotifications.status.success as ToastStatus,
+            toastNotifications.messages.recordUpdated,
+          );
+          if (isActiveConsent) {
+            this.ActiveConsents.update((consents) =>
+              consents.filter((consent) => consent.id !== consentId),
+            );
+            this.getPendingSharing();
+          } else if (isPendingConsent) {
+            this.pendingConsents.update((consents) =>
+              consents.filter((consent) => consent.id !== consentId),
+            );
+            this.getActiveSharing();
+          }
+
+          this.updatingIds.update((ids) => ids.filter((id) => id !== consentId));
+        },
+        error: (e) => {
+          this.updatingIds.update((ids) => ids.filter((id) => id !== consentId));
+          if (e.status === 404) {
+            this.toast.show(
+              toastNotifications.faildOperations.update,
+              toastNotifications.status.error as ToastStatus,
+              e.message,
+            );
+            return;
+          }
+          this.toast.show(
+            toastNotifications.faildOperations.update,
+            toastNotifications.status.error as ToastStatus,
+            toastNotifications.messages.updateFailed,
+          );
+        },
+      });
   }
 
   ngOnInit(): void {
-    this.getActiveSharing();
+    this.fetchData();
   }
 }
