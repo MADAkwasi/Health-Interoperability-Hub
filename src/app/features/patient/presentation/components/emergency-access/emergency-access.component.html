@@ -19,67 +19,91 @@
         Allow emergency providers to access your critical health information in emergency situations
       </p>
     </div>
-    <app-slide-toggle />
+    <app-slide-toggle
+      [formControl]="emergencyAccessEnabled"
+      [disabled]="loadingEmergencySettings()"
+    />
   </div>
 
   <div class="flex flex-col gap-4">
     <h2 class="font-bold text-table-typo">Information Available in Emergencies</h2>
     <div class="flex flex-col gap-4">
       <div class="flex items-center gap-4">
-        <app-custom-checkbox />
+        <app-custom-checkbox [control]="includeAllergies" [disabled]="loadingEmergencySettings()" />
         <div>
           <h2 class="font-bold text-table-typo">Allergies & Adverse Reactions</h2>
           <p class="text-typo-primary">Known allergies and adverse reactions to medications</p>
         </div>
       </div>
       <div class="flex items-center gap-4">
-        <app-custom-checkbox />
+        <app-custom-checkbox
+          [control]="includeMedications"
+          [disabled]="loadingEmergencySettings()"
+        />
         <div>
           <h2 class="font-bold text-table-typo">Current Medications</h2>
           <p class="text-typo-primary">List of your current medications and dosages</p>
         </div>
       </div>
       <div class="flex items-center gap-4">
-        <app-custom-checkbox />
+        <app-custom-checkbox
+          [control]="includeMedicalHistory"
+          [disabled]="loadingEmergencySettings()"
+        />
         <div>
           <h2 class="font-bold text-table-typo">Chronic Conditions</h2>
           <p class="text-typo-primary">Your diagnosed chronic health conditions</p>
         </div>
       </div>
       <div class="flex items-center gap-4">
-        <app-custom-checkbox />
+        <app-custom-checkbox
+          [control]="includeContactInfo"
+          [disabled]="loadingEmergencySettings()"
+        />
         <div>
           <h2 class="font-bold text-table-typo">Implanted Devices</h2>
           <p class="text-typo-primary">Information about any implanted medical devices</p>
         </div>
       </div>
-      <div class="flex items-center gap-4">
-        <app-custom-checkbox />
-        <div>
-          <h2 class="font-bold text-table-typo">Recent Lab Results</h2>
-          <p class="text-typo-primary">Laboratory test results from the past 30 days</p>
-        </div>
-      </div>
     </div>
   </div>
-
-  <div class="flex flex-col gap-4">
-    <h2 class="font-bold text-table-typo">Information Available in Emergencies</h2>
-    <div class="flex items-center gap-4 justify-between p-4 border border-primary rounded-lg">
-      <div class="flex flex-col gap-1 text-typo-primary">
-        <h2 class="font-bold text-table-typo">Emily Johnson</h2>
-        <p>wife</p>
-        <p>123-456-7890</p>
-      </div>
-
-      <button
-        (click)="toggleUpdate()"
-        class="px-12 py-3 bg-tab-bg rounded-lg text-secondary-black font-bold"
-      >
-        Edit
-      </button>
+  @if (loadingEmergencyContacts()) {
+    <div class="flex justify-center items-center py-8">
+      <app-themed-loader />
     </div>
-  </div>
+  } @else if (emergencyContacts().length === 0) {
+    <div class="flex flex-col items-center justify-center py-16">
+      <img src="/images/no-data.png" alt="No data" class="w-40 h-40 mb-4" />
+      <p class="text-sm text-gray-600">No emergency contacts available.</p>
+    </div>
+  } @else if (emergencyContacts().length > 0) {
+    @if (emergencyContacts()) {
+      <div class="flex flex-col gap-4">
+        <h2 class="font-bold text-table-typo">Information Available in Emergencies</h2>
+        @for (contact of emergencyContacts(); track $index) {
+          <div class="flex items-center gap-4 justify-between p-4 border border-primary rounded-lg">
+            <div class="flex items-center gap-4">
+              <img src="/images/user.svg" alt="emergency contact icon" />
+              <div class="flex flex-col gap-1 text-typo-primary">
+                <h2 class="font-bold text-table-typo">
+                  {{ contact?.firstName }} {{ contact?.lastName }}
+                </h2>
+                <p>{{ contact?.role }}</p>
+                <p>{{ contact?.phoneNumber }}</p>
+              </div>
+            </div>
+
+            <button
+              (click)="toggleUpdate(contact)"
+              class="px-12 py-3 bg-tab-bg rounded-lg text-secondary-black font-bold"
+            >
+              Edit
+            </button>
+          </div>
+        }
+      </div>
+    }
+  }
   <button
     (click)="toggleCreate()"
     class="flex justify-center items-center gap-3 px-12 py-3 border border-primary rounded-lg"
@@ -89,7 +113,13 @@
   </button>
 
   <div class="flex justify-end w-full md:mt-9 mt-6">
-    <app-button title="save chnages">Save Changes</app-button>
+    <app-button
+      [loading]="isUpdating()"
+      title="save changes"
+      [disabled]="!EmergencyAccessForm.touched"
+      (clickEvent)="updateEmergencyAccessSettings()"
+      >Save Changes</app-button
+    >
   </div>
 </div>
 
@@ -115,6 +145,8 @@
       <div class="text-left text-sm">
         <div class="grid md:grid-cols-2 gap-3 mt-4">
           <app-input
+            [required]="true"
+            [errorMessage]="checkFieldErrors(EmergencyContactForm, 'firstName') ?? ''"
             label="First Name"
             placeholder="Enter firstName"
             [control]="firstName"
@@ -122,12 +154,16 @@
           />
           <app-input
             label="Last Name"
+            [errorMessage]="checkFieldErrors(EmergencyContactForm, 'lastName') ?? ''"
+            [required]="true"
             placeholder="Enter lastName"
             [control]="lastName"
             id="lastName"
           />
           <app-select-input
             label="Role"
+            [errorMessage]="checkFieldErrors(EmergencyContactForm, 'role') ?? ''"
+            [required]="true"
             placeholder="Select Role"
             [control]="role"
             [options]="roleOptions"
@@ -135,6 +171,8 @@
           />
           <app-select-input
             label="Gender"
+            [errorMessage]="checkFieldErrors(EmergencyContactForm, 'gender') ?? ''"
+            [required]="true"
             placeholder="Select Gender"
             [control]="gender"
             [options]="genderOptions"
@@ -150,21 +188,27 @@
           <div class="flex gap-4 w-full">
             <app-input
               label="Email Address"
+              [errorMessage]="checkFieldErrors(EmergencyContactForm, 'emailAddress') ?? ''"
+              [required]="true"
               placeholder="Enter email address"
-              [control]="email"
+              [control]="emailAddress"
               id="email"
               class="w-full"
             />
             <app-input
               label="Phone Number"
+              [errorMessage]="checkFieldErrors(EmergencyContactForm, 'phoneNumber') ?? ''"
+              [required]="true"
               placeholder="Enter phone"
-              [control]="phone"
+              [control]="phoneNumber"
               id="phone"
               class="w-full"
             />
           </div>
           <app-input
             label="Home Address"
+            [errorMessage]="checkFieldErrors(EmergencyContactForm, 'homeAddress') ?? ''"
+            [required]="true"
             placeholder="123 Main Street"
             [control]="homeAddress"
             id="address"
@@ -175,6 +219,7 @@
 
       <div class="flex justify-end gap-4 w-full">
         <app-button
+          [loading]="isUpdating()"
           variant="primary"
           [title]="'save-contact-button'"
           customStyles="px-11"
