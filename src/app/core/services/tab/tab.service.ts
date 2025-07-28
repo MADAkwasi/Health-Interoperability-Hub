@@ -4,11 +4,11 @@ import { Injectable, Signal, signal } from '@angular/core';
 export class TabsService {
   private readonly activeTabIndex = signal<number>(0);
 
-  setActiveTab(index: number): void {
+  public setActiveTab(index: number): void {
     this.activeTabIndex.set(index);
   }
 
-  getActiveTab(): Signal<number> {
+  public getActiveTab(): Signal<number> {
     return this.activeTabIndex.asReadonly();
   }
 }
