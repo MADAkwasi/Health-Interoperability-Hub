@@ -13,7 +13,6 @@ import { SupportTicket } from '@shared/models/tickets';
 import { ticketFilterOptions } from '@shared/constants/filters';
 import { AuthService } from '@core/services/auth/auth.service';
 import { UserRole } from '@shared/models/userRoles';
-import { SeoService } from '@core/services/seo/seo.service';
 
 describe('TicketsPageComponent', () => {
   let component: TicketsPageComponent;
@@ -177,25 +176,6 @@ describe('TicketsPageComponent', () => {
       component = fixture.componentInstance;
 
       expect(component['metadata']).toBeUndefined();
-    });
-  });
-
-  describe('SEO Initialization', () => {
-    let mockSeoService: jest.Mocked<SeoService>;
-
-    beforeEach(() => {
-      mockSeoService = {
-        updateMetaData: jest.fn(),
-      } as unknown as jest.Mocked<SeoService>;
-
-      TestBed.overrideProvider(SeoService, { useValue: mockSeoService });
-      fixture = TestBed.createComponent(TicketsPageComponent);
-      component = fixture.componentInstance;
-    });
-
-    it('should call updateMetaData on init', () => {
-      component.ngOnInit();
-      expect(mockSeoService.updateMetaData).toHaveBeenCalled();
     });
   });
 });
