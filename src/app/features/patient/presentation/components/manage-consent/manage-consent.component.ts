@@ -116,7 +116,7 @@ export class ManageConsentComponent implements OnInit {
     const queryParams: PageableData = {
       pageNumber: this.currentPage(),
       pageSize: this.itemsPerPage,
-      providerName: this.searchControl().value ?? undefined,
+      providerName: this.searchControl().value?.trim() || undefined,
     };
 
     this.consentService.getPendingSharing(queryParams).subscribe({
