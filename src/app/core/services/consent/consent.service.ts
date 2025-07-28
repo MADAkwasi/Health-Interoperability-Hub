@@ -35,9 +35,18 @@ export class ConsentService {
     );
   }
 
-  updateSharingStatus(id: string, status: ConsentStatus): Observable<void> {
-    return this.apiService.patch<void>(this.baseUrl, this.endpoints.updateSharingStatus(id), {
-      status: status,
-    });
+  updateSharingStatus(
+    id: number,
+    providerId: string,
+    status: ConsentStatus,
+  ): Observable<SharingResponseData> {
+    return this.apiService.patch<SharingResponseData>(
+      this.baseUrl,
+      this.endpoints.updateSharingStatus(id),
+      {
+        status,
+        providerId,
+      },
+    );
   }
 }

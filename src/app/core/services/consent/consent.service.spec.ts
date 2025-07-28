@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 
 import { ConsentService } from './consent.service';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('ConsentService', () => {
   let service: ConsentService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+    });
     service = TestBed.inject(ConsentService);
   });
 
