@@ -123,7 +123,7 @@ export class EmergencyAccessComponent {
   protected toggleUpdate(contact: EmergencyAccess) {
     this.isModalOpen.set(true);
     this.actionType.set('UPDATE');
-    this.selectedContactId.set(contact.id || null);
+    this.selectedContactId.set(contact.id ?? null);
     this.EmergencyContactForm.patchValue({
       firstName: contact.firstName,
       lastName: contact.lastName,
@@ -168,7 +168,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.fail,
           toastNotifications.status.error,
-          error.message || toastNotifications.messages.failsToload,
+          error.message ?? toastNotifications.messages.failsToload,
         );
         this.isUpdating.set(false);
       },
@@ -207,7 +207,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.update,
           toastNotifications.status.success,
-          response.message || toastNotifications.messages.recordUpdated,
+          response.message ?? toastNotifications.messages.recordUpdated,
         );
         this.isUpdating.set(false);
       },
@@ -216,7 +216,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.fail,
           toastNotifications.status.error,
-          error.message || toastNotifications.messages.failsToload,
+          error.message ?? toastNotifications.messages.failsToload,
         );
         this.isUpdating.set(false);
       },
@@ -234,7 +234,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.fail,
           toastNotifications.status.error,
-          error.message || toastNotifications.messages.failsToload,
+          error.message ?? toastNotifications.messages.failsToload,
         );
         this.loadingEmergencyContacts.set(false);
       },
@@ -259,7 +259,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.fail,
           toastNotifications.status.error,
-          error.message || toastNotifications.messages.failsToload,
+          error.message ?? toastNotifications.messages.failsToload,
         );
       },
     });
@@ -275,7 +275,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.update,
           toastNotifications.status.success,
-          response.message || toastNotifications.messages.recordUpdated,
+          response.message ?? toastNotifications.messages.recordUpdated,
         );
         this.isUpdating.set(false);
         this.EmergencyAccessForm.markAsUntouched();
@@ -285,7 +285,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.fail,
           toastNotifications.status.error,
-          error.message || toastNotifications.messages.failsToload,
+          error.message ?? toastNotifications.messages.failsToload,
         );
         this.isUpdating.set(false);
       },
