@@ -15,7 +15,8 @@ import { Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { tableColumns, tableData } from '@shared/constants/tabledate';
 import { LucideAngularModule, Search, X } from 'lucide-angular';
-import { PaginationComponent } from '@shared/components';
+import { PaginationComponent, LoaderComponent } from '@shared/components';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 
 @Component({
   selector: 'app-sharing-table',
@@ -26,6 +27,8 @@ import { PaginationComponent } from '@shared/components';
     InputComponent,
     LucideAngularModule,
     PaginationComponent,
+    ThemedLoaderComponent,
+    LoaderComponent,
   ],
   templateUrl: './sharing-table.component.html',
 })
@@ -44,16 +47,34 @@ export class SharingTableComponent implements OnInit, OnDestroy {
   public readonly amountOnDisplay = input(0);
   public readonly numOfPages = input(0);
   public readonly searchPlaceHolder = input('');
-
-  public readonly actionTemplate =
-    contentChild<TemplateRef<{ $implicit: TableRow; index: number }>>('actionTemplate');
+  public readonly isLoading = input(false);
+  public readonly updatingIds = input<number[]>([]);
 
   public readonly searchChange = output<string>();
   public readonly actionClick = output<{ action: string; row: TableRow; index: number }>();
 
   private searchSub?: Subscription;
-
   public icons = { Search, X };
+  protected readonly actionTemplate =
+    contentChild<TemplateRef<{ $implicit: TableRow; index: number }>>('actionTemplate');
+
+  protected isString(value: unknown): value is number {
+    return typeof value === 'number' || typeof value === 'string';
+  }
+
+  protected clearSearch() {
+    if (this.searchControl()) {
+      this.searchControl().setValue('');
+    }
+  }
+
+  protected onSearchChange(value: string) {
+    this.searchChange.emit(value);
+  }
+
+  protected onActionClick(action: string, row: TableRow, index: number) {
+    this.actionClick.emit({ action, row, index });
+  }
 
   ngOnInit() {
     if (this.showSearchInput() && this.searchControl()) {
@@ -67,23 +88,5 @@ export class SharingTableComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.searchSub?.unsubscribe();
-  }
-
-  clearSearch() {
-    if (this.searchControl()) {
-      this.searchControl().setValue('');
-    }
-  }
-
-  onSearchChange(value: string) {
-    this.searchChange.emit(value);
-  }
-
-  onActionClick(action: string, row: TableRow, index: number) {
-    this.actionClick.emit({ action, row, index });
-  }
-
-  public asArray(val: unknown): unknown[] {
-    return Array.isArray(val) ? val : [];
   }
 }
