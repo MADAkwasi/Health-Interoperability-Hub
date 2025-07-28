@@ -1,8 +1,8 @@
 import { DropdownItem } from '@shared/models';
 
 export const gender: DropdownItem[] = [
-  { id: 'Male', label: 'Male' },
-  { id: 'Female', label: 'Female' },
+  { id: 'MALE', label: 'Male' },
+  { id: 'FEMALE', label: 'Female' },
 ];
 
 export const roles: DropdownItem[] = [

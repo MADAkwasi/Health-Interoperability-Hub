@@ -9,18 +9,19 @@ export interface PageableSort {
 export interface PageableData {
   pageNumber: number;
   pageSize: number;
+  providerName?: string;
 }
 
 export interface ConsentBase {
   id: number;
-  patientId: string;
+  patientId?: string;
   providerId: string;
   providerName: string;
   providerDepartment: string;
   providerPhoneNumber: string;
-  consentGiven: boolean;
-  consentedOn: string;
-  status: ConsentStatus;
+  consentGiven?: boolean;
+  consentedOn?: string;
+  status?: ConsentStatus;
 }
 
 export interface SharingResponse {
@@ -28,13 +29,9 @@ export interface SharingResponse {
   pageable: PageableData;
   totalElements: number;
   totalPages: number;
-  last: boolean;
   size: number;
-  number: number;
   sort: PageableSort;
   numberOfElements: number;
-  first: boolean;
-  empty: boolean;
 }
 
 export interface SharingResponseData {

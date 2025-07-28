@@ -144,6 +144,11 @@ export const endpoints = {
   consents: {
     getActiveSharing: `patients/consents/granted`,
     getPendingSharing: (query: string) => `patients/consents/pending${query}`,
-    updateSharingStatus: (id: string) => `patients/consents/${id}`,
+    updateSharingStatus: (id: number) => `patients/consents/${id}`,
+  },
+  emergencyInfo: {
+    emergencyAccess: `patients/emergency-access`,
+    updateEmergencyInfo: (id: number) => `patients/emergency-access/${id}`,
+    emergencyAccessSettings: `patients/emergency-access-settings`,
   },
 };
