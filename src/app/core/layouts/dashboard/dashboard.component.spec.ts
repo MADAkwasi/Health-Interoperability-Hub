@@ -37,6 +37,9 @@ describe('DashboardComponent', () => {
       },
       createUrlTree: jest.fn(),
       serializeUrl: jest.fn(),
+      isActive: jest.fn().mockImplementation((route: string) => {
+        return route === '/test' || route === '/help';
+      }),
     };
 
     await TestBed.configureTestingModule({
@@ -113,14 +116,14 @@ describe('DashboardComponent', () => {
   describe('Navigation Links', () => {
     it('should return patient help navigation links when currentUrl is help and role is Patient', () => {
       component['userRole'].set(UserRole.Patient);
-      component['currentUrl'].set('help');
+      component['currentUrl'].set(['', 'help']);
       fixture.detectChanges();
       expect(component['links']()).toEqual(patientHelpSupportNavigation);
     });
 
     it('should return provider help navigation links when currentUrl is help and role is Provider', () => {
       component['userRole'].set(UserRole.Provider);
-      component['currentUrl'].set('help');
+      component['currentUrl'].set(['', 'help']);
       fixture.detectChanges();
       expect(component['links']()).toEqual(providerHelpSupportNavigation);
     });
