@@ -117,7 +117,6 @@ describe('ManageConsentComponent', () => {
       ),
     } as unknown as jest.Mocked<ConsentService>;
 
-    // Mock ToastService
     toastService = {
       show: jest.fn(),
     } as unknown as jest.Mocked<ToastService>;
@@ -161,7 +160,7 @@ describe('ManageConsentComponent', () => {
     expect(consentService.getPendingSharing).toHaveBeenCalledWith({
       pageNumber: 1,
       pageSize: 12,
-      providerName: undefined,
+      providerName: '',
     });
     expect(consentService.getActiveSharing).toHaveBeenCalled();
   }));
@@ -221,7 +220,7 @@ describe('ManageConsentComponent', () => {
     expect(consentService.getPendingSharing).toHaveBeenCalledWith({
       pageNumber: 0,
       pageSize: 6,
-      providerName: undefined,
+      providerName: '',
     });
   }));
 
