@@ -1,4 +1,4 @@
-import { HttpRequest, HttpResponse, HttpHandlerFn } from '@angular/common/http';
+import { HttpRequest, HttpResponse, HttpHandlerFn, HttpHeaders } from '@angular/common/http';
 import { cacheInterceptor } from './cache.interceptor';
 import { CacheService } from '@core/services/cache/cache.service';
 import { of } from 'rxjs';
@@ -13,14 +13,19 @@ describe('cacheInterceptor', () => {
   let mockCacheService: jest.Mocked<CacheService>;
   let mockNextHandler: jest.MockedFunction<HttpHandlerFn>;
   const testUrl = 'https://api.example.com/data';
+  const testUrlWithParams = 'https://api.example.com/data?page=1';
+  const baseUrl = 'https://api.example.com/data';
 
   beforeEach(() => {
     mockCacheService = {
       get: jest.fn(),
       put: jest.fn(),
+      invalidate: jest.fn(),
     } as unknown as jest.Mocked<CacheService>;
 
-    mockNextHandler = jest.fn();
+    mockNextHandler = jest.fn().mockImplementation((req) => {
+      return of(new HttpResponse({ body: 'fresh data', url: req.urlWithParams }));
+    });
 
     (inject as jest.Mock).mockImplementation(() => mockCacheService);
   });
@@ -33,43 +38,49 @@ describe('cacheInterceptor', () => {
     expect(cacheInterceptor).toBeDefined();
   });
 
-  describe('non-GET requests', () => {
-    it('should bypass cache for POST requests', () => {
-      const req = new HttpRequest('POST', testUrl);
-      const expectedResponse = new HttpResponse({ status: 200 });
+  describe('cache control headers', () => {
+    it('should bypass cache when X-No-Cache header is present', () => {
+      const headers = new HttpHeaders().set('X-No-Cache', 'true');
+      const req = new HttpRequest('GET', testUrl, null, { headers });
+      const expectedResponse = new HttpResponse({ body: 'fresh data' });
       mockNextHandler.mockReturnValue(of(expectedResponse));
 
-      const result$ = cacheInterceptor(req, mockNextHandler);
-
-      result$.subscribe((response) => {
+      cacheInterceptor(req, mockNextHandler).subscribe((response) => {
         expect(response).toBe(expectedResponse);
-        expect(mockCacheService.get).not.toHaveBeenCalled();
-        expect(mockCacheService.put).not.toHaveBeenCalled();
       });
 
-      expect(mockNextHandler).toHaveBeenCalledWith(req);
-    });
-
-    it('should bypass cache for PUT requests', () => {
-      const req = new HttpRequest('PUT', testUrl);
-      const expectedResponse = new HttpResponse({ status: 200 });
-      mockNextHandler.mockReturnValue(of(expectedResponse));
-
-      cacheInterceptor(req, mockNextHandler).subscribe();
-
       expect(mockCacheService.get).not.toHaveBeenCalled();
       expect(mockNextHandler).toHaveBeenCalledWith(req);
     });
 
-    it('should bypass cache for DELETE requests', () => {
-      const req = new HttpRequest('DELETE', testUrl);
-      const expectedResponse = new HttpResponse({ status: 200 });
-      mockNextHandler.mockReturnValue(of(expectedResponse));
+    it('should not bypass cache when X-No-Cache header is absent', () => {
+      const req = new HttpRequest('GET', testUrl);
+      const cachedResponse = new HttpResponse({ body: 'cached data' });
+      mockCacheService.get.mockReturnValue(cachedResponse);
 
-      cacheInterceptor(req, mockNextHandler).subscribe();
+      cacheInterceptor(req, mockNextHandler).subscribe((response) => {
+        expect(response).toEqual(cachedResponse.clone());
+      });
 
-      expect(mockCacheService.get).not.toHaveBeenCalled();
-      expect(mockNextHandler).toHaveBeenCalledWith(req);
+      expect(mockNextHandler).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('non-GET requests', () => {
+    const methods = ['POST', 'PUT', 'DELETE', 'PATCH'];
+
+    methods.forEach((method) => {
+      it(`should invalidate cache and bypass for ${method} requests`, () => {
+        const req = new HttpRequest(method, testUrl);
+        const expectedResponse = new HttpResponse({ status: 200 });
+        mockNextHandler.mockReturnValue(of(expectedResponse));
+
+        cacheInterceptor(req, mockNextHandler).subscribe();
+
+        expect(mockCacheService.invalidate).toHaveBeenCalledWith(baseUrl);
+        expect(mockCacheService.get).not.toHaveBeenCalled();
+        expect(mockNextHandler).toHaveBeenCalledWith(req);
+      });
     });
   });
 
@@ -79,12 +90,9 @@ describe('cacheInterceptor', () => {
       const cachedResponse = new HttpResponse({ body: 'cached data' });
       mockCacheService.get.mockReturnValue(cachedResponse);
 
-      const result$ = cacheInterceptor(req, mockNextHandler);
-
-      result$.subscribe((response) => {
+      cacheInterceptor(req, mockNextHandler).subscribe((response) => {
         expect(response).toEqual(cachedResponse.clone());
         expect(mockNextHandler).not.toHaveBeenCalled();
-        expect(mockCacheService.put).not.toHaveBeenCalled();
       });
     });
 
@@ -94,50 +102,65 @@ describe('cacheInterceptor', () => {
       mockCacheService.get.mockReturnValue(undefined);
       mockNextHandler.mockReturnValue(of(freshResponse));
 
-      const result$ = cacheInterceptor(req, mockNextHandler);
-
-      result$.subscribe((response) => {
+      cacheInterceptor(req, mockNextHandler).subscribe((response) => {
         expect(response).toBe(freshResponse);
         expect(mockCacheService.put).toHaveBeenCalledWith(req.urlWithParams, freshResponse);
       });
+    });
 
-      expect(mockNextHandler).toHaveBeenCalledWith(req);
+    it('should only cache successful responses (status 200)', () => {
+      const req = new HttpRequest('GET', testUrl);
+      const errorResponse = new HttpResponse({ status: 404 });
+      mockCacheService.get.mockReturnValue(undefined);
+      mockNextHandler.mockReturnValue(of(errorResponse));
+
+      cacheInterceptor(req, mockNextHandler).subscribe(() => {
+        expect(mockCacheService.put).not.toHaveBeenCalled();
+      });
     });
 
     it('should not cache non-HttpResponse events', () => {
       const req = new HttpRequest('GET', testUrl);
       const nonResponseEvent = { type: 0 };
-      mockCacheService.get.mockReturnValue(undefined);
       mockNextHandler.mockReturnValue(of(nonResponseEvent));
 
       cacheInterceptor(req, mockNextHandler).subscribe();
 
       expect(mockCacheService.put).not.toHaveBeenCalled();
     });
-
-    it('should handle errors without trying to cache', () => {
-      const req = new HttpRequest('GET', testUrl);
-      const errorResponse = new HttpResponse({ status: 500 });
-      mockCacheService.get.mockReturnValue(undefined);
-      mockNextHandler.mockReturnValue(of(errorResponse));
-
-      cacheInterceptor(req, mockNextHandler).subscribe({
-        error: () => {
-          expect(mockCacheService.put).not.toHaveBeenCalled();
-        },
-      });
-    });
   });
 
   describe('URL handling', () => {
     it('should use urlWithParams as cache key', () => {
       const req = new HttpRequest('GET', testUrl, { params: { page: '1' } });
-      const freshResponse = new HttpResponse({ body: 'data' });
       mockCacheService.get.mockReturnValue(undefined);
-      mockNextHandler.mockReturnValue(of(freshResponse));
 
       cacheInterceptor(req, mockNextHandler).subscribe(() => {
-        expect(mockCacheService.put).toHaveBeenCalledWith(req.urlWithParams, freshResponse);
+        expect(mockCacheService.put).toHaveBeenCalledWith(
+          testUrlWithParams,
+          expect.any(HttpResponse),
+        );
+      });
+    });
+
+    it('should invalidate base URL for write operations', () => {
+      const req = new HttpRequest('PUT', testUrlWithParams);
+      cacheInterceptor(req, mockNextHandler).subscribe();
+
+      expect(mockCacheService.invalidate).toHaveBeenCalledWith(baseUrl);
+    });
+  });
+
+  describe('error handling', () => {
+    it('should pass through errors without caching', () => {
+      const req = new HttpRequest('GET', testUrl);
+      const error = new HttpResponse({ status: 500 });
+      mockNextHandler.mockReturnValue(of(error));
+
+      cacheInterceptor(req, mockNextHandler).subscribe({
+        error: () => {
+          expect(mockCacheService.put).not.toHaveBeenCalled();
+        },
       });
     });
   });
