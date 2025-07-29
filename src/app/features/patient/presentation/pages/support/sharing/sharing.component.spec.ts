@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SharingComponent } from './sharing.component';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('SharingComponent', () => {
   let component: SharingComponent;
@@ -8,7 +9,7 @@ describe('SharingComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharingComponent],
+      imports: [SharingComponent, RouterTestingModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SharingComponent);
