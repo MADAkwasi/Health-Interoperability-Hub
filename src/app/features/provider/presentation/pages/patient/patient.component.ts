@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PatientDetails } from '@shared/models/patient';
 import { getAgeFromDOB } from '@shared/utils/helpers/dates';
@@ -20,6 +27,8 @@ import { EmptyInventoryComponent } from '@shared/components/empty-inventory/empt
 import { TabsService } from '@core/services/tab/tab.service';
 import { RoomService } from '@core/services/room/room.service';
 import { endpoints } from '@shared/constants/endpoints';
+import { SeoService } from '@core/services/seo/seo.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 
 @Component({
   selector: 'app-patient-page',
@@ -42,7 +51,7 @@ import { endpoints } from '@shared/constants/endpoints';
   templateUrl: './patient.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PatientPageComponent {
+export class PatientPageComponent implements OnInit {
   private readonly patientService = inject(PatientService);
   private readonly roomService = inject(RoomService);
   private readonly tabsService = inject(TabsService);
@@ -50,6 +59,10 @@ export class PatientPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly seo = inject(SeoService);
+  private readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === 'Patient Info - Provider',
+  );
   private readonly endpoints = endpoints.pages;
   protected readonly icons = { ChevronRight, HeartOff };
   protected readonly getAgeFromDOB = getAgeFromDOB;
@@ -81,6 +94,17 @@ export class PatientPageComponent {
         queryParams: {},
         replaceUrl: true,
       });
+    });
+  }
+
+  ngOnInit(): void {
+    const { title, description, url, keywords } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
     });
   }
 

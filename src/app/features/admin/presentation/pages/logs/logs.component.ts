@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, signal, DestroyRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  DestroyRef,
+  OnInit,
+} from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { InputComponent, PaginationComponent } from '@shared/components';
 import { LucideAngularModule, Search } from 'lucide-angular';
@@ -13,6 +20,8 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '@core/environments/environments';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
+import { SeoService } from '@core/services/seo/seo.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 
 @Component({
   selector: 'app-logs-page',
@@ -30,12 +39,16 @@ import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-l
   templateUrl: './logs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LogsPageComponent {
+export class LogsPageComponent implements OnInit {
   public readonly baseUrl = environment.gatewayUrl;
 
   private readonly logsService = inject(LogsService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly seo = inject(SeoService);
+  private readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === 'Audit Logs - Admin',
+  );
 
   public logs = signal<LogEntry[]>([]);
   public loading = signal<boolean>(false);
@@ -75,6 +88,17 @@ export class LogsPageComponent {
     if (this.searchControl.value) params['searchQuery'] = this.searchControl.value;
     const queryString = new URLSearchParams(params).toString();
     return `${this.baseUrl}/audit/logs/export?${queryString}`;
+  }
+
+  ngOnInit(): void {
+    const { title, description, keywords, url } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
   }
 
   get exportOptions(): DropdownItem[] {

@@ -110,7 +110,7 @@
 
       <app-button
         title="Send Message"
-        customStyles="mt-3 w-full !rounded-none !p-3 !h-12"
+        customStyles="mt-1 w-full !rounded-none !p-3 !h-12"
         class="self-start"
         [disabled]="messageContent().invalid || isSendingMessage() || !isConnected()"
         (clickEvent)="sendMessage()"

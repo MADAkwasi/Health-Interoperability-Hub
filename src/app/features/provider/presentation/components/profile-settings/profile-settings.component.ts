@@ -53,7 +53,7 @@ export class ProfileSettingsComponent implements OnInit {
     phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?[1-9]\d{1,14}$/)]],
     department: [{ value: '', disabled: true }],
     licenseNumber: [{ value: 'MD12345678', disabled: true }],
-    bio: ['', [Validators.required, Validators.minLength(8)]],
+    bio: ['', [Validators.minLength(8)]],
   });
 
   ngOnInit(): void {

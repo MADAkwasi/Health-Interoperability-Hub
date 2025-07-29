@@ -142,4 +142,14 @@ export const endpoints = {
     getLogs: (query: string) => `audit/logs${query}`,
     exportLogs: (query: string) => `audit/logs/export${query}`,
   },
+  consents: {
+    getActiveSharing: `patients/consents/granted`,
+    getPendingSharing: (query: string) => `patients/consents/pending${query}`,
+    updateSharingStatus: (id: number) => `patients/consents/${id}`,
+  },
+  emergencyInfo: {
+    emergencyAccess: `patients/emergency-access`,
+    updateEmergencyInfo: (id: number) => `patients/emergency-access/${id}`,
+    emergencyAccessSettings: `patients/emergency-access-settings`,
+  },
 };
