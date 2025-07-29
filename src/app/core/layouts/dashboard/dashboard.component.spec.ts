@@ -15,6 +15,8 @@ import { AuthService } from '@core/services/auth/auth.service';
 import { provideHttpClient } from '@angular/common/http';
 import { of, Subject } from 'rxjs';
 import { endpoints } from '@shared/constants/endpoints';
+import { provideMockStore } from '@ngrx/store/testing';
+import { mockUserProfile } from '@shared/constants/user';
 
 describe('DashboardComponent', () => {
   let component: DashboardComponent;
@@ -44,7 +46,20 @@ describe('DashboardComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [DashboardComponent, RouterModule.forRoot([]), LucideAngularModule],
-      providers: [AuthService, provideHttpClient(), { provide: Router, useValue: mockRouter }],
+      providers: [
+        provideMockStore({
+          initialState: {
+            user: {
+              data: mockUserProfile,
+              loading: false,
+              error: null,
+            },
+          },
+        }),
+        AuthService,
+        provideHttpClient(),
+        { provide: Router, useValue: mockRouter },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DashboardComponent);
@@ -195,7 +210,7 @@ describe('DashboardComponent as Provider', () => {
 
   describe('Logout functionality', () => {
     beforeEach(() => {
-      jest.spyOn(authService, 'logout').mockReturnValue(of({}));
+      jest.spyOn(authService, 'logout').mockReturnValue(of({ message: 'Logged out successfully' }));
       jest.spyOn(router, 'navigate').mockImplementation(() => Promise.resolve(true));
     });
 

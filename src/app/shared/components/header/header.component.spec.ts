@@ -2,29 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HeaderComponent } from './header.component';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { LucideAngularModule } from 'lucide-angular';
-import { UserProfile, Gender } from '@shared/models';
+import { mockUserProfile } from '@shared/constants/user';
 import { Router } from '@angular/router';
 import { AuthService } from '@core/services/auth/auth.service';
 import { of } from 'rxjs';
-
-const mockUserProfile: UserProfile = {
-  id: '1',
-  firstName: 'John',
-  lastName: 'Doe',
-  email: 'john@example.com',
-  phoneNumber: '+1234567890',
-  dateOfBirth: '11/11/1111',
-  bio: '',
-  gender: Gender.Male,
-  profilePictureUrl: '',
-  residentialAddress: 'Nowhere',
-  twoFactorEnabled: false,
-  twoFactorMethod: 'EMAIL',
-  roles: [],
-  title: 'Mr.',
-  department: 'General',
-  licenseNumber: '12345',
-};
 
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
