@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { loadUserProfile, selectUserProfile } from '@core/store';
+import { clearUserProfile, loadUserProfile, selectUserProfile } from '@core/store';
 import {
   Bell,
   CircleHelp,
@@ -65,6 +65,7 @@ export class HeaderComponent implements OnInit {
   protected handleLogout(): void {
     this.authService.logout().subscribe();
     this.router.navigate([this.endpoints.login]);
+    this.store.dispatch(clearUserProfile());
     this.isMenuOpen.set(false);
   }
 
