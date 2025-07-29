@@ -58,8 +58,8 @@ export class SharingTableComponent implements OnInit, OnDestroy {
   protected readonly actionTemplate =
     contentChild<TemplateRef<{ $implicit: TableRow; index: number }>>('actionTemplate');
 
-  protected isString(value: unknown): value is number {
-    return typeof value === 'number' || typeof value === 'string';
+  protected isNumber(value: unknown): value is number {
+    return typeof value === 'number';
   }
 
   protected clearSearch() {

@@ -103,7 +103,7 @@
                           class="flex items-center justify-center gap-1 md:w-44 w-16 h-11 bg-bg rounded-lg text-secondary-black"
                           (click)="onActionClick('GRANTED', row, rowIndex)"
                         >
-                          @if (isString(row['id']) && updatingIds().includes(row['id'])) {
+                          @if (isNumber(row['id']) && updatingIds().includes(row['id'])) {
                             <app-loader />
                           } @else {
                             <img src="/images/grant-user.svg" alt="grant user" />
@@ -115,7 +115,7 @@
                           class="flex items-center justify-center gap-1 md:w-44 w-16 h-11 bg-red-1 rounded-lg text-red-3"
                           (click)="onActionClick('REVOKED', row, rowIndex)"
                         >
-                          @if (isString(row['id']) && updatingIds().includes(row['id'])) {
+                          @if (isNumber(row['id']) && updatingIds().includes(row['id'])) {
                             <app-loader />
                           } @else {
                             <img src="/images/revoke-user.svg" alt="revoke user" />
