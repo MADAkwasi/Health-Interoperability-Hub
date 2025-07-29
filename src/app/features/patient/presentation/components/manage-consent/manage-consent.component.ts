@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, OnDestroy } from '@angular/core';
 import { SharingTableComponent } from '../sharing-table/sharing-table.component';
 import { TableColumn, TableRow } from '@shared/models/sharing-table';
 import { FormControl } from '@angular/forms';
@@ -7,6 +7,7 @@ import { ToastService } from '@core/services/toast/toast.service';
 import { ConsentBase, ConsentStatus, PageableData } from '@shared/models/consent';
 import { ActivatedRoute } from '@angular/router';
 import { toastNotifications, ToastStatus } from '@shared/constants/toast';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-manage-consent',
@@ -14,10 +15,12 @@ import { toastNotifications, ToastStatus } from '@shared/constants/toast';
   imports: [SharingTableComponent],
   templateUrl: './manage-consent.component.html',
 })
-export class ManageConsentComponent implements OnInit {
+export class ManageConsentComponent implements OnInit, OnDestroy {
   private readonly consentService = inject(ConsentService);
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
+
+  private subscriptions = new Subscription();
 
   private readonly searchControl = signal(new FormControl(''));
   protected readonly pendingConsents = signal<ConsentBase[]>([]);
@@ -63,7 +66,7 @@ export class ManageConsentComponent implements OnInit {
   private itemsPerPage = 6;
 
   constructor() {
-    this.route.queryParams.subscribe((params) => {
+    const routeSub = this.route.queryParams.subscribe((params) => {
       const pageNumber = parseInt(params['page'] ?? '0', 10);
       const pageSize = parseInt(params['size'] ?? this.itemsPerPage.toString(), 10);
 
@@ -72,9 +75,12 @@ export class ManageConsentComponent implements OnInit {
       this.getPendingSharing();
     });
 
-    this.searchControl().valueChanges.subscribe(() => {
+    const searchSub = this.searchControl().valueChanges.subscribe(() => {
       this.getPendingSharing();
     });
+
+    this.subscriptions.add(routeSub);
+    this.subscriptions.add(searchSub);
   }
 
   private fetchData() {
@@ -204,5 +210,8 @@ export class ManageConsentComponent implements OnInit {
 
   ngOnInit(): void {
     this.fetchData();
+  }
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 }

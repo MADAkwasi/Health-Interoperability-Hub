@@ -33,11 +33,11 @@ import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-l
   templateUrl: './emergency-access.component.html',
 })
 export class EmergencyAccessComponent {
-  protected readonly EmergencyContactForm!: FormGroup;
-  protected readonly EmergencyAccessForm!: FormGroup;
-
   private readonly emergencyAccessService = inject(EmergencyInformationService);
   private readonly toast = inject(ToastService);
+
+  protected readonly EmergencyContactForm!: FormGroup;
+  protected readonly EmergencyAccessForm!: FormGroup;
 
   public readonly isModalOpen = signal(false);
   protected emergencyContacts = signal<EmergencyAccess[]>([]);
