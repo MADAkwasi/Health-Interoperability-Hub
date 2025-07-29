@@ -26,6 +26,7 @@ import {
   ButtonComponent,
   InputComponent,
 } from '@shared/components';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 
 @Component({
   selector: 'app-roles-tab',
@@ -38,6 +39,7 @@ import {
     RoleFormModalComponent,
     LoaderComponent,
     ConfirmModalComponent,
+    ThemedLoaderComponent,
   ],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
