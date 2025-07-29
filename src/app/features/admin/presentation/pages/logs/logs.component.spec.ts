@@ -73,7 +73,7 @@ describe('LogsPageComponent', () => {
     mockLogsService.getLogs.mockReturnValue(
       of({ content: mockLogs, totalElements: 2, totalPages: 1 }),
     );
-    component.getLogs();
+    component['getLogs']();
     expect(component.logs()).toEqual(mockLogs);
     expect(component.totalRecords()).toBe(2);
     expect(component.numOfPages()).toBe(1);
@@ -82,7 +82,7 @@ describe('LogsPageComponent', () => {
 
   it('should handle getLogs error', () => {
     mockLogsService.getLogs.mockReturnValue(throwError(() => new Error('fail')));
-    component.getLogs();
+    component['getLogs']();
     expect(component.totalRecords()).toBe(0);
     expect(component.numOfPages()).toBe(1);
     expect(component.loading()).toBe(false);
@@ -102,7 +102,7 @@ describe('LogsPageComponent', () => {
     mockLogsService.getLogs.mockReturnValue(
       of({ content: mockLogs, totalElements: 2, totalPages: 1 }),
     );
-    component.onDateSelected('last7days');
+    component['onDateSelected']('last7days');
     expect(component.selectedDate()).toBe('last7days');
     expect(component.currentPage()).toBe(0);
   });
@@ -111,7 +111,7 @@ describe('LogsPageComponent', () => {
     mockLogsService.getLogs.mockReturnValue(
       of({ content: mockLogs, totalElements: 2, totalPages: 1 }),
     );
-    component.onPageChange(2);
+    component['onPageChange'](2);
     expect(component.currentPage()).toBe(2);
     expect(mockLogsService.getLogs).toHaveBeenCalled();
   });
