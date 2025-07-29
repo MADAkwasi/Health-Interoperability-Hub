@@ -21,7 +21,11 @@
         customStyles="!p-0 flex gap-2 items-center"
         (clickEvent)="toggleMenu()"
       >
-        <lucide-icon [img]="icons.CircleUserRound" [size]="20" color="#69533f" />
+        <span
+          class="w-7 h-7 rounded-full bg-[#0a5b82] flex items-center justify-center text-white text-sm font-bold"
+        >
+          {{ userInfo()?.firstName ? userInfo()?.firstName![0].toUpperCase() : '' }}
+        </span>
         <p>{{ userInfo()?.firstName + ' ' + userInfo()?.lastName }}</p>
       </app-button>
       <div

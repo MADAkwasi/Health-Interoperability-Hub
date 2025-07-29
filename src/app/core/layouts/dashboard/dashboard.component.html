@@ -61,7 +61,11 @@
     @if (currentUrl()[1] !== 'help') {
       <div class="flex flex-col items-center justify-center mt-auto w-[80%]">
         <div class="flex items-center gap-3 w-full">
-          <img src="/images/doctor.jpg" alt="user's profile" class="w-11 h-11 rounded-full mt-4" />
+          <span
+            class="w-10 h-10 rounded-full bg-[#0a5b82] flex items-center justify-center text-white text-sm font-bold"
+          >
+            {{ getInitials(userInfo()?.firstName ?? '', userInfo()?.lastName ?? '') }}
+          </span>
           <div>
             <p class="text-center text-sm font-semibold mt-2">
               {{ userInfo() ? 'Dr. ' + userInfo()?.firstName + ' ' + userInfo()?.lastName : 'N/A' }}
@@ -126,7 +130,11 @@
           </app-button>
         }
         <div class="flex items-center gap-2 ml-1">
-          <lucide-icon [img]="icons.CircleUserRound" [size]="20" color="#69533f" />
+          <span
+            class="w-7 h-7 rounded-full bg-[#0a5b82] flex items-center justify-center text-white text-sm font-bold"
+          >
+            {{ userInfo()?.firstName ? userInfo()?.firstName![0].toUpperCase() : '' }}
+          </span>
           <p>{{ userInfo()?.lastName ?? 'N/A' }}</p>
         </div>
       } @else {

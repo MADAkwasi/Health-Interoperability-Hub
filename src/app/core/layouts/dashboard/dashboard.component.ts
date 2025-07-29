@@ -27,6 +27,7 @@ import { endpoints } from '@shared/constants/endpoints';
 import { UserProfile } from '@shared/models';
 import { DashboardNavigation } from '@shared/models/dashboard';
 import { UserRole } from '@shared/models/userRoles';
+import { getInitials } from '@shared/utils/helpers/formatting';
 import {
   Bell,
   ChevronDown,
@@ -54,6 +55,7 @@ export class DashboardComponent implements OnInit {
   private readonly userService = inject(UserService);
   private readonly endpoints = endpoints.pages;
   private readonly scrollContainerRef = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
+  protected readonly getInitials = getInitials;
   protected readonly userInfo = signal<UserProfile | null>(null);
   protected userRole = signal<UserRole | null>(null);
   protected readonly icons = {
