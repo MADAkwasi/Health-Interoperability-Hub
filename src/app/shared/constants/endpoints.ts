@@ -87,10 +87,11 @@ export const endpoints = {
     patientAppointments: '/patient/appointments',
     support: '/help/support',
     patientAccountSettings: '/patient/account',
+    adminTicketInfo: '/admin/support-n-feedbacks/ticket',
   },
   tickets: {
     handleTickets: 'patients/tickets',
-    updateTicketStatus: (id: string) => `patients/tickets/${id}/status`,
+    updateTicketStatus: (id: number) => `patients/tickets/${id}/status`,
     getTicket: (id: string) => `patients/tickets/number/${id}`,
     getUserTickets: 'patients/tickets/my-tickets',
   },

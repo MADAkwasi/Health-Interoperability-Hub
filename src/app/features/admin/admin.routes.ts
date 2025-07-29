@@ -41,6 +41,20 @@ export const ADMIN_ROUTES: Routes = [
             (Default) => Default.ComplaincePageComponent,
           ),
       },
+      {
+        path: 'support-n-feedbacks',
+        loadComponent: () =>
+          import('./presentation/pages/support/support.component').then(
+            (Default) => Default.SupportPageComponent,
+          ),
+      },
+      {
+        path: 'support-n-feedbacks/ticket/:ticketId',
+        loadComponent: () =>
+          import('./presentation/pages/ticket/ticket.component').then(
+            (Default) => Default.TicketPageComponent,
+          ),
+      },
     ],
   },
 ];
