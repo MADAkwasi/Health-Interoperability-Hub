@@ -10,7 +10,7 @@ import {
   throwError,
 } from 'rxjs';
 import { ApiService } from '../api/api.service';
-import { LoginRequest, LoginResponse, Role } from '@shared/models/auth';
+import { LoginMFAResponse, LoginRequest, LoginResponse, Role } from '@shared/models/auth';
 import { UserRole } from '@shared/models/userRoles';
 import { endpoints } from '@shared/constants/endpoints';
 import { environment } from '@core/environments/environments';
@@ -23,17 +23,30 @@ export class AuthService {
   private readonly tokenCheckInterval = 60000;
   private tokenCheckSubscription?: Subscription;
 
-  public login(credentials: LoginRequest): Observable<LoginResponse> {
+  public login(credentials: LoginRequest): Observable<LoginResponse | LoginMFAResponse> {
     return this.apiService
       .post<LoginResponse>(this.baseUrl, this.endpoints.login, credentials)
       .pipe(
         tap((res) => {
-          localStorage.setItem('accessToken', res.accessToken);
-          localStorage.setItem('refreshToken', res.refreshToken);
-          localStorage.setItem('user', JSON.stringify(res.roles));
-          this.startTokenExpirationCheck();
+          if (res satisfies LoginResponse) {
+            localStorage.setItem('accessToken', res.accessToken);
+            localStorage.setItem('refreshToken', res.refreshToken);
+            localStorage.setItem('user', JSON.stringify(res.roles));
+            this.startTokenExpirationCheck();
+          }
         }),
       );
+  }
+
+  public verifyMfa(mfa: { userId: string; token: string }): Observable<LoginResponse> {
+    return this.apiService.post<LoginResponse>(this.baseUrl, this.endpoints.verifyMfa, mfa).pipe(
+      tap((res) => {
+        localStorage.setItem('accessToken', res.accessToken);
+        localStorage.setItem('refreshToken', res.refreshToken);
+        localStorage.setItem('user', JSON.stringify(res.roles));
+        this.startTokenExpirationCheck();
+      }),
+    );
   }
 
   public logout(): Observable<{ message: string }> {

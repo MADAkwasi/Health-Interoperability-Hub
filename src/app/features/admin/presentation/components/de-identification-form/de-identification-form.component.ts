@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { AdminService } from '@core/services/admin/admin.service';
 import { ButtonComponent } from '@shared/components';
 import { SlideToggleComponent } from '@shared/components/slide-toggle/slide-toggle.component';
 import { deidentificationRules } from '@shared/constants/de-identification';
@@ -11,8 +12,9 @@ import { deidentificationRules } from '@shared/constants/de-identification';
   templateUrl: './de-identification-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DeIdentificationFormComponent {
+export class DeIdentificationFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly adminService = inject(AdminService);
   protected readonly deidentificationRules = deidentificationRules;
   protected readonly deidForm = this.fb.group({
     patientNamesRemove: this.fb.control(false),
@@ -30,6 +32,10 @@ export class DeIdentificationFormComponent {
     providerRemove: this.fb.control(false),
     broaderCategory: this.fb.control(false),
   });
+
+  ngOnInit(): void {
+    this.adminService.getDeIdentificationSettings().subscribe();
+  }
 
   protected getControl(name: string): FormControl {
     return this.deidForm.get(name) as FormControl;

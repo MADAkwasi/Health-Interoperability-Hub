@@ -9,6 +9,7 @@ export const endpoints = {
     setPassword: 'auth/password/set', // NOSONAR
     refresh: 'auth/refresh-token',
     signout: 'auth/signout',
+    verifyMfa: 'auth/login/verify-2fa',
   },
   appointments: {
     getAppointments: (query: string) => `patients/visits/patient${query}`,
@@ -88,6 +89,7 @@ export const endpoints = {
     support: '/help/support',
     patientAccountSettings: '/patient/account',
     adminTicketInfo: '/admin/support-n-feedbacks/ticket',
+    mfaPage: '/mfa',
   },
   tickets: {
     handleTickets: 'patients/tickets',
