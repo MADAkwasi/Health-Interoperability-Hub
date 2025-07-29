@@ -46,6 +46,7 @@ module.exports = {
         'yellow-1': '#FEFEE8',
         'yellow-2': '#FEE211',
         'yellow-3': '#A47004',
+        'cream-1': '#F6F4F0CC',
       },
       keyframes: {
         'slide-in': {
