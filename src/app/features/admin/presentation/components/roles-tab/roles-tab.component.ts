@@ -20,12 +20,7 @@ import { toastNotifications, ToastStatus } from '@shared/constants/toast';
 import { formatDate } from '@shared/utils/helpers/dates';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
-import {
-  LoaderComponent,
-  ConfirmModalComponent,
-  ButtonComponent,
-  InputComponent,
-} from '@shared/components';
+import { ConfirmModalComponent, ButtonComponent, InputComponent } from '@shared/components';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 
 @Component({
@@ -37,7 +32,6 @@ import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-l
     ButtonComponent,
     LucideAngularModule,
     RoleFormModalComponent,
-    LoaderComponent,
     ConfirmModalComponent,
     ThemedLoaderComponent,
   ],
@@ -242,11 +236,11 @@ export class RolesTabComponent implements OnInit {
         this.closeConfirmationModal();
         this.fetchRoles();
       },
-      error: () => {
+      error: (error) => {
         this.toast.show(
           toastNotifications.faildOperations.update,
           toastNotifications.status.error as ToastStatus,
-          toastNotifications.messages.retry,
+          error.error?.message || toastNotifications.messages.retry,
         );
         this.updating.set(false);
       },
