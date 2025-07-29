@@ -155,7 +155,7 @@ export class RolesTabComponent implements OnInit {
         this.toast.show(
           toastNotifications.faildOperations.create,
           toastNotifications.status.error as ToastStatus,
-          error.error?.message || toastNotifications.messages.retry,
+          error.error?.message ?? toastNotifications.messages.retry,
         );
         this.updating.set(false);
       },
@@ -182,7 +182,7 @@ export class RolesTabComponent implements OnInit {
         this.toast.show(
           toastNotifications.faildOperations.update,
           toastNotifications.status.error as ToastStatus,
-          error.error?.message || toastNotifications.messages.retry,
+          error.error?.message ?? toastNotifications.messages.retry,
         );
         this.updating.set(false);
       },
@@ -214,7 +214,7 @@ export class RolesTabComponent implements OnInit {
         this.toast.show(
           toastNotifications.faildOperations.update,
           toastNotifications.status.error as ToastStatus,
-          error.error?.message || toastNotifications.messages.retry,
+          error.error?.message ?? toastNotifications.messages.retry,
         );
         this.closeRoleModal();
         this.updating.set(false);
@@ -240,7 +240,7 @@ export class RolesTabComponent implements OnInit {
         this.toast.show(
           toastNotifications.faildOperations.update,
           toastNotifications.status.error as ToastStatus,
-          error.error?.message || toastNotifications.messages.retry,
+          error.error?.message ?? toastNotifications.messages.retry,
         );
         this.updating.set(false);
       },
