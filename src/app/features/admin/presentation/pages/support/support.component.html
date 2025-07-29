@@ -1,0 +1,43 @@
+<main class="px-6 py-12">
+  <div class="flex flex-col gap-1">
+    <h1 class="font-bold text-2xl text-typo-active">Supports</h1>
+    <p class="text-base text-inactive-tab-text">
+      View all supports that has been requested from users
+    </p>
+  </div>
+
+  @if (isFetchingTickets()) {
+    <div class="flex justify-center items-center my-20">
+      <app-themed-loader />
+    </div>
+  } @else {
+    @if (tickets().length === 0) {
+      <div class="flex flex-col justify-center items-center my-20 gap-2 text-sm">
+        <img src="/images/no-data.png" alt="no data found" class="w-fit m-auto" />
+        <p>No tickets found</p>
+      </div>
+    } @else {
+      <div
+        class="h-[calc(100vh-64px)] overflow-y-auto p-3 gap-3 flex flex-col border border-primary rounded-lg mt-4"
+      >
+        @for (ticket of tickets(); track $index) {
+          <button class="bg-transparent" (click)="handleNavigation(ticket.ticketNumber)">
+            <div
+              class="flex justify-between items-center px-2 py-4 border border-primary rounded-lg hover:bg-primary duration-500 cursor-pointer text-left"
+            >
+              <div>
+                <h4 class="font-medium text-lg">{{ ticket.title }}</h4>
+                <p>{{ ticket.patientId }} has an issue and has raised. Tap to review</p>
+              </div>
+
+              <div>
+                <p class="text-sm">{{ ticket.createdAt | date: 'yyy/MM/dd' }}</p>
+                <p class="text-sm">{{ ticket.createdAt | date: 'H:mm a' }}</p>
+              </div>
+            </div>
+          </button>
+        }
+      </div>
+    }
+  }
+</main>

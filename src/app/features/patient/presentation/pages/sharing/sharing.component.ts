@@ -2,11 +2,21 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { TabComponent } from '@shared/components/tab/tab.component';
+import { TabsComponent } from '@shared/components/tabs/tabs.component';
+import { EmergencyAccessComponent } from '../../components/emergency-access/emergency-access.component';
+import { ManageConsentComponent } from '../../components/manage-consent/manage-consent.component';
 
 @Component({
   selector: 'app-sharing-page',
   standalone: true,
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    TabComponent,
+    TabsComponent,
+    EmergencyAccessComponent,
+    ManageConsentComponent,
+  ],
   templateUrl: './sharing.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

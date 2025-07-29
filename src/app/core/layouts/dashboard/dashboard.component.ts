@@ -25,6 +25,7 @@ import {
 } from '@shared/constants/dashboard';
 import { endpoints } from '@shared/constants/endpoints';
 import { UserProfile } from '@shared/models';
+import { DashboardNavigation } from '@shared/models/dashboard';
 import { UserRole } from '@shared/models/userRoles';
 import {
   Bell,
@@ -65,10 +66,10 @@ export class DashboardComponent implements OnInit {
     Menu,
     CircleHelp,
   };
-  protected readonly currentUrl = signal('');
+  protected readonly currentUrl = signal<string[]>([]);
 
   protected readonly links = computed(() => {
-    if (this.currentUrl() === 'help')
+    if (this.currentUrl()[1] === 'help')
       return this.userRole() === UserRole.Patient
         ? patientHelpSupportNavigation
         : providerHelpSupportNavigation;
@@ -83,7 +84,7 @@ export class DashboardComponent implements OnInit {
   constructor() {
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
       const segments = this.router.url.split('/');
-      this.currentUrl.set(segments[1]);
+      this.currentUrl.set(segments);
     });
   }
 
@@ -108,5 +109,20 @@ export class DashboardComponent implements OnInit {
 
   protected handleSupportNaviagte(): void {
     this.router.navigate([this.endpoints.support]);
+  }
+
+  protected isAnyChildRouteActive(childRoutes: string[]): boolean {
+    return childRoutes.some((route) =>
+      this.router.isActive(route, {
+        paths: 'exact',
+        queryParams: 'exact',
+        fragment: 'ignored',
+        matrixParams: 'ignored',
+      }),
+    );
+  }
+
+  protected getChildRoutes(link: DashboardNavigation): string[] {
+    return (link.children ?? []).map((c) => c.route ?? '');
   }
 }

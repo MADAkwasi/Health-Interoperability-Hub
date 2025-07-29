@@ -35,6 +35,7 @@ export class TicketsPageComponent implements OnInit {
   private readonly seo = inject(SeoService);
   private readonly userRole = this.authService.getUserRole();
   protected readonly isFetchingTickets = signal(false);
+  protected readonly isDeletingTickets = signal(false);
   protected readonly icons = { Trash2 };
   protected readonly tickets = signal<SupportTicket[]>([]);
   protected readonly filters = ticketFilterOptions.slice();
@@ -69,6 +70,22 @@ export class TicketsPageComponent implements OnInit {
       .subscribe({
         next: (res) => this.tickets.set(res),
         error: () => this.toast.show(operations.fail, status.error, messages.ticketFetchFailure),
+      });
+  }
+
+  protected handleDeleteTicket(ticketNumber: string): void {
+    this.isDeletingTickets.set(true);
+    const { operations, status, messages } = toastNotifications;
+
+    this.ticketService
+      .deleteTicket(ticketNumber)
+      .pipe(finalize(() => this.isDeletingTickets.set(false)))
+      .subscribe({
+        next: () =>
+          this.tickets.update((ticket) =>
+            ticket.filter((ticket) => ticket.ticketNumber !== ticketNumber),
+          ),
+        error: () => this.toast.show(operations.fail, status.error, messages.ticketDeleteFailure),
       });
   }
 }
