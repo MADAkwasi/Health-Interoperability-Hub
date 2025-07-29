@@ -71,46 +71,46 @@ export const patientHelpSupportNavigation: DashboardNavigation[] = [
     label: 'Getting Started',
     icon: LogOut,
     children: [
-      { label: 'About HealthZip', route: '/help/getting-started' },
-      { label: 'Authentications', route: '/help/getting-started' },
+      { label: 'About HealthZip', route: '/help/getting-started', fragment: 'about-started' },
+      { label: 'Authentications', route: '/help/getting-started', fragment: 'authentications' },
     ],
   },
   {
     label: 'Records',
     icon: Files,
     children: [
-      { label: 'View Lab Result', route: '' },
-      { label: 'View Medication', route: '' },
-      { label: 'View Visit History', route: '' },
+      { label: 'View Lab Result', route: '/help/records', fragment: '' },
+      { label: 'View Medication', route: '/help/records', fragment: '' },
+      { label: 'View Visit History', route: '/help/records', fragment: '' },
     ],
   },
   {
     label: 'Sharing',
     icon: Upload,
     children: [
-      { label: 'Manage Consent', route: '' },
-      { label: 'Sharing History', route: '' },
-      { label: 'Emergency Contact', route: '' },
+      { label: 'Manage Consent', route: '/help/sharing', fragment: '' },
+      { label: 'Sharing History', route: '/help/sharing', fragment: '' },
+      { label: 'Emergency Contact', route: '/help/sharing', fragment: '' },
     ],
   },
   {
     label: 'Appointments',
     icon: Calendar,
-    children: [{ label: 'View Appointments', route: '' }],
+    children: [{ label: 'View Appointments', route: '/help/appointments', fragment: '' }],
   },
   {
     label: 'Account',
     icon: User,
     children: [
-      { label: 'Viewing Profile', route: '' },
-      { label: 'Access Security', route: '' },
-      { label: 'Preferences', route: '' },
+      { label: 'Viewing Profile', route: '/help/account', fragment: 'notification-preferences' },
+      { label: 'Access Security', route: '/help/account', fragment: 'security-settings' },
+      { label: 'Preferences', route: '/help/account', fragment: 'profile-management' },
     ],
   },
   {
     label: 'Chat',
     icon: MessageCircle,
-    children: [{ label: 'View Chats', route: '' }],
+    children: [{ label: 'View Chats', route: '/help/chat', fragment: '' }],
   },
 ];
 
@@ -119,25 +119,29 @@ export const providerHelpSupportNavigation: DashboardNavigation[] = [
     label: 'Getting Started',
     icon: LogOut,
     children: [
-      { label: 'About HealthZip', route: '/help/getting-started' },
-      { label: 'Authentications', route: '/help/getting-started' },
+      { label: 'About HealthZip', route: '/help/getting-started', fragment: 'about-started' },
+      { label: 'Authentications', route: '/help/getting-started', fragment: 'authentications' },
     ],
   },
   {
     label: 'Patients',
     icon: Files,
     children: [
-      { label: 'Viewing Patients Details', route: '' },
-      { label: 'Messaging Patients', route: '' },
+      {
+        label: 'Viewing Patients Details',
+        route: '/help/patients',
+        fragment: 'patient-information',
+      },
+      { label: 'Messaging Patients', route: '/help/patients', fragment: 'secure-messaging' },
     ],
   },
   {
     label: 'Account',
     icon: User,
     children: [
-      { label: 'Viewing Profile', route: '' },
-      { label: 'Access Security', route: '' },
-      { label: 'Preferences', route: '' },
+      { label: 'Viewing Profile', route: '/help/account', fragment: 'notification-preferences' },
+      { label: 'Access Security', route: '/help/account', fragment: 'security-settings' },
+      { label: 'Preferences', route: '/help/account', fragment: 'profile-management' },
     ],
   },
 ];

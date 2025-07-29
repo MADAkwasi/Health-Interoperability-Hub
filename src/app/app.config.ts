@@ -11,7 +11,11 @@ import { provideEffects } from '@ngrx/effects';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { APP_ROUTES } from './app.routes';
-import { provideRouter } from '@angular/router';
+import {
+  provideRouter,
+  withEnabledBlockingInitialNavigation,
+  withInMemoryScrolling,
+} from '@angular/router';
 import { authInterceptor } from '@core/interceptors/auth/auth.interceptor';
 import { reducers } from '@core/store/reducers';
 import { appEffects } from '@core/store';
@@ -19,7 +23,13 @@ import { cacheInterceptor } from '@core/interceptors/cache/cache.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(APP_ROUTES),
+    provideRouter(
+      APP_ROUTES,
+      withEnabledBlockingInitialNavigation(),
+      withInMemoryScrolling({
+        anchorScrolling: 'enabled',
+      }),
+    ),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideClientHydration(),
     provideStore(reducers),

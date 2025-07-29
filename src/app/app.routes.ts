@@ -66,6 +66,28 @@ export const APP_ROUTES: Routes = [
             (Default) => Default.TicketsPageComponent,
           ),
       },
+      {
+        path: 'getting-started',
+        loadComponent: () =>
+          import(
+            '@shared/components/help-support-pages/getting-started/getting-started.component'
+          ).then((Default) => Default.GettingStartedPageComponent),
+      },
+      {
+        path: 'patients',
+        loadComponent: () =>
+          import('@shared/components/help-support-pages/patients/patients-support.component').then(
+            (Default) => Default.PatientSupportPageComponent,
+          ),
+        data: { roles: ['provider'] },
+      },
+      {
+        path: 'account',
+        loadComponent: () =>
+          import('@shared/components/help-support-pages/account/account-support.component').then(
+            (Default) => Default.AccountSupportPageComponent,
+          ),
+      },
     ],
   },
   {
