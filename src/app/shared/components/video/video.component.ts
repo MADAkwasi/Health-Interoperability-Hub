@@ -8,7 +8,7 @@ import { Component, input, ElementRef, ViewChild, AfterViewInit, signal } from '
 })
 export class VideoComponent implements AfterViewInit {
   public videoUrl = input<string>(
-    'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
   );
   @ViewChild('videoPlayer') videoPlayer!: ElementRef<HTMLVideoElement>;
   protected isPlaying = signal<boolean>(false);
