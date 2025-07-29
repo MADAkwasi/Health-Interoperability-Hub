@@ -82,6 +82,38 @@ export const APP_ROUTES: Routes = [
         data: { roles: ['provider'] },
       },
       {
+        path: 'sharing',
+        loadComponent: () =>
+          import('./features/patient/presentation/pages/support/sharing/sharing.component').then(
+            (Default) => Default.SharingComponent,
+          ),
+        data: { roles: ['patient'] },
+      },
+      {
+        path: 'records',
+        loadComponent: () =>
+          import('./features/patient/presentation/pages/support/records/records.component').then(
+            (Default) => Default.RecordsComponent,
+          ),
+        data: { roles: ['patient'] },
+      },
+      {
+        path: 'appointments',
+        loadComponent: () =>
+          import(
+            './features/patient/presentation/pages/support/appointments/appointments.component'
+          ).then((Default) => Default.AppointmentsComponent),
+        data: { roles: ['patient'] },
+      },
+      {
+        path: 'chat',
+        loadComponent: () =>
+          import('./features/patient/presentation/pages/support/chat/chat.component').then(
+            (Default) => Default.ChatComponent,
+          ),
+        data: { roles: ['patient'] },
+      },
+      {
         path: 'account',
         loadComponent: () =>
           import('@shared/components/help-support-pages/account/account-support.component').then(

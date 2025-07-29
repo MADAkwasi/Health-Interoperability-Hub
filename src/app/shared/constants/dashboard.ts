@@ -88,15 +88,15 @@ export const patientHelpSupportNavigation: DashboardNavigation[] = [
     label: 'Sharing',
     icon: Upload,
     children: [
-      { label: 'Manage Consent', route: '/help/sharing', fragment: '' },
-      { label: 'Sharing History', route: '/help/sharing', fragment: '' },
-      { label: 'Emergency Contact', route: '/help/sharing', fragment: '' },
+      { label: 'Manage Consent', route: '/help/sharing', fragment: 'consent' },
+      { label: 'Sharing History', route: '/help/sharing', fragment: 'history' },
+      { label: 'Emergency Contact', route: '/help/sharing', fragment: 'contact' },
     ],
   },
   {
     label: 'Appointments',
     icon: Calendar,
-    children: [{ label: 'View Appointments', route: '/help/appointments', fragment: '' }],
+    children: [{ label: 'View Appointments', route: '/help/appointments', fragment: 'index' }],
   },
   {
     label: 'Account',
@@ -110,7 +110,7 @@ export const patientHelpSupportNavigation: DashboardNavigation[] = [
   {
     label: 'Chat',
     icon: MessageCircle,
-    children: [{ label: 'View Chats', route: '/help/chat', fragment: '' }],
+    children: [{ label: 'View Chats', route: '/help/chat', fragment: 'index' }],
   },
 ];
 
