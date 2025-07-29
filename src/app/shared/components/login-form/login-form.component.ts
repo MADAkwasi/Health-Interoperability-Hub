@@ -76,7 +76,7 @@ export class LoginFormComponent {
           this.authForm.reset();
         },
         error: (err) =>
-          this.toast.show(messages.loginFailed, status.error, err.error?.message || err.message),
+          this.toast.show(messages.loginFailed, status.error, err.error?.message ?? err.message),
       });
   }
 }

@@ -324,7 +324,7 @@ export class UsersTabComponent implements OnInit {
     this.userService.createUser(userData).subscribe({
       next: (response) => this.handleCreateSuccess(response),
       error: (error) =>
-        this.handleCreateError(error.error.message || toastNotifications.messages.retry),
+        this.handleCreateError(error.error.message ?? toastNotifications.messages.retry),
     });
   }
 
