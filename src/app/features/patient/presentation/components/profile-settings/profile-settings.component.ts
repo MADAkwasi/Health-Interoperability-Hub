@@ -22,6 +22,7 @@ import { checkFieldErrors } from '@shared/utils/helpers/errorHandlers';
 import { toastNotifications } from '@shared/constants/toast';
 import { LoaderComponent } from '@shared/components/loader/loader.component';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
+import { SelectInputComponent } from '@shared/components';
 
 @Component({
   selector: 'app-profile-settings',
@@ -35,6 +36,7 @@ import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-l
     DatePickerComponent,
     LoaderComponent,
     ThemedLoaderComponent,
+    SelectInputComponent,
   ],
   templateUrl: './profile-settings.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,6 +60,7 @@ export class ProfileSettingsComponent implements OnInit {
     phoneNumber: ['', [Validators.pattern(/^\+?[1-9]\d{1,14}$/), Validators.minLength(10)]],
     residentialAddress: ['', [Validators.minLength(3)]],
   });
+  protected readonly clearId = signal('');
 
   ngOnInit(): void {
     this.fetchUserProfile();

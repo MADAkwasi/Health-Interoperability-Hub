@@ -165,6 +165,7 @@ export interface PatientVisit {
   id: string;
   providerId: string;
   providerName: string;
+  providerDepartment: string;
   visitDate: string;
   purpose: string;
   notes: string;
