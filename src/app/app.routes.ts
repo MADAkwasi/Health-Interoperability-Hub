@@ -100,4 +100,11 @@ export const APP_ROUTES: Routes = [
     redirectTo: 'login',
     pathMatch: 'full',
   },
+  {
+    path: '**',
+    loadComponent: () =>
+      import('@shared/components/not-found/not-found.component').then(
+        (Default) => Default.NotFoundPageComponent,
+      ),
+  },
 ];
