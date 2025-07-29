@@ -1,0 +1,259 @@
+<a routerLink="/patient" class="flex items-center gap-1 m-4 courser-pointer">
+  <img src="/images/back.svg" alt="back" />
+  <span class="text-gray-600 text-sm font-bold">Back to Home</span>
+</a>
+
+<section>
+  <h2 class="md:text-2xl text-xl font-bold p-6">How to Manage Your Data Sharing Consent</h2>
+  <div class="flex lg:flex-row flex-col gap-8 md:gap-2 px-6 pb-6">
+    <div class="bg-white lg:w-1/2 w-full">
+      <p class="text-gray-600 mb-4">
+        Your privacy is paramount. HealthZip gives you complete control over who can access your
+        sensitive health information. You can grant or revoke data-sharing permissions for specific
+        healthcare providers or organizations at any time.When you grant consent, you allow a
+        specific provider or institution (like your family doctor or a hospital you visit) to view
+        the medical records you have in HealthZip. You can always change your mind and revoke this
+        access.
+      </p>
+
+      <h3 class="text-lg font-semibold mt-4 mb-2">Steps to Manage Consent:</h3>
+      <ol class="list-decimal space-y-2 text-gray-700 flex flex-col gap-4 ml-5">
+        <li>
+          <p class="block">Log In to HealthZip:</p>
+          <app-bullet-point>
+            <span>Go to the HealthZip login page and securely sign in with your credentials.</span>
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">Navigate to 'Sharing':</p>
+          <app-bullet-point>
+            <span
+              >From your HealthZip Patient Dashboard, find and click on the "Sharing" section in the
+              navigation or quick access area.</span
+            >
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">Select 'Manage Consent':</p>
+          <app-bullet-point>
+            <span>Within the 'Sharing' section, choose the "Manage Consent" option</span>
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">Review Current Permissions:</p>
+          <app-bullet-point>
+            <span
+              >You'll see a list of all providers and organizations that currently have access to
+              your HealthZip records. Each entry will typically show their name and the current
+              status of their access.</span
+            >
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">Grant New Consent:</p>
+          <ul class="list-disc">
+            <app-bullet-point>
+              <span>To grant access to a new provider:</span>
+            </app-bullet-point>
+            <div class="md:ml-6 ml-3">
+              <app-bullet-point>
+                <span>Use the search bar or list to find the desired provider/organization.</span>
+              </app-bullet-point>
+              <app-bullet-point>
+                <span
+                  >Click "Grant Access" or toggle the permission switch next to their name.</span
+                >
+              </app-bullet-point>
+              <app-bullet-point>
+                <span
+                  >Review the details of what data they will access and confirm your decision.</span
+                >
+              </app-bullet-point>
+            </div>
+          </ul>
+        </li>
+        <li>
+          <p class="block">Revoke Existing Consent:</p>
+          <app-bullet-point>
+            <span>remove a provider's access:</span>
+          </app-bullet-point>
+          <div class="md:ml-6 ml-3">
+            <app-bullet-point>
+              <span>Find the provider on your list of current permissions.</span> </app-bullet-point
+            ><app-bullet-point>
+              <span
+                >Click "Revoke Access" or toggle the permission switch off.</span
+              > </app-bullet-point
+            ><app-bullet-point>
+              <span>Confirm your decision. Access will be immediately removed.</span>
+            </app-bullet-point>
+          </div>
+        </li>
+      </ol>
+
+      <p class="text-gray-600 mt-4">
+        Important Considerations:<br />
+        Remember that revoking consent only affects future access through HealthZip. It does not
+        delete records already obtained by a provider through prior consent or other legal means.
+        Always communicate directly with your provider if you have concerns about their access to
+        your data.
+      </p>
+    </div>
+    <div class="max-h-72 lg:w-1/2 w-full"><app-video /></div>
+  </div>
+</section>
+<section>
+  <h2 class="text-2xl font-bold mb-4 p-6">How to Access Your Data Sharing History</h2>
+  <div class="flex lg:flex-row flex-col gap-8 md:gap-2 px-6 pb-6">
+    <div class="lg:w-1/2 w-full">
+      <p class="text-gray-600 mb-4">
+        Transparency is key to trust. HealthZip provides you with a detailed history of who has
+        accessed your medical records, ensuring you can verify that your data is only being viewed
+        by authorized parties. <br />
+        <br />
+        What is Data Sharing History? This feature shows you a log of every instance your health
+        records in HealthZip were viewed or accessed by a healthcare provider or organization. It
+        includes information like who accessed it, when, and from which organization..
+      </p>
+
+      <h3 class="text-lg font-semibold mt-4 mb-2">Steps to View Your Sharing History:</h3>
+      <ol class="list-decimal space-y-2 text-gray-700 flex flex-col gap-4 ml-5">
+        <li>
+          <p class="block">Log In to HealthZip:</p>
+          <app-bullet-point>
+            <span>Go to the HealthZip login page and securely sign in with your credentials.</span>
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">Navigate to 'Sharing':</p>
+          <app-bullet-point>
+            <span>rom your HealthZip Patient Dashboard, click on the "Sharing" section.</span>
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">Select 'Access History'</p>
+          <app-bullet-point>
+            <span>Within the 'Sharing' section, look for an option like "Sharing History"</span>
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">Review the Access Log:</p>
+          <app-bullet-point>
+            <span
+              >You will see a chronological list of access events. Each entry typically
+              includes:</span
+            >
+          </app-bullet-point>
+          <div class="md:ml-6 ml-3">
+            <app-bullet-point>
+              <span>Date & Time: When the access occurred</span>
+            </app-bullet-point>
+            <app-bullet-point>
+              <span
+                >Accessed By: The name of the individual or system that accessed your data.</span
+              >
+            </app-bullet-point>
+            <app-bullet-point>
+              <span>Organization: The healthcare organization they belong to.</span>
+            </app-bullet-point>
+            <app-bullet-point>
+              <span
+                >Purpose of Access (if available): The reason for the access (e.g., "Treatment,"
+                "Emergency").</span
+              >
+            </app-bullet-point>
+            <app-bullet-point>
+              <span
+                >Data Accessed: A summary or specific categories of data viewed (e.g.,
+                "Medications," "Lab Results").</span
+              >
+            </app-bullet-point>
+          </div>
+        </li>
+        <li>
+          <p class="block">Filter and Search (Optional):</p>
+          <app-bullet-point>
+            <span
+              >Use available filters (e.g., by date range, by provider name) to narrow down the log
+              entries.</span
+            >
+          </app-bullet-point>
+        </li>
+      </ol>
+
+      <p class="text-gray-600 mt-4">
+        What if I see unauthorized access? <br />
+        If you notice any suspicious or unauthorized access to your records, please contact
+        HealthZip Support immediately through the 'Contact Support' section of the Help page. We
+        take your data security very seriously.
+      </p>
+    </div>
+    <div class="max-h-72 lg:w-1/2 w-full"><app-video /></div>
+  </div>
+</section>
+<section>
+  <h2 class="text-2xl font-bold pb-4 p-6">Managing Emergency Contacts for Access</h2>
+  <div class="flex lg:flex-row flex-col gap-8 md:gap-2 px-6 pb-6">
+    <div class="bg-white lg:w-1/2 w-full">
+      <p class="text-gray-600 mb-4">
+        HealthZip provides a clear, chronological record of your past healthcare visits, helping you
+        remember important details and track your journey through the healthcare system.
+      </p>
+
+      <h3 class="text-lg font-semibold mt-4 mb-2">Steps to View Your Visit History:</h3>
+      <ol class="list-decimal space-y-2 text-gray-700 flex flex-col gap-4 ml-5">
+        <li>
+          <p class="block">Log In to HealthZip:</p>
+          <app-bullet-point>
+            <span>Go to the HealthZip login page and securely sign in with your credentials.</span>
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">Navigate to 'My Records':</p>
+          <app-bullet-point>
+            <span
+              >From your HealthZip Patient Dashboard, locate and click on the "My Visits" section in
+              the main navigation or a quick access card.</span
+            >
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">Select 'Visits History':</p>
+          <app-bullet-point>
+            <span>In the 'My Records' section, select the "Visits History" tab</span>
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">Browse Your Visits:</p>
+          <app-bullet-point>
+            <span>Each entry will usually include:</span>
+          </app-bullet-point>
+          <div class="md:ml-6 ml-3">
+            <app-bullet-point>
+              <span>Date of Visit</span>
+            </app-bullet-point>
+            <app-bullet-point>
+              <span>Healthcare Provider/Facility</span>
+            </app-bullet-point>
+            <app-bullet-point>
+              <span
+                >Type of Visit (e.g., General Checkup, Specialist Consultation, Emergency
+                Room)</span
+              >
+            </app-bullet-point>
+            <app-bullet-point>
+              <span>Brief Reason for Visit</span>
+            </app-bullet-point>
+          </div>
+        </li>
+      </ol>
+
+      <p class="text-gray-600 mt-4">
+        Why is this helpful? <br />
+        "While HealthZip provides all your data, always consult your healthcare provider for a
+        thorough explanation and personalized medical advice."
+      </p>
+    </div>
+    <div class="max-h-72 lg:w-1/2 w-full"><app-video /></div>
+  </div>
+</section>
