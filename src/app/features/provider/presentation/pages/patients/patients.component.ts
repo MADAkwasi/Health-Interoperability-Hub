@@ -29,6 +29,8 @@ import { PatientResponse } from '@shared/models/patient';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { endpoints } from '@shared/constants/endpoints';
 import { FilterField } from '@shared/models/filters';
+import { SeoService } from '@core/services/seo/seo.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 
 @Component({
   selector: 'app-patients-page',
@@ -48,11 +50,15 @@ import { FilterField } from '@shared/models/filters';
 export class PatientsPageComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
+  private readonly seo = inject(SeoService);
   private readonly patientService = inject(PatientService);
   private readonly toast = inject(ToastService);
   private readonly endpoints = endpoints.pages;
   protected readonly patients = signal<PatientResponse[]>([]);
   protected readonly isFetchingPatients = signal(false);
+  protected readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === 'Patients - Provider',
+  );
   protected readonly icons = { ArrowRight, Search };
   protected readonly headColumns = patientTableHeadColumns;
   protected readonly searchKeyword = signal(new FormControl(''));
@@ -61,6 +67,15 @@ export class PatientsPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.fetchPatients();
+
+    const { title, description, url, keywords } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
   }
 
   private fetchPatients(
