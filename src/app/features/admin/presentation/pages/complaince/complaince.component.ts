@@ -10,6 +10,8 @@ import { toastNotifications } from '@shared/constants/toast';
 
 import { AdminService } from '@core/services/admin/admin.service';
 import { ToastService } from '@core/services/toast/toast.service';
+import { SeoService } from '@core/services/seo/seo.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 
 @Component({
   selector: 'app-complaince-page',
@@ -19,6 +21,10 @@ import { ToastService } from '@core/services/toast/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComplaincePageComponent implements OnInit {
+  private readonly seo = inject(SeoService);
+  private readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === 'Compliance - Admin',
+  );
   private readonly adminService = inject(AdminService);
   private readonly toast = inject(ToastService);
 
@@ -50,6 +56,15 @@ export class ComplaincePageComponent implements OnInit {
         error: () =>
           this.toast.show(faildOperations.fetch, status.error, messages.complainceFetchFailure),
       });
+
+    const { title, description, keywords, url } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
   }
 
   protected handleSettingsUpdate(): void {

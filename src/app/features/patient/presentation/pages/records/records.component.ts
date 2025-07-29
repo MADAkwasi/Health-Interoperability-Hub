@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  OnInit,
   signal,
 } from '@angular/core';
 import { ButtonComponent } from '@shared/components';
@@ -24,6 +25,8 @@ import { MedicationsData } from '@shared/models/medications';
 import { VisitHistoryComponent } from '../../components/visit-history/visit-history.component';
 import { PatientVisit } from '@shared/models';
 import { PatientService } from '@core/services/patient/patient.service';
+import { SeoService } from '@core/services/seo/seo.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 
 @Component({
   selector: 'app-records-page',
@@ -40,14 +43,18 @@ import { PatientService } from '@core/services/patient/patient.service';
   templateUrl: './records.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RecordsPageComponent {
+export class RecordsPageComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly labResultsService = inject(LabResultsService);
   private readonly medicationService = inject(MedicationsService);
   private readonly patientService = inject(PatientService);
   private readonly store = inject(Store);
+  private readonly seo = inject(SeoService);
   private readonly patient = this.store.selectSignal(selectUserProfile);
   protected readonly icons = { ArrowDownToLine };
+  protected readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === 'My Records - Patient',
+  );
   protected readonly labResults = signal<LabResultsData[]>([]);
   protected readonly medications = signal<MedicationsData[]>([]);
   protected readonly visits = signal<PatientVisit[]>([]);
@@ -71,6 +78,17 @@ export class RecordsPageComponent {
       },
       { allowSignalWrites: true },
     );
+  }
+
+  ngOnInit(): void {
+    const { title, description, url, keywords } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
   }
 
   private fetchLabResults(patientId: string): void {

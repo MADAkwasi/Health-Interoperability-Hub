@@ -30,6 +30,8 @@ import { PatientProvider } from '@shared/models';
 import { toastNotifications } from '@shared/constants/toast';
 import { getInitials } from '@shared/utils/helpers/formatting';
 import { endpoints } from '@shared/constants/endpoints';
+import { SeoService } from '@core/services/seo/seo.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 
 @Component({
   selector: 'app-patient-message-page',
@@ -53,6 +55,10 @@ export class MessagePageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly roomService = inject(RoomService);
   private readonly userService = inject(UserService);
+  private readonly seo = inject(SeoService);
+  private readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === 'Message Room - Provider',
+  );
   private readonly endpoints = endpoints.pages;
 
   protected readonly icons = { Search, UserPlus };
@@ -74,6 +80,15 @@ export class MessagePageComponent implements OnInit {
   ngOnInit(): void {
     this.listenToRouteChanges();
     this.fetchRooms();
+
+    const { title, description, url, keywords } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
   }
 
   private listenToRouteChanges(): void {
