@@ -323,7 +323,8 @@ export class UsersTabComponent implements OnInit {
 
     this.userService.createUser(userData).subscribe({
       next: (response) => this.handleCreateSuccess(response),
-      error: () => this.handleCreateError(),
+      error: (error) =>
+        this.handleCreateError(error.error.message || toastNotifications.messages.retry),
     });
   }
 
@@ -339,11 +340,11 @@ export class UsersTabComponent implements OnInit {
     this.isDepartmentRequired.set(false);
   }
 
-  private handleCreateError(): void {
+  private handleCreateError(error: string): void {
     this.toast.show(
       toastNotifications.faildOperations.create,
       toastNotifications.status.error as ToastStatus,
-      toastNotifications.messages.retry,
+      error,
     );
     this.creating.set(false);
   }
