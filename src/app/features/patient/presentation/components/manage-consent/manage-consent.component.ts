@@ -20,7 +20,7 @@ export class ManageConsentComponent implements OnInit, OnDestroy {
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
 
-  private subscriptions = new Subscription();
+  private readonly subscriptions = new Subscription();
 
   private readonly searchControl = signal(new FormControl(''));
   protected readonly pendingConsents = signal<ConsentBase[]>([]);
