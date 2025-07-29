@@ -1,6 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { TabsService } from '@core/services/tab/tab.service';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ListContainerComponent } from '@shared/components/list-container/list-container.component';
 import { PatientVisit } from '@shared/models/patient';
 
@@ -12,6 +11,5 @@ import { PatientVisit } from '@shared/models/patient';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientRecentVisitsComponent {
-  protected readonly tabsService = inject(TabsService);
   public readonly visits = input.required<PatientVisit[]>();
 }
