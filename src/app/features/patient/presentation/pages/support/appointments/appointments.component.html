@@ -1,0 +1,93 @@
+<a routerLink="/patient" class="flex items-center gap-1 m-4 courser-pointer">
+  <img src="/images/back.svg" alt="back" />
+  <span class="text-gray-600 text-sm font-bold">Back to Home</span>
+</a>
+
+<section class="mb-6">
+  <h2 class="md:text-2xl text-xl font-bold p-6">How to Access Your Appointments</h2>
+  <div class="flex lg:flex-row flex-col gap-8 md:gap-2 px-6 pb-6">
+    <div class="bg-white lg:w-1/2 w-full">
+      <p class="text-gray-600 mb-4">
+        HealthZip helps you stay organized by providing a clear overview of all your healthcare
+        appointments. Easily view details for upcoming visits and review your past appointment
+        history.
+      </p>
+
+      <h3 class="text-lg font-semibold mt-4 mb-2">Steps to Access Your Appointments:</h3>
+      <ol class="list-decimal space-y-2 text-gray-700 flex flex-col gap-4 ml-5">
+        <li>
+          <p class="block">Log In to HealthZip:</p>
+          <app-bullet-point>
+            <span>Go to the HealthZip login page and securely sign in with your credentials.</span>
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">Navigate to 'Appointments':</p>
+          <app-bullet-point>
+            <span
+              >From your HealthZip Patient Dashboard, look for the "Appointments" section. This
+              might be a direct link in the main navigation, a quick access card, or a dedicated
+              tab.</span
+            >
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">View Upcoming Appointments:</p>
+          <app-bullet-point>
+            <span
+              >The default view will typically show your Upcoming Appointments. Here, you'll
+              see:</span
+            >
+          </app-bullet-point>
+          <div class="md:ml-6 ml-3">
+            <app-bullet-point>
+              <span>Date and Time: The scheduled time for your visit.</span>
+            </app-bullet-point>
+            <app-bullet-point>
+              <span>Provider/Facility: Who you are seeing and where.</span> </app-bullet-point
+            ><app-bullet-point>
+              <span
+                >Appointment Type: (e.g., General Checkup, Specialist Follow-up, Lab Test).</span
+              > </app-bullet-point
+            ><app-bullet-point>
+              <span>Reason for Visit: A brief description.</span>
+            </app-bullet-point>
+          </div>
+          <app-bullet-point>
+            <span
+              >Click on any upcoming appointment for more details, such as directions,
+              pre-appointment instructions, or options to reschedule/cancel (if available through
+              the platform).</span
+            >
+          </app-bullet-point>
+        </li>
+        <li>
+          <p class="block">View Past Appointments:</p>
+          <app-bullet-point>
+            <span
+              >Look for a filter "Past Appointments" or "History" within the Appointments
+              section.</span
+            >
+          </app-bullet-point>
+          <app-bullet-point>
+            <span
+              >Clicking this will display a chronological list of all your previous healthcare
+              visits, providing a valuable record for your health journey.</span
+            >
+          </app-bullet-point>
+        </li>
+      </ol>
+
+      <p class="text-gray-600 mt-4">
+        Important Reminders: <br />
+        Check Regularly: Always check your HealthZip appointments closer to the date for any
+        last-minute changes or updates from your provider. Rescheduling/Cancelling: If HealthZip
+        offers direct rescheduling or cancellation, follow the prompts carefully. Otherwise, please
+        contact your healthcare provider's office directly. Notifications: Ensure your communication
+        preferences in the 'Account' section are set to receive appointment reminders via email or
+        SMS.
+      </p>
+    </div>
+    <div class="max-h-72 lg:w-1/2 w-full"><app-video /></div>
+  </div>
+</section>
