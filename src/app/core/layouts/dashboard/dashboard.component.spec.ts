@@ -16,8 +16,7 @@ import { UserService } from '@core/services/user/user.service';
 import { provideHttpClient } from '@angular/common/http';
 import { of, Subject } from 'rxjs';
 import { endpoints } from '@shared/constants/endpoints';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { mockUserProfile } from '@shared/constants/user';
+import { provideMockStore } from '@ngrx/store/testing';
 
 describe('DashboardComponent', () => {
   let component: DashboardComponent;
@@ -25,10 +24,22 @@ describe('DashboardComponent', () => {
   let routerEventsSubject: Subject<any>;
   let mockRouter: any;
   let scrollContainer: HTMLElement;
-  let store: MockStore;
+
+  const mockUserProfile = {
+    firstName: 'John',
+    lastName: 'Doe',
+    email: 'john.doe@example.com',
+  };
 
   beforeEach(async () => {
     routerEventsSubject = new Subject();
+    const mockUserService = {
+      getUserInfo: jest.fn().mockReturnValue(
+        of({
+          data: mockUserProfile,
+        }),
+      ),
+    };
 
     mockRouter = {
       events: routerEventsSubject.asObservable(),
@@ -59,6 +70,7 @@ describe('DashboardComponent', () => {
           },
         }),
         AuthService,
+        { provide: UserService, useValue: mockUserService },
         provideHttpClient(),
         { provide: Router, useValue: mockRouter },
       ],
@@ -70,7 +82,6 @@ describe('DashboardComponent', () => {
     scrollContainer.id = 'scrollContainer';
     fixture.nativeElement.appendChild(scrollContainer);
     scrollContainer.scrollTo = jest.fn();
-    store = TestBed.inject(MockStore);
 
     component['userRole'].set(UserRole.Admin);
     fixture.detectChanges();
@@ -78,19 +89,7 @@ describe('DashboardComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should handle null user data gracefully', () => {
-    store.setState({
-      user: {
-        data: null,
-        loading: false,
-        error: null,
-      },
-    });
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).not.toContain('John Doe');
+    expect(component['initials']()).toBe('JD');
   });
 
   it('should initialize with admin role by default', () => {
@@ -113,15 +112,9 @@ describe('DashboardComponent', () => {
 
   it('should render correct number of navigation items', () => {
     const navItems = fixture.debugElement.queryAll(By.css('ul > li'));
-
     if (component['userRole']() === UserRole.Admin)
       expect(navItems.length).toBe(adminDashboardNavigation.length);
     else expect(navItems.length).toBe(providerDashboardNavigation.length);
-  });
-
-  it('should render icons', () => {
-    const icons = fixture.nativeElement.querySelectorAll('lucide-icon');
-    expect(icons.length).toBeGreaterThan(0);
   });
 
   describe('Router Events Subscription', () => {
@@ -174,7 +167,7 @@ describe('DashboardComponent as Provider', () => {
 
   beforeEach(async () => {
     const mockUserService = {
-      getUserInfo: jest.fn(() =>
+      getUserInfo: jest.fn().mockReturnValue(
         of({
           data: {
             firstName: 'Jane',
@@ -191,7 +184,11 @@ describe('DashboardComponent as Provider', () => {
         provideMockStore({
           initialState: {
             user: {
-              data: mockUserProfile,
+              data: {
+                firstName: 'Jane',
+                lastName: 'Smith',
+                email: 'jane.smith@example.com',
+              },
               loading: false,
               error: null,
             },

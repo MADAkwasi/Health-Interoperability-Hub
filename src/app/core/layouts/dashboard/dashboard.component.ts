@@ -17,7 +17,6 @@ import { AuthService } from '@core/services/auth/auth.service';
 import { UserService } from '@core/services/user/user.service';
 import { Store } from '@ngrx/store';
 import { clearUserProfile } from '@core/store';
-
 import { InputComponent } from '@shared/components';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import {
@@ -53,7 +52,6 @@ import { filter } from 'rxjs';
 })
 export class DashboardComponent implements OnInit {
   private readonly store = inject(Store);
-
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
@@ -74,6 +72,13 @@ export class DashboardComponent implements OnInit {
     CircleHelp,
   };
   protected readonly currentUrl = signal<string[]>([]);
+  protected readonly initials = computed(() => {
+    const user = this.userInfo();
+    if (!user?.firstName?.trim() || !user?.lastName?.trim()) {
+      return ''; // Return empty string or a fallback (e.g., 'N/A') instead of throwing
+    }
+    return getInitials(user.firstName, user.lastName);
+  });
 
   protected readonly links = computed(() => {
     if (this.currentUrl()[1] === 'help')
