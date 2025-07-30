@@ -64,7 +64,7 @@ export class ForgotPasswordComponent {
 
     if (this.step() === 2) return this.verifyCode();
 
-    if (this.step() === 3) return this.resetPassword();
+    if (this.step() === 3) this.resetPassword();
   }
 
   protected isCurrentStepInvalid(): boolean {
