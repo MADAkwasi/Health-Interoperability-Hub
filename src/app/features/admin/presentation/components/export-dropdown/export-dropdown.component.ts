@@ -9,8 +9,8 @@ import {
   EventEmitter,
 } from '@angular/core';
 import { LucideAngularModule, ChevronDown } from 'lucide-angular';
-import { DropdownItem } from '@shared/models/dropdown';
 import { formatWord } from '@shared/utils/helpers/formatting';
+import { DropdownItem } from '@shared/models/logs';
 
 @Component({
   selector: 'app-export-dropdown',

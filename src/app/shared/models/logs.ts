@@ -9,7 +9,7 @@ export interface LogEntry {
 }
 
 export interface DropdownItem {
-  id: string | boolean;
+  id: string;
   label: string;
   url?: string;
   extension?: string;

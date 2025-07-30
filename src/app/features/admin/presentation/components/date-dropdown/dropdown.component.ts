@@ -13,8 +13,8 @@ import { LucideAngularModule, ChevronDown } from 'lucide-angular';
 
 import { formatWord } from '@shared/utils/helpers/formatting';
 import { DATE_FILTER_OPTIONS } from '@shared/constants/date-filters';
-import { DropdownItem } from '@shared/models/logs';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DropdownItem } from '@shared/models/logs';
 
 @Component({
   selector: 'app-date-dropdown',
