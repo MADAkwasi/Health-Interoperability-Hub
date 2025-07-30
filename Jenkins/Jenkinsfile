@@ -11,9 +11,11 @@ pipeline {
         ECR_REGISTRY = credentials('ecr-registry-hih')
         AWS_REGION = credentials('aws-primary-region-hih')
         ECR_REPOSITORY = "hih-frontend"
+        ECR_REPOSITORY_PROD = "hih-frontend-prod"
         NODE_ENV = 'development'
         registryCredential = "ecr:${AWS_REGION}:awscredentials"
         appRegistry = "${ECR_REGISTRY}/${ECR_REPOSITORY}"
+        prodAppRegistry = "${ECR_REGISTRY}/${ECR_REPOSITORY_PROD}"
         frontendRegistry = "https://${ECR_REGISTRY}"
         cluster = 'Healthcare-Inter-Hub-ecs-cluster'
         service = 'Healthcare-Inter-Hub-frontend'
@@ -146,6 +148,40 @@ pipeline {
             }
         }
 
+        stage('Build Docker Image Prod') {
+            options {
+                timeout(time: 15, unit: 'MINUTES')
+            }
+            when {
+                anyOf {
+                    branch 'prod'
+                    branch 'main'
+                }
+            }
+            steps {
+                script {
+                    withCredentials([
+                        file(credentialsId: 'hih-prod-env', variable: 'PROD_SECRET'),
+                    ]) {
+                        // Prepare environment files for Docker build context
+                        sh '''
+                            ENV_PATH="src/app/core/environments"
+                            mkdir -p "$ENV_PATH"
+                            cp $PROD_SECRET "$ENV_PATH/environments.ts"
+                            chmod 600 "$ENV_PATH/environments.ts"
+                        '''
+                    }
+
+                    // Define Docker build parameters
+                    def dockerfilePath = './Docker/Dockerfile'
+                    def contextPath = '.'
+
+                    // Build Docker image and tag it
+                    dockerImage = docker.build("${prodAppRegistry}:${BUILD_NUMBER}", "-f ${dockerfilePath} ${contextPath}")
+                }
+            }
+        }
+
 
         stage('Scan Docker Image with Trivy') {
             when{
@@ -169,6 +205,23 @@ pipeline {
             when {
                 anyOf {
                     branch 'develop'
+                    branch 'main'
+                }
+            }
+            steps {
+                script {
+                    docker.withRegistry( frontendRegistry, registryCredential ){
+                        dockerImage.push("$BUILD_NUMBER")
+                        dockerImage.push('latest')
+                    }
+                }
+            }
+        }
+
+        stage('Build and Push Image to ECR Prod') {
+            when {
+                anyOf {
+                    branch 'prod'
                     branch 'main'
                 }
             }
