@@ -112,7 +112,7 @@ export class PatientsPageComponent implements OnInit {
   protected handleViewRecords(id: string): void {
     const patient = this.patients().find((p) => p.id === id);
 
-    if (patient?.hasConsent) this.router.navigate([this.endpoints.viewAllPatients, id]);
+    if (patient?.status === 'GRANTED') this.router.navigate([this.endpoints.viewAllPatients, id]);
     else {
       this.isActionPending.set(true);
       const { status, operations } = toastNotifications;

@@ -308,7 +308,7 @@ describe('LabResultsComponent', () => {
         expect.objectContaining({
           labTest: 'Blood Glucose',
           value: '120',
-          resultDate: '2024-01-15',
+          resultDate: '2024-01-15T00:00:00.000Z',
           unit: 'mg/dL',
           status: 'High',
           notes: 'Fasting glucose',

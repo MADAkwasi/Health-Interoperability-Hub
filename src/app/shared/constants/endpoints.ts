@@ -80,6 +80,8 @@ export const endpoints = {
     login: '/login',
     unauthorized: '/unauthorized',
     providerChatRoom: 'provider/patients/messages',
+    patients: 'provider/patients',
+    logs: 'admin/logs',
     patientChatRoom: 'patient/appointments/message',
     admin: '/admin',
     patient: '/patient',

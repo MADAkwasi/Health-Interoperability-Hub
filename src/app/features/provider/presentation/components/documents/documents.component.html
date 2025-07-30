@@ -54,6 +54,11 @@
         <app-card-skelecton />
       }
     </div>
+  } @else if (documents()?.length === 0) {
+    <div class="w-full flex-col flex justify-center items-center gap-4 py-8">
+      <img src="./images/no-data.png" alt="no data" />
+      <p class="text-typo-primary nodata">No Data Found</p>
+    </div>
   } @else {
     <div class="flex flex-wrap w-full gap-6 justify-center items-center">
       @for (document of documents(); track document.id) {

@@ -46,16 +46,16 @@
   }
 </app-list-container>
 <app-modal
-  [title]="'Add Immunization'"
+  [title]="'Add Lab Results'"
   [loading]="creating()"
   [isOpen]="isAddLabResultsModalOpen()"
-  [primaryButtonText]="'Save Immunization'"
+  [primaryButtonText]="'Save Lab Results'"
   [secondaryButtonText]="'Cancel'"
   (primaryButtonClick)="saveChanges()"
   (secondaryButtonClick)="toggleAddModal()"
   (closeModal)="cancelAddModal()"
 >
-  <div class="flex flex-col">
+  <div class="flex flex-col gap-3">
     <app-input
       id="labTest"
       label="Lab Test"
