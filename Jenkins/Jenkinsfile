@@ -93,6 +93,9 @@ pipeline {
 
 
         stage('SonarQube Analysis') {
+            when{
+                expression { BRANCH_NAME == 'develop' }
+            }
             environment {
                 scannerHome = tool 'SonarScanner'
             }
@@ -104,6 +107,9 @@ pipeline {
         }
 
         stage('SonarQube Quality Gate') {
+            when{
+                expression { BRANCH_NAME == 'develop' }
+            }
             steps {
                 timeout(time: 10, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
