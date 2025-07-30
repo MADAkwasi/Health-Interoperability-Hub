@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { RouterTestingModule } from '@angular/router/testing';
 import { BackHomeComponent } from './back-home.component';
 
 describe('BackHomeComponent', () => {
@@ -8,7 +8,7 @@ describe('BackHomeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BackHomeComponent],
+      imports: [BackHomeComponent, RouterTestingModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BackHomeComponent);
