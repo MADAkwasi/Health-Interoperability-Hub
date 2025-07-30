@@ -107,6 +107,7 @@ describe('ManageConsentComponent', () => {
         }),
       ),
       getPendingSharing: jest.fn().mockReturnValue(of(mockPageableResponse)),
+      clearCache: jest.fn().mockReturnValue(of(void 0)),
       updateSharingStatus: jest.fn().mockReturnValue(
         of({
           success: true,
