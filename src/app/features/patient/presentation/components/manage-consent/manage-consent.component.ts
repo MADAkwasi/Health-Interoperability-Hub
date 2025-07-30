@@ -180,6 +180,7 @@ export class ManageConsentComponent implements OnInit, OnDestroy {
               consents.filter((consent) => consent.id !== consentId),
             );
             this.getPendingSharing();
+            this.consentService.clearCache().subscribe();
           } else if (isPendingConsent) {
             this.pendingConsents.update((consents) =>
               consents.filter((consent) => consent.id !== consentId),
