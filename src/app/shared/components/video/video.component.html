@@ -1,0 +1,29 @@
+<div class="relative w-full h-full">
+  <video
+    #videoPlayer
+    [src]="videoUrl()"
+    (click)="togglePlay()"
+    (keydown)="togglePlay()"
+    class="video-element w-full h-full object-cover rounded-lg"
+    loop
+  >
+    <track kind="subtitles" src="assets/subtitles.vtt" srclang="en" label="English" />
+    <track
+      kind="descriptions"
+      src="assets/descriptions.vtt"
+      srclang="en"
+      label="English Description"
+    />
+  </video>
+
+  @if (initialPlayingState() || !isPlaying()) {
+    <div class="absolute inset-0 z-20 flex items-center justify-center backdrop-blur-sm rounded-lg">
+      <button
+        class="text-white text-xl font-semibold px-3 py-3 bg-cream-1 rounded-lg shadow-lg transition"
+        (click)="togglePlay()"
+      >
+        <img src="/images/play-icon.svg" alt="Play" />
+      </button>
+    </div>
+  }
+</div>
