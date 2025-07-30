@@ -242,16 +242,10 @@ export class AppointmentsPageComponent implements OnInit {
   getAppointmentActions(status: AppointmentStatus) {
     switch (status) {
       case 'SCHEDULED':
-        return [
-          { label: 'Cancel Appointment', status: 'CANCELLED', color: 'text-red-600' },
-          { label: 'In Progress', status: 'IN_PROGRESS', color: 'text-amber-600' },
-          { label: 'Completed', status: 'COMPLETED', color: 'text-green-600' },
-        ];
-      case 'IN_PROGRESS':
-        return [{ label: 'Completed', status: 'COMPLETED', color: 'text-green-600' }];
-      case 'COMPLETED':
+        return [{ label: 'Cancel Appointment', status: 'CANCELLED', color: 'text-red-3' }];
+
       case 'CANCELLED':
-        return [{ label: 'Delete Appointment', status: 'DELETE', color: 'text-red-600' }];
+        return [{ label: 'Delete Appointment', status: 'DELETE', color: 'text-red-3' }];
       default:
         return [];
     }
