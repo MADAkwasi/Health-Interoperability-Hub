@@ -3,7 +3,7 @@
     class="w-[25%] bg-tertiary flex flex-col items-center justify-start gap-4 border-r h-screen border-primary pb-6 2xl:pb-10"
     [ngClass]="{ 'hidden lg:flex': userRole() === 'patient' }"
   >
-    <img src="logo.png" alt="Health Zip Logo" class="w-24 h-24" />
+    <img src="logo.png" alt="Health Zip Logo" class="w-36 h-20 my-4" />
     <ul class="flex flex-col gap-2 w-[80%] 2xl:gap-3">
       @if (currentUrl()[1] === 'help') {
         @for (link of links(); track $index) {
@@ -70,7 +70,9 @@
             <p class="text-center text-sm font-semibold mt-2">
               {{ userInfo() ? 'Dr. ' + userInfo()?.firstName + ' ' + userInfo()?.lastName : 'N/A' }}
             </p>
-            <p class="text-xs">{{ userInfo()?.title ?? 'N/A' }}</p>
+            @if (userRole() === 'provider') {
+              <p class="text-xs">{{ userInfo()?.title ?? 'N/A' }}</p>
+            }
           </div>
         </div>
         <app-button

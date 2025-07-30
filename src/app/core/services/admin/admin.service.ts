@@ -40,9 +40,9 @@ export class AdminService {
     );
   }
 
-  public updateDeIdentificationSettings(
-    deidentificationConfig: DeidentificationConfig,
-  ): Observable<DeIdentificationResponse> {
+  public updateDeIdentificationSettings(deidentificationConfig: {
+    deidentificationConfig: DeidentificationConfig;
+  }): Observable<DeIdentificationResponse> {
     return this.apiService.put<DeIdentificationResponse>(
       this.baseUrl,
       this.endpoints.handleDeIdentificationSettings,

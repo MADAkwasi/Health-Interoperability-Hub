@@ -1,7 +1,7 @@
 <div class="border border-primary rounded-md p-4 pt-6 mt-7">
   <h2 class="font-bold text-xl">PHI Elements to De-identify</h2>
 
-  <form class="mt-3" [formGroup]="deidForm">
+  <form class="mt-3" [formGroup]="deidForm" (ngSubmit)="onSubmit()">
     @for (control of deidentificationRules; track $index) {
       <div class="border-primary py-4 flex flex-col gap-2" [class.border-b]="!$last">
         <h3 class="text-xl">{{ control.category }}</h3>
@@ -32,7 +32,17 @@
     [disabled]="deidForm.untouched"
     >Reset to Default</app-button
   >
-  <app-button title="Save Changes" type="submit" [disabled]="deidForm.pristine"
-    >Save Changes</app-button
+  <app-button
+    title="Save Changes"
+    type="submit"
+    [disabled]="deidForm.pristine || isPosting()"
+    type="submit"
+    (clickEvent)="onSubmit()"
   >
+    @if (isPosting()) {
+      <app-loader />
+    } @else {
+      <p>Save Changes</p>
+    }
+  </app-button>
 </div>
