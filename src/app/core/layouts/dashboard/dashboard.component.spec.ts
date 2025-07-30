@@ -16,6 +16,8 @@ import { UserService } from '@core/services/user/user.service';
 import { provideHttpClient } from '@angular/common/http';
 import { of, Subject } from 'rxjs';
 import { endpoints } from '@shared/constants/endpoints';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { mockUserProfile } from '@shared/constants/user';
 
 describe('DashboardComponent', () => {
   let component: DashboardComponent;
@@ -23,6 +25,7 @@ describe('DashboardComponent', () => {
   let routerEventsSubject: Subject<any>;
   let mockRouter: any;
   let scrollContainer: HTMLElement;
+  let store: MockStore;
 
   beforeEach(async () => {
     routerEventsSubject = new Subject();
@@ -43,23 +46,19 @@ describe('DashboardComponent', () => {
       }),
     };
 
-    const mockUserService = {
-      getUserInfo: jest.fn(() =>
-        of({
-          data: {
-            firstName: 'John',
-            lastName: 'Doe',
-            email: 'john.doe@example.com',
-          },
-        }),
-      ),
-    };
-
     await TestBed.configureTestingModule({
       imports: [DashboardComponent, RouterModule.forRoot([]), LucideAngularModule],
       providers: [
+        provideMockStore({
+          initialState: {
+            user: {
+              data: mockUserProfile,
+              loading: false,
+              error: null,
+            },
+          },
+        }),
         AuthService,
-        { provide: UserService, useValue: mockUserService },
         provideHttpClient(),
         { provide: Router, useValue: mockRouter },
       ],
@@ -67,11 +66,11 @@ describe('DashboardComponent', () => {
 
     fixture = TestBed.createComponent(DashboardComponent);
     component = fixture.componentInstance;
-
     scrollContainer = document.createElement('div');
     scrollContainer.id = 'scrollContainer';
     fixture.nativeElement.appendChild(scrollContainer);
     scrollContainer.scrollTo = jest.fn();
+    store = TestBed.inject(MockStore);
 
     component['userRole'].set(UserRole.Admin);
     fixture.detectChanges();
@@ -79,6 +78,19 @@ describe('DashboardComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should handle null user data gracefully', () => {
+    store.setState({
+      user: {
+        data: null,
+        loading: false,
+        error: null,
+      },
+    });
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).not.toContain('John Doe');
   });
 
   it('should initialize with admin role by default', () => {
@@ -176,6 +188,15 @@ describe('DashboardComponent as Provider', () => {
     await TestBed.configureTestingModule({
       imports: [DashboardComponent, RouterModule.forRoot([]), LucideAngularModule],
       providers: [
+        provideMockStore({
+          initialState: {
+            user: {
+              data: mockUserProfile,
+              loading: false,
+              error: null,
+            },
+          },
+        }),
         AuthService,
         { provide: UserService, useValue: mockUserService },
         provideHttpClient(),
@@ -225,7 +246,7 @@ describe('DashboardComponent as Provider', () => {
 
   describe('Logout functionality', () => {
     beforeEach(() => {
-      jest.spyOn(authService, 'logout').mockReturnValue(of({}));
+      jest.spyOn(authService, 'logout').mockReturnValue(of({ message: 'Logged out successfully' }));
       jest.spyOn(router, 'navigate').mockImplementation(() => Promise.resolve(true));
     });
 

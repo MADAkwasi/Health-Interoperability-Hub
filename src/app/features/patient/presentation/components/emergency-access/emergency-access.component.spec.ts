@@ -154,7 +154,7 @@ describe('EmergencyAccessComponent', () => {
     expect(toastService.show).toHaveBeenCalledWith(
       toastNotifications.operations.fail,
       toastNotifications.status.error,
-      'Fetch error',
+      'Failed to load this resource, try again',
     );
   }));
   it('should fetch emergency access settings on initialization', fakeAsync(() => {
@@ -181,7 +181,7 @@ describe('EmergencyAccessComponent', () => {
     expect(toastService.show).toHaveBeenCalledWith(
       toastNotifications.operations.fail,
       toastNotifications.status.error,
-      'Settings error',
+      'Failed to load this resource, try again',
     );
   }));
 
@@ -264,7 +264,7 @@ describe('EmergencyAccessComponent', () => {
     expect(toastService.show).toHaveBeenCalledWith(
       toastNotifications.operations.fail,
       toastNotifications.status.error,
-      'Create error',
+      'Failed to load this resource, try again',
     );
     expect(component['isUpdating']()).toBe(false);
   }));
@@ -354,7 +354,11 @@ describe('EmergencyAccessComponent', () => {
     component['updateEmergencyAccessSettings']();
     tick();
 
-    expect(toastService.show).toHaveBeenCalledWith('Operation Failed', 'error', 'Update error');
+    expect(toastService.show).toHaveBeenCalledWith(
+      'Operation Failed',
+      'error',
+      'Failed to load this resource, try again',
+    );
     expect(component['isUpdating']()).toBe(false);
     expect(component['loadingEmergencySettings']()).toBe(false);
   }));

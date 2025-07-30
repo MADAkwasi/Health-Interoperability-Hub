@@ -168,7 +168,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.fail,
           toastNotifications.status.error,
-          error.message ?? toastNotifications.messages.failsToload,
+          error.error?.message ?? toastNotifications.messages.failsToload,
         );
         this.isUpdating.set(false);
       },
@@ -216,7 +216,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.fail,
           toastNotifications.status.error,
-          error.message ?? toastNotifications.messages.failsToload,
+          error.error?.message ?? toastNotifications.messages.failsToload,
         );
         this.isUpdating.set(false);
       },
@@ -234,7 +234,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.fail,
           toastNotifications.status.error,
-          error.message ?? toastNotifications.messages.failsToload,
+          error.error?.message ?? toastNotifications.messages.failsToload,
         );
         this.loadingEmergencyContacts.set(false);
       },
@@ -259,7 +259,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.fail,
           toastNotifications.status.error,
-          error.message ?? toastNotifications.messages.failsToload,
+          error.error?.message ?? toastNotifications.messages.failsToload,
         );
       },
     });
@@ -285,7 +285,7 @@ export class EmergencyAccessComponent {
         this.toast.show(
           toastNotifications.operations.fail,
           toastNotifications.status.error,
-          error.message ?? toastNotifications.messages.failsToload,
+          error.error?.message ?? toastNotifications.messages.failsToload,
         );
         this.isUpdating.set(false);
       },

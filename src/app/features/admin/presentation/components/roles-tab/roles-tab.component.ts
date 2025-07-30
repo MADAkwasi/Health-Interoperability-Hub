@@ -20,12 +20,8 @@ import { toastNotifications, ToastStatus } from '@shared/constants/toast';
 import { formatDate } from '@shared/utils/helpers/dates';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
-import {
-  LoaderComponent,
-  ConfirmModalComponent,
-  ButtonComponent,
-  InputComponent,
-} from '@shared/components';
+import { ConfirmModalComponent, ButtonComponent, InputComponent } from '@shared/components';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 
 @Component({
   selector: 'app-roles-tab',
@@ -36,8 +32,8 @@ import {
     ButtonComponent,
     LucideAngularModule,
     RoleFormModalComponent,
-    LoaderComponent,
     ConfirmModalComponent,
+    ThemedLoaderComponent,
   ],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -155,11 +151,11 @@ export class RolesTabComponent implements OnInit {
 
         this.updating.set(false);
       },
-      error: () => {
+      error: (error) => {
         this.toast.show(
           toastNotifications.faildOperations.create,
           toastNotifications.status.error as ToastStatus,
-          toastNotifications.messages.retry,
+          error.error?.message ?? toastNotifications.messages.retry,
         );
         this.updating.set(false);
       },
@@ -182,11 +178,11 @@ export class RolesTabComponent implements OnInit {
 
         this.updating.set(false);
       },
-      error: () => {
+      error: (error) => {
         this.toast.show(
           toastNotifications.faildOperations.update,
           toastNotifications.status.error as ToastStatus,
-          toastNotifications.messages.retry,
+          error.error?.message ?? toastNotifications.messages.retry,
         );
         this.updating.set(false);
       },
@@ -214,11 +210,11 @@ export class RolesTabComponent implements OnInit {
         this.closeRoleModal();
         this.updating.set(false);
       },
-      error: () => {
+      error: (error) => {
         this.toast.show(
           toastNotifications.faildOperations.update,
           toastNotifications.status.error as ToastStatus,
-          toastNotifications.messages.retry,
+          error.error?.message ?? toastNotifications.messages.retry,
         );
         this.closeRoleModal();
         this.updating.set(false);
@@ -240,11 +236,11 @@ export class RolesTabComponent implements OnInit {
         this.closeConfirmationModal();
         this.fetchRoles();
       },
-      error: () => {
+      error: (error) => {
         this.toast.show(
           toastNotifications.faildOperations.update,
           toastNotifications.status.error as ToastStatus,
-          toastNotifications.messages.retry,
+          error.error?.message ?? toastNotifications.messages.retry,
         );
         this.updating.set(false);
       },

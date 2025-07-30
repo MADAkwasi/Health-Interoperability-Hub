@@ -15,6 +15,9 @@ import { FormControl } from '@angular/forms';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AuthService } from '@core/services/auth/auth.service';
 import { UserService } from '@core/services/user/user.service';
+import { Store } from '@ngrx/store';
+import { clearUserProfile } from '@core/store';
+
 import { InputComponent } from '@shared/components';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import {
@@ -49,6 +52,8 @@ import { filter } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent implements OnInit {
+  private readonly store = inject(Store);
+
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
@@ -107,6 +112,7 @@ export class DashboardComponent implements OnInit {
   protected handleLogout(): void {
     this.authService.logout().subscribe();
     this.router.navigate([this.endpoints.login]);
+    this.store.dispatch(clearUserProfile());
   }
 
   protected handleSupportNaviagte(): void {

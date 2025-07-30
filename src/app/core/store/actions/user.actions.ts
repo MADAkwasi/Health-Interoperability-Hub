@@ -2,6 +2,7 @@ import { createAction, props } from '@ngrx/store';
 import { UserProfile } from '@shared/models';
 
 export const loadUserProfile = createAction('[User] Load Profile');
+export const clearUserProfile = createAction('[User] Clear Profile');
 export const loadUserProfileSuccess = createAction(
   '[User] Load Profile Success',
   props<{ data: UserProfile }>(),
