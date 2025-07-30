@@ -84,7 +84,7 @@
                             <div class="text-xs text-gray-500">{{ row['nameRole'] }}</div>
                           }
                         } @else {
-                          <span>{{ row[column.key] }}</span>
+                          <span>{{ row[column.key] || 'N/A' }}</span>
                         }
                       </div>
                     </td>
