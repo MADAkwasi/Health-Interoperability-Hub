@@ -22,6 +22,7 @@ import { RoomService } from '@core/services/room/room.service';
 import { endpoints } from '@shared/constants/endpoints';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { PageTitles } from '@shared/models/seo';
 
 @Component({
   selector: 'app-appointments-page',
@@ -48,7 +49,7 @@ export class AppointmentsPageComponent implements OnInit {
   protected readonly formatDate = formatDate;
   protected readonly dropdownOptions = dropdownOptions;
   private readonly metadata = PAGES_SEO_METADATA.find(
-    (page) => page.title === 'Appointments - Patient',
+    (page) => page.title === PageTitles.PATIENT_APPOINTMENTS,
   );
 
   public readonly appointments = signal<Appointment[]>([]);
@@ -62,13 +63,21 @@ export class AppointmentsPageComponent implements OnInit {
 
   ngOnInit(): void {
     const { title, description, url, keywords } = this.metadata!;
-
-    this.seo.updateMetaData({
-      title,
-      description,
-      url,
-      keywords,
-    });
+    if (this.metadata) {
+      this.seo.updateMetaData({
+        title,
+        description,
+        url,
+        keywords,
+      });
+    } else {
+      this.seo.updateMetaData({
+        title: PageTitles.PATIENT_APPOINTMENTS,
+        description: 'Manage your appointments and schedule.',
+        url: window.location.href,
+        keywords: 'appointments, schedule, patient',
+      });
+    }
   }
 
   public itemsPerPage = 12;

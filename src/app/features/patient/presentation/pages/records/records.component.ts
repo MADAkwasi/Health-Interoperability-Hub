@@ -27,6 +27,7 @@ import { PatientVisit } from '@shared/models';
 import { PatientService } from '@core/services/patient/patient.service';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { PageTitles } from '@shared/models/seo';
 
 @Component({
   selector: 'app-records-page',
@@ -53,7 +54,7 @@ export class RecordsPageComponent implements OnInit {
   private readonly patient = this.store.selectSignal(selectUserProfile);
   protected readonly icons = { ArrowDownToLine };
   protected readonly metadata = PAGES_SEO_METADATA.find(
-    (page) => page.title === 'My Records - Patient',
+    (page) => page.title === PageTitles.PATIENT_RECORDS,
   );
   protected readonly labResults = signal<LabResultsData[]>([]);
   protected readonly medications = signal<MedicationsData[]>([]);
@@ -82,13 +83,21 @@ export class RecordsPageComponent implements OnInit {
 
   ngOnInit(): void {
     const { title, description, url, keywords } = this.metadata!;
-
-    this.seo.updateMetaData({
-      title,
-      description,
-      url,
-      keywords,
-    });
+    if (this.metadata) {
+      this.seo.updateMetaData({
+        title,
+        description,
+        url,
+        keywords,
+      });
+    } else {
+      this.seo.updateMetaData({
+        title: PageTitles.PATIENT_RECORDS,
+        description: 'View and manage your medical records, lab results, and visit history.',
+        url: window.location.href,
+        keywords: 'records, lab results, medications, visits',
+      });
+    }
   }
 
   private fetchLabResults(patientId: string): void {

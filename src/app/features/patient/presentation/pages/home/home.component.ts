@@ -28,6 +28,7 @@ import { MedicationsData } from '@shared/models/medications';
 import { endpoints } from '@shared/constants/endpoints';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { PageTitles } from '@shared/models/seo';
 
 @Component({
   selector: 'app-home-page',
@@ -53,7 +54,7 @@ export class HomePageComponent implements OnInit {
 
   private readonly seo = inject(SeoService);
   private readonly metadata = PAGES_SEO_METADATA.find(
-    (page) => page.title === 'Home - Patient Portal',
+    (page) => page.title === PageTitles.PATIENT_HOME,
   );
   private readonly toastConfig = toastNotifications;
   private readonly endpoints = endpoints.pages;
@@ -91,13 +92,21 @@ export class HomePageComponent implements OnInit {
 
   ngOnInit(): void {
     const { title, description, url, keywords } = this.metadata!;
-
-    this.seo.updateMetaData({
-      title,
-      description,
-      url,
-      keywords,
-    });
+    if (this.metadata) {
+      this.seo.updateMetaData({
+        title,
+        description,
+        url,
+        keywords,
+      });
+    } else {
+      this.seo.updateMetaData({
+        title: PageTitles.PATIENT_HOME,
+        description: 'Welcome to your patient portal home page.',
+        url: window.location.href,
+        keywords: 'patient, home, portal',
+      });
+    }
   }
 
   protected handleAppointmentNavigate(): void {

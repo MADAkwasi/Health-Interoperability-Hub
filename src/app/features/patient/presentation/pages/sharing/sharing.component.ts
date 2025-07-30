@@ -6,6 +6,7 @@ import { TabComponent } from '@shared/components/tab/tab.component';
 import { TabsComponent } from '@shared/components/tabs/tabs.component';
 import { EmergencyAccessComponent } from '../../components/emergency-access/emergency-access.component';
 import { ManageConsentComponent } from '../../components/manage-consent/manage-consent.component';
+import { PageTitles } from '@shared/models/seo';
 
 @Component({
   selector: 'app-sharing-page',
@@ -22,11 +23,22 @@ import { ManageConsentComponent } from '../../components/manage-consent/manage-c
 })
 export class SharingPageComponent implements OnInit {
   private readonly seo = inject(SeoService);
-  private readonly metadata = PAGES_SEO_METADATA.find((page) => page.title === 'Sharing - Patient');
+  private readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === PageTitles.PATIENT_SHARING,
+  );
 
   ngOnInit(): void {
     const { title, description, url, keywords } = this.metadata!;
 
+    if (!this.metadata) {
+      this.seo.updateMetaData({
+        title: PageTitles.PATIENT_SHARING,
+        description: 'Manage your data sharing preferences and emergency access.',
+        url: window.location.href,
+        keywords: 'data sharing, emergency access, patient consent',
+      });
+      return;
+    }
     this.seo.updateMetaData({
       title,
       description,
