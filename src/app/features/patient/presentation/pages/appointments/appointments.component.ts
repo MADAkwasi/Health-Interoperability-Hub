@@ -11,7 +11,7 @@ import { dropdownOptions } from '@shared/constants/appointments';
 import { formatDate } from '@shared/utils/helpers/dates';
 import { Appointment, AppointmentStatus, Pageable } from '@shared/models/appointments';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ButtonComponent, PaginationComponent } from '@shared/components';
+import { PaginationComponent } from '@shared/components';
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications, ToastStatus } from '@shared/constants/toast';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -22,6 +22,7 @@ import { RoomService } from '@core/services/room/room.service';
 import { endpoints } from '@shared/constants/endpoints';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 
 @Component({
   selector: 'app-appointments-page',
@@ -32,7 +33,7 @@ import { PAGES_SEO_METADATA } from '@shared/constants/seo';
     DatePipe,
     LoaderComponent,
     CommonModule,
-    ButtonComponent,
+    ThemedLoaderComponent,
   ],
   templateUrl: './appointments.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

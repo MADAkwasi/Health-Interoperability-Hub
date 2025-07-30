@@ -33,7 +33,7 @@
             <tr>
               <td colspan="6">
                 <div class="flex justify-center items-center py-16">
-                  <app-loader></app-loader>
+                  <app-themed-loader />
                 </div>
               </td>
             </tr>
@@ -154,9 +154,6 @@
                   <div class="w-full flex-col flex justify-center items-center gap-4 py-8">
                     <img src="./images/no-data.png" alt="no data" />
                     <p class="text-typo-primary nodata">No Data Found</p>
-                    <app-button title="Retry" variant="secondary" (clickEvent)="getAppointments()">
-                      Retry
-                    </app-button>
                   </div>
                 </td>
               </tr>
