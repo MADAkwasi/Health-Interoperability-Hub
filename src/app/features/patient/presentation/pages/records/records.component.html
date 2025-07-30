@@ -1,7 +1,11 @@
 <main class="px-4 md:px-10 lg:px-16 py-3 flex flex-col gap-8 min-h-screen">
   <div class="flex justify-between items-center">
     <h2 class="font-bold text-xl">My Records</h2>
-    <app-button title="download-all-btn" [disabled]="labResults().length === 0">
+    <app-button
+      title="download-all-btn"
+      [disabled]="labResults().length === 0 || isDownloading()"
+      (clickEvent)="downloadAllResults()"
+    >
       <span class="mr-2">
         <lucide-icon
           [img]="icons.ArrowDownToLine"

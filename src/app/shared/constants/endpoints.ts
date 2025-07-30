@@ -105,7 +105,8 @@ export const endpoints = {
     getLabResults: (id: string) => `patients/lab-results/patient/${id}`,
     addLabResults: 'patients/lab-results',
     getPatientLabResults: (id: string) => `patients/lab-results/patient/${id}`,
-    downloadLabResult: (id: number) => `patients/lab-results/${id}/download`,
+    downloadLabResult: (id: number) => `patients/lab-results/${id}/download-pdf`,
+    downloadAllLabResult: 'patients/lab-results/download-pdf',
   },
   medications: {
     getMedications: (id: string) => `patients/medications/patient/${id}`,
@@ -148,6 +149,7 @@ export const endpoints = {
     getActiveSharing: `patients/consents/granted`,
     getPendingSharing: (query: string) => `patients/consents/pending${query}`,
     updateSharingStatus: (id: number) => `patients/consents/${id}`,
+    clearCache: 'auth/patients/cache/clear',
   },
   emergencyInfo: {
     emergencyAccess: `patients/emergency-access`,

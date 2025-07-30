@@ -16,7 +16,7 @@ import { LabResultsService } from '@core/services/lab-results/lab-results.servic
 import { LabResultsData } from '@shared/models/labResults';
 import { Store } from '@ngrx/store';
 import { selectUserProfile } from '@core/store';
-import { finalize } from 'rxjs';
+import { catchError, finalize } from 'rxjs';
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications } from '@shared/constants/toast';
 import { MedicationsComponent } from '../../components/medications/medications.component';
@@ -62,6 +62,7 @@ export class RecordsPageComponent implements OnInit {
   protected readonly isFetchingLabResults = signal(false);
   protected readonly isFetchingMedications = signal(false);
   protected readonly isFetchingVisits = signal(false);
+  protected readonly isDownloading = signal(false);
 
   constructor() {
     effect(
@@ -139,5 +140,21 @@ export class RecordsPageComponent implements OnInit {
           this.visits.set([]);
         },
       });
+  }
+
+  protected downloadAllResults(): void {
+    const { operations, status } = toastNotifications;
+    this.isDownloading.set(true);
+
+    this.labResultsService
+      .downloadAllLabResults()
+      .pipe(
+        finalize(() => this.isDownloading.set(false)),
+        catchError((err) => {
+          this.toast.show(operations.fail, status.error, err.error.message);
+          return [];
+        }),
+      )
+      .subscribe();
   }
 }

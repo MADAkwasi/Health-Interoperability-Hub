@@ -106,7 +106,7 @@ export class MfaPageComponent implements OnInit {
           }
           this.mfaForm.reset();
         },
-        error: (err) => this.toast.show(messages.loginFailed, status.error, err.message),
+        error: (err) => this.toast.show(messages.loginFailed, status.error, err.error.message),
       });
   }
 }

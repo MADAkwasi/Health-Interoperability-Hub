@@ -13,11 +13,11 @@ export class ConsentService {
   private readonly baseUrl = environment.gatewayUrl;
   private readonly apiService = inject(ApiService);
 
-  getActiveSharing(): Observable<SharingResponseData> {
+  public getActiveSharing(): Observable<SharingResponseData> {
     return this.apiService.get<SharingResponseData>(this.baseUrl, this.endpoints.getActiveSharing);
   }
 
-  getPendingSharing(params: PageableData): Observable<SharingResponseData> {
+  public getPendingSharing(params: PageableData): Observable<SharingResponseData> {
     const queryParts: string[] = [];
 
     if (params?.pageNumber !== undefined) {
@@ -35,7 +35,7 @@ export class ConsentService {
     );
   }
 
-  updateSharingStatus(
+  public updateSharingStatus(
     id: number,
     providerId: string,
     status: ConsentStatus,
@@ -48,5 +48,9 @@ export class ConsentService {
         providerId,
       },
     );
+  }
+
+  public clearCache(): Observable<void> {
+    return this.apiService.post(this.baseUrl, this.endpoints.clearCache);
   }
 }

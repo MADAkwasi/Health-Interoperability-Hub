@@ -52,15 +52,15 @@ export class LabResultsComponent {
   }
 
   protected downloadResult(id: number): void {
-    const { operations, status, messages } = toastNotifications;
+    const { operations, status } = toastNotifications;
     this.isDownloading.set(true);
 
     this.labResultService
       .downloadLabResult(id)
       .pipe(
         finalize(() => this.isDownloading.set(false)),
-        catchError(() => {
-          this.toast.show(operations.fail, status.error, messages.downloadFailure);
+        catchError((err) => {
+          this.toast.show(operations.fail, status.error, err.error.message);
           return [];
         }),
       )
