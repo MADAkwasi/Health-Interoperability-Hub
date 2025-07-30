@@ -9,7 +9,7 @@ import { AuthService } from '@core/services/auth/auth.service';
 import { ToastService } from '@core/services/toast/toast.service';
 import { Router } from '@angular/router';
 import { delay, of, throwError } from 'rxjs';
-import { LoginResponse } from '@shared/models/auth';
+import { LoginMFAResponse, LoginResponse } from '@shared/models/auth';
 import { UserRole } from '@shared/models/userRoles';
 
 describe('LoginFormComponent', () => {
@@ -150,7 +150,7 @@ describe('LoginFormComponent', () => {
     });
 
     it('should show error toast when login fails', () => {
-      const error = { message: 'Invalid credentials' };
+      const error = { error: { message: 'Invalid credentials' } };
       component['authForm'].setValue({ email: 'test@example.com', password: 'Exactly12!!!!' });
       authService.login.mockReturnValue(throwError(() => error));
 
@@ -160,6 +160,26 @@ describe('LoginFormComponent', () => {
         'error',
         'Invalid credentials',
       );
+    });
+
+    it('should store MFA data and navigate to MFA page when login requires 2FA', () => {
+      const localStorageSpy = jest.spyOn(Storage.prototype, 'setItem');
+
+      const mfaResponse: LoginMFAResponse = {
+        requires2FA: true,
+        userId: '12345',
+        message: 'MFA required',
+      };
+      component['authForm'].setValue({ email: 'test@example.com', password: 'Exactly12!!!!' });
+      authService.login.mockReturnValue(of(mfaResponse));
+
+      component['onSubmit']();
+
+      expect(localStorageSpy).toHaveBeenCalledWith('mfaData', JSON.stringify(mfaResponse));
+
+      expect(router.navigate).toHaveBeenCalledWith(['/mfa']);
+
+      localStorageSpy.mockRestore();
     });
   });
 });

@@ -28,11 +28,15 @@ export class LabResultsService {
     );
   }
 
-  public downloadLabResult(id: number): Observable<void> {
-    return this.apiService.get(this.baseUrl, this.endpoints.downloadLabResult(id));
+  public downloadLabResult(id: number): Observable<Blob> {
+    return this.apiService.get(this.baseUrl, this.endpoints.downloadLabResult(id), {
+      responseType: 'blob',
+    });
   }
 
-  public downloadAllLabResults(): Observable<void> {
-    return this.apiService.get(this.baseUrl, this.endpoints.downloadAllLabResult);
+  public downloadAllLabResults(): Observable<Blob> {
+    return this.apiService.get(this.baseUrl, this.endpoints.downloadAllLabResult, {
+      responseType: 'blob',
+    });
   }
 }

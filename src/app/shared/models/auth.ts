@@ -8,7 +8,7 @@ export interface LoginResponse {
 }
 
 export interface LoginMFAResponse {
-  requires2FA: string;
+  requires2FA: boolean;
   message: string;
   userId: string;
 }

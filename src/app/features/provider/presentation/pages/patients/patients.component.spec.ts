@@ -7,6 +7,7 @@ import { of, throwError } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { PatientService } from '@core/services/patient/patient.service';
 import { ToastService } from '@core/services/toast/toast.service';
+import { ConsentService } from '@core/services/consent/consent.service';
 import { PaginatedPatientResponse, PatientResponse } from '@shared/models/patient';
 import { toastNotifications } from '@shared/constants/toast';
 
@@ -16,6 +17,7 @@ describe('PatientsPageComponent', () => {
   let router: Router;
   let patientService: PatientService;
   let toastService: ToastService;
+  let consentService: ConsentService;
 
   const mockPatients: PatientResponse[] = [
     {
@@ -84,6 +86,12 @@ describe('PatientsPageComponent', () => {
             show: jest.fn(),
           },
         },
+        {
+          provide: ConsentService,
+          useValue: {
+            clearCache: jest.fn(() => of(void 0)),
+          },
+        },
         provideHttpClient(),
       ],
     }).compileComponents();
@@ -93,6 +101,7 @@ describe('PatientsPageComponent', () => {
     router = TestBed.inject(Router);
     patientService = TestBed.inject(PatientService);
     toastService = TestBed.inject(ToastService);
+    consentService = TestBed.inject(ConsentService);
   });
 
   it('should create', () => {
@@ -150,6 +159,7 @@ describe('PatientsPageComponent', () => {
         .spyOn(patientService, 'requestAccess')
         .mockReturnValue(of({ data: { consentGiven: true, status: 'APPROVED' } }));
       const toastSpy = jest.spyOn(toastService, 'show');
+      const clearCacheSpy = jest.spyOn(consentService, 'clearCache').mockReturnValue(of(void 0));
 
       component['handleViewRecords']('2');
       tick();
@@ -159,6 +169,7 @@ describe('PatientsPageComponent', () => {
         toastNotifications.operations.request,
         toastNotifications.status.success,
       );
+      expect(clearCacheSpy).toHaveBeenCalled();
       expect(component['patients']()).toContainEqual(
         expect.objectContaining({
           id: '2',

@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { AdminService } from '@core/services/admin/admin.service';
+import { ToastService } from '@core/services/toast/toast.service';
 import { ButtonComponent, LoaderComponent } from '@shared/components';
 import { SlideToggleComponent } from '@shared/components/slide-toggle/slide-toggle.component';
 import { deidentificationRules } from '@shared/constants/de-identification';
+import { toastNotifications } from '@shared/constants/toast';
 import { DeidentificationConfig } from '@shared/models/de-identification';
 import { finalize } from 'rxjs';
 
@@ -17,6 +19,7 @@ import { finalize } from 'rxjs';
 export class DeIdentificationFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly adminService = inject(AdminService);
+  private readonly toast = inject(ToastService);
   protected readonly deidentificationRules = deidentificationRules;
   protected readonly isPosting = signal(false);
   protected readonly deidForm = this.fb.group({
@@ -84,6 +87,8 @@ export class DeIdentificationFormComponent implements OnInit {
 
     this.isPosting.set(true);
 
+    const { operations, status, messages } = toastNotifications;
+
     const {
       patientNamesRemove,
       patientNamesReplace,
@@ -134,11 +139,9 @@ export class DeIdentificationFormComponent implements OnInit {
       .subscribe({
         next: () => {
           this.deidForm.markAsPristine();
-          // optionally show a success toast
+          this.toast.show(operations.success, status.success, messages.settingsUpdated);
         },
-        error: () => {
-          // optionally show an error toast
-        },
+        error: () => this.toast.show(operations.fail, status.error, messages.updateFailed),
       });
   }
 

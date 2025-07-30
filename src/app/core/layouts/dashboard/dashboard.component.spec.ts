@@ -12,6 +12,7 @@ import {
 import { By } from '@angular/platform-browser';
 import { UserRole } from '@shared/models/userRoles';
 import { AuthService } from '@core/services/auth/auth.service';
+import { UserService } from '@core/services/user/user.service';
 import { provideHttpClient } from '@angular/common/http';
 import { of, Subject } from 'rxjs';
 import { endpoints } from '@shared/constants/endpoints';
@@ -42,9 +43,26 @@ describe('DashboardComponent', () => {
       }),
     };
 
+    const mockUserService = {
+      getUserInfo: jest.fn(() =>
+        of({
+          data: {
+            firstName: 'John',
+            lastName: 'Doe',
+            email: 'john.doe@example.com',
+          },
+        }),
+      ),
+    };
+
     await TestBed.configureTestingModule({
       imports: [DashboardComponent, RouterModule.forRoot([]), LucideAngularModule],
-      providers: [AuthService, provideHttpClient(), { provide: Router, useValue: mockRouter }],
+      providers: [
+        AuthService,
+        { provide: UserService, useValue: mockUserService },
+        provideHttpClient(),
+        { provide: Router, useValue: mockRouter },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DashboardComponent);
@@ -56,7 +74,6 @@ describe('DashboardComponent', () => {
     scrollContainer.scrollTo = jest.fn();
 
     component['userRole'].set(UserRole.Admin);
-
     fixture.detectChanges();
   });
 
@@ -144,10 +161,23 @@ describe('DashboardComponent as Provider', () => {
   let router: Router;
 
   beforeEach(async () => {
+    const mockUserService = {
+      getUserInfo: jest.fn(() =>
+        of({
+          data: {
+            firstName: 'Jane',
+            lastName: 'Smith',
+            email: 'jane.smith@example.com',
+          },
+        }),
+      ),
+    };
+
     await TestBed.configureTestingModule({
       imports: [DashboardComponent, RouterModule.forRoot([]), LucideAngularModule],
       providers: [
         AuthService,
+        { provide: UserService, useValue: mockUserService },
         provideHttpClient(),
         {
           provide: Router,

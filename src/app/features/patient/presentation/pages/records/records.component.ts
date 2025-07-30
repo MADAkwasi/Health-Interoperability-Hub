@@ -27,6 +27,7 @@ import { PatientVisit } from '@shared/models';
 import { PatientService } from '@core/services/patient/patient.service';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { downloadBlob } from '@shared/utils/helpers/downloader';
 
 @Component({
   selector: 'app-records-page',
@@ -51,6 +52,7 @@ export class RecordsPageComponent implements OnInit {
   private readonly store = inject(Store);
   private readonly seo = inject(SeoService);
   private readonly patient = this.store.selectSignal(selectUserProfile);
+  private readonly download = downloadBlob;
   protected readonly icons = { ArrowDownToLine };
   protected readonly metadata = PAGES_SEO_METADATA.find(
     (page) => page.title === 'My Records - Patient',
@@ -155,6 +157,8 @@ export class RecordsPageComponent implements OnInit {
           return [];
         }),
       )
-      .subscribe();
+      .subscribe((blob) => {
+        this.download(blob, `all-lab-results.pdf`);
+      });
   }
 }

@@ -33,6 +33,8 @@ describe('LabResultsService', () => {
     timestamp: new Date(),
   };
 
+  const mockBlob = new Blob(['test content'], { type: 'application/pdf' });
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -92,6 +94,37 @@ describe('LabResultsService', () => {
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual(mockData);
       req.flush(mockResponse);
+    });
+  });
+
+  describe('downloadLabResult', () => {
+    it('should download a single lab result as a blob', () => {
+      const id = 1;
+      service.downloadLabResult(id).subscribe((res) => {
+        expect(res instanceof Blob).toBeTruthy();
+        expect(res.size).toBe(mockBlob.size);
+        expect(res.type).toBe(mockBlob.type);
+      });
+
+      const req = httpMock.expectOne(`${baseUrl}/${endpoints.labResults.downloadLabResult(id)}`);
+      expect(req.request.method).toBe('GET');
+      expect(req.request.responseType).toBe('blob');
+      req.flush(mockBlob);
+    });
+  });
+
+  describe('downloadAllLabResults', () => {
+    it('should download all lab results as a blob', () => {
+      service.downloadAllLabResults().subscribe((res) => {
+        expect(res instanceof Blob).toBeTruthy();
+        expect(res.size).toBe(mockBlob.size);
+        expect(res.type).toBe(mockBlob.type);
+      });
+
+      const req = httpMock.expectOne(`${baseUrl}/${endpoints.labResults.downloadAllLabResult}`);
+      expect(req.request.method).toBe('GET');
+      expect(req.request.responseType).toBe('blob');
+      req.flush(mockBlob);
     });
   });
 });

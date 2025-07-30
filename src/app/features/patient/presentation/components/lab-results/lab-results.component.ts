@@ -16,6 +16,7 @@ import { LabResultsService } from '@core/services/lab-results/lab-results.servic
 import { catchError, finalize } from 'rxjs';
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications } from '@shared/constants/toast';
+import { downloadBlob } from '@shared/utils/helpers/downloader';
 
 @Component({
   selector: 'app-lab-results',
@@ -27,6 +28,7 @@ import { toastNotifications } from '@shared/constants/toast';
 export class LabResultsComponent {
   private readonly labResultService = inject(LabResultsService);
   private readonly toast = inject(ToastService);
+  private readonly download = downloadBlob;
   protected readonly headCols = labResultsHeadColumns;
   protected readonly icons = { FileText, ArrowDownToLine, Eye };
   public readonly labs = input.required<LabResultsData[]>();
@@ -64,6 +66,8 @@ export class LabResultsComponent {
           return [];
         }),
       )
-      .subscribe();
+      .subscribe((blob) => {
+        this.download(blob, `lab-result-${id}.pdf`);
+      });
   }
 }
