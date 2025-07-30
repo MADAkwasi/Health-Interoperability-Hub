@@ -119,7 +119,7 @@ describe('LoginFormComponent', () => {
       authService.getUserRole.mockReturnValue('admin' as UserRole);
 
       component['onSubmit']();
-      expect(router.navigate).toHaveBeenCalledWith(['/admin']);
+      expect(router.navigate).toHaveBeenCalledWith(['admin/logs']);
     });
 
     it('should navigate to provider route when user role is provider', () => {
@@ -128,7 +128,7 @@ describe('LoginFormComponent', () => {
       authService.getUserRole.mockReturnValue('provider' as UserRole);
 
       component['onSubmit']();
-      expect(router.navigate).toHaveBeenCalledWith(['/provider']);
+      expect(router.navigate).toHaveBeenCalledWith(['provider/patients']);
     });
 
     it('should navigate to patient route when user role is patient', () => {

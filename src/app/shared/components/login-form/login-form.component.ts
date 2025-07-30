@@ -71,10 +71,10 @@ export class LoginFormComponent {
             const role = this.authService.getUserRole();
             switch (role) {
               case 'admin':
-                this.router.navigate([this.endpoints.admin]);
+                this.router.navigate([this.endpoints.logs]);
                 break;
               case 'provider':
-                this.router.navigate([this.endpoints.provider]);
+                this.router.navigate([this.endpoints.patients]);
                 break;
               case 'patient':
                 this.router.navigate([this.endpoints.patient]);
