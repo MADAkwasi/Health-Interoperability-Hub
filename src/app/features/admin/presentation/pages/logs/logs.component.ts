@@ -5,6 +5,7 @@ import {
   signal,
   DestroyRef,
   OnInit,
+  OnDestroy,
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { InputComponent, PaginationComponent } from '@shared/components';
@@ -22,6 +23,7 @@ import { environment } from '@core/environments/environments';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-logs-page',
@@ -39,16 +41,11 @@ import { PAGES_SEO_METADATA } from '@shared/constants/seo';
   templateUrl: './logs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LogsPageComponent implements OnInit {
-  public readonly baseUrl = environment.gatewayUrl;
-
+export class LogsPageComponent implements OnInit, OnDestroy {
   private readonly logsService = inject(LogsService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly seo = inject(SeoService);
-  private readonly metadata = PAGES_SEO_METADATA.find(
-    (page) => page.title === 'Audit Logs - Admin',
-  );
 
   public logs = signal<LogEntry[]>([]);
   public loading = signal<boolean>(false);
@@ -57,12 +54,19 @@ export class LogsPageComponent implements OnInit {
   public currentPage = signal<number>(0);
   public selectedDate = signal<string>('');
 
+  public readonly baseUrl = environment.gatewayUrl;
+  private readonly subscriptions = new Subscription();
+
+  private readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === 'Audit Logs - Admin',
+  );
+
   public searchControl = new FormControl('');
   public readonly searchIcon = Search;
   public itemsPerPage = 12;
 
   constructor() {
-    this.route.queryParams.subscribe((params) => {
+    const routeSub = this.route.queryParams.subscribe((params) => {
       const pageNumber = parseInt(params['page'] ?? '0', 10);
       const pageSize = parseInt(params['size'] ?? this.itemsPerPage.toString(), 10);
       const period = params['period'] ?? '';
@@ -72,12 +76,15 @@ export class LogsPageComponent implements OnInit {
       this.getLogs();
     });
 
-    this.searchControl.valueChanges
+    const searchSub = this.searchControl.valueChanges
       .pipe(debounceTime(1000), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.currentPage.set(0);
         this.getLogs();
       });
+
+    this.subscriptions.add(routeSub);
+    this.subscriptions.add(searchSub);
   }
 
   private buildExportUrl(exportType: string): string {
@@ -88,17 +95,6 @@ export class LogsPageComponent implements OnInit {
     if (this.searchControl.value) params['searchQuery'] = this.searchControl.value;
     const queryString = new URLSearchParams(params).toString();
     return `${this.baseUrl}/audit/logs/export?${queryString}`;
-  }
-
-  ngOnInit(): void {
-    const { title, description, keywords, url } = this.metadata!;
-
-    this.seo.updateMetaData({
-      title,
-      description,
-      url,
-      keywords,
-    });
   }
 
   get exportOptions(): DropdownItem[] {
@@ -162,5 +158,19 @@ export class LogsPageComponent implements OnInit {
     const pageNumber = typeof page === 'number' ? page : Number(page);
     this.currentPage.set(pageNumber);
     this.getLogs();
+  }
+
+  ngOnInit(): void {
+    const { title, description, keywords, url } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
+  }
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 }
