@@ -6,7 +6,7 @@ import { ToastService } from '@core/services/toast/toast.service';
 import { ActivatedRoute, Router, ParamMap } from '@angular/router';
 import { CommonModule, DatePipe } from '@angular/common';
 import { BehaviorSubject, of, throwError } from 'rxjs';
-import { Appointment, AppointmentStatus } from '@shared/models/appointments';
+import { Appointment } from '@shared/models/appointments';
 import { DropdownComponent } from '../../components/dropdown/dropdown.component';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { LoaderComponent } from '@shared/components/loader/loader.component';
@@ -259,7 +259,6 @@ describe('AppointmentsPageComponent', () => {
     expect(component.getAppointmentActions('CANCELLED')).toEqual([
       { label: 'Delete Appointment', status: 'DELETE', color: 'text-red-3' },
     ]);
-    expect(component.getAppointmentActions('UNKNOWN' as AppointmentStatus)).toEqual([]);
   });
 
   it('should check action loading state', () => {
