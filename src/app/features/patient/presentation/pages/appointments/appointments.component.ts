@@ -241,11 +241,11 @@ export class AppointmentsPageComponent implements OnInit {
   }
 
   getAppointmentActions(status: AppointmentStatus) {
-    if (status === 'COMPLETED') {
+    if (status === 'SCHEDULED') {
       return [
         {
-          label: 'Delete Appointment',
-          status: 'DELETE',
+          label: 'Cancel Appointment',
+          status: 'CANCELLED',
           color: 'text-red-3',
         },
       ];
@@ -253,8 +253,8 @@ export class AppointmentsPageComponent implements OnInit {
 
     return [
       {
-        label: 'Cancel Appointment',
-        status: 'CANCELLED',
+        label: 'Delete Appointment',
+        status: 'DELETE',
         color: 'text-red-3',
       },
     ];
