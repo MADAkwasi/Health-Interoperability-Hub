@@ -72,8 +72,12 @@ export class LabResultsComponent implements OnInit {
       );
       return;
     }
+    const payload = {
+      ...data,
+      resultDate: data.resultDate ? new Date(data.resultDate).toISOString() : '',
+    };
     this.creating.set(true);
-    this.labResultsService.addLabResults(data).subscribe({
+    this.labResultsService.addLabResults(payload).subscribe({
       next: () => {
         this.creating.set(false);
         this.labResultsFrom.reset();
