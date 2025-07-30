@@ -23,6 +23,7 @@ import { environment } from '@core/environments/environments';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 import { Subscription } from 'rxjs';
+import { PageTitles } from '@shared/models/seo';
 
 @Component({
   selector: 'app-logs-page',
@@ -46,7 +47,7 @@ export class LogsPageComponent implements OnInit, OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private readonly seo = inject(SeoService);
   private readonly metadata = PAGES_SEO_METADATA.find(
-    (page) => page.title === 'Audit Logs - Admin',
+    (page) => page.title === PageTitles.AUDIT_LOGS_ADMIN,
   );
 
   public logs = signal<LogEntry[]>([]);
@@ -82,21 +83,6 @@ export class LogsPageComponent implements OnInit, OnDestroy {
 
     this.subscriptions.add(routeSub);
     this.subscriptions.add(searchSub);
-  }
-
-  ngOnInit(): void {
-    const { title, description, keywords, url } = this.metadata!;
-
-    this.seo.updateMetaData({
-      title,
-      description,
-      url,
-      keywords,
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.subscriptions.unsubscribe();
   }
 
   get exportOptions(): DropdownItem[] {
@@ -171,5 +157,28 @@ export class LogsPageComponent implements OnInit, OnDestroy {
     const pageNumber = typeof page === 'number' ? page : Number(page);
     this.currentPage.set(pageNumber);
     this.getLogs();
+  }
+
+  ngOnInit(): void {
+    if (this.metadata) {
+      const { title, description, keywords, url } = this.metadata;
+      this.seo.updateMetaData({
+        title,
+        description,
+        url,
+        keywords,
+      });
+    } else {
+      this.seo.updateMetaData({
+        title: PageTitles.AUDIT_LOGS_ADMIN,
+        description: 'View and manage audit logs for the admin panel.',
+        url: window.location.href,
+        keywords: 'audit, logs, admin',
+      });
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 }

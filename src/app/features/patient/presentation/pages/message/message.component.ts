@@ -13,6 +13,7 @@ import { RoomService } from '@core/services/room/room.service';
 import { SeoService } from '@core/services/seo/seo.service';
 import { ChatBoxComponent } from '@shared/components/chat-box/chat-box.component';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { PageTitles } from '@shared/models/seo';
 import { Room } from '@shared/models/websocket';
 import { switchMap } from 'rxjs';
 
@@ -26,7 +27,7 @@ import { switchMap } from 'rxjs';
 export class MessagePageComponent implements OnInit {
   private readonly seo = inject(SeoService);
   private readonly metadata = PAGES_SEO_METADATA.find(
-    (page) => page.title === 'Messaging Room - Patient',
+    (page) => page.title === PageTitles.PATIENT_MESSAGING,
   );
 
   private readonly route = inject(ActivatedRoute);
@@ -63,11 +64,20 @@ export class MessagePageComponent implements OnInit {
 
     const { title, description, url, keywords } = this.metadata!;
 
-    this.seo.updateMetaData({
-      title,
-      description,
-      url,
-      keywords,
-    });
+    if (this.metadata) {
+      this.seo.updateMetaData({
+        title,
+        description,
+        url,
+        keywords,
+      });
+    } else {
+      this.seo.updateMetaData({
+        title: PageTitles.PATIENT_MESSAGING,
+        description: 'Messaging room for patient communication.',
+        url: window.location.href,
+        keywords: 'messaging, patient, communication',
+      });
+    }
   }
 }

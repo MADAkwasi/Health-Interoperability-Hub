@@ -5,6 +5,7 @@ import { UsersTabComponent } from '../../components/users-tab/users-tab.componen
 import { RolesTabComponent } from '../../components/roles-tab/roles-tab.component';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { PageTitles } from '@shared/models/seo';
 
 @Component({
   selector: 'app-users-page',
@@ -16,17 +17,25 @@ import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 export class UsersPageComponent implements OnInit {
   private readonly seo = inject(SeoService);
   private readonly metadata = PAGES_SEO_METADATA.find(
-    (page) => page.title === 'User & Role Management - Admin',
+    (page) => page.title === PageTitles.USER_ROLE_MANAGEMENT_ADMIN,
   );
 
   ngOnInit(): void {
     const { title, description, keywords, url } = this.metadata!;
-
-    this.seo.updateMetaData({
-      title,
-      description,
-      url,
-      keywords,
-    });
+    if (this.metadata) {
+      this.seo.updateMetaData({
+        title,
+        description,
+        url,
+        keywords,
+      });
+    } else {
+      this.seo.updateMetaData({
+        title: PageTitles.USER_ROLE_MANAGEMENT_ADMIN,
+        description: 'Manage users and roles in the admin panel.',
+        url: window.location.href,
+        keywords: 'users, roles, admin',
+      });
+    }
   }
 }
