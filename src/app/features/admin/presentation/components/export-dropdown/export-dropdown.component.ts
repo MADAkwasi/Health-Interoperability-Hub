@@ -21,7 +21,7 @@ import { formatWord } from '@shared/utils/helpers/formatting';
 export class ExportDropdownComponent {
   public readonly options = input<DropdownItem[]>([]);
   public readonly className = input<string>('');
-  @Output() optionSelected = new EventEmitter<string>();
+  @Output() optionSelected = new EventEmitter<DropdownItem>();
 
   @ViewChild('dropdownContainer') dropdownContainer!: ElementRef;
   protected readonly formatWord = formatWord;
@@ -33,7 +33,7 @@ export class ExportDropdownComponent {
   }
 
   protected onOptionClick(option: DropdownItem): void {
-    this.optionSelected.emit(option.id as string);
+    this.optionSelected.emit(option);
     this.isOpen = false;
   }
 

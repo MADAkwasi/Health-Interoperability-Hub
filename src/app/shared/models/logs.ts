@@ -9,9 +9,10 @@ export interface LogEntry {
 }
 
 export interface DropdownItem {
-  id: string;
+  id: string | boolean;
   label: string;
   url?: string;
+  extension?: string;
 }
 
 export interface LogsResponseData {
