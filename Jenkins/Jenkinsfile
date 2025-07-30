@@ -162,6 +162,7 @@ pipeline {
                 script {
                     withCredentials([
                         file(credentialsId: 'hih-prod-env', variable: 'PROD_SECRET'),
+                        file(credentialsId: 'nginxFile', variable: 'nginxFile')
                     ]) {
                         // Prepare environment files for Docker build context
                         sh '''
@@ -169,6 +170,7 @@ pipeline {
                             mkdir -p "$ENV_PATH"
                             cp $PROD_SECRET "$ENV_PATH/environments.ts"
                             chmod 600 "$ENV_PATH/environments.ts"
+                            cp $nginxFile nginx/nginx.conf
                         '''
                     }
 
