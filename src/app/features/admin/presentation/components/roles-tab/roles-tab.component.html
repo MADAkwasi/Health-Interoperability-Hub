@@ -37,7 +37,7 @@
       </div>
       @if (loading()) {
         <div class="flex justify-center items-center h-64">
-          <app-loader />
+          <app-themed-loader />
         </div>
       } @else {
         @if (filteredRoles().length > 0) {
@@ -61,7 +61,7 @@
                     <tr
                       class="hover:bg-gray-50 cursor-pointer"
                       (click)="selectRole(role)"
-                      [class.bg-blue-50]="selectedRole?.id === role.id"
+                      [class.bg-blue-50]="selectedRole()?.id === role.id"
                       (keydown.enter)="selectRole(role)"
                     >
                       <td class="px-6 py-4 whitespace-nowrap">
@@ -101,7 +101,7 @@
                           </svg>
                         </button>
 
-                        @if (openModalRoleId === role.id) {
+                        @if (openModalRoleId() === role.id) {
                           <div
                             [ngClass]="{
                               'origin-top-right ': !isLastOrSecondToLast(roleIndex),
@@ -159,24 +159,27 @@
       }
     </div>
 
-    <app-role-form-modal
-      [updating]="updating()"
-      [gettingPermissions]="fetchingPermissions()"
-      [permissions]="permissions"
-      [role]="rolePendingAction"
-      [isEditMode]="isEditMode"
-      [isOpen]="showRoleModal()"
-      (closeModalEvent)="closeRoleModal()"
-      (roleData)="modalAction($event)"
-    />
+    @if (showRoleModal()) {
+      <app-role-form-modal
+        [updating]="updating()"
+        [gettingPermissions]="fetchingPermissions()"
+        [permissions]="permissions()"
+        [rolePermissions]="rolePermissions()"
+        [role]="rolePendingAction()"
+        [isEditMode]="isEditMode()"
+        [isOpen]="showRoleModal()"
+        (closeModalEvent)="closeRoleModal()"
+        (roleData)="modalAction($event)"
+      />
+    }
 
     <app-confirm-modal
       [loading]="updating()"
-      [isOpen]="showConfirmationModal"
-      [pendingAction]="rolePendingAction"
+      [isOpen]="showConfirmationModal()"
+      [pendingAction]="rolePendingAction()"
       (closeConfirmationModal)="closeConfirmationModal()"
       (confirmAction)="confirmAction()"
-      [confirmationAction]="confirmationAction"
+      [confirmationAction]="confirmationAction()"
     />
   </div>
 </div>

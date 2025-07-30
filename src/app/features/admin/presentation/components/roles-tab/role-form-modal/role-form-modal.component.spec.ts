@@ -68,8 +68,15 @@ describe('RoleFormModalComponent', () => {
     });
 
     it('should initialize permission controls with correct values', () => {
+      const mockRolePermissions: Permission[] = [
+        { id: 1, name: 'CREATE_USER' },
+        { id: 2, name: 'EDIT_USER' },
+      ];
+
       fixture.componentRef.setInput('role', mockRole);
+      fixture.componentRef.setInput('rolePermissions', mockRolePermissions);
       fixture.componentRef.setInput('isEditMode', true);
+
       component.initializeForm();
 
       expect(component.getPermissionControl('CREATE_USER').value).toBe(true);
@@ -157,14 +164,21 @@ describe('RoleFormModalComponent', () => {
       });
     });
     it('should emit roleData with UPDATE action when in edit mode', () => {
+      const mockRolePermissions: Permission[] = [
+        { id: 1, name: 'CREATE_USER' },
+        { id: 2, name: 'EDIT_USER' },
+      ];
+
       fixture.componentRef.setInput('role', mockRole);
+      fixture.componentRef.setInput('rolePermissions', mockRolePermissions);
       fixture.componentRef.setInput('isEditMode', true);
+
       component.initializeForm();
 
-      const spy = jest.spyOn(component.roleData, 'emit');
       component.nameControl.setValue('Updated Role');
       component.descriptionControl.setValue('Updated Description');
 
+      const spy = jest.spyOn(component.roleData, 'emit');
       component.toggleAction();
 
       expect(spy).toHaveBeenCalledWith({
@@ -172,7 +186,7 @@ describe('RoleFormModalComponent', () => {
         data: {
           name: 'Updated Role',
           description: 'Updated Description',
-          permissionIds: mockRole.permissions,
+          permissionIds: [1, 2],
         },
         action: 'UPDATE',
       });
@@ -208,33 +222,27 @@ describe('RoleFormModalComponent', () => {
 
   describe('Form Reset Functionality', () => {
     it('should reset all form controls to default values', () => {
-      // Set some values first
       component.nameControl.setValue('Test Role');
       component.descriptionControl.setValue('Test Description');
       component.getPermissionControl('CREATE_USER').setValue(true);
       component.getPermissionControl('EDIT_USER').setValue(true);
 
-      // Mark form as touched and dirty
       component.roleForm.markAsTouched();
       component.roleForm.markAsDirty();
 
-      // Reset form controls
       component.resetFormControls();
 
-      // Verify all controls are reset
       expect(component.nameControl.value).toBe('');
       expect(component.descriptionControl.value).toBe('');
       expect(component.getPermissionControl('CREATE_USER').value).toBe(false);
       expect(component.getPermissionControl('EDIT_USER').value).toBe(false);
       expect(component.getPermissionControl('DELETE_USER').value).toBe(false);
 
-      // Verify form state is reset
       expect(component.roleForm.touched).toBe(false);
       expect(component.roleForm.dirty).toBe(false);
     });
 
     it('should reset form controls when closing modal', () => {
-      // Set some values
       component.nameControl.setValue('Test Role');
       component.descriptionControl.setValue('Test Description');
 
@@ -248,7 +256,6 @@ describe('RoleFormModalComponent', () => {
     });
 
     it('should reset form controls after successful form submission', () => {
-      // Set valid form values
       component.nameControl.setValue('Test Role');
       component.descriptionControl.setValue('Test Description');
 
@@ -257,7 +264,6 @@ describe('RoleFormModalComponent', () => {
       component.toggleAction();
 
       expect(emitSpy).toHaveBeenCalled();
-      // No longer expect resetSpy to have been called, since form is only reset on modal close
     });
   });
 });

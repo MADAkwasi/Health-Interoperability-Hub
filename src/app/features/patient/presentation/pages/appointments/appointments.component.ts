@@ -1,10 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, signal, HostListener } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  HostListener,
+  OnInit,
+} from '@angular/core';
 import { DropdownComponent } from '../../components/dropdown/dropdown.component';
 import { dropdownOptions } from '@shared/constants/appointments';
 import { formatDate } from '@shared/utils/helpers/dates';
 import { Appointment, AppointmentStatus, Pageable } from '@shared/models/appointments';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ButtonComponent, PaginationComponent } from '@shared/components';
+import { PaginationComponent } from '@shared/components';
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications, ToastStatus } from '@shared/constants/toast';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -13,6 +20,10 @@ import { finalize } from 'rxjs';
 import { AppointmentService } from '@core/services/appointment/appointmemnt.service';
 import { RoomService } from '@core/services/room/room.service';
 import { endpoints } from '@shared/constants/endpoints';
+import { SeoService } from '@core/services/seo/seo.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
+import { PageTitles } from '@shared/models/seo';
 
 @Component({
   selector: 'app-appointments-page',
@@ -23,12 +34,13 @@ import { endpoints } from '@shared/constants/endpoints';
     DatePipe,
     LoaderComponent,
     CommonModule,
-    ButtonComponent,
+    ThemedLoaderComponent,
   ],
   templateUrl: './appointments.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppointmentsPageComponent {
+export class AppointmentsPageComponent implements OnInit {
+  private readonly seo = inject(SeoService);
   private readonly roomService = inject(RoomService);
   private readonly appointmentService = inject(AppointmentService);
   private readonly route = inject(ActivatedRoute);
@@ -37,6 +49,9 @@ export class AppointmentsPageComponent {
   protected readonly toast = inject(ToastService);
   protected readonly formatDate = formatDate;
   protected readonly dropdownOptions = dropdownOptions;
+  private readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === PageTitles.PATIENT_APPOINTMENTS,
+  );
 
   public readonly appointments = signal<Appointment[]>([]);
   public readonly totalRecords = signal<number>(0);
@@ -46,6 +61,25 @@ export class AppointmentsPageComponent {
   public selectedState: AppointmentStatus | boolean = false;
   public openModalAppointmentId: string | null = null;
   public actionLoading: Record<string, boolean> = {};
+
+  ngOnInit(): void {
+    const { title, description, url, keywords } = this.metadata!;
+    if (this.metadata) {
+      this.seo.updateMetaData({
+        title,
+        description,
+        url,
+        keywords,
+      });
+    } else {
+      this.seo.updateMetaData({
+        title: PageTitles.PATIENT_APPOINTMENTS,
+        description: 'Manage your appointments and schedule.',
+        url: window.location.href,
+        keywords: 'appointments, schedule, patient',
+      });
+    }
+  }
 
   public itemsPerPage = 12;
   constructor() {
@@ -216,20 +250,22 @@ export class AppointmentsPageComponent {
   }
 
   getAppointmentActions(status: AppointmentStatus) {
-    switch (status) {
-      case 'SCHEDULED':
-        return [
-          { label: 'Cancel Appointment', status: 'CANCELLED', color: 'text-red-600' },
-          { label: 'In Progress', status: 'IN_PROGRESS', color: 'text-amber-600' },
-          { label: 'Completed', status: 'COMPLETED', color: 'text-green-600' },
-        ];
-      case 'IN_PROGRESS':
-        return [{ label: 'Completed', status: 'COMPLETED', color: 'text-green-600' }];
-      case 'COMPLETED':
-      case 'CANCELLED':
-        return [{ label: 'Delete Appointment', status: 'DELETE', color: 'text-red-600' }];
-      default:
-        return [];
+    if (status === 'SCHEDULED') {
+      return [
+        {
+          label: 'Cancel Appointment',
+          status: 'CANCELLED',
+          color: 'text-red-3',
+        },
+      ];
     }
+
+    return [
+      {
+        label: 'Delete Appointment',
+        status: 'DELETE',
+        color: 'text-red-3',
+      },
+    ];
   }
 }

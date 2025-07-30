@@ -9,10 +9,31 @@ export interface PaginatedPatientNoteResponse {
   timestamp: string;
 }
 
+export interface PatientNoteResponse {
+  success: boolean;
+  message: string;
+  data: PatientNote;
+  timestamp: string;
+}
+
+export interface PatientVisitResponse {
+  success: boolean;
+  message: string;
+  data: PatientVisit;
+  timestamp: string;
+}
+
 export interface PaginatedPatientVisitResponse {
   success: boolean;
   message: string;
   data: PaginatedData<PatientVisit>;
+  timestamp: string;
+}
+
+export interface PatientVisitsResponse {
+  success: boolean;
+  message: string;
+  data: PatientVisit[];
   timestamp: string;
 }
 
@@ -28,6 +49,12 @@ export interface PaginatedData<T> {
   sort: Sort;
   numberOfElements: number;
   empty: boolean;
+}
+
+export interface RecentActivities {
+  title: string;
+  description: string;
+  createdAt: string;
 }
 
 export interface Pageable {
@@ -57,13 +84,6 @@ export interface PatientNote {
   visitDate: string;
   patientId: PatientDetails;
   private: boolean;
-}
-
-export interface MedicalInfo {
-  physician: string;
-  bloodType: string;
-  height: number;
-  weight: number;
 }
 
 export interface PatientResponse {
@@ -145,6 +165,7 @@ export interface PatientVisit {
   id: string;
   providerId: string;
   providerName: string;
+  providerDepartment: string;
   visitDate: string;
   purpose: string;
   notes: string;

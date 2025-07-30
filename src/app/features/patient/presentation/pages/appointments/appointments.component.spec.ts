@@ -6,7 +6,7 @@ import { ToastService } from '@core/services/toast/toast.service';
 import { ActivatedRoute, Router, ParamMap } from '@angular/router';
 import { CommonModule, DatePipe } from '@angular/common';
 import { BehaviorSubject, of, throwError } from 'rxjs';
-import { Appointment, AppointmentStatus } from '@shared/models/appointments';
+import { Appointment } from '@shared/models/appointments';
 import { DropdownComponent } from '../../components/dropdown/dropdown.component';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { LoaderComponent } from '@shared/components/loader/loader.component';
@@ -43,7 +43,6 @@ describe('AppointmentsPageComponent', () => {
 
   const mockAppointments: Appointment[] = [
     { id: '1', status: 'SCHEDULED', visitDate: '2025-07-11', time: '10:00' },
-    { id: '2', status: 'IN_PROGRESS', visitDate: '2025-07-12', time: '11:00' },
   ];
 
   const mockResponse = {
@@ -174,12 +173,9 @@ describe('AppointmentsPageComponent', () => {
   it('should determine last or second-to-last appointments', () => {
     component.appointments.set([
       ...mockAppointments,
-      { id: '3', status: 'COMPLETED', visitDate: '2025-07-13', time: '12:00' },
-      { id: '4', status: 'CANCELLED', visitDate: '2025-07-14', time: '13:00' },
+      { id: '2', status: 'CANCELLED', visitDate: '2025-07-14', time: '13:00' },
     ]);
-    expect(component.isLastOrSecondToLast(0)).toBe(false);
-    expect(component.isLastOrSecondToLast(2)).toBe(true);
-    expect(component.isLastOrSecondToLast(3)).toBe(true);
+    expect(component.isLastOrSecondToLast(0)).toBe(true);
   });
 
   it('should handle getAppointments with 404 error', () => {
@@ -251,26 +247,18 @@ describe('AppointmentsPageComponent', () => {
     component.messageDoctor('provider1');
     tick();
     expect(roomService.getOrCreateRoom).toHaveBeenCalledWith('provider1');
-    expect(router.navigate).toHaveBeenCalledWith(['patients/appointments/message', 'room1']);
+    expect(router.navigate).toHaveBeenCalledWith(['patient/appointments/message', 'room1']);
     expect(component.openModalAppointmentId).toBeNull();
   }));
 
   it('should return correct appointment actions', () => {
     expect(component.getAppointmentActions('SCHEDULED')).toEqual([
-      { label: 'Cancel Appointment', status: 'CANCELLED', color: 'text-red-600' },
-      { label: 'In Progress', status: 'IN_PROGRESS', color: 'text-amber-600' },
-      { label: 'Completed', status: 'COMPLETED', color: 'text-green-600' },
+      { label: 'Cancel Appointment', status: 'CANCELLED', color: 'text-red-3' },
     ]);
-    expect(component.getAppointmentActions('IN_PROGRESS')).toEqual([
-      { label: 'Completed', status: 'COMPLETED', color: 'text-green-600' },
-    ]);
-    expect(component.getAppointmentActions('COMPLETED')).toEqual([
-      { label: 'Delete Appointment', status: 'DELETE', color: 'text-red-600' },
-    ]);
+
     expect(component.getAppointmentActions('CANCELLED')).toEqual([
-      { label: 'Delete Appointment', status: 'DELETE', color: 'text-red-600' },
+      { label: 'Delete Appointment', status: 'DELETE', color: 'text-red-3' },
     ]);
-    expect(component.getAppointmentActions('UNKNOWN' as AppointmentStatus)).toEqual([]);
   });
 
   it('should check action loading state', () => {

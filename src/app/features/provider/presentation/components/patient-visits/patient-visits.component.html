@@ -53,7 +53,12 @@
 
 <app-modal title="Schedule Visit" [isOpen]="isModalOpen()" (closeModal)="isModalOpen.set(false)">
   <form [formGroup]="visitForm" (ngSubmit)="onSubmit()">
-    <app-date-picker label="Select Date" id="date-field" [control]="visitForm.controls.date" />
+    <app-date-picker
+      label="Select Date"
+      [datetype]="'datetime-local'"
+      id="date-field"
+      [control]="visitForm.controls.date"
+    />
     <app-input
       id="purpose-of-visit-field"
       [required]="true"

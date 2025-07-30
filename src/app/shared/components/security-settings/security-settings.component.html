@@ -5,7 +5,7 @@
     [icon]="icons.Lock"
   />
 
-  <div>
+  <div class="my-3">
     @for (control of passwordFormArray(); track $index) {
       <app-input
         [id]="control[0]"
@@ -70,7 +70,7 @@
     <app-button
       title="Cancel"
       variant="secondary"
-      class="w-[40%] min-w-fit md:w-40"
+      class="min-w-fit w-40"
       customStyles="w-full text-sm md:text-base"
       (clickEvent)="handleCancel()"
       [disabled]="!mfaForm.dirty"
@@ -78,9 +78,9 @@
     >
     <app-button
       title="Save Changes"
-      class="w-[40%]"
+      class="md:min-w-fit md:w-40"
       customStyles="w-full text-sm md:text-base justify-center align-item flex"
-      [disabled]="mfaForm.invalid || isUpdatingMfa()"
+      [disabled]="mfaForm.invalid || !mfaForm.dirty || isUpdatingMfa()"
       (clickEvent)="handleSavePreference()"
     >
       @if (isUpdatingMfa()) {

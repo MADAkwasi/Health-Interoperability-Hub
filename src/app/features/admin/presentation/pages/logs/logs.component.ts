@@ -1,18 +1,29 @@
-import { ChangeDetectionStrategy, Component, inject, signal, DestroyRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  DestroyRef,
+  OnInit,
+  OnDestroy,
+} from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { InputComponent, PaginationComponent } from '@shared/components';
 import { LucideAngularModule, Search } from 'lucide-angular';
 import { DateDropdownComponent } from '../../components/date-dropdown/dropdown.component';
 import { ExportDropdownComponent } from '../../components/export-dropdown/export-dropdown.component';
-
 import { DropdownItem, LogEntry, Pageable } from '@shared/models/logs';
 import { LogsService } from '@core/services/logs/logs.service';
 import { DatePipe, CommonModule } from '@angular/common';
-import { LoaderComponent } from '@shared/components/loader/loader.component';
 import { ActivatedRoute } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '@core/environments/environments';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
+import { SeoService } from '@core/services/seo/seo.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { Subscription } from 'rxjs';
+import { PageTitles } from '@shared/models/seo';
 
 @Component({
   selector: 'app-logs-page',
@@ -25,34 +36,53 @@ import { environment } from '@core/environments/environments';
     ExportDropdownComponent,
     DatePipe,
     CommonModule,
-    LoaderComponent,
+    ThemedLoaderComponent,
   ],
   templateUrl: './logs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LogsPageComponent {
+export class LogsPageComponent implements OnInit, OnDestroy {
   private readonly logsService = inject(LogsService);
-  public searchControl = new FormControl('');
-  public readonly searchIcon = Search;
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly seo = inject(SeoService);
+  private readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === PageTitles.AUDIT_LOGS_ADMIN,
+  );
 
   public logs = signal<LogEntry[]>([]);
   public loading = signal<boolean>(false);
   public totalRecords = signal<number>(0);
   public numOfPages = signal<number>(1);
   public currentPage = signal<number>(0);
-  public itemsPerPage = 12;
   public selectedDate = signal<string>('');
+
+  public searchControl = new FormControl('');
+  public readonly searchIcon = Search;
   public readonly baseUrl = environment.gatewayUrl;
-  private buildExportUrl(exportType: string): string {
-    const params: Record<string, string> = {
-      exportType,
-    };
-    if (this.selectedDate()) params['period'] = this.selectedDate();
-    if (this.searchControl.value) params['searchQuery'] = this.searchControl.value;
-    const queryString = new URLSearchParams(params).toString();
-    return `${this.baseUrl}/audit/logs/export?${queryString}`;
+  public itemsPerPage = 12;
+  private readonly subscriptions = new Subscription();
+
+  constructor() {
+    const routeSub = this.route.queryParams.subscribe((params) => {
+      const pageNumber = parseInt(params['page'] ?? '0', 10);
+      const pageSize = parseInt(params['size'] ?? this.itemsPerPage.toString(), 10);
+      const period = params['period'] ?? '';
+      this.currentPage.set(pageNumber > 0 ? pageNumber - 1 : 0);
+      this.selectedDate.set(period);
+      if (pageSize > 0) this.itemsPerPage = pageSize;
+      this.getLogs();
+    });
+
+    const searchSub = this.searchControl.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.currentPage.set(0);
+        this.getLogs();
+      });
+
+    this.subscriptions.add(routeSub);
+    this.subscriptions.add(searchSub);
   }
 
   get exportOptions(): DropdownItem[] {
@@ -63,7 +93,17 @@ export class LogsPageComponent {
     ];
   }
 
-  downloadExport(exportType: string) {
+  private buildExportUrl(exportType: string): string {
+    const params: Record<string, string> = {
+      exportType,
+    };
+    if (this.selectedDate()) params['period'] = this.selectedDate();
+    if (this.searchControl.value) params['searchQuery'] = this.searchControl.value;
+    const queryString = new URLSearchParams(params).toString();
+    return `${this.baseUrl}/audit/logs/export?${queryString}`;
+  }
+
+  protected downloadExport(exportType: string) {
     this.logsService
       .exportLogs({
         exportType,
@@ -80,26 +120,7 @@ export class LogsPageComponent {
       });
   }
 
-  constructor() {
-    this.route.queryParams.subscribe((params) => {
-      const pageNumber = parseInt(params['page'] ?? '0', 10);
-      const pageSize = parseInt(params['size'] ?? this.itemsPerPage.toString(), 10);
-      const period = params['period'] ?? '';
-      this.currentPage.set(pageNumber > 0 ? pageNumber - 1 : 0);
-      this.selectedDate.set(period);
-      if (pageSize > 0) this.itemsPerPage = pageSize;
-      this.getLogs();
-    });
-
-    this.searchControl.valueChanges
-      .pipe(debounceTime(1000), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.currentPage.set(0);
-        this.getLogs();
-      });
-  }
-
-  getLogs(): void {
+  private getLogs(): void {
     this.loading.set(true);
     const params: Pageable = {
       pageNumber: this.currentPage(),
@@ -126,14 +147,38 @@ export class LogsPageComponent {
     });
   }
 
-  onDateSelected(dateId: string): void {
+  protected onDateSelected(dateId: string): void {
     this.selectedDate.set(dateId);
     this.currentPage.set(0);
+    this.getLogs();
   }
 
-  onPageChange(page: unknown): void {
+  protected onPageChange(page: unknown): void {
     const pageNumber = typeof page === 'number' ? page : Number(page);
     this.currentPage.set(pageNumber);
     this.getLogs();
+  }
+
+  ngOnInit(): void {
+    if (this.metadata) {
+      const { title, description, keywords, url } = this.metadata;
+      this.seo.updateMetaData({
+        title,
+        description,
+        url,
+        keywords,
+      });
+    } else {
+      this.seo.updateMetaData({
+        title: PageTitles.AUDIT_LOGS_ADMIN,
+        description: 'View and manage audit logs for the admin panel.',
+        url: window.location.href,
+        keywords: 'audit, logs, admin',
+      });
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 }

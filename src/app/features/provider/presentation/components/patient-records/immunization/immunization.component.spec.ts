@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { of, throwError, delay } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { delay } from 'rxjs/operators';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ImmunizationComponent } from './immunization.component';
 import { ImmunizationsService } from '@core/services/immunizations/immunizations.service';
@@ -35,6 +36,12 @@ describe('ImmunizationComponent', () => {
     message: 'Immunizations retrieved successfully',
     data: mockImmunizationsData,
     timestamp: new Date(),
+  };
+
+  const mockNewImmunization: Immunization = {
+    vaccineName: 'Test Vaccine',
+    dateAdministered: '2024-01-15T00:00:00.000Z',
+    doseNumber: '1st dose',
   };
 
   beforeEach(async () => {
@@ -102,7 +109,7 @@ describe('ImmunizationComponent', () => {
         of(mockImmunizationResponse).pipe(delay(1)),
       );
 
-      component.getImmunizations('123');
+      component['getImmunizations']();
       tick(1);
 
       expect(component.loading()).toBeFalsy();
@@ -115,7 +122,7 @@ describe('ImmunizationComponent', () => {
         throwError(() => error).pipe(delay(1)),
       );
 
-      component.getImmunizations('123');
+      component['getImmunizations']();
       tick(1);
 
       expect(component.loading()).toBeFalsy();
@@ -131,7 +138,7 @@ describe('ImmunizationComponent', () => {
         of(mockImmunizationResponse).pipe(delay(1)),
       );
 
-      component.getImmunizations('123');
+      component['getImmunizations']();
       expect(component.loading()).toBeTruthy();
 
       tick(1);
@@ -141,36 +148,33 @@ describe('ImmunizationComponent', () => {
 
   describe('createImmunization', () => {
     beforeEach(() => {
-      // Ensure the form is valid by setting required fields
-      component.immunizationFrom.patchValue({
+      component.immunizationForm.patchValue({
         vaccineName: 'Test Vaccine',
         doseNumber: '1st dose',
         dateAdministered: '2024-01-15T00:00:00.000Z',
       });
-    });
-
-    it('should create immunization successfully', fakeAsync(() => {
-      const mockNewImmunization: Immunization = {
-        vaccineName: 'Test Vaccine',
-        dateAdministered: '2024-01-15T00:00:00.000Z',
-        doseNumber: '1st dose',
-      };
-
       mockImmunizationsService.addImmunization.mockReturnValue(
         of(mockNewImmunization).pipe(delay(1)),
       );
+      mockImmunizationsService.getImmunizations.mockReturnValue(
+        of(mockImmunizationResponse).pipe(delay(1)),
+      );
+    });
 
-      component.createImmunization(mockNewImmunization, component.immunizationFrom);
+    it('should create immunization successfully', fakeAsync(() => {
+      component['createImmunization'](mockNewImmunization, component.immunizationForm);
+      tick(1);
       tick(1);
 
       expect(component.creating()).toBeFalsy();
       expect(mockImmunizationsService.addImmunization).toHaveBeenCalledWith(mockNewImmunization);
+      expect(mockImmunizationsService.getImmunizations).toHaveBeenCalledWith('123');
       expect(mockToastService.show).toHaveBeenCalledWith(
         toastNotifications.operations.create,
         toastNotifications.status.success,
         toastNotifications.messages.recordCreated,
       );
-      expect(component.immunizationFrom.value).toEqual({
+      expect(component.immunizationForm.value).toEqual({
         vaccineName: null,
         doseNumber: null,
         dateAdministered: null,
@@ -183,55 +187,45 @@ describe('ImmunizationComponent', () => {
         throwError(() => error).pipe(delay(1)),
       );
 
-      const mockNewImmunization: Immunization = {
-        vaccineName: 'Test Vaccine',
-        dateAdministered: '2024-01-15T00:00:00.000Z',
-        doseNumber: '1st dose',
-      };
-
-      component.createImmunization(mockNewImmunization, component.immunizationFrom);
+      component['createImmunization'](mockNewImmunization, component.immunizationForm);
       tick(1);
 
       expect(component.creating()).toBeFalsy();
       expect(mockImmunizationsService.addImmunization).toHaveBeenCalledWith(mockNewImmunization);
       expect(mockToastService.show).toHaveBeenCalledWith(
-        toastNotifications.faildOperations.create, // Assuming this is the correct constant name
+        toastNotifications.faildOperations.create,
         toastNotifications.status.error,
         toastNotifications.messages.failedRecord,
       );
     }));
 
     it('should set creating to true during immunization creation', fakeAsync(() => {
-      const mockNewImmunization: Immunization = {
-        vaccineName: 'Test Vaccine',
-        dateAdministered: '2024-01-15T00:00:00.000Z',
-        doseNumber: '1st dose',
-      };
+      fixture.componentRef.setInput('patientId', '123');
+      fixture.detectChanges();
 
-      mockImmunizationsService.addImmunization.mockReturnValue(
-        of(mockNewImmunization).pipe(delay(1)),
-      );
-
-      component.createImmunization(mockNewImmunization, component.immunizationFrom);
+      component['createImmunization'](mockNewImmunization, component.immunizationForm);
       expect(component.creating()).toBeTruthy();
 
-      tick(1);
-      expect(component.creating()).toBeFalsy();
+      tick(1); // Advance for addImmunization
+      tick(1); // Advance for getImmunizations
+
       expect(mockImmunizationsService.addImmunization).toHaveBeenCalledWith(mockNewImmunization);
+      expect(mockImmunizationsService.getImmunizations).toHaveBeenCalledWith('123');
+      expect(component.creating()).toBeFalsy();
     }));
 
     it('should not create immunization if form is invalid', () => {
-      component.immunizationFrom.reset(); // Reset to make form invalid (vaccineName is required)
-      const mockNewImmunization: Immunization = {
+      component.immunizationForm.reset();
+      const invalidImmunization: Immunization = {
         vaccineName: '',
         dateAdministered: '2024-01-15T00:00:00.000Z',
         doseNumber: '1st dose',
       };
 
-      component.createImmunization(mockNewImmunization, component.immunizationFrom);
+      component['createImmunization'](invalidImmunization, component.immunizationForm);
 
       expect(mockImmunizationsService.addImmunization).not.toHaveBeenCalled();
-      expect(component.immunizationFrom.touched).toBeTruthy();
+      expect(component.immunizationForm.touched).toBeTruthy();
     });
   });
 
@@ -239,7 +233,7 @@ describe('ImmunizationComponent', () => {
     it('should navigate to immunizations page with correct patient ID', () => {
       fixture.componentRef.setInput('patientId', '456');
 
-      component.visitAllImmunizations();
+      component['visitAllImmunizations']();
 
       expect(mockRouter.navigate).toHaveBeenCalledWith([
         '/provider',
@@ -287,57 +281,56 @@ describe('ImmunizationComponent', () => {
   });
 
   describe('modal functionality', () => {
-    it('shouldursul toggle add immunization modal', () => {
-      expect(component.isAddMedicationModalOpen).toBeFalsy();
+    it('should toggle add immunization modal', () => {
+      expect(component.isAddImmunizationModalOpen()).toBeFalsy();
 
-      component.toggleAddModal();
-      expect(component.isAddMedicationModalOpen).toBeTruthy();
+      component['toggleAddModal']();
+      expect(component.isAddImmunizationModalOpen()).toBeTruthy();
 
-      component.toggleAddModal();
-      expect(component.isAddMedicationModalOpen).toBeFalsy();
+      component['toggleAddModal']();
+      expect(component.isAddImmunizationModalOpen()).toBeFalsy();
     });
 
     it('should cancel add modal', () => {
-      component.isAddMedicationModalOpen = true;
+      component.isAddImmunizationModalOpen.set(true);
 
-      component.cancelAddModal();
+      component['cancelAddModal']();
 
-      expect(component.isAddMedicationModalOpen).toBeFalsy();
+      expect(component.isAddImmunizationModalOpen()).toBeFalsy();
     });
   });
 
   describe('form functionality', () => {
     it('should initialize form with correct controls', () => {
-      expect(component.immunizationFrom).toBeTruthy();
-      expect(component.immunizationFrom.get('vaccineName')).toBeTruthy();
-      expect(component.immunizationFrom.get('doseNumber')).toBeTruthy();
-      expect(component.immunizationFrom.get('dateAdministered')).toBeTruthy();
+      expect(component.immunizationForm).toBeTruthy();
+      expect(component.immunizationForm.get('vaccineName')).toBeTruthy();
+      expect(component.immunizationForm.get('doseNumber')).toBeTruthy();
+      expect(component.immunizationForm.get('dateAdministered')).toBeTruthy();
     });
 
     it('should return correct form controls from getters', () => {
-      expect(component.vaccineName).toBe(component.immunizationFrom.get('vaccineName'));
-      expect(component.doseNumber).toBe(component.immunizationFrom.get('doseNumber'));
+      expect(component['vaccineName']).toBe(component.immunizationForm.get('vaccineName'));
+      expect(component['doseNumber']).toBe(component.immunizationForm.get('doseNumber'));
     });
 
     it('should validate form when values are entered', () => {
-      component.immunizationFrom.patchValue({
+      component.immunizationForm.patchValue({
         vaccineName: 'Test Vaccine',
         doseNumber: '1st dose',
         dateAdministered: '2024-01-15T00:00:00.000Z',
       });
 
-      expect(component.immunizationFrom.valid).toBeTruthy();
+      expect(component.immunizationForm.valid).toBeTruthy();
     });
 
     it('should be invalid when required fields are empty', () => {
-      expect(component.immunizationFrom.valid).toBeFalsy();
+      expect(component.immunizationForm.valid).toBeFalsy();
     });
   });
 
   describe('saveChanges', () => {
     it('should call createImmunization with form data', fakeAsync(() => {
-      const createImmunizationSpy = jest.spyOn(component, 'createImmunization');
-      const mockNewImmunization: Immunization = {
+      const expectedPayload: Immunization = {
         vaccineName: 'Test Vaccine',
         doseNumber: '1st dose',
         dateAdministered: '2024-01-15T00:00:00.000Z',
@@ -347,20 +340,21 @@ describe('ImmunizationComponent', () => {
       mockImmunizationsService.addImmunization.mockReturnValue(
         of(mockNewImmunization).pipe(delay(1)),
       );
+      mockImmunizationsService.getImmunizations.mockReturnValue(
+        of(mockImmunizationResponse).pipe(delay(1)),
+      );
 
-      component.immunizationFrom.patchValue({
+      component.immunizationForm.patchValue({
         vaccineName: 'Test Vaccine',
         doseNumber: '1st dose',
         dateAdministered: '2024-01-15T00:00:00.000Z',
       });
 
-      component.saveChanges();
+      component['saveChanges']();
+      tick(1);
       tick(1);
 
-      expect(createImmunizationSpy).toHaveBeenCalledWith(
-        mockNewImmunization,
-        component.immunizationFrom,
-      );
+      expect(mockImmunizationsService.addImmunization).toHaveBeenCalledWith(expectedPayload);
     }));
   });
 
@@ -378,7 +372,7 @@ describe('ImmunizationComponent', () => {
         of(mockImmunizationResponse).pipe(delay(1)),
       );
 
-      component.getImmunizations('123');
+      component['getImmunizations']();
       expect(component.loading()).toBeTruthy();
 
       tick(1);
@@ -386,27 +380,32 @@ describe('ImmunizationComponent', () => {
     }));
 
     it('should set creating to true during immunization creation', fakeAsync(() => {
-      const mockNewImmunization: Immunization = {
-        vaccineName: 'Test Vaccine',
-        dateAdministered: '2024-01-15T00:00:00.000Z',
-        doseNumber: '1st dose',
-      };
-
+      // Set up mocks first to avoid undefined errors
       mockImmunizationsService.addImmunization.mockReturnValue(
         of(mockNewImmunization).pipe(delay(1)),
       );
+      mockImmunizationsService.getImmunizations.mockReturnValue(
+        of(mockImmunizationResponse).pipe(delay(1)),
+      );
 
-      component.immunizationFrom.patchValue({
+      // Configure form and inputs
+      component.immunizationForm.patchValue({
         vaccineName: 'Test Vaccine',
         doseNumber: '1st dose',
         dateAdministered: '2024-01-15T00:00:00.000Z',
       });
+      fixture.componentRef.setInput('patientId', '123');
+      fixture.detectChanges();
 
-      component.createImmunization(mockNewImmunization, component.immunizationFrom);
+      // Call createImmunization
+      component['createImmunization'](mockNewImmunization, component.immunizationForm);
       expect(component.creating()).toBeTruthy();
 
-      tick(1);
-      expect(mockImmunizationsService.addImmunization).toHaveBeenCalled();
+      tick(1); // Advance for addImmunization
+      tick(1); // Advance for getImmunizations
+
+      expect(mockImmunizationsService.addImmunization).toHaveBeenCalledWith(mockNewImmunization);
+      expect(mockImmunizationsService.getImmunizations).toHaveBeenCalledWith('123');
       expect(component.creating()).toBeFalsy();
     }));
   });

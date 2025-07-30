@@ -6,22 +6,22 @@
       <p>{{ user()?.firstName + ' ' + user()?.lastName }}</p>
     }
   </div>
-  <div class="grid gap-4 mt-4 md:grid-cols-4 grid-cols-2 justify-center items-center">
+  <div class="grid gap-4 mt-4 lg:grid-cols-4 grid-cols-2 justify-center items-center">
     @for (card of cards(); track card.id) {
       <div
-        class="flex flex-col gap-4 mt-2 text-typo-active border border-primary rounded-lg md:p-4 p-2 justify-center items-center text-center md:px-6 px-2 w-full md:max-w-72 h-full"
+        class="flex flex-col gap-4 mt-2 text-typo-active border border-primary rounded-lg lg:p-4 py-6 justify-center items-center text-center lg:px-6 px-4 h-full"
       >
         <div class="flex gap-2 justify-center items-center">
           <div class="w-9 h-9 bg-primary rounded-lg flex items-center justify-center">
             <img src="/images/{{ card.icon }}" alt="cardicon" />
           </div>
-          <h2 class="md:font-bold lg:text-xl">{{ card.title }}</h2>
+          <h2 class="lg:font-bold text-lg lg:text-xl">{{ card.title }}</h2>
         </div>
-        <p class="text-typo-primary text-xs md:text-base">{{ card.description }}</p>
+        <p class="text-typo-primary lg:text-base">{{ card.description }}</p>
         <Button>
           <a
             [routerLink]="card.route"
-            class="text-secondary-black font-bold text-xs md:text-base flex items-center gap-2 mt-2"
+            class="text-secondary-black font-bold lg:text-base flex items-center gap-2 mt-2"
             >View
             <span>details</span>
             <img src="/images/arrow-right.svg" alt="cardicon"
@@ -30,4 +30,107 @@
       </div>
     }
   </div>
+  @if (isLoading()) {
+    <div class="flex justify-center items-center h-screen">
+      <app-themed-loader class="mb-52" />
+    </div>
+  } @else {
+    <div class="flex items-center gap-2 mt-10 mb-6">
+      <p>Activities</p>
+      <hr class="w-full" />
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-4 h-full items-stretch">
+      <div class="border border-primary rounded-md h-full w-full flex flex-col">
+        <app-list-container
+          title="Upcoming Appointments"
+          icon="/images/appointment.svg"
+          secondaryButtonTitle="view-all-appointments-btn"
+          [secondaryButtonText]="appointments().length > 0 ? 'View all Appointments' : ''"
+          (secondaryButtonClick)="handleAppointmentNavigate()"
+        >
+          @if (appointments().length > 0) {
+            @for (appointment of appointments().slice(0, 2); track $index) {
+              <div
+                class="flex justify-between border-primary items-center py-4"
+                [class.border-b]="!$last"
+              >
+                <div class="flex flex-col gap-2">
+                  <h4 class="text-lg font-medium">{{ appointment.providerName }}</h4>
+                  <p class="text-sm">{{ appointment.providerDepartment || '' }}</p>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <h4 class="text-lg font-medium">
+                    {{ appointment.visitDate | date: 'MMM d, yyy' }}
+                  </h4>
+                  <p class="text-sm">{{ appointment.visitDate | date: 'H:mm a' }}</p>
+                </div>
+              </div>
+            }
+          } @else {
+            <img
+              src="/images/appointments.png"
+              alt="no upcoming appointments"
+              class="w-fit m-auto"
+            />
+            <p class="text-center text-xs">No upcoming appointments</p>
+          }
+        </app-list-container>
+      </div>
+
+      <div class="border border-primary rounded-md h-full w-full flex flex-col">
+        <app-list-container
+          title="Current Medications"
+          icon="/images/medications-icon.svg"
+          secondaryButtonTitle="view-all-medications-btn"
+          [secondaryButtonText]="medications().length > 0 ? 'View all Medications' : ''"
+          (secondaryButtonClick)="handleMedicationsNavigate()"
+        >
+          @if (medications().length > 0) {
+            @for (medication of medications().slice(0, 2); track $index) {
+              <div class="flex flex-col border-primary gap-2 py-4" [class.border-b]="!$last">
+                <div class="flex justify-between items-center">
+                  <h4 class="text-lg font-medium">{{ medication.medicationName }}</h4>
+                  <span
+                    class="bg-tertiary text-custom-brown border border-custom-brown px-2 py4 rounded-md text-sm"
+                    >{{ medication.dosage }}</span
+                  >
+                </div>
+
+                <p>{{ medication.frequency }}</p>
+              </div>
+            }
+          } @else {
+            <img src="/images/medications.png" alt="no medications" class="w-fit m-auto" />
+            <p class="text-center text-xs">No current medications</p>
+          }
+        </app-list-container>
+      </div>
+    </div>
+
+    <div class="border border-primary rounded-md mt-6 h-fit w-full">
+      <app-list-container title="Recent Activity" icon="/images/visits-icon.svg">
+        @if (activities().length > 0) {
+          @for (activity of activities().slice(0, 2); track $index) {
+            <div class="flex flex-col border-primary pb-3" [class.border-b]="!$last">
+              <div class="flex justify-between items-center">
+                <h4 class="font-medium text-lg">{{ activity.title }}</h4>
+                <p>{{ activity.createdAt | date: 'MMM d, yyy' }}</p>
+              </div>
+
+              <p class="text-sm">{{ activity.description }}</p>
+            </div>
+          }
+        } @else {
+          <img
+            src="/images/recent-activities.png"
+            alt="no recent activities"
+            class="w-fit m-auto"
+          />
+          <p class="text-center text-xs">No recent activities</p>
+        }
+      </app-list-container>
+    </div>
+  }
 </main>

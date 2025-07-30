@@ -40,13 +40,6 @@ export const deidentificationRules: DeidentificationCategory[] = [
         actions: [{ label: 'Change to range', formControlName: 'ageChangeToRange' }],
       },
       {
-        field: 'Death dates',
-        actions: [
-          { label: 'Show only year', formControlName: 'demographicsDeathDatesShowYear' },
-          { label: 'Mask completely', formControlName: 'demographicsDeathDatesMask' },
-        ],
-      },
-      {
         field: 'Diagnoses',
         actions: [{ label: 'Group into broader categories', formControlName: 'diagnosesGroup' }],
       },
@@ -68,10 +61,6 @@ export const deidentificationRules: DeidentificationCategory[] = [
       {
         field: 'Provider',
         actions: [{ label: 'Remove completely', formControlName: 'providerRemove' }],
-      },
-      {
-        field: 'Broader Category',
-        actions: [{ label: 'private or public', formControlName: 'broaderCategory' }],
       },
     ],
   },

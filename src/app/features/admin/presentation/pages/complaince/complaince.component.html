@@ -12,6 +12,8 @@
         id="access-expiration-field"
         label="Period for provider access to patients records(months)"
         [control]="accessExpiration"
+        [isDisabled]="isFetchingSettings() || isUpdatingSettings()"
+        (keyEvent)="handleSettingsUpdate()"
         [errorMessage]="
           accessExpiration.invalid ? 'This field only accepts numeric characters' : ''
         "

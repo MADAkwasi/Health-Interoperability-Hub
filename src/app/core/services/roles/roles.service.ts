@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Role, RolesResponse } from '../../../shared/models/user';
-import { PermissionsResponse } from '@shared/models';
+import { PermissionsResponse, RolePermissionResponse } from '@shared/models';
 import { ApiService } from '../api/api.service';
 import { endpoints } from '@shared/constants/endpoints';
 import { environment } from '@core/environments/environments';
@@ -19,19 +19,15 @@ export class RoleService {
   }
 
   public getPermissions(): Observable<PermissionsResponse> {
-    return this.apiService.get<PermissionsResponse>(
-      this.baseUrl,
-      this.endpoints.getPermissions,
-      {},
-    );
+    return this.apiService.get<PermissionsResponse>(this.baseUrl, this.endpoints.getPermissions);
   }
 
   public createRole(roleData: Role): Observable<RolesResponse> {
     return this.apiService.post<RolesResponse>(this.baseUrl, this.endpoints.handleRoles, roleData);
   }
 
-  public updateRole(data: { id: number; roleData: Role }): Observable<RolesResponse> {
-    return this.apiService.put<RolesResponse>(
+  public updateRole(data: { id: number; roleData: Role }): Observable<RolePermissionResponse> {
+    return this.apiService.put<RolePermissionResponse>(
       this.baseUrl,
       this.endpoints.handleRole(data.id),
       data.roleData,
@@ -44,5 +40,9 @@ export class RoleService {
 
   public deleteRole(id: number): Observable<RolesResponse> {
     return this.apiService.delete<RolesResponse>(this.baseUrl, this.endpoints.handleRole(id));
+  }
+
+  public getRolePermissions(id: number): Observable<RolePermissionResponse> {
+    return this.apiService.get<RolePermissionResponse>(this.baseUrl, this.endpoints.handleRole(id));
   }
 }

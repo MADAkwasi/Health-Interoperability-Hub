@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -22,6 +29,9 @@ import { PatientResponse } from '@shared/models/patient';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { endpoints } from '@shared/constants/endpoints';
 import { FilterField } from '@shared/models/filters';
+import { SeoService } from '@core/services/seo/seo.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { ConsentService } from '@core/services/consent/consent.service';
 
 @Component({
   selector: 'app-patients-page',
@@ -39,12 +49,18 @@ import { FilterField } from '@shared/models/filters';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientsPageComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
+  private readonly seo = inject(SeoService);
   private readonly patientService = inject(PatientService);
+  private readonly consentService = inject(ConsentService);
   private readonly toast = inject(ToastService);
   private readonly endpoints = endpoints.pages;
   protected readonly patients = signal<PatientResponse[]>([]);
   protected readonly isFetchingPatients = signal(false);
+  protected readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === 'Patients - Provider',
+  );
   protected readonly icons = { ArrowRight, Search };
   protected readonly headColumns = patientTableHeadColumns;
   protected readonly searchKeyword = signal(new FormControl(''));
@@ -53,6 +69,15 @@ export class PatientsPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.fetchPatients();
+
+    const { title, description, url, keywords } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
   }
 
   private fetchPatients(
@@ -95,7 +120,18 @@ export class PatientsPageComponent implements OnInit {
         .requestAccess(id)
         .pipe(finalize(() => this.isActionPending.set(false)))
         .subscribe({
-          next: () => this.toast.show(operations.request, status.success),
+          next: (res) => {
+            this.toast.show(operations.request, status.success);
+            const updatedPatients = this.patients().map((p) =>
+              p.id === id
+                ? { ...p, hasConsent: res.data.consentGiven, status: res.data.status }
+                : p,
+            );
+            this.patients.set([...updatedPatients]);
+            this.cdr.detectChanges();
+
+            this.consentService.clearCache().subscribe();
+          },
           error: () => this.toast.show(operations.actionFail, status.error),
         });
     }

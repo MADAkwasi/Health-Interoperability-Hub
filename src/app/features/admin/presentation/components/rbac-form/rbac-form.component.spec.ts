@@ -1,15 +1,45 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { RBACFormComponent } from './rbac-form.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { SlideToggleComponent } from '@shared/components/slide-toggle/slide-toggle.component';
 import { ButtonComponent, InputComponent } from '@shared/components';
 import { SettingsHeadingComponent } from '@shared/components/settings-heading/settings-heading.component';
+import { AdminService } from '@core/services/admin/admin.service';
+import { ToastService } from '@core/services/toast/toast.service';
+import { of } from 'rxjs';
+import { delay } from 'rxjs/operators';
 
 describe('RBACFormComponent', () => {
   let component: RBACFormComponent;
   let fixture: ComponentFixture<RBACFormComponent>;
+  let adminService: jest.Mocked<AdminService>;
+  let toastService: jest.Mocked<ToastService>;
+
+  const mockPolicies = {
+    data: {
+      passwordExpiryDays: 90,
+      lockoutThreshold: 5,
+      accountLockoutEnabled: false,
+    },
+  };
 
   beforeEach(async () => {
+    adminService = {
+      getAuthenticationPolicies: jest.fn().mockReturnValue(of(mockPolicies).pipe(delay(100))),
+      updateAuthenticationPolicies: jest.fn().mockReturnValue(
+        of({
+          passwordExpiryDays: 30,
+          lockoutThreshold: 3,
+          accountLockoutEnabled: true,
+        }).pipe(delay(100)),
+      ),
+    } as any;
+
+    toastService = {
+      show: jest.fn(),
+    } as any;
+
     await TestBed.configureTestingModule({
       imports: [
         RBACFormComponent,
@@ -18,6 +48,10 @@ describe('RBACFormComponent', () => {
         ButtonComponent,
         InputComponent,
         SettingsHeadingComponent,
+      ],
+      providers: [
+        { provide: AdminService, useValue: adminService },
+        { provide: ToastService, useValue: toastService },
       ],
     }).compileComponents();
 
@@ -31,13 +65,16 @@ describe('RBACFormComponent', () => {
   });
 
   describe('Form Initialization', () => {
-    it('should initialize form with default values', () => {
+    it('should initialize form with default values', fakeAsync(() => {
+      tick(100);
+      fixture.detectChanges();
+
       expect(component['rbacForm'].value).toEqual({
-        passwordExpiry: 90,
-        lockoutThreshold: 5,
+        passwordExpiry: null,
+        lockoutThreshold: null,
         enableAfterFailedAttempts: false,
       });
-    });
+    }));
 
     it('should have validators for numeric fields', () => {
       const passwordExpiry = component['rbacForm'].get('passwordExpiry');
@@ -83,7 +120,10 @@ describe('RBACFormComponent', () => {
   });
 
   describe('Reset Functionality', () => {
-    it('should reset form to default values', () => {
+    it('should reset form to default values', fakeAsync(() => {
+      tick(100);
+      fixture.detectChanges();
+
       component['rbacForm'].patchValue({
         passwordExpiry: 30,
         lockoutThreshold: 3,
@@ -93,16 +133,19 @@ describe('RBACFormComponent', () => {
       component['handleReset']();
 
       expect(component['rbacForm'].value).toEqual({
-        passwordExpiry: 90,
-        lockoutThreshold: 5,
+        passwordExpiry: null,
+        lockoutThreshold: null,
         enableAfterFailedAttempts: false,
       });
-    });
+    }));
 
-    it('should mark form as pristine after reset', () => {
+    it('should mark form as pristine after reset', fakeAsync(() => {
+      tick(100);
+      fixture.detectChanges();
+
       component['rbacForm'].markAsDirty();
       component['handleReset']();
       expect(component['rbacForm'].pristine).toBeTruthy();
-    });
+    }));
   });
 });

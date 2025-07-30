@@ -15,6 +15,7 @@ export const userReducer = createReducer(
     loading: true,
     error: null,
   })),
+  on(UserActions.clearUserProfile, () => initialUserState),
   on(UserActions.loadUserProfileSuccess, (state, { data }) => ({
     ...state,
     data,

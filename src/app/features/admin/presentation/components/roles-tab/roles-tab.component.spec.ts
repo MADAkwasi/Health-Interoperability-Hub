@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RolesTabComponent } from './roles-tab.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -45,6 +45,9 @@ describe('RolesTabComponent', () => {
       deleteRole: jest
         .fn()
         .mockReturnValue(of({ message: 'Role deleted', data: [] } as RolesResponse)),
+      getRolePermissions: jest
+        .fn()
+        .mockReturnValue(of({ success: true, message: 'ok', data: [mockRoles[0]] })),
     };
 
     toastServiceMock = {
@@ -77,14 +80,14 @@ describe('RolesTabComponent', () => {
   it('should initialize with default values', () => {
     expect(component.allRoles()).toEqual([mockRoles[0]]);
     expect(component.searchTerm.value).toBe('');
-    expect(component.currentSort).toBeNull();
-    expect(component.openModalRoleId).toBeNull();
-    expect(component.selectedRole).toBeNull();
-    expect(component.actionsModalOpen).toBe(false);
+    expect(component.currentSort()).toBeNull();
+    expect(component['openModalRoleId']()).toBeNull();
+    expect(component['selectedRole']()).toBeNull();
+    expect(component['actionsModalOpen']()).toBe(false);
     expect(component.showRoleModal()).toBe(false);
-    expect(component.showConfirmationModal).toBe(false);
-    expect(component.isEditMode).toBe(false);
-    expect(component.rolePendingAction).toBeNull();
+    expect(component['showConfirmationModal']()).toBe(false);
+    expect(component['isEditMode']()).toBe(false);
+    expect(component['rolePendingAction']()).toBeNull();
   });
 
   it('should fetch roles and permissions on init', () => {
@@ -94,7 +97,7 @@ describe('RolesTabComponent', () => {
     expect(fetchRolesSpy).toHaveBeenCalled();
     expect(fetchPermissionsSpy).toHaveBeenCalled();
     expect(component.allRoles()).toEqual([mockRoles[0]]);
-    expect(component.permissions).toEqual([{ id: 1, name: 'PERM' }]);
+    expect(component.permissions()).toEqual([{ id: 1, name: 'PERM' }]);
   });
 
   it('should handle error when fetching roles without updating state or showing toast', () => {
@@ -109,49 +112,49 @@ describe('RolesTabComponent', () => {
   });
 
   it('should handle error when fetching permissions without updating state or showing toast', () => {
-    component.permissions = [];
+    component.permissions.set([]);
     jest
       .spyOn(roleServiceMock, 'getPermissions')
       .mockReturnValue(throwError(() => new Error('Fetch failed')));
     component.fetchPermissions();
     expect(roleServiceMock.getPermissions).toHaveBeenCalled();
-    expect(component.permissions).toEqual([]);
+    expect(component.permissions()).toEqual([]);
     expect(toastServiceMock.show).toHaveBeenCalled();
   });
 
   it('should toggle actions modal', () => {
     component.actionsToggle();
-    expect(component.actionsModalOpen).toBe(true);
+    expect(component['actionsModalOpen']()).toBe(true);
     component.actionsToggle();
-    expect(component.actionsModalOpen).toBe(false);
+    expect(component['actionsModalOpen']()).toBe(false);
   });
 
   it('should select a role', () => {
     component.selectRole(mockRoles[0]);
-    expect(component.selectedRole).toEqual(mockRoles[0]);
+    expect(component['selectedRole']()).toEqual(mockRoles[0]);
   });
 
   it('should toggle role modal', () => {
     const event = { stopPropagation: jest.fn() } as unknown as Event;
     component.toggleRoleModal(1, event);
-    expect(component.openModalRoleId).toBe(1);
+    expect(component['openModalRoleId']()).toBe(1);
     expect(event.stopPropagation).toHaveBeenCalled();
     component.toggleRoleModal(1, event);
-    expect(component.openModalRoleId).toBeNull();
+    expect(component['openModalRoleId']()).toBeNull();
   });
 
   it('should open add role modal', () => {
     component.openAddRoleModal();
-    expect(component.isEditMode).toBe(false);
-    expect(component.rolePendingAction).toBeNull();
+    expect(component['isEditMode']()).toBe(false);
+    expect(component['rolePendingAction']()).toBeNull();
     expect(component.showRoleModal()).toBe(true);
   });
 
   it('should open edit role modal', () => {
     const event = { stopPropagation: jest.fn() } as unknown as Event;
     component.editRole(mockRoles[0], event);
-    expect(component.isEditMode).toBe(true);
-    expect(component.rolePendingAction).toEqual(mockRoles[0]);
+    expect(component['isEditMode']()).toBe(true);
+    expect(component['rolePendingAction']()).toEqual(mockRoles[0]);
     expect(component.showRoleModal()).toBe(true);
     expect(event.stopPropagation).toHaveBeenCalled();
   });
@@ -159,37 +162,37 @@ describe('RolesTabComponent', () => {
   it('should toggle role status and open confirmation modal', () => {
     const event = { stopPropagation: jest.fn() } as unknown as Event;
     component.toggleRoleStatus(mockRoles[0], event);
-    expect(component.rolePendingAction).toEqual(mockRoles[0]);
-    expect(component.confirmationAction).toBe('toggle-status');
-    expect(component.showConfirmationModal).toBe(true);
+    expect(component['rolePendingAction']()).toEqual(mockRoles[0]);
+    expect(component['confirmationAction']()).toBe('toggle-status');
+    expect(component['showConfirmationModal']()).toBe(true);
     expect(event.stopPropagation).toHaveBeenCalled();
   });
 
   it('should delete role and open confirmation modal', () => {
     const event = { stopPropagation: jest.fn() } as unknown as Event;
     component.deleteRole(mockRoles[0], event);
-    expect(component.rolePendingAction).toEqual(mockRoles[0]);
-    expect(component.confirmationAction).toBe('delete');
-    expect(component.showConfirmationModal).toBe(true);
+    expect(component['rolePendingAction']()).toEqual(mockRoles[0]);
+    expect(component['confirmationAction']()).toBe('delete');
+    expect(component['showConfirmationModal']()).toBe(true);
     expect(event.stopPropagation).toHaveBeenCalled();
   });
 
   it('should close role modal and reset state', () => {
     component.showRoleModal.set(true);
-    component.rolePendingAction = mockRoles[0];
+    component['rolePendingAction'].set(mockRoles[0]);
     component.closeRoleModal();
     expect(component.showRoleModal()).toBe(false);
-    expect(component.rolePendingAction).toBeNull();
+    expect(component['rolePendingAction']()).toBeNull();
   });
 
   it('should close confirmation modal and reset state', () => {
-    component.showConfirmationModal = true;
-    component.confirmationAction = 'delete';
-    component.rolePendingAction = mockRoles[0];
+    component['showConfirmationModal'].set(true);
+    component['confirmationAction'].set('delete');
+    component['rolePendingAction'].set(mockRoles[0]);
     component.closeConfirmationModal();
-    expect(component.showConfirmationModal).toBe(false);
-    expect(component.confirmationAction).toBeNull();
-    expect(component.rolePendingAction).toBeNull();
+    expect(component['showConfirmationModal']()).toBe(false);
+    expect(component['confirmationAction']()).toBeNull();
+    expect(component['rolePendingAction']()).toBeNull();
   });
 
   it('should create role and close modal on success', () => {
@@ -251,24 +254,28 @@ describe('RolesTabComponent', () => {
 
   it('should update role status and refresh roles', () => {
     const role: Role = { id: 1, name: 'Admin', active: true, permissions: [] };
-    component.rolePendingAction = role;
+    component['rolePendingAction'].set(role);
     component.updateRoleStatus(1);
+
     expect(roleServiceMock.updateRoleStatus).toHaveBeenCalledWith(1);
     expect(toastServiceMock.show).toHaveBeenCalledWith(
       toastNotifications.operations.update,
       toastNotifications.status.success,
       toastNotifications.operations.update,
     );
-    expect(role.active).toBe(false);
+
     expect(roleServiceMock.getRoles).toHaveBeenCalled();
-    expect(component.showRoleModal()).toBe(false);
+
+    expect(component['showConfirmationModal']()).toBe(false);
+
+    expect(component['updating']()).toBe(false);
   });
 
   it('should handle error when updating role status', () => {
     jest
       .spyOn(roleServiceMock, 'updateRoleStatus')
       .mockReturnValue(throwError(() => new Error('Update failed')));
-    component.rolePendingAction = mockRoles[0];
+    component['rolePendingAction'].set(mockRoles[0]);
     component.updateRoleStatus(1);
     expect(toastServiceMock.show).toHaveBeenCalledWith(
       toastNotifications.faildOperations.update,
@@ -280,7 +287,7 @@ describe('RolesTabComponent', () => {
 
   it('should delete role and refresh roles', () => {
     component.allRoles.set([mockRoles[0]]);
-    component.rolePendingAction = mockRoles[0];
+    component['rolePendingAction'].set(mockRoles[0]);
     component['confirmDeleteRole'](1);
     expect(roleServiceMock.deleteRole).toHaveBeenCalledWith(1);
     expect(toastServiceMock.show).toHaveBeenCalledWith(
@@ -288,7 +295,7 @@ describe('RolesTabComponent', () => {
       toastNotifications.status.success,
       toastNotifications.operations.delete,
     );
-    expect(component.openModalRoleId).toBeNull();
+    expect(component['openModalRoleId']()).toBeNull();
   });
 
   it('should handle error when deleting role', () => {
@@ -302,7 +309,7 @@ describe('RolesTabComponent', () => {
       toastNotifications.status.error,
       expect.any(String),
     );
-    expect(component.openModalRoleId).toBeNull();
+    expect(component['openModalRoleId']()).toBeNull();
   });
 
   it('should handle modal action for create', () => {
@@ -322,24 +329,24 @@ describe('RolesTabComponent', () => {
   it('should confirm action for toggle status', () => {
     const role: Role = { id: 1, name: 'Admin', active: true, permissions: [] };
     component.allRoles.set([role]);
-    component.rolePendingAction = role;
-    component.confirmationAction = 'toggle-status';
+    component['rolePendingAction'].set(role);
+    component['confirmationAction'].set('toggle-status');
     const updateRoleStatusSpy = jest.spyOn(component, 'updateRoleStatus');
     component.confirmAction();
     expect(updateRoleStatusSpy).toHaveBeenCalledWith(1);
   });
 
   it('should not confirm action when rolePendingAction is null', () => {
-    component.rolePendingAction = null;
-    component.confirmationAction = 'toggle-status';
+    component['rolePendingAction'].set(null);
+    component['confirmationAction'].set('toggle-status');
     component.confirmAction();
     expect(roleServiceMock.updateRoleStatus).not.toHaveBeenCalled();
     expect(roleServiceMock.deleteRole).not.toHaveBeenCalled();
   });
 
   it('should not confirm action when confirmationAction is null', () => {
-    component.rolePendingAction = mockRoles[0];
-    component.confirmationAction = null;
+    component['rolePendingAction'].set(mockRoles[0]);
+    component['confirmationAction'].set(null);
     component.confirmAction();
     expect(roleServiceMock.updateRoleStatus).not.toHaveBeenCalled();
     expect(roleServiceMock.deleteRole).not.toHaveBeenCalled();
@@ -356,7 +363,7 @@ describe('RolesTabComponent', () => {
   it('should filter roles by name using searchTerm', () => {
     component.allRoles.set(mockRoles);
     component.searchTerm.patchValue('Admin');
-    // Simulate debounce
+
     jest.advanceTimersByTime(300);
     expect(component.filteredRoles()).toEqual([mockRoles[0]]);
   });
@@ -399,28 +406,22 @@ describe('RolesTabComponent', () => {
   });
 
   it('should reset all form controls to default values', () => {
-    // Set search term
     component.searchTerm.patchValue('test search');
     jest.advanceTimersByTime(300);
     expect(component.searchSignal()).toBe('test search');
 
-    // Reset all form controls
     component.resetAllFormControls();
 
-    // Verify search is reset
     expect(component.searchTerm.value).toBe('');
     expect(component.searchSignal()).toBe('');
   });
 
   it('should reset form controls when closing role modal', () => {
-    // Set search term
     component.searchTerm.patchValue('test search');
     jest.advanceTimersByTime(300);
 
-    // Close modal
     component.closeRoleModal();
 
-    // Verify search is reset
     expect(component.searchTerm.value).toBe('');
     expect(component.searchSignal()).toBe('');
     expect(component.showRoleModal()).toBe(false);
@@ -433,4 +434,54 @@ describe('RolesTabComponent', () => {
 
     expect(resetSpy).toHaveBeenCalled();
   });
+
+  it('should handle error when fetching role permissions', () => {
+    jest
+      .spyOn(roleServiceMock, 'getRolePermissions')
+      .mockReturnValue(throwError(() => new Error('Fetch failed')));
+    const event = { stopPropagation: jest.fn() } as unknown as Event;
+    component.editRole(mockRoles[0], event);
+    expect(roleServiceMock.getRolePermissions).toHaveBeenCalledWith(mockRoles[0].id);
+    expect(toastServiceMock.show).toHaveBeenCalledWith(
+      toastNotifications.faildOperations.fetch,
+      toastNotifications.status.error,
+      toastNotifications.messages.retry,
+    );
+    expect(component.showRoleModal()).toBe(false);
+    expect(event.stopPropagation).toHaveBeenCalled();
+  });
+
+  it('should not handle modal action for update without id', () => {
+    const updatedRole: Role = { id: 1, name: 'Updated Admin', active: true, permissions: [] };
+    const updateRoleSpy = jest.spyOn(component, 'updateRole');
+    component.modalAction({ data: updatedRole, action: 'UPDATE' });
+    expect(updateRoleSpy).not.toHaveBeenCalled();
+  });
+
+  it('should confirm action for delete', () => {
+    const role: Role = { id: 1, name: 'Admin', active: true, permissions: [] };
+    component.allRoles.set([role]);
+    component['rolePendingAction'].set(role);
+    component['confirmationAction'].set('delete');
+    const confirmDeleteRoleSpy = jest.spyOn(component, 'confirmDeleteRole');
+    component.confirmAction();
+    expect(confirmDeleteRoleSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('should handle roles with undefined description in filter', () => {
+    component.allRoles.set(mockRoles);
+    component.searchTerm.patchValue('Guest');
+    jest.advanceTimersByTime(300);
+    expect(component.filteredRoles()).toEqual([mockRoles[4]]);
+  });
+
+  it('should not update searchSignal for same value due to distinctUntilChanged', fakeAsync(() => {
+    const searchSignalSpy = jest.spyOn(component.searchSignal, 'set');
+    component.searchTerm.patchValue('test');
+    tick(300);
+    expect(component.searchSignal()).toBe('test');
+    component.searchTerm.patchValue('test');
+    tick(300);
+    expect(searchSignalSpy).toHaveBeenCalledTimes(1);
+  }));
 });

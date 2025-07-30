@@ -22,3 +22,18 @@ export const patientFilterOptions = [
     ],
   },
 ];
+
+export const ticketFilterOptions = [
+  {
+    id: 'all',
+    label: 'All',
+  },
+  {
+    id: 'in-progress',
+    label: 'In progress',
+  },
+  {
+    id: 'resolved',
+    label: 'Resolved',
+  },
+];

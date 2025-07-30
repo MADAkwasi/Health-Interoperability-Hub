@@ -7,6 +7,9 @@ export const endpoints = {
     verificationCodeResend: (email: string) => `auth/password/reset/resend?email=${email}`,
     verifyCode: (token: string) => `auth/password/reset/verify-token?token=${token}`,
     setPassword: 'auth/password/set', // NOSONAR
+    refresh: 'auth/refresh-token',
+    signout: 'auth/signout',
+    verifyMfa: 'auth/login/verify-2fa',
   },
   appointments: {
     getAppointments: (query: string) => `patients/visits/patient${query}`,
@@ -14,7 +17,11 @@ export const endpoints = {
     updateAppointment: (id: string, status: AppointmentStatus) =>
       `patients/visits/${id}/status?status=${status}`,
   },
-
+  admin: {
+    handleComplianceSettings: 'patients/admin/compliance-settings',
+    handleDeIdentificationSettings: 'patients/admin/deidentification-settings',
+    handleAuthenticationPolicies: 'auth/admin/auth-policy',
+  },
   user: {
     getInfo: 'auth/users/me/profile',
     updatePassword: 'auth/users/me/password', // NOSONAR
@@ -60,18 +67,35 @@ export const endpoints = {
     requestAccess: 'patients/consents',
     getConsent: (id: number) => `patients/consents/${id}`,
     handleNotes: 'patients/notes',
+    deleteNotes: (id: string) => `patients/notes/${id}`,
     postVisits: 'patients/visits',
     getVisits: 'patients/visits?size=20&sortDir=desc',
+    providerGetPatientVisits: (id: string) => `patients/visits/patient/${id}`,
+    getPatientVisits: 'patients/visits/patient',
+    getUpcomingVisits: 'patients/visits/upcoming/patient',
+    getRecentActivities: 'patients/my-recent-activity',
   },
   pages: {
     viewAllPatients: '/provider/patients',
     login: '/login',
     unauthorized: '/unauthorized',
     providerChatRoom: 'provider/patients/messages',
-    patientChatRoom: 'patients/appointments/message',
+    patientChatRoom: 'patient/appointments/message',
     admin: '/admin',
     patient: '/patient',
     provider: '/provider',
+    patientRecords: '/patient/records',
+    patientAppointments: '/patient/appointments',
+    support: '/help/support',
+    patientAccountSettings: '/patient/account',
+    adminTicketInfo: '/admin/support-n-feedbacks/ticket',
+    mfaPage: '/mfa',
+  },
+  tickets: {
+    handleTickets: 'patients/tickets',
+    updateTicketStatus: (id: number) => `patients/tickets/${id}/status`,
+    getTicket: (id: string) => `patients/tickets/number/${id}`,
+    getUserTickets: 'patients/tickets/my-tickets',
   },
   pastientDocuments: {
     getPatientDocuments: (id: string) => `patients/${id}/documents`,
@@ -81,7 +105,8 @@ export const endpoints = {
     getLabResults: (id: string) => `patients/lab-results/patient/${id}`,
     addLabResults: 'patients/lab-results',
     getPatientLabResults: (id: string) => `patients/lab-results/patient/${id}`,
-    downloadLabResult: (id: number) => `patients/lab-results/${id}/download`,
+    downloadLabResult: (id: number) => `patients/lab-results/${id}/download-pdf`,
+    downloadAllLabResult: 'patients/lab-results/download-pdf',
   },
   medications: {
     getMedications: (id: string) => `patients/medications/patient/${id}`,
@@ -119,5 +144,16 @@ export const endpoints = {
   logs: {
     getLogs: (query: string) => `audit/logs${query}`,
     exportLogs: (query: string) => `audit/logs/export${query}`,
+  },
+  consents: {
+    getActiveSharing: `patients/consents/granted`,
+    getPendingSharing: (query: string) => `patients/consents/pending${query}`,
+    updateSharingStatus: (id: number) => `patients/consents/${id}`,
+    clearCache: 'auth/patients/cache/clear',
+  },
+  emergencyInfo: {
+    emergencyAccess: `patients/emergency-access`,
+    updateEmergencyInfo: (id: number) => `patients/emergency-access/${id}`,
+    emergencyAccessSettings: `patients/emergency-access-settings`,
   },
 };
