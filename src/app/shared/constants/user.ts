@@ -6,7 +6,29 @@ import {
   AllegiesAndConditions,
   PatientImmunization,
   PatientVitals,
+  Gender,
+  UserProfile,
 } from '@shared/models';
+
+export const mockUserProfile: UserProfile = {
+  id: '1',
+  firstName: 'John',
+  lastName: 'Doe',
+  email: 'john@example.com',
+  phoneNumber: '+1234567890',
+  dateOfBirth: '11/11/1111',
+  bio: '',
+  gender: Gender.Male,
+  profilePictureUrl: '',
+  residentialAddress: 'Nowhere',
+  twoFactorEnabled: false,
+  twoFactorMethod: 'EMAIL',
+  roles: [],
+  userId: '1',
+  title: 'Mr.',
+  department: 'General',
+  licenseNumber: '12345',
+};
 
 export const mockedUsers: User[] = [
   {

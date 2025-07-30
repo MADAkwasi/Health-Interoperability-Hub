@@ -102,7 +102,7 @@ describe('LogsPageComponent', () => {
     mockLogsService.getLogs.mockReturnValue(
       of({ content: mockLogs, totalElements: 2, totalPages: 1 }),
     );
-    component.onDateSelected('last7days');
+    component['onDateSelected']('last7days');
     expect(component.selectedDate()).toBe('last7days');
     expect(component.currentPage()).toBe(0);
   });

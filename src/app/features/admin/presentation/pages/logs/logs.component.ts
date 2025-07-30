@@ -15,11 +15,11 @@ import { ExportDropdownComponent } from '../../components/export-dropdown/export
 import { DropdownItem, LogEntry, Pageable } from '@shared/models/logs';
 import { LogsService } from '@core/services/logs/logs.service';
 import { DatePipe, CommonModule } from '@angular/common';
-import { LoaderComponent } from '@shared/components/loader/loader.component';
 import { ActivatedRoute } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '@core/environments/environments';
+import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 import { Subscription } from 'rxjs';
@@ -36,7 +36,7 @@ import { PageTitles } from '@shared/models/seo';
     ExportDropdownComponent,
     DatePipe,
     CommonModule,
-    LoaderComponent,
+    ThemedLoaderComponent,
   ],
   templateUrl: './logs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -147,7 +147,7 @@ export class LogsPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDateSelected(dateId: string): void {
+  protected onDateSelected(dateId: string): void {
     this.selectedDate.set(dateId);
     this.currentPage.set(0);
     this.getLogs();

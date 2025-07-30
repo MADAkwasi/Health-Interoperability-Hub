@@ -37,7 +37,7 @@
       </div>
       @if (loading()) {
         <div class="flex justify-center items-center h-64">
-          <app-loader />
+          <app-themed-loader />
         </div>
       } @else {
         @if (filteredRoles().length > 0) {
@@ -176,7 +176,7 @@
     <app-confirm-modal
       [loading]="updating()"
       [isOpen]="showConfirmationModal()"
-      [pendingAction]="rolePendingAction"
+      [pendingAction]="rolePendingAction()"
       (closeConfirmationModal)="closeConfirmationModal()"
       (confirmAction)="confirmAction()"
       [confirmationAction]="confirmationAction()"
