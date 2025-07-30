@@ -87,9 +87,9 @@ export class LogsPageComponent implements OnInit, OnDestroy {
 
   get exportOptions(): DropdownItem[] {
     return [
-      { id: 'excel', label: 'Excel', url: this.buildExportUrl('EXCEL') },
-      { id: 'csv', label: 'CSV', url: this.buildExportUrl('CSV') },
-      { id: 'pdf', label: 'PDF', url: this.buildExportUrl('PDF') },
+      { id: 'excel', label: 'Excel', url: this.buildExportUrl('EXCEL'), extension: 'xlsx' },
+      { id: 'csv', label: 'CSV', url: this.buildExportUrl('CSV'), extension: 'csv' },
+      { id: 'pdf', label: 'PDF', url: this.buildExportUrl('PDF'), extension: 'pdf' },
     ];
   }
 
@@ -103,10 +103,10 @@ export class LogsPageComponent implements OnInit, OnDestroy {
     return `${this.baseUrl}/audit/logs/export?${queryString}`;
   }
 
-  protected downloadExport(exportType: string) {
+  protected downloadExport(data: DropdownItem) {
     this.logsService
       .exportLogs({
-        exportType,
+        exportType: data.id,
         period: this.selectedDate(),
         searchQuery: this.searchControl.value ?? undefined,
       })
@@ -114,7 +114,7 @@ export class LogsPageComponent implements OnInit, OnDestroy {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `logs.${exportType.toLowerCase()}`;
+        a.download = `logs.${data.extension}`;
         a.click();
         window.URL.revokeObjectURL(url);
       });

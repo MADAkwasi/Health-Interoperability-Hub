@@ -55,7 +55,7 @@
                   {{
                     patient.status === 'PENDING'
                       ? 'Pending'
-                      : patient.hasConsent
+                      : patient.status === 'GRANTED'
                         ? 'View Records'
                         : 'Request Access'
                   }}

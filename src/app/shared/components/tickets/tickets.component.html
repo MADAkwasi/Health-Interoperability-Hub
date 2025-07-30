@@ -25,7 +25,7 @@
             >{{ ticket.status === 'OPEN' ? 'In Progress' : 'Resolved' }}</span
           >
 
-          @if (ticket.status !== 'CLOSED') {
+          @if (ticket.status === 'CLOSED') {
             <app-button
               title="Delete {{ ticket.title }} Ticket"
               variant="tertiary"

@@ -54,7 +54,7 @@
 <app-modal title="Schedule Visit" [isOpen]="isModalOpen()" (closeModal)="isModalOpen.set(false)">
   <form [formGroup]="visitForm" (ngSubmit)="onSubmit()">
     <app-date-picker
-      label="Select Date"
+      label="Select Date and Time"
       [datetype]="'datetime-local'"
       id="date-field"
       [control]="visitForm.controls.date"
@@ -79,7 +79,7 @@
 
     <div class="flex justify-end items-center gap-3 mt-3">
       <app-button title="Cancel" variant="secondary" (clickEvent)="visitForm.reset()"
-        >Cancel</app-button
+        >Clear</app-button
       >
       <app-button
         title="Schedule Visit"

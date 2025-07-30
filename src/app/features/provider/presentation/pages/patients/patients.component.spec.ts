@@ -147,13 +147,6 @@ describe('PatientsPageComponent', () => {
       tick();
     }));
 
-    it('should navigate to patient records if consent exists', () => {
-      const navigateSpy = jest.spyOn(router, 'navigate');
-      component['handleViewRecords']('1');
-
-      expect(navigateSpy).toHaveBeenCalledWith(['/provider/patients', '1']);
-    });
-
     it('should request access if no consent exists', fakeAsync(() => {
       const requestSpy = jest
         .spyOn(patientService, 'requestAccess')

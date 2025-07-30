@@ -12,6 +12,7 @@ export interface DropdownItem {
   id: string;
   label: string;
   url?: string;
+  extension?: string;
 }
 
 export interface LogsResponseData {
