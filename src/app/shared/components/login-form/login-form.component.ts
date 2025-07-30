@@ -12,6 +12,7 @@ import { Eye, EyeClosed, LucideAngularModule, Mail } from 'lucide-angular';
 import { finalize } from 'rxjs';
 import { LoaderComponent } from '../loader/loader.component';
 import { endpoints } from '@shared/constants/endpoints';
+import { LoginMFAResponse, LoginResponse } from '@shared/models/auth';
 
 @Component({
   selector: 'app-login-form',
@@ -47,6 +48,10 @@ export class LoginFormComponent {
     this.isPasswordVisible.update((prev) => !prev);
   }
 
+  private isLoginMFAResponse(res: LoginResponse | LoginMFAResponse): res is LoginMFAResponse {
+    return 'requires2FA' in res && 'userId' in res && 'message' in res;
+  }
+
   protected onSubmit() {
     const email = this.authForm.value.email ?? '';
     const password = this.authForm.value.password ?? '';
@@ -58,25 +63,29 @@ export class LoginFormComponent {
       .login({ email, password })
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: () => {
-          const role = this.authService.getUserRole();
-          switch (role) {
-            case 'admin':
-              this.router.navigate([this.endpoints.admin]);
-              break;
-            case 'provider':
-              this.router.navigate([this.endpoints.provider]);
-              break;
-            case 'patient':
-              this.router.navigate([this.endpoints.patient]);
-              break;
-            default:
-              this.router.navigate([this.endpoints.unauthorized]);
+        next: (res) => {
+          if (this.isLoginMFAResponse(res)) {
+            localStorage.setItem('mfaData', JSON.stringify(res));
+            this.router.navigate([this.endpoints.mfaPage]);
+          } else {
+            const role = this.authService.getUserRole();
+            switch (role) {
+              case 'admin':
+                this.router.navigate([this.endpoints.admin]);
+                break;
+              case 'provider':
+                this.router.navigate([this.endpoints.provider]);
+                break;
+              case 'patient':
+                this.router.navigate([this.endpoints.patient]);
+                break;
+              default:
+                this.router.navigate([this.endpoints.unauthorized]);
+            }
+            this.authForm.reset();
           }
-          this.authForm.reset();
         },
-        error: (err) =>
-          this.toast.show(messages.loginFailed, status.error, err.error?.message ?? err.message),
+        error: (err) => this.toast.show(messages.loginFailed, status.error, err.error.message),
       });
   }
 }

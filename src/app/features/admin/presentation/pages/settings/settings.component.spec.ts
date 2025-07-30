@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { SettingsPageComponent } from './settings.component';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { AdminService } from '@core/services/admin/admin.service';
@@ -31,6 +31,39 @@ describe('SettingsPageComponent', () => {
           accountLockoutEnabled: true,
         }).pipe(delay(100)),
       ),
+      getDeIdentificationSettings: jest.fn().mockReturnValue(
+        of({
+          deidentificationConfig: {
+            patientNames: {
+              removeCompletely: false,
+              replaceWithGenericIdentifiers: false,
+            },
+            datesOfBirth: {
+              maskCompletely: false,
+              showOnlyYear: false,
+            },
+            deathDates: {
+              maskCompletely: false,
+              showOnlyYear: false,
+            },
+            age: {
+              changeToRange: false,
+            },
+            diagnoses: {
+              groupIntoBroaderCategories: false,
+            },
+            geographicData: {
+              generalizeToLargerRegions: false,
+            },
+            insurance: {
+              removeCompletely: false,
+            },
+            provider: {
+              removeCompletely: false,
+            },
+          },
+        }).pipe(delay(100)),
+      ),
     } as any;
 
     toastService = {
@@ -48,10 +81,14 @@ describe('SettingsPageComponent', () => {
 
     fixture = TestBed.createComponent(SettingsPageComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
-  it('should render the logs page', () => {
+  it('should render the settings page', fakeAsync(() => {
+    const getDeIdentificationSettingsSpy = jest.spyOn(adminService, 'getDeIdentificationSettings');
+    fixture.detectChanges();
+    tick(100);
+
     expect(component).toBeTruthy();
-  });
+    expect(getDeIdentificationSettingsSpy).toHaveBeenCalled();
+  }));
 });

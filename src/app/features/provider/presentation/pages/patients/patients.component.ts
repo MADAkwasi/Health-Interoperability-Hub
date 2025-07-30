@@ -31,6 +31,7 @@ import { endpoints } from '@shared/constants/endpoints';
 import { FilterField } from '@shared/models/filters';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { ConsentService } from '@core/services/consent/consent.service';
 
 @Component({
   selector: 'app-patients-page',
@@ -52,6 +53,7 @@ export class PatientsPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
   private readonly patientService = inject(PatientService);
+  private readonly consentService = inject(ConsentService);
   private readonly toast = inject(ToastService);
   private readonly endpoints = endpoints.pages;
   protected readonly patients = signal<PatientResponse[]>([]);
@@ -127,6 +129,8 @@ export class PatientsPageComponent implements OnInit {
             );
             this.patients.set([...updatedPatients]);
             this.cdr.detectChanges();
+
+            this.consentService.clearCache().subscribe();
           },
           error: () => this.toast.show(operations.actionFail, status.error),
         });

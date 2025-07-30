@@ -7,6 +7,12 @@ export interface LoginResponse {
   roles: Role[];
 }
 
+export interface LoginMFAResponse {
+  requires2FA: boolean;
+  message: string;
+  userId: string;
+}
+
 export interface LoginRequest {
   email: string;
   password: string;

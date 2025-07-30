@@ -10,4 +10,5 @@ export interface SupportTicket {
   closedAt: string;
   closedByUserId: string;
   approvedByAdminId: string;
+  userName: string;
 }

@@ -16,9 +16,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VideoComponent implements AfterViewInit {
-  public videoUrl = input<string>(
-    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-  );
+  public videoUrl = input<string>('/video/sample.mp4');
   protected videoPlayer = viewChild<ElementRef<HTMLVideoElement>>('videoPlayer');
   protected isPlaying = signal<boolean>(false);
   protected initialPlayingState = signal<boolean>(true);

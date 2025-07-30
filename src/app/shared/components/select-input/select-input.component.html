@@ -18,6 +18,7 @@
     (click)="toggleDropdown()"
     (keydown.enter)="toggleDropdown()"
     (keydown.space)="toggleDropdown(); $event.preventDefault()"
+    type="button"
   >
     <span class="[&.placeholder]:text-gray-400" [class.placeholder]="!control()?.value">
       {{ selectedLabel() }}
@@ -45,6 +46,7 @@
           (keydown.space)="selectOption(option.id); $event.preventDefault()"
           tabindex="0"
           [class.bg-blue-50]="control()?.value === option.id"
+          type="button"
         >
           {{ option.label }}
         </button>
@@ -56,6 +58,7 @@
       (keydown.enter)="closeDropdown()"
       (keydown.space)="closeDropdown(); $event.preventDefault()"
       tabindex="0"
+      type="button"
     >
       <span class="sr-only">Close dropdown</span>
     </button>

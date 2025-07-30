@@ -1,10 +1,5 @@
 <div class="border border-primary rounded-md mt-6 w-full h-fit">
-  <app-list-container
-    icon="/images/visits-icon.svg"
-    title="Recent Visits"
-    contextButtonText="All Visits"
-    (contextButtonAction)="tabsService.setActiveTab(2)"
-  >
+  <app-list-container icon="/images/visits-icon.svg" title="Recent Visits">
     @if (visits().length === 0) {
       <div class="flex justify-center items-center mt-2">
         <h4 class="text-lg">No Visits History</h4>

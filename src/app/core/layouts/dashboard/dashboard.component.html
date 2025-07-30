@@ -3,7 +3,7 @@
     class="w-[25%] bg-tertiary flex flex-col items-center justify-start gap-4 border-r h-screen border-primary pb-6 2xl:pb-10"
     [ngClass]="{ 'hidden lg:flex': userRole() === 'patient' }"
   >
-    <img src="logo.png" alt="Health Zip Logo" class="w-24 h-24" />
+    <img src="logo.png" alt="Health Zip Logo" class="w-36 h-20 my-4" />
     <ul class="flex flex-col gap-2 w-[80%] 2xl:gap-3">
       @if (currentUrl()[1] === 'help') {
         @for (link of links(); track $index) {
@@ -61,12 +61,18 @@
     @if (currentUrl()[1] !== 'help') {
       <div class="flex flex-col items-center justify-center mt-auto w-[80%]">
         <div class="flex items-center gap-3 w-full">
-          <img src="/images/doctor.jpg" alt="user's profile" class="w-11 h-11 rounded-full mt-4" />
+          <span
+            class="w-10 h-10 rounded-full bg-[#0a5b82] flex items-center justify-center text-white text-sm font-bold"
+          >
+            {{ getInitials(userInfo()?.firstName ?? '', userInfo()?.lastName ?? '') }}
+          </span>
           <div>
             <p class="text-center text-sm font-semibold mt-2">
               {{ userInfo() ? 'Dr. ' + userInfo()?.firstName + ' ' + userInfo()?.lastName : 'N/A' }}
             </p>
-            <p class="text-xs">{{ userInfo()?.title ?? 'N/A' }}</p>
+            @if (userRole() === 'provider') {
+              <p class="text-xs">{{ userInfo()?.title ?? 'N/A' }}</p>
+            }
           </div>
         </div>
         <app-button
@@ -126,7 +132,11 @@
           </app-button>
         }
         <div class="flex items-center gap-2 ml-1">
-          <lucide-icon [img]="icons.CircleUserRound" [size]="20" color="#69533f" />
+          <span
+            class="w-7 h-7 rounded-full bg-[#0a5b82] flex items-center justify-center text-white text-sm font-bold"
+          >
+            {{ userInfo()?.firstName ? userInfo()?.firstName![0].toUpperCase() : '' }}
+          </span>
           <p>{{ userInfo()?.lastName ?? 'N/A' }}</p>
         </div>
       } @else {

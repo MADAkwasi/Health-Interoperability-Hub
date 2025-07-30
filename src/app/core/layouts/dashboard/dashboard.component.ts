@@ -17,7 +17,6 @@ import { AuthService } from '@core/services/auth/auth.service';
 import { UserService } from '@core/services/user/user.service';
 import { Store } from '@ngrx/store';
 import { clearUserProfile } from '@core/store';
-
 import { InputComponent } from '@shared/components';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import {
@@ -30,6 +29,7 @@ import { endpoints } from '@shared/constants/endpoints';
 import { UserProfile } from '@shared/models';
 import { DashboardNavigation } from '@shared/models/dashboard';
 import { UserRole } from '@shared/models/userRoles';
+import { getInitials } from '@shared/utils/helpers/formatting';
 import {
   Bell,
   ChevronDown,
@@ -52,13 +52,13 @@ import { filter } from 'rxjs';
 })
 export class DashboardComponent implements OnInit {
   private readonly store = inject(Store);
-
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
   private readonly endpoints = endpoints.pages;
   private readonly scrollContainerRef = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
+  protected readonly getInitials = getInitials;
   protected readonly userInfo = signal<UserProfile | null>(null);
   protected userRole = signal<UserRole | null>(null);
   protected readonly icons = {
@@ -72,6 +72,13 @@ export class DashboardComponent implements OnInit {
     CircleHelp,
   };
   protected readonly currentUrl = signal<string[]>([]);
+  protected readonly initials = computed(() => {
+    const user = this.userInfo();
+    if (!user?.firstName?.trim() || !user?.lastName?.trim()) {
+      return ''; // Return empty string or a fallback (e.g., 'N/A') instead of throwing
+    }
+    return getInitials(user.firstName, user.lastName);
+  });
 
   protected readonly links = computed(() => {
     if (this.currentUrl()[1] === 'help')

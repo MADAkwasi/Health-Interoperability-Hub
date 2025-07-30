@@ -37,6 +37,11 @@ export const APP_ROUTES: Routes = [
       ),
   },
   {
+    path: 'mfa',
+    loadComponent: () =>
+      import('@shared/components/mfa/mfa.component').then((Default) => Default.MfaPageComponent),
+  },
+  {
     path: 'unauthorized',
     loadComponent: () =>
       import('@shared/components/unauthorized/unauthorized.component').then(
@@ -126,5 +131,12 @@ export const APP_ROUTES: Routes = [
     path: '',
     redirectTo: 'login',
     pathMatch: 'full',
+  },
+  {
+    path: '**',
+    loadComponent: () =>
+      import('@shared/components/not-found/not-found.component').then(
+        (Default) => Default.NotFoundPageComponent,
+      ),
   },
 ];

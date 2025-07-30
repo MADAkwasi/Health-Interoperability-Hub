@@ -36,12 +36,15 @@
           id="date-of-birth-field"
           [errorMessage]="checkFieldErrors(profileForm, 'dateOfBirth') ?? ''"
         />
-        <app-input
-          id="gender-field"
-          label="Gender"
+        <app-select-input
+          [options]="[
+            { id: 'MALE', label: 'MALE' },
+            { id: 'FEMALE', label: 'FEMALE' },
+          ]"
+          placeholder="Gender"
           class="w-full md:w-[45%]"
           [control]="profileForm.controls.gender"
-          [errorMessage]="checkFieldErrors(profileForm, 'gender') ?? ''"
+          label="Gender"
         />
       </div>
     </div>

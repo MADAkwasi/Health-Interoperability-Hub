@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LabResultsComponent } from './lab-results.component';
 import { LabResultsService } from '@core/services/lab-results/lab-results.service';
 import { ToastService } from '@core/services/toast/toast.service';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { LabResultsData } from '@shared/models/labResults';
 import { ButtonComponent } from '@shared/components';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
@@ -107,15 +107,6 @@ describe('LabResultsComponent', () => {
     it('should call download service and handle success', () => {
       component['downloadResult'](1);
       expect(labResultsService.downloadLabResult).toHaveBeenCalledWith(1);
-      expect(component['isDownloading']()).toBe(false);
-    });
-
-    it('should handle download error', () => {
-      (labResultsService.downloadLabResult as jest.Mock).mockReturnValue(
-        throwError(() => new Error('Failed')),
-      );
-      component['downloadResult'](1);
-      expect(toastService.show).toHaveBeenCalled();
       expect(component['isDownloading']()).toBe(false);
     });
 

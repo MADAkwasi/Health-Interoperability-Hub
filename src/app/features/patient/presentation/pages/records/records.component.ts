@@ -16,7 +16,7 @@ import { LabResultsService } from '@core/services/lab-results/lab-results.servic
 import { LabResultsData } from '@shared/models/labResults';
 import { Store } from '@ngrx/store';
 import { selectUserProfile } from '@core/store';
-import { finalize } from 'rxjs';
+import { catchError, finalize } from 'rxjs';
 import { ToastService } from '@core/services/toast/toast.service';
 import { toastNotifications } from '@shared/constants/toast';
 import { MedicationsComponent } from '../../components/medications/medications.component';
@@ -28,6 +28,7 @@ import { PatientService } from '@core/services/patient/patient.service';
 import { SeoService } from '@core/services/seo/seo.service';
 import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 import { PageTitles } from '@shared/models/seo';
+import { downloadBlob } from '@shared/utils/helpers/downloader';
 
 @Component({
   selector: 'app-records-page',
@@ -52,6 +53,7 @@ export class RecordsPageComponent implements OnInit {
   private readonly store = inject(Store);
   private readonly seo = inject(SeoService);
   private readonly patient = this.store.selectSignal(selectUserProfile);
+  private readonly download = downloadBlob;
   protected readonly icons = { ArrowDownToLine };
   protected readonly metadata = PAGES_SEO_METADATA.find(
     (page) => page.title === PageTitles.PATIENT_RECORDS,
@@ -63,6 +65,7 @@ export class RecordsPageComponent implements OnInit {
   protected readonly isFetchingLabResults = signal(false);
   protected readonly isFetchingMedications = signal(false);
   protected readonly isFetchingVisits = signal(false);
+  protected readonly isDownloading = signal(false);
 
   constructor() {
     effect(
@@ -147,6 +150,24 @@ export class RecordsPageComponent implements OnInit {
           this.toast.show(faildOperations.fetch, status.error, messages.visitFetchFailure);
           this.visits.set([]);
         },
+      });
+  }
+
+  protected downloadAllResults(): void {
+    const { operations, status } = toastNotifications;
+    this.isDownloading.set(true);
+
+    this.labResultsService
+      .downloadAllLabResults()
+      .pipe(
+        finalize(() => this.isDownloading.set(false)),
+        catchError((err) => {
+          this.toast.show(operations.fail, status.error, err.error.message);
+          return [];
+        }),
+      )
+      .subscribe((blob) => {
+        this.download(blob, `all-lab-results.pdf`);
       });
   }
 }

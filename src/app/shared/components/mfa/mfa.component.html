@@ -1,0 +1,46 @@
+<main class="bg-tertiary h-screen w-full flex flex-col justify-center items-center">
+  <form
+    class="flex gap-4 w-[96%] md:w-[65%] lg:w-[35%] flex-col justify-center items-center text-center bg-white py-4 px-6 rounded-md"
+    [formGroup]="mfaForm"
+    (ngSubmit)="onSubmit()"
+  >
+    <img src="/logo.png" alt="HealthZip logo" class="w-52" />
+    <h1>We’ve sent you code</h1>
+    <p>Enter the 6 digit code sent via your email to continue account setup</p>
+    <div class="flex justify-center items-center w-full gap-2" formArrayName="code">
+      @for (digitField of digitFields; track $index) {
+        <input
+          #digitInput
+          type="text"
+          maxlength="1"
+          pattern="[0-9]"
+          inputmode="numeric"
+          placeholder="-"
+          class="w-[15%] py-6 px-5 rounded-lg border border-primary text-center outline-2 outline-primary"
+          (input)="handleInput($event, $index)"
+          (keydown)="handleKeydown($event, $index)"
+          [id]="'digit-' + $index"
+          [ngClass]="{
+            'border-red-500': showError(digitField),
+          }"
+          [formControlName]="digitField"
+        />
+      }
+    </div>
+
+    <app-button
+      title="Sign in button"
+      variant="primary"
+      class="w-full mt-3"
+      customStyles="w-full justify-center align-item flex"
+      type="submit"
+      [disabled]="mfaForm.invalid || isLoggingIn()"
+    >
+      @if (isLoggingIn()) {
+        <app-loader />
+      } @else {
+        <p>Sign In</p>
+      }
+    </app-button>
+  </form>
+</main>

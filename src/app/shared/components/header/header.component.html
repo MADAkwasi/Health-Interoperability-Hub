@@ -1,5 +1,5 @@
-<header class="w-full flex items-center justify-between px-4 md:px-10 lg:px-16">
-  <img src="logo.png" alt="Health Zip Logo" class="h-24 w-24 -ml-3" />
+<header class="w-full flex items-center justify-between px-4 md:px-10 lg:px-16 py-3">
+  <img src="logo.png" alt="Health Zip Logo" class="h-12 w-28 md:h-20 md:w-44 -ml-3" />
   <div class="flex items-center ml-4">
     <app-button title="user-btn" variant="tertiary" customStyles="!p-0">
       <lucide-icon [img]="icons.Bell" [size]="20" color="#69533f" class="mr-2" />
@@ -21,8 +21,12 @@
         customStyles="!p-0 flex gap-2 items-center"
         (clickEvent)="toggleMenu()"
       >
-        <lucide-icon [img]="icons.CircleUserRound" [size]="20" color="#69533f" />
-        <p>{{ userInfo()?.firstName + ' ' + userInfo()?.lastName }}</p>
+        <span
+          class="w-7 h-7 rounded-full bg-[#0a5b82] flex items-center justify-center text-white text-sm font-bold"
+        >
+          {{ userInfo()?.firstName ? userInfo()?.firstName![0].toUpperCase() : '' }}
+        </span>
+        <p class="text-sm md:text-base">{{ userInfo()?.firstName + ' ' + userInfo()?.lastName }}</p>
       </app-button>
       <div
         #menu

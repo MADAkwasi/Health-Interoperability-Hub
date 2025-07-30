@@ -22,36 +22,38 @@ export interface DeIdentificationResponse {
 }
 
 export interface DeidentificationConfig {
-  patientNames: DeidentificationOptions;
-  patientIds: DeidentificationOptions;
+  patientNames: NameDeidentificationOptions;
   datesOfBirth: DateDeidentificationOptions;
-  addresses: AddressDeidentificationOptions;
-  contactInfo: DeidentificationOptions;
-  socialSecurityNumbers: DeidentificationOptions;
+  deathDates: DateDeidentificationOptions;
+  age: AgeDeidentificationOptions;
+  diagnoses: DiagnosisDeidentificationOptions;
+  geographicData: GeographicDeidentificationOptions;
+  insurance: SimpleDeidentificationOptions;
+  provider: SimpleDeidentificationOptions;
 }
 
-export interface DeidentificationOptions {
+export interface NameDeidentificationOptions {
   removeCompletely: boolean;
-  maskCompletely: boolean;
   replaceWithGenericIdentifiers: boolean;
 }
 
 export interface DateDeidentificationOptions {
-  removeCompletely: boolean;
+  maskCompletely: boolean;
   showOnlyYear: boolean;
+}
+
+export interface AgeDeidentificationOptions {
   changeToRange: boolean;
 }
 
-export interface AddressDeidentificationOptions {
-  removeCompletely: boolean;
-  generalizeToLargerRegions: boolean;
-  maskCompletely: boolean;
+export interface DiagnosisDeidentificationOptions {
+  groupIntoBroaderCategories: boolean;
 }
 
-export interface ComplianceSettings {
-  id: number;
-  deidentificationConfig: DeidentificationConfig;
-  createdAt: string;
-  lastUpdated: string;
-  version: number;
+export interface GeographicDeidentificationOptions {
+  generalizeToLargerRegions: boolean;
+}
+
+export interface SimpleDeidentificationOptions {
+  removeCompletely: boolean;
 }

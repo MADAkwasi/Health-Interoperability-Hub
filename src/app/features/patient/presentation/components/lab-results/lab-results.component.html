@@ -64,10 +64,15 @@
                     title="download-btn"
                     variant="tertiary"
                     customStyles="!p-0"
+                    [disabled]="isDownloading()"
                     (clickEvent)="downloadResult(lab.id)"
                   >
                     <span class="mr-2">
-                      <lucide-icon [img]="icons.ArrowDownToLine" [size]="18" color="#342721" />
+                      <lucide-icon
+                        [img]="icons.ArrowDownToLine"
+                        [size]="18"
+                        [color]="isDownloading() ? '#D4CCB4' : '#342721'"
+                      />
                     </span>
                     <p class="text-xs">Downlaod</p>
                   </app-button>
@@ -78,7 +83,6 @@
                     title="actions-btn"
                     variant="tertiary"
                     customStyles="!p-0"
-                    [disabled]="isDownloading()"
                     (clickEvent)="toggleViewingActions($index)"
                   >
                     <lucide-icon [img]="icons.Eye" [size]="18" color="#342721" />
