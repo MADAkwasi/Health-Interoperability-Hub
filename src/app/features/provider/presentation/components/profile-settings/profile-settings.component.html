@@ -92,7 +92,7 @@
         class="w-40"
         type="submit"
         customStyles="w-full text-sm md:text-base  justify-center align-item flex"
-        [disabled]="!profileForm.dirty || isUpdatingInfo()"
+        [disabled]="!profileForm.dirty || profileForm.invalid || isUpdatingInfo()"
       >
         @if (isUpdatingInfo()) {
           <app-loader />

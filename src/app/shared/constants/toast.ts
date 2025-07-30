@@ -78,6 +78,8 @@ export const toastNotifications = {
     ticketCreated: 'Support ticket has been sent to administrators',
     ticketFailed: 'Could not create support ticket',
     ticketFetchFailure: 'Could not fetch support ticket',
+    ticketDeleteFailure: 'Could not delete ticket',
+    ticketUpdateFailure: 'Could not update ticket',
   },
 };
 export type ToastStatus = keyof typeof toastNotifications.status;

@@ -10,7 +10,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { RoomService } from '@core/services/room/room.service';
+import { SeoService } from '@core/services/seo/seo.service';
 import { ChatBoxComponent } from '@shared/components/chat-box/chat-box.component';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 import { Room } from '@shared/models/websocket';
 import { switchMap } from 'rxjs';
 
@@ -22,6 +24,11 @@ import { switchMap } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MessagePageComponent implements OnInit {
+  private readonly seo = inject(SeoService);
+  private readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === 'Messaging Room - Patient',
+  );
+
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly roomService = inject(RoomService);
@@ -53,5 +60,14 @@ export class MessagePageComponent implements OnInit {
         next: (room) => this.selectedRoom.set(room),
         error: (error) => console.error('Error selecting room:', error),
       });
+
+    const { title, description, url, keywords } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
   }
 }

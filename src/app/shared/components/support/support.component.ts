@@ -11,6 +11,8 @@ import { TicketService } from '@core/services/ticket/ticket.service';
 import { finalize } from 'rxjs';
 import { toastNotifications } from '@shared/constants/toast';
 import { ToastService } from '@core/services/toast/toast.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
+import { SeoService } from '@core/services/seo/seo.service';
 
 @Component({
   selector: 'app-support-page',
@@ -30,16 +32,30 @@ export class SupportPageComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly ticketService = inject(TicketService);
   private readonly authService = inject(AuthService);
+  private readonly seo = inject(SeoService);
   protected readonly checkFieldErrors = checkFieldErrors;
   protected readonly isSubmitting = signal(false);
-  protected readonly userRole = signal<UserRole | null>(null);
+  protected readonly userRole = signal<UserRole | null>(this.authService.getUserRole());
   protected readonly ticketForm = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(3)]],
     description: ['', [Validators.required, Validators.minLength(10)]],
   });
+  private readonly metadata = PAGES_SEO_METADATA.find((page) => {
+    if (this.userRole() === UserRole.Patient) return page.title === 'Support - Patient Portal';
+    else if (this.userRole() === UserRole.Provider)
+      return page.title === 'Support - Provider Portal';
+    else return;
+  });
 
   ngOnInit(): void {
-    this.userRole.set(this.authService.getUserRole());
+    const { title, description, keywords, url } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
   }
 
   protected onSubmit(): void {

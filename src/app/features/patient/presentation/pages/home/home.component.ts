@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  OnInit,
   signal,
 } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -25,6 +26,8 @@ import { ToastService } from '@core/services/toast/toast.service';
 import { ThemedLoaderComponent } from '@shared/components/themed-loader/themed-loader.component';
 import { MedicationsData } from '@shared/models/medications';
 import { endpoints } from '@shared/constants/endpoints';
+import { SeoService } from '@core/services/seo/seo.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 
 @Component({
   selector: 'app-home-page',
@@ -40,7 +43,7 @@ import { endpoints } from '@shared/constants/endpoints';
   templateUrl: './home.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomePageComponent {
+export class HomePageComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly store = inject(Store);
   private readonly patientService = inject(PatientService);
@@ -48,6 +51,10 @@ export class HomePageComponent {
   private readonly tabsService = inject(TabsService);
   private readonly router = inject(Router);
 
+  private readonly seo = inject(SeoService);
+  private readonly metadata = PAGES_SEO_METADATA.find(
+    (page) => page.title === 'Home - Patient Portal',
+  );
   private readonly toastConfig = toastNotifications;
   private readonly endpoints = endpoints.pages;
 
@@ -80,6 +87,17 @@ export class HomePageComponent {
       },
       { allowSignalWrites: true },
     );
+  }
+
+  ngOnInit(): void {
+    const { title, description, url, keywords } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
   }
 
   protected handleAppointmentNavigate(): void {

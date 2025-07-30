@@ -22,6 +22,7 @@ import { DropdownItem } from '@shared/models';
 export class SelectInputComponent {
   private readonly document = inject(DOCUMENT);
   public readonly placeholder = input('Select an option');
+  public readonly errorMessage = input<string>('');
   public readonly options = input<DropdownItem[]>([]);
   public readonly disabled = input(false);
   public readonly control = input<FormControl | null>(null);

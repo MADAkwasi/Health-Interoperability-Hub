@@ -23,6 +23,8 @@ import { toastNotifications } from '@shared/constants/toast';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { endpoints } from '@shared/constants/endpoints';
+import { SeoService } from '@core/services/seo/seo.service';
+import { PAGES_SEO_METADATA } from '@shared/constants/seo';
 
 @Component({
   selector: 'app-set-password',
@@ -44,6 +46,8 @@ export class SetPasswordComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
+  private readonly seo = inject(SeoService);
+  private readonly metadata = PAGES_SEO_METADATA.find((page) => page.title === 'Set Password');
   private readonly inviteToken = signal('');
   private readonly endpoints = endpoints.pages;
   protected readonly checkFieldError = checkFieldErrors;
@@ -63,6 +67,15 @@ export class SetPasswordComponent implements OnInit {
     this.route.queryParams
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((param) => this.inviteToken.set(param['token']));
+
+    const { title, description, url, keywords } = this.metadata!;
+
+    this.seo.updateMetaData({
+      title,
+      description,
+      url,
+      keywords,
+    });
   }
 
   protected togglePasswordVisibility(position: string): void {
