@@ -106,7 +106,7 @@ export class LogsPageComponent implements OnInit, OnDestroy {
   protected downloadExport(data: DropdownItem) {
     this.logsService
       .exportLogs({
-        exportType: data.id as string,
+        exportType: data.id,
         period: this.selectedDate(),
         searchQuery: this.searchControl.value ?? undefined,
       })
