@@ -1,39 +1,55 @@
-import { Component, input, ElementRef, ViewChild, AfterViewInit, signal } from '@angular/core';
+import {
+  Component,
+  input,
+  viewChild,
+  AfterViewInit,
+  signal,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 @Component({
   selector: 'app-video',
   standalone: true,
   imports: [],
   templateUrl: './video.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VideoComponent implements AfterViewInit {
   public videoUrl = input<string>(
     'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
   );
-  @ViewChild('videoPlayer') videoPlayer!: ElementRef<HTMLVideoElement>;
+  protected videoPlayer = viewChild<ElementRef<HTMLVideoElement>>('videoPlayer');
   protected isPlaying = signal<boolean>(false);
   protected initialPlayingState = signal<boolean>(true);
 
   ngAfterViewInit() {
-    this.isPlaying.set(false);
-
-    this.videoPlayer.nativeElement.addEventListener('play', () => {
-      this.isPlaying.set(true);
-    });
-    this.videoPlayer.nativeElement.addEventListener('pause', () => {
+    const player = this.videoPlayer();
+    if (player) {
       this.isPlaying.set(false);
-    });
+      player.nativeElement.pause();
+
+      player.nativeElement.addEventListener('play', () => {
+        this.isPlaying.set(true);
+      });
+      player.nativeElement.addEventListener('pause', () => {
+        this.isPlaying.set(false);
+      });
+    }
   }
 
   togglePlay() {
-    if (this.videoPlayer.nativeElement.paused) {
-      this.videoPlayer.nativeElement.play();
-    } else {
-      this.videoPlayer.nativeElement.pause();
-    }
+    const player = this.videoPlayer();
+    if (player) {
+      if (player.nativeElement.paused) {
+        player.nativeElement.play();
+      } else {
+        player.nativeElement.pause();
+      }
 
-    if (this.initialPlayingState()) {
-      this.initialPlayingState.set(false);
+      if (this.initialPlayingState()) {
+        this.initialPlayingState.set(false);
+      }
     }
   }
 }
