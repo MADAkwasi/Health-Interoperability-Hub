@@ -64,10 +64,8 @@
                       [class]="
                         'w-20 h-8 flex text-center border justify-center items-center rounded-full text-xs font-medium ' +
                         (appointment.status === 'SCHEDULED'
-                          ? 'bg-green-2 text-green-3 border-green-2'
-                          : appointment.status === 'CANCELLED'
-                            ? 'bg-red-2 text-red-3 border-red-1'
-                            : 'bg-gray-100 text-gray-800 border-gray-300')
+                          ? 'bg-green-1 text-green-3 border-green-2'
+                          : 'bg-red-1 text-red-3 border-red-2')
                       "
                     >
                       {{
